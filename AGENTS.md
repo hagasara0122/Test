@@ -9,6 +9,9 @@ ClaudeとChatGPTの両方で編集している。
 ## 最低限のルール
 
 - 作業は main の最新版から始める（もう一方のAIが先に変更している可能性がある）。
+- 作業前に genshin-buff/LOG.md（作業ログ）の最近の記録も読む。
+- 作業の最後（push の前）に、LOG.md の末尾へ「## 日付 / ChatGPT（またはClaude）」の見出しで変更したことと残った課題を追記する。決まりごとが変わったら genshin-buff/CLAUDE.md も更新する。
+- コミットメッセージは日本語で具体的に書く。
 - サイト本体は genshin-buff/ 。main に push すると GitHub Actions（.github/workflows/static.yml）で自動公開される。
 - フォント fonts/GenEiLateGoP.woff は使う文字だけのサブセット。新しい文字を追加したら genshin-buff で `bash tools/subset.sh` を実行して作り直す（元フォント tools/GenEiLateGoP_v2.ttf が必要）。
 - tools/automark.py はファイル全体を実行するとデータファイルを上書きするので、そのまま実行しない。
