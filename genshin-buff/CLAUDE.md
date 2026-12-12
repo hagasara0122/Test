@@ -42,7 +42,7 @@
 ### フォント
 - フォントはサブセット。**新しい文字（キャラ名・説明文など）を追加したら必ず作り直す**。
 - genshin-buff/ で `bash tools/subset.sh`（fonttools の pyftsubset が必要）。
-- 元フォントは `tools/GenEiLateGoP_v2.ttf`。手元にない場合は再生成できないことをユーザーに伝える。
+- 元フォントは `tools/GenEiLateGoP_v2.ttf`（リポジトリに含まれている。ライセンスは tools/GenEi-LICENSE.txt）。
 
 ### データの扱い
 - 天賦倍率表の「-」、ドールと旅人のプロフィール、簡略説明文（simple）の空欄はユーザー確認済み。欠損扱いせず、そのままにする。
