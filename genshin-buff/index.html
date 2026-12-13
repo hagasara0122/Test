@@ -319,7 +319,9 @@ foot{display:block}
 .tl p{margin:0;line-height:1.9;max-width:70ch;white-space:pre-line}
 .sh{color:#e2b07c;font-size:1.06em;font-weight:700;letter-spacing:.02em}
 .bf{background:color-mix(in srgb,var(--c) 22%,transparent);border-bottom:2px solid var(--c);border-radius:3px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.bf.ally{border-bottom-style:dashed}.bf.debuff{border-bottom-style:dotted}
+.scope-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;justify-content:center;margin:6px 0 12px}
+.scope-key span{border-bottom:2px solid currentColor}
+.scope-key .ally,.bf.ally{border-bottom-style:dashed}.scope-key .debuff,.bf.debuff{border-bottom-style:dotted}
 .bf.off{background:none;border-bottom-color:transparent}
 .bf{cursor:pointer}.bf:hover{background:color-mix(in srgb,var(--c) 38%,transparent)}
 .pop{position:absolute;z-index:20;width:min(380px,calc(100vw - 24px));background:#1d1d23;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:14px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:pin .14s ease-out}
@@ -637,7 +639,8 @@ const SAMPLE=[
  {t:'固有天賦1',n:'サンプル天賦一',full:'元素スキルを発動した後、{crit|self|会心率が15%、会心ダメージが30%アップする|元素スキル発動後8秒間}。この効果は8秒間継続する。チーム内の他のキャラクターの{em|ally|元素熟知が100アップする}。',simple:'スキル後8秒、{crit|self|会心率+15%・会心ダメ+30%}。他の味方は{em|ally|熟知+100}。'},
  {t:'固有天賦2',n:'サンプル天賦二',full:'このキャラクターが蒸発・溶解反応を起こす時、{react|self|反応ダメージが15%アップする}。HPが50%以下の時、{def|self|防御力が25%アップし}、{hp|ally|チーム全員のHP上限が20%アップする|このキャラのHPが50%以下の間だけ有効}。',simple:'{react|self|蒸発・溶解+15%}。HP半分以下で{def|self|防御+25%}、{hp|ally|味方全員HP+20%}。'},
  {t:'命ノ星座',n:'サンプル星座',full:'元素爆発によるダメージは通常の{mult|self|1.5倍になる}。また、このキャラクターの攻撃は{ign|self|敵の防御力を30%無視する}。',simple:'爆発ダメージ{mult|self|1.5倍}。攻撃が{ign|self|防御30%無視}。'}];
-const mark=s=>esc(s).replace(/\{(\w+)\|(\w+)\|([^}|]*)(?:\|([^}]*))?\}/g,(m,k,t,x,d)=>KC[k]?`<span class="bf ${t}${''}" style="--c:${KC[k]}" role="button" tabindex="0" data-k="${k}" data-t="${t}" data-d="${d||''}">${x}</span>`:x);
+const scopeKey='<div class="scope-key">'+TY.map(t=>`<span class="${t.k}">${t.n}</span>`).join('')+'</div>';
+const mark=s=>esc(s).replace(/\{(\w+)\|(\w+)\|([^}|]*)(?:\|([^}|]*)(?:\|(ally))?)?\}/g,(m,k,t,x,d,a)=>KC[k]?`<span class="bf ${t} ${k==='res'||k==='defdn'?'debuff':a||'self'}" style="--c:${KC[k]}" role="button" tabindex="0" data-k="${k}" data-t="${t}" data-d="${d||''}">${x}</span>`:x);
 let popFrom=null;
 const TE={'参照ステータス':'天賦倍率を掛ける元になるステータス。多くは攻撃力だが、キャラや技によってHP上限・防御力・元素熟知になる。攻撃力・HP・防御力・元素熟知のバフはここを大きくする。',
  '天賦倍率':'天賦の倍率表に書かれている値。天賦レベルを上げると伸びる。',
@@ -688,7 +691,7 @@ function openPop(el){const p=$('pop'),txt=el.textContent,vj=/向上/.test(txt),k
   const fs=[];if(!lun&&!tr||amp)fs.push(['s','通常の式',FS,hitS[k]||[]]);if(tr)fs.push(['t','元素反応（燃焼・過負荷・超電導・感電・氷砕き・拡散・開花・烈開花・超開花）の式',FT,hitT(k)]);if(lun)fs.push(['l','月反応/星反応の式',FL,hitL(k,txt)]);
   const fm=fs.map(([c,lab,F,hit])=>(fs.length>1?`<div class="fl2">${lab}</div>`:'')+'<div class="fm">'+F.map(x=>typeof x==='string'?x:x[0]==='特殊乗算'?`<span class="ft nt${hit.includes(x[0])?' hit':''}">${x[0]}</span>`:`<button class="ft${hit.includes(x[0])?' hit':''}" data-f="${x[0]}" data-x="${c}">${x[0]}</button>`).join('')+'</div>').join('');
   const base=lun&&!tr&&hitL(k,txt)[0]==='基礎ダメージボーナス';
-  const tags=[lun?'月反応/星反応':'',tr?'元素反応':''].filter(Boolean).map(s=>`<span class="pt">${s}</span>`).join('');
+  const tags=[TY.find(t=>el.classList.contains(t.k))?.n,lun?'月反応/星反応':'',tr?'元素反応':''].filter(Boolean).map(s=>`<span class="pt">${s}</span>`).join('');
   p.innerHTML=`<div class="ph"><i></i>${base?'基礎ダメージボーナス':KN[k]}${tags}</div><p class="pq"></p>${el.dataset.d?'<p class="pd"></p>':''}<p class="pg">${base?TE['基礎ダメージボーナス']:KG[k]}</p>
    <div class="fx"><div class="fl">この効果が関わるところ（項目をタップで説明）</div>${fm}${lun&&(k==='ign'||k==='defdn')?'<p class="pg">月反応/星反応扱いのダメージには防御補正がないので、この効果は影響しません。</p>':''}<div class="tip" hidden></div></div><div class="pdim2" hidden></div><button class="px" aria-label="閉じる">×</button>`;
   p.querySelector('.pq').textContent=txt;if(el.dataset.d)p.querySelector('.pd').textContent=el.dataset.d;
@@ -840,7 +843,7 @@ function renderTal(){const c=chars[st.sel];
   if(!c){$('tal').innerHTML='';curList=[];updAll();buildNav();return}
   const D=DATA[c.n],d=D&&D.tal;const list=d||(loaded?SAMPLE:[]);curList=list;const sub=curSub=s=>D?s.replace(/@([nsbx])(\d+)@/g,(m,k,i)=>{const t=D.tl[k];return t.rows[+i][1][Math.min(st.tv[k],t.max)-1]}):s;
   closePop();$('tal').innerHTML=(d?'':loaded?`<p class="sample">${esc(c.n)}の天賦文はまだ登録されていません。下は表示確認用の架空サンプルです。</p>`:'')+
-   '<div class="tal">'+(()=>{const isC=x=>/^命ノ星座/.test(x.t);let o='',inC=false;const seenT=new Set();
+   (list.some(x=>x.full?.includes('{'))?scopeKey:'')+'<div class="tal">'+(()=>{const isC=x=>/^命ノ星座/.test(x.t);let o='',inC=false;const seenT=new Set();
    list.forEach((x,i)=>{const on=!!x.simple&&st.fl.has(curKey(i)),c=isC(x);
     if(c&&!inC){o+='<section class="cg"><h3 class="cgh">命ノ星座</h3>'+(D&&D.consNote?`<p class="cnote">${esc(D.consNote)}</p>`:'');inC=true}
     if(!c&&inC){o+='</section>';inC=false}
@@ -993,7 +996,7 @@ function wEff(w){
   let t=w.em?mark(w.em):esc(w.e);
   t=t.replace(/(?<![\d.\/])(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)(?![\d.\/])(%?)/g,(m,...g)=>{const v=g.slice(0,5),u=g[5];
     return ws.ref?`<span class="rv">${v[ws.ref-1]}${u}</span>`:`<span class="rall">${v.map((x,i)=>i?`<i>/</i>${x}`:`<b>${x}</b>`).join('')}${u}</span>`});
-  return `<p>${kwc(t)}</p>`}
+  return `${w.em?.includes('{')?scopeKey:''}<p>${kwc(t)}</p>`}
 function wSel(){
   const w=ws.sel&&wByN(ws.sel),b=$('wsel');
   if(!w){b.className='sel empty';b.textContent='武器を上の一覧から選ぶか、名前を入力してください';$('wbody').innerHTML='';return}
