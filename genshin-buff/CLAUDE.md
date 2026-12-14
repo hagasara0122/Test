@@ -21,6 +21,7 @@
 - タブ：キャラ検索／武器検索／育成計算／ダメージ計算(手動)／ダメージ計算(自動)
   - 幅440px以下ではタブのアイコンを消し、ダメージ計算の2つは「(手動)」「(自動)」を2行目に出して5つを1行に収めている。
 - 公開先は https://hagasara0122.github.io/Test/ 。main の genshin-buff/ を編集し、main に push すると GitHub Actions が自動公開する。
+- 2026-12-14 ユーザーとの合意：今後の変更は、ユーザーが「公開しないで」と言ったとき以外、確認なしで main に反映して公開してよい（claude.ai アーティファクトの更新も含む）。
 - 公開対象は index.html、直下の JSON、icons/、fonts/。開発メモ、tools/、Excel は Pages に含めない。
 - 以前の公開先の claude.ai アーティファクト「原神キャラ検索」（一般公開、https://claude.ai/artifact/BveFh127j35ztyosUEpJRW ）も残っている。Claude がユーザーの了承を得て更新する（shared_live: public、mode: patch）。ChatGPT からは更新できない。
 - 主な利用環境はiPhone 13 mini（幅375px）。デザインは暗い背景＋黄土色（#e8b679 / #e2b07c）が基調。
