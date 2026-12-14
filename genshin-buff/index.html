@@ -534,23 +534,7 @@ foot{display:block}
 .aclr{appearance:none;flex:none;width:44px;border:1px solid var(--line);border-radius:12px;background:#101013;color:var(--mute);font-size:20px;cursor:pointer}
 .aclr:hover{color:var(--ink)}
 .anote{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
-.aart{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-@media(max-width:520px){.aart{grid-template-columns:repeat(3,1fr)}}
-.aslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 10px;border:1px dashed #3a3640;border-radius:12px;background:#121216;color:var(--mute);text-align:center}
-.aslot b{font-size:13px;color:#c9c6bd}
-.aslot small{font-size:11.5px}
 .ask{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid #3a3640;font-size:16px;font-weight:700;color:#8d8a82}
-button.aslot{appearance:none;font:inherit;cursor:pointer;min-width:0}button.aslot[disabled]{cursor:default}
-button.aslot:not([disabled]):hover{border-color:#4a4238}button.aslot:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.aslot.aon{border-style:solid;border-color:#4a4238;background:#16161a}
-.aslot.aon small{color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:break-all}
-.ask.ar5{border:0;color:#fff;background:linear-gradient(180deg,#996b46,#d0884c)}.ask.ar4{border:0;color:#fff;background:linear-gradient(180deg,#6a6399,#9371c4)}.ask.ar3{border:0;color:#fff;background:linear-gradient(180deg,#4a6f99,#5b9bd5)}
-.aaclr{appearance:none;margin:8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#101013;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}.aaclr:hover{color:var(--ink)}
-.asets{margin:12px 0 0;max-width:560px}.asets h4{margin:0 0 6px;font-size:13px;color:var(--mute)}
-.aset{padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:#16161a}
-.asn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px}.asn b{font-size:14.5px;color:var(--gold2)}.asn small{font-size:12px;color:var(--mute)}
-.aset p{margin:4px 0 0;font-size:13px;line-height:1.6}
-.asb{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:#2a2620;color:var(--gold2);font-size:11.5px;font-weight:700}
 body.apkon{overflow:hidden}
 .apk{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62)}
 .apk[hidden]{display:none}
@@ -572,6 +556,20 @@ body.apkon{overflow:hidden}
 .apki[aria-pressed=true]{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 14%,transparent)}
 .apki[disabled]{opacity:.35;cursor:default}
 .apki small{font-size:10.5px;color:var(--mute)}
+.agrp{margin:0 0 14px;max-width:560px}.agrp h4{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:13.5px;color:var(--ink)}.agrp h4 small{font-size:11.5px;font-weight:400;color:var(--mute)}
+.agrp>.arow,.agrp>.apick{margin:0 0 6px}.apick.aset{min-height:52px}.asrw{max-width:none}
+.aset .apt b{display:flex;align-items:baseline;gap:6px;font-size:14.5px;color:var(--gold2)}.asr5{font-size:11.5px;color:var(--mute);font-weight:400}
+.aeff{font-size:12.5px;line-height:1.55;color:var(--ink)}
+.apc{margin:0 0 6px;border:1px solid var(--line);border-radius:12px;background:#16161a}
+.apc summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}.apc summary::-webkit-details-marker{display:none}
+.apc summary::after{content:'';flex:none;width:8px;height:8px;margin-left:auto;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg)}.apc[open] summary::after{transform:rotate(225deg)}
+.apc .ask{width:32px;height:32px;font-size:14px;flex:none}.apcs{display:flex;flex-direction:column;gap:2px;min-width:0}.apcs b{font-size:14px}.apcm{font-size:11.5px;color:var(--mute);line-height:1.4}
+.apcb{padding:2px 10px 10px}
+.alv{display:block;font-size:12.5px;color:var(--mute)}.alv span{display:flex;justify-content:space-between}.alvo{color:var(--gold2);font-weight:700}
+.apcb input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
+.asub{display:grid;grid-template-columns:8.6em 1fr 4.2em;align-items:center;gap:8px;margin-top:6px}
+.asel{appearance:none;-webkit-appearance:none;width:100%;height:38px;border-radius:9px;border:1px solid var(--line);background:#1f1f25 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b9b6ad' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 8px center;padding:0 22px 0 8px;font:inherit;font-size:13px;color:var(--ink)}
+.aso{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .apkg.apkl{display:flex;flex-direction:column;gap:6px}
 .apkr{appearance:none;flex:none;display:flex;flex-direction:column;gap:3px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#101013;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .apkr:hover{border-color:#4a4238}.apkr[aria-pressed=true]{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 14%,#101013)}
@@ -1319,8 +1317,12 @@ fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel
 /* ===== ダメージ計算(自動) ===== */
 {
 const AN=4,ASL=[['花','生の花'],['羽','死の羽'],['砂','時の砂'],['杯','空の杯'],['冠','理の冠']];
-const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,a:[null,null,null,null,null]}))};let AW=null,AA=null,PK=null,AALL=false;
-const aB=n=>AA&&AA.s.find(x=>x.n===n),aOK=(a,k)=>a&&(k===4||!a.e['1']);
+/* サブオプ：[名前, 1回の最大上昇値(仮), %表記か]。上限＝最大上昇値×(1＋floor(Lv/4))。数値はユーザーから届き次第差し替える。 */
+const SUB=[['HP',298.75,0],['攻撃力',19.45,0],['防御力',23.15,0],['HP%',5.83,1],['攻撃力%',5.83,1],['防御力%',7.29,1],['元素熟知',23.31,0],['元素チャージ効率',6.48,1],['会心率',3.89,1],['会心ダメージ',7.77,1]];
+const sTy=k=>SUB.find(y=>y[0]===k),sMax=(k,l)=>{const y=sTy(k);if(!y)return 0;const m=y[1]*(1+Math.floor(l/4));return y[2]?Math.round(m*10)/10:Math.round(m)},sFmt=(k,v)=>{const y=sTy(k);return y&&y[2]?(+v).toFixed(1)+'%':String(Math.round(v))};
+const nP=()=>ASL.map(()=>({l:20,s:[[null,0],[null,0],[null,0],[null,0]]})),nST=()=>({f:null,t:[],o:[]});
+const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,st:nST(),p:nP()}))};let AW=null,AA=null,PK=null;const AOPEN=new Set();
+const aB=n=>AA&&AA.s.find(x=>x.n===n);
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
 const wB=n=>AW&&AW.w.find(x=>x.n===n);
@@ -1328,7 +1330,11 @@ const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px"
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(o.i>=0&&o.i<AN)AS.i=o.i|0;
-  (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;if(Array.isArray(x.a))AS.s[k].a=ASL.map((_,j)=>typeof x.a[j]==='string'?x.a[j]:null)}})}catch(_){}
+  (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];
+    if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
+    else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
+    if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.min(Math.max(+z[1]||0,0),sMax(z[0],y.p[j].l))]})});
+    aTrim(y.st)}})}catch(_){}
 const asv=()=>{try{localStorage.setItem('gauto',JSON.stringify(AS))}catch(_){}};
 function aRender(){
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目：${c?esc(c.n):'未選択'}"><span class="atn">${k+1}</span>${c?cIc(c,32)+`<span class="atl">${esc(c.n)}</span>`:'<span class="aic aem" style="width:32px;height:32px">＋</span><span class="atl am">未選択</span>'}</button>`}).join('');
@@ -1342,31 +1348,44 @@ function aRender(){
     :`<button type="button" class="apick aempty" data-p="w"><span class="aic aem">＋</span><span class="apt"><b>武器を選択</b><small>${wic(c.wp,15)}${c.wp}から選びます</small></span></button>`;
   $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}</div>`
     +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`}
+function aCap(st){return 5-(st.f?4:0)-2*st.t.length}
+function aTrim(st){if(st.f)st.t=[];st.o=st.o.slice(0,Math.max(0,aCap(st)))}
+const aKey=j=>AS.i+'-'+j;
+function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
+  return `<div class="asub" data-j="${j}" data-r="${r}"><select class="asel" data-j="${j}" data-r="${r}" aria-label="${ASL[j][1]}のサブオプ${r+1}の種類"><option value="">－なし－</option>${SUB.map(([n])=>`<option value="${n}"${n===k?' selected':''}${n!==k&&used.includes(n)?' disabled':''}>${n}</option>`).join('')}</select>`
+   +(y?`<input type="range" class="asr" data-j="${j}" data-r="${r}" min="0" max="${sMax(k,p.l)}" step="${y[2]?0.1:1}" value="${v}" aria-label="${ASL[j][1]}の${k}"><output class="aso">${sFmt(k,v)}</output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
+function pSum(p){const s=p.s.filter(y=>y[0]).map(([k,v])=>`${k} ${sFmt(k,v)}`);return `+${p.l}${s.length?'・'+s.join('／'):'・サブオプ未設定'}`}
+function pcH(x,j){const p=x.p[j],[k,n]=ASL[j];
+  return `<details class="apc" data-j="${j}"${AOPEN.has(aKey(j))?' open':''}><summary><span class="ask" aria-hidden="true">${k}</span><span class="apcs"><b>${n}</b><small class="apcm">${esc(pSum(p))}</small></span></summary>`
+   +`<div class="apcb"><label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="20" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${p.s.map((_,r)=>sRowH(p,j,r)).join('')}</div></details>`}
 function aArt(c,x){
-  if(!c)return `<div class="aart">${ASL.map(([k,n])=>`<button type="button" class="aslot" disabled><span class="ask" aria-hidden="true">${k}</span><b>${n}</b><small>未設定</small></button>`).join('')}</div><p class="anote">先にキャラを選択してください</p>`;
+  if(!c)return '<p class="anote">先にキャラを選択してください</p>';
   if(!AA)return '<p class="anote">聖遺物データを読み込み中…</p>';if(AA.err)return '<p class="anote">聖遺物データを読み込めませんでした</p>';
-  const sl=ASL.map(([k,n],j)=>{const a=x.a[j]&&aB(x.a[j]);return `<button type="button" class="aslot${a?' aon':''}" data-p="a" data-s="${j}" aria-label="${n}：${a?esc(a.n)+'（タップで変更）':'未設定（タップで選択）'}"><span class="ask${a?' ar'+a.r:''}" aria-hidden="true">${k}</span><b>${n}</b><small>${a?esc(a.n):'未設定'}</small></button>`}).join('');
-  const cnt=new Map();x.a.forEach(n=>{if(n&&aB(n))cnt.set(n,(cnt.get(n)||0)+1)});
-  const on=[...cnt].map(([n,m])=>[aB(n),m]).map(([a,m])=>[a,m,Object.keys(a.e).filter(t=>+t<=m)]).filter(y=>y[2].length);
-  const ef=on.length?on.map(([a,m,t])=>`<div class="aset"><div class="asn"><b>${esc(a.n)}</b><small>★${a.r}・${m}部位</small></div>${t.map(k=>`<p><span class="asb">${k}セット</span>${esc(a.e[k]).replace(/\n/g,'<br>')}</p>`).join('')}</div>`).join('')
-    :`<p class="anote">${x.a.some(n=>n)?'発動中のセット効果はありません（同じセットを2部位以上で発動）':'部位をタップしてセットを選びます'}</p>`;
-  return `<div class="aart">${sl}</div>${x.a.some(n=>n)?'<button type="button" class="aaclr" data-clr="a">聖遺物をすべて外す</button>':''}<div class="asets"><h4>発動中のセット効果</h4>${ef}</div>`}
+  const st=x.st,cap=aCap(st);
+  const row=(g,i,n)=>{const a=n&&aB(n);return a?`<div class="arow asrw"><button type="button" class="apick aset" data-p="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを変更：${esc(a.n)}"><span class="apt"><b>${esc(a.n)}<small class="asr5">★${a.r}</small></b><span class="aeff">${esc(a.e[g]).replace(/\n/g,'<br>')}</span></span></button><button type="button" class="aclr" data-clr="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを外す：${esc(a.n)}">×</button></div>`
+    :`<button type="button" class="apick aempty aset" data-p="a" data-g="${g}" data-i="${i}"><span class="aic aem" style="width:36px;height:36px">＋</span><span class="apt"><b>${g}セットを選択</b></span></button>`};
+  const g4=row('4',0,st.f);
+  const g2=st.f?'<p class="anote">4セット選択中は選べません</p>':[...st.t.map((n,i)=>row('2',i,n)),...(st.t.length<2?[row('2',st.t.length,null)]:[])].join('');
+  const g1=[...st.o.map((n,i)=>row('1',i,n)),...(st.o.length<cap?[row('1',st.o.length,null)]:[])].join('')||'<p class="anote">空いている枠がありません</p>';
+  return `<div class="agrp"><h4>4セット効果<small>1つまで</small></h4>${g4}</div><div class="agrp"><h4>2セット効果<small>${st.f?'4セット選択中は0':'2つまで'}</small></h4>${g2}</div><div class="agrp"><h4>1セット効果<small>残り${cap}枠まで</small></h4>${g1}</div>`
+   +`<div class="agrp"><h4>部位ごとのサブオプ<small>上限は仮の値</small></h4>${ASL.map((_,j)=>pcH(x,j)).join('')}</div>`}
 const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60));
 const EO=[...EL,'全'],rk=c=>/^旅人・/.test(c.n)?1:c.n==='アーロイ'?1.5:c.rr===5?0:2;
 function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
   if(PK.t==='c'){const used=new Map();AS.s.forEach((y,k)=>{if(k!==AS.i&&y.c)used.set(pid(y.c),k)});
     const L=chars.filter(c=>(!PK.el||c.el===PK.el)&&(!q||kata(c.n).includes(q))).sort((a,b)=>EO.indexOf(a.el)-EO.indexOf(b.el)||rk(a)-rk(b)||(REL[b.n]||0)-(REL[a.n]||0)||a.id-b.id);
     h=L.map(c=>{const u=used.get(pid(c.n));return `<button type="button" class="apki" data-n="${esc(c.n)}" aria-pressed="${x.c===c.n}"${u!=null?' disabled':''}>${cIc(c,58)}<span>${esc(c.n)}</span>${u!=null?`<small>${u+1}人目で選択中</small>`:''}</button>`}).join('')}
-  else if(PK.t==='a'){const cur=x.a[PK.s],L=AA.s.filter(a=>aOK(a,PK.s)&&(!q||kata(a.n).includes(q))).sort((a,b)=>b.r-a.r);
-    h=(cur?`<button type="button" class="apkr apkn" data-n="">この部位を外す</button>`:'')+L.map(a=>{const k=Object.keys(a.e)[0];return `<button type="button" class="apkr" data-n="${esc(a.n)}" aria-pressed="${cur===a.n}"><span class="apkrn"><b>${esc(a.n)}</b><small>★${a.r}</small></span><small>${k}セット：${esc(a.e[k].split('\n')[0])}</small></button>`}).join('')}
+  else if(PK.t==='a'){const g=PK.g,st=x.st,lst=g==='4'?[st.f]:g==='2'?st.t:st.o,cur=lst[PK.i]||null,oth=lst.filter((_,i)=>i!==PK.i);
+    const L=AA.s.filter(a=>a.e[g]&&!oth.includes(a.n)&&(!q||kata(a.n).includes(q))).sort((a,b)=>b.r-a.r);
+    h=L.map(a=>`<button type="button" class="apkr" data-n="${esc(a.n)}" aria-pressed="${cur===a.n}"><span class="apkrn"><b>${esc(a.n)}</b><small>★${a.r}</small></span><small>${esc(a.e[g].split('\n')[0])}</small></button>`).join('')}
   else{const wp=cBy(x.c).wp;const L=AW.w.map((w,i)=>[w,i]).filter(([w])=>w.w===wp&&(!q||kata(w.n).includes(q))).sort((a,b)=>b[0].r-a[0].r||a[1]-b[1]).map(a=>a[0]);
     h=L.map(w=>`<button type="button" class="apki" data-n="${esc(w.n)}" aria-pressed="${x.w===w.n}">${wIc(w,58)}<span>${esc(w.n)}</span><small>★${w.r}</small></button>`).join('')}
   $('aPkG').innerHTML=h||'<p class="apke">見つかりません</p>'}
 let pRet=null;
-function pOpen(t,from){PK={t,el:'',s:t==='a'?+from.dataset.s:0};pRet=from;const x=AS.s[AS.i];
-  $('aPkT').textContent=t==='c'?`${AS.i+1}人目のキャラを選択`:t==='a'?`聖遺物セットを選択（${ASL[PK.s][1]}）`:`武器を選択（${cBy(x.c).wp}）`;$('aPkQ').value='';
-  $('aPkG').classList.toggle('apkl',t==='a');$('aPkF').setAttribute('aria-label',t==='a'?'設定する部位':'元素で絞り込み');
-  $('aPkF').hidden=t==='w';if(t==='a')$('aPkF').innerHTML=`<button type="button" class="apf" data-all="1" aria-pressed="${AALL}">5部位すべてに設定</button>`;if(t==='c')$('aPkF').innerHTML=`<button type="button" class="apf" data-el="" aria-pressed="true">すべて</button>`+EL.map(e=>`<button type="button" class="apf" data-el="${e}" aria-pressed="false">${ic(e,16)}${e}</button>`).join('');
+function pOpen(t,from){PK={t,el:'',g:from.dataset.g,i:+from.dataset.i||0};pRet=from;const x=AS.s[AS.i];
+  $('aPkT').textContent=t==='c'?`${AS.i+1}人目のキャラを選択`:t==='a'?`${PK.g}セット効果を選択`:`武器を選択（${cBy(x.c).wp}）`;$('aPkQ').value='';
+  $('aPkG').classList.toggle('apkl',t==='a');
+  $('aPkF').hidden=t!=='c';if(t==='c')$('aPkF').innerHTML=`<button type="button" class="apf" data-el="" aria-pressed="true">すべて</button>`+EL.map(e=>`<button type="button" class="apf" data-el="${e}" aria-pressed="false">${ic(e,16)}${e}</button>`).join('');
   $('aPk').hidden=false;document.body.classList.add('apkon');pList();$('aPkG').scrollTop=0;
   const cur=$('aPkG').querySelector('[aria-pressed=true]');if(cur)cur.scrollIntoView({block:'center'});$('aPkX').focus()}
 function pClose(){if(!PK)return;PK=null;$('aPk').hidden=true;document.body.classList.remove('apkon');if(pRet&&document.contains(pRet))pRet.focus();pRet=null}
@@ -1374,19 +1393,27 @@ $('aPkX').addEventListener('click',pClose);
 $('aPk').addEventListener('click',e=>{if(e.target===$('aPk'))pClose()});
 $('aPk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();pClose()}});
 $('aPkQ').addEventListener('input',pList);
-$('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)return;if(b.dataset.all){AALL=!AALL;b.setAttribute('aria-pressed',String(AALL));return}PK.el=b.dataset.el;$('aPkF').querySelectorAll('.apf').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));pList()});
+$('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)return;PK.el=b.dataset.el;$('aPkF').querySelectorAll('.apf').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));pList()});
 $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');if(!b||b.disabled)return;const x=AS.s[AS.i],n=b.dataset.n;
-  if(PK.t==='a'){const a=aB(n);if(AALL&&a)x.a=x.a.map((v,j)=>aOK(a,j)?n:v);else x.a[PK.s]=n||null;
-    asv();const j=PK.s;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-s="${j}"]`);if(f)f.focus();return}
+  if(PK.t==='a'){const g=PK.g,st=x.st;if(g==='4'){st.f=n;st.t=[]}else (g==='2'?st.t:st.o)[PK.i]=n;aTrim(st);
+    asv();const i=PK.i;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"][data-i="${i}"]`);if(f)f.focus();return}
   if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;if(!o||o.wp!==cBy(n).wp)x.w=null}}else x.w=n;
   asv();const t=PK.t;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="${t}"]`);if(f)f.focus()});
 $('aPan').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p&&!p.disabled){pOpen(p.dataset.p,p);return}
-  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){x.a=x.a.map(()=>null);asv();aRender();const f=$('aPan').querySelector('[data-p="a"]');if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.a=x.a.map(()=>null)}else x.w=null;asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
+  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.st=nST();x.p=nP()}else x.w=null;asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
 const aSel=k=>{AS.i=k;asv();aRender();$('at'+k).focus()};
 $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(b&&+b.dataset.k!==AS.i)aSel(+b.dataset.k)});
 $('aTabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:AN-1}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();aSel((AS.i+d)%AN)});
 aRender();
-fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{x.a=x.a.map((n,j)=>n&&aOK(aB(n),j)?n:null)});aRender()}).catch(()=>{AA={s:[],err:1};aRender()});
+$('aPan').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('apc'))return;const k=aKey(+d.dataset.j);if(d.open)AOPEN.add(k);else AOPEN.delete(k)},true);
+$('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];if(!t.dataset||t.dataset.j==null)return;const j=+t.dataset.j,p=x.p[j],d=t.closest('.apc');
+  if(t.classList.contains('alr')){p.l=+t.value;d.querySelector('.alvo').textContent='+'+p.l;
+    d.querySelectorAll('.asr').forEach(r=>{const z=p.s[+r.dataset.r],m=sMax(z[0],p.l);r.max=m;if(z[1]>m)z[1]=m;r.value=z[1];r.nextElementSibling.textContent=sFmt(z[0],z[1])})}
+  else if(t.classList.contains('asr')){const z=p.s[+t.dataset.r];z[1]=+t.value;t.nextElementSibling.textContent=sFmt(z[0],z[1])}else return;
+  d.querySelector('.apcm').textContent=pSum(p);asv()});
+$('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('asel'))return;const x=AS.s[AS.i],j=+t.dataset.j,r=+t.dataset.r,p=x.p[j];
+  p.s[r]=[t.value||null,0];asv();const d=t.closest('.apc');AOPEN.add(aKey(j));d.outerHTML=pcH(x,j);const f=$('aPan').querySelector(`.asel[data-j="${j}"][data-r="${r}"]`);if(f)f.focus()});
+fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st)});aRender()}).catch(()=>{AA={s:[],err:1};aRender()});
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
 }
 function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:0}
