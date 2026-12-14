@@ -340,7 +340,7 @@ foot{display:block}
 .tl h3 small{grid-column:1/-1;justify-self:start;font-size:12px;font-weight:700;color:#e2b07c;border:1px solid #5a4520;border-radius:4px;padding:1px 8px}
 .tl p{margin:0;line-height:1.9;max-width:70ch;white-space:pre-line}
 .sh{color:#e2b07c;font-size:1.06em;font-weight:700;letter-spacing:.02em}
-.bf{background:color-mix(in srgb,var(--c) 22%,transparent);border-bottom:2px solid var(--c);border-radius:3px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.setMark,.bf{background:color-mix(in srgb,var(--c) 22%,transparent);border-bottom:2px solid var(--c);border-radius:3px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bf.ally{border-bottom-style:dashed}.bf.debuff{border-bottom-style:dotted}
 .bf.off{background:none;border-bottom-color:transparent}
 .bf{cursor:pointer}.bf:hover{background:color-mix(in srgb,var(--c) 38%,transparent)}
@@ -807,6 +807,8 @@ const mk=(box,key,vals,lab,col)=>{$(box).innerHTML=vals.map(v=>`<label class="ch
 mk('fEl','el',EL,v=>v,v=>EC[v]);mk('fWp','wp',WP,v=>v);mk('fRr','rr',RR,v=>'★'+v,v=>v==5?'#b87d4a':'#8c6ebc');mk('fSp','sp',['旅人','ドール'],v=>v);
 const KD=[['tmul','天賦倍率アップ','#f7d774'],['up','ダメージ向上','#7fe0ff'],['dmg','ダメージバフ','#ff8a4c'],['crit','会心バフ','#ff5d8f'],['atk','攻撃力バフ','#f4c542'],['hp','HPバフ','#5fd068'],['def','防御力バフ','#c9a27a'],['em','元素熟知バフ','#3fd6c4'],['mult','特殊乗算','#b98cff'],['flat','実数加算','#5f9dff'],['react','元素反応ボーナス','#ff9de0'],['ign','防御無視','#c7e85a'],['res','耐性ダウン','#ff4d4d'],['defdn','防御ダウン','#8fd3ff']];
 const KG={up:'月反応/星反応扱いのダメージが「○%向上」する効果。ダメージバフとは別の枠で、計算の最後のほうで掛かる。',tmul:'天賦の倍率そのものが上がる効果。倍率表の値が大きくなるのと同じように働く。',dmg:'「与えるダメージ+○%」系。元素ダメージバフや通常攻撃ダメージアップなど、同じ枠どうしで足し算される。',crit:'会心率・会心ダメージのアップ。会心率は100%を超えても意味がない。',atk:'攻撃力のアップ。%アップは基礎攻撃力（キャラ＋武器）に対してかかる。',hp:'HP上限のアップ。HP依存のキャラの火力や回復量・シールド量に影響する。',def:'防御力のアップ。防御依存のキャラの火力やシールド量に影響する。',em:'元素熟知のアップ。増幅・激化・転化系の元素反応のダメージが伸びる。',mult:'ダメージ全体に別枠で掛け算される特殊な倍率。他のバフと重ならず効きやすい。',flat:'ステータスの○%分などの数値を、ダメージの基礎値に直接足す効果。',react:'特定の元素反応のダメージや倍率を上げる効果。',ign:'敵の防御力の一部を無視する。防御ダウンと別枠で効く。',res:'敵の元素耐性・物理耐性を下げる。耐性が0未満になると効果が半減する。',defdn:'敵の防御力を下げる。防御無視とは別枠で効く。'};
+KD.push(['er','元素チャージ効率','#86d7fa'],['heal','与える治療効果','#80dfab'],['inheal','受ける治療効果','#b5ea86']);
+Object.assign(KG,{er:'元素粒子や元素オーブから得られる元素エネルギーが増える。',heal:'治療を行う側の回復量にかかる補正。',inheal:'治療を受ける側の回復量にかかる補正。'});
 const KC=Object.fromEntries(KD.map(k=>[k[0],k[2]])),KN=Object.fromEntries(KD.map(k=>[k[0],k[1]]));
 st.fl=new Set();st.kh=new Set();
 try{const s=JSON.parse(localStorage.getItem('gbuff')||'{}');(s.fl||[]).forEach(k=>st.fl.add(k));(s.kh||[]).forEach(k=>KC[k]&&st.kh.add(k))}catch(e){}
@@ -875,6 +877,7 @@ function openPop(el){const p=$('pop'),txt=el.textContent,vj=/向上/.test(txt),k
   const tags=[lun?'月反応/星反応':'',tr?'元素反応':''].filter(Boolean).map(s=>`<span class="pt">${s}</span>`).join('');
   p.innerHTML=`<div class="ph"><i></i>${base?'基礎ダメージボーナス':KN[k]}${tags}</div><p class="pq"></p>${el.dataset.d?'<p class="pd"></p>':''}<p class="pg">${base?TE['基礎ダメージボーナス']:KG[k]}</p>
    <div class="fx"><div class="fl">この効果が関わるところ（項目をタップで説明）</div>${fm}${lun&&(k==='ign'||k==='defdn')?'<p class="pg">月反応/星反応扱いのダメージには防御補正がないので、この効果は影響しません。</p>':''}<div class="tip" hidden></div></div><div class="pdim2" hidden></div><button class="px" aria-label="閉じる">×</button>`;
+  if(['er','heal','inheal'].includes(k))p.querySelector('.fx').hidden=true;
   p.querySelector('.pq').textContent=txt;if(el.dataset.d)p.querySelector('.pd').textContent=el.dataset.d;
   p.dataset.lun=lun?'1':'';p.dataset.amp=amp?'1':'';p.dataset.k=k;p.dataset.s=txt;
   {const pt=(el.closest('p')||el).textContent,ix=pt.indexOf(txt),st0=Math.max(pt.lastIndexOf('\n\n',ix),0);
@@ -1548,11 +1551,16 @@ function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
 const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
 const aWL=w=>w.r<=2?['1','20 突破前','20 突破後','40 突破前','40 突破後','50 突破前','50 突破後','60 突破前','60 突破後','70']:LV.slice(0,14).map(x=>x[1]);
 const aLvT=t=>'Lv.'+t.replace(' 突破前','（突破前）').replace(' 突破後','（突破後）');
+// セット選択ボタン内は操作を入れ子にせず、強調色のみを表示。
+function setText(a,g,short=false){
+  const t=a.em?.[g]||a.e[g];
+  return esc(short?t.split('\n')[0]:t).replace(/\{(\w+)\|\w+\|([^}|]+)\}/g,(_,k,v)=>`<span class="setMark" style="--c:${KC[k]}">${v}</span>`);
+}
 function aArt(c,x){
   if(!c)return '<p class="anote">先にキャラを選択してください</p>';
   if(!AA)return '<p class="anote">聖遺物データを読み込み中…</p>';if(AA.err)return '<p class="anote">聖遺物データを読み込めませんでした</p>';
   const st=x.st,cap=aCap(st);
-  const row=(g,i,n)=>{const a=n&&aB(n);return a?`<div class="arow asrw"><button type="button" class="apick aset" data-p="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを変更：${esc(a.n)}"><span class="apt"><b>${esc(a.n)}</b><span class="aeff">${esc(a.e[g]).replace(/\n/g,'<br>')}</span></span></button><button type="button" class="aclr" data-clr="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを外す：${esc(a.n)}">×</button></div><div class="arar" role="group" aria-label="${esc(a.n)}のレア度">${a.rs.map(v=>`<button type="button" data-rar="${v}" data-n="${esc(a.n)}" aria-pressed="${aR(st,a)===v}">★${v}</button>`).join('')}</div>`
+  const row=(g,i,n)=>{const a=n&&aB(n);return a?`<div class="arow asrw"><button type="button" class="apick aset" data-p="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを変更：${esc(a.n)}"><span class="apt"><b>${esc(a.n)}</b><span class="aeff">${setText(a,g).replace(/\n/g,'<br>')}</span></span></button><button type="button" class="aclr" data-clr="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを外す：${esc(a.n)}">×</button></div><div class="arar" role="group" aria-label="${esc(a.n)}のレア度">${a.rs.map(v=>`<button type="button" data-rar="${v}" data-n="${esc(a.n)}" aria-pressed="${aR(st,a)===v}">★${v}</button>`).join('')}</div>`
     :`<button type="button" class="apick aempty aset" data-p="a" data-g="${g}" data-i="${i}"><span class="aic aem" style="width:36px;height:36px">＋</span><span class="apt"><b>${g}セットを選択</b></span></button>`};
   const g4=st.t.length&&!st.f?'<p class="anote">2セット選択中は選べません</p>':row('4',0,st.f);
   const g2=st.f?'<p class="anote">4セット選択中は選べません</p>':[...st.t.map((n,i)=>row('2',i,n)),...(st.t.length<2?[row('2',st.t.length,null)]:[])].join('');
@@ -1567,7 +1575,7 @@ function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
     h=L.map(c=>{const u=used.get(pid(c.n));return `<button type="button" class="apki" data-n="${esc(c.n)}" aria-pressed="${x.c===c.n}"${u!=null?' disabled':''}>${cIc(c,58)}<span>${esc(c.n)}</span>${u!=null?`<small>${u+1}人目で選択中</small>`:''}</button>`}).join('')}
   else if(PK.t==='a'){const g=PK.g,st=x.st,lst=g==='4'?[st.f]:g==='2'?st.t:st.o,cur=lst[PK.i]||null,oth=lst.filter((_,i)=>i!==PK.i);
     const L=AA.s.filter(a=>a.e[g]&&!oth.includes(a.n)&&(!q||kata(a.n).includes(q))).sort((a,b)=>b.r-a.r);
-    h=L.map(a=>`<button type="button" class="apkr" data-n="${esc(a.n)}" aria-pressed="${cur===a.n}"><span class="apkrn"><b>${esc(a.n)}</b><small>${a.rs.map(v=>'★'+v).join('・')}</small></span><small>${esc(a.e[g].split('\n')[0])}</small></button>`).join('')}
+    h=L.map(a=>`<button type="button" class="apkr" data-n="${esc(a.n)}" aria-pressed="${cur===a.n}"><span class="apkrn"><b>${esc(a.n)}</b><small>${a.rs.map(v=>'★'+v).join('・')}</small></span><small>${setText(a,g,true)}</small></button>`).join('')}
   else{const wp=cBy(x.c).wp;const L=AW.w.map((w,i)=>[w,i]).filter(([w])=>w.w===wp&&(!q||kata(w.n).includes(q))).sort((a,b)=>b[0].r-a[0].r||a[1]-b[1]).map(a=>a[0]);
     h=L.map(w=>`<button type="button" class="apki" data-n="${esc(w.n)}" aria-pressed="${x.w===w.n}">${wIc(w,58)}<span>${esc(w.n)}</span><small>★${w.r}</small></button>`).join('')}
   $('aPkG').innerHTML=h||'<p class="apke">見つかりません</p>'}
@@ -1698,7 +1706,7 @@ const BTK=Object.fromEntries(BT.map(t=>[t[0],t]));
 const bId=r=>r[0]+'|'+r[1]+'|'+r[2];
 const bNum=(t,pct)=>{const s=String(t).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));const m=pct?s.match(/([\d.]+)(?:\/[\d.]+)*%/):s.match(/([\d.]+)/);return m?+m[1]:0};
 function bGuess(r){const [, , ,k,,t]=r,el=(t.match(/(炎|水|氷|雷|風|岩|草)元素/)||[])[1];let g='';
-  if(k==='atk')g=/%/.test(t)?'atkP':'atkF';else if(k==='hp')g=/%/.test(t)?'hpP':'hpF';else if(k==='def')g=/%/.test(t)?'defP':'defF';else if(k==='em')g='em';
+  if(t.includes('ベネットの基礎攻撃力')||t.includes('本来の3倍'))return ['',0];if(['er','heal','inheal'].includes(k))g=k;else if(k==='atk')g=/%/.test(t)?'atkP':'atkF';else if(k==='hp')g=/%/.test(t)?'hpP':'hpF';else if(k==='def')g=/%/.test(t)?'defP':'defF';else if(k==='em')g='em';
   else if(k==='crit')g=/会心ダメージ/.test(t)&&!/会心率/.test(t)?'cd':/会心率/.test(t)&&!/固定/.test(t)?'cr':'';
   else if(k==='dmg')g=el&&/元素ダメージ/.test(t)?'d'+el:/物理ダメージ/.test(t)?'d物理':/通常攻撃/.test(t)&&!/重撃/.test(t)?'tna':/重撃/.test(t)&&!/通常攻撃/.test(t)?'tca':/落下攻撃/.test(t)?'tpl':/元素スキル/.test(t)?'tsk':/元素爆発/.test(t)?'tbu':'';
   else if(k==='res')g=/全元素耐性|すべての元素耐性|全耐性/.test(t)?(/物理/.test(t)?'rdAllP':'rdAll'):el?'rd'+el:/物理耐性/.test(t)?'rd物理':'';
