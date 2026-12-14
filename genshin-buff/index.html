@@ -1364,10 +1364,10 @@ function aArt(c,x){
   const st=x.st,cap=aCap(st);
   const row=(g,i,n)=>{const a=n&&aB(n);return a?`<div class="arow asrw"><button type="button" class="apick aset" data-p="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを変更：${esc(a.n)}"><span class="apt"><b>${esc(a.n)}<small class="asr5">★${a.r}</small></b><span class="aeff">${esc(a.e[g]).replace(/\n/g,'<br>')}</span></span></button><button type="button" class="aclr" data-clr="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを外す：${esc(a.n)}">×</button></div>`
     :`<button type="button" class="apick aempty aset" data-p="a" data-g="${g}" data-i="${i}"><span class="aic aem" style="width:36px;height:36px">＋</span><span class="apt"><b>${g}セットを選択</b></span></button>`};
-  const g4=row('4',0,st.f);
+  const g4=st.t.length&&!st.f?'<p class="anote">2セット選択中は選べません</p>':row('4',0,st.f);
   const g2=st.f?'<p class="anote">4セット選択中は選べません</p>':[...st.t.map((n,i)=>row('2',i,n)),...(st.t.length<2?[row('2',st.t.length,null)]:[])].join('');
   const g1=[...st.o.map((n,i)=>row('1',i,n)),...(st.o.length<cap?[row('1',st.o.length,null)]:[])].join('')||'<p class="anote">空いている枠がありません</p>';
-  return `<div class="agrp"><h4>4セット効果<small>1つまで</small></h4>${g4}</div><div class="agrp"><h4>2セット効果<small>${st.f?'4セット選択中は0':'2つまで'}</small></h4>${g2}</div><div class="agrp"><h4>1セット効果<small>残り${cap}枠まで</small></h4>${g1}</div>`
+  return `<div class="agrp"><h4>4セット効果<small>${st.t.length&&!st.f?'2セット選択中は0':'1つまで'}</small></h4>${g4}</div><div class="agrp"><h4>2セット効果<small>${st.f?'4セット選択中は0':'2つまで'}</small></h4>${g2}</div><div class="agrp"><h4>1セット効果<small>残り${cap}枠まで</small></h4>${g1}</div>`
    +`<div class="agrp"><h4>部位ごとのサブオプ<small>上限は仮の値</small></h4>${ASL.map((_,j)=>pcH(x,j)).join('')}</div>`}
 const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60));
 const EO=[...EL,'全'],rk=c=>/^旅人・/.test(c.n)?1:c.n==='アーロイ'?1.5:c.rr===5?0:2;
