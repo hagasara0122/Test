@@ -1461,7 +1461,7 @@ function syncParts(x){
 const MAIN=[['HP'],['攻撃力'],['HP%','攻撃力%','防御力%','元素熟知','元素チャージ効率'],['HP%','攻撃力%','防御力%','元素熟知','炎元素ダメージ','水元素ダメージ','雷元素ダメージ','氷元素ダメージ','風元素ダメージ','岩元素ダメージ','草元素ダメージ','物理ダメージ'],['HP%','攻撃力%','防御力%','元素熟知','会心率','会心ダメージ','与える治療効果']];
 const MSH={'攻撃力%':'攻撃%','防御力%':'防御%','元素熟知':'熟知','元素チャージ効率':'チャージ','会心ダメージ':'会心ダメ','与える治療効果':'治療','物理ダメージ':'物理ダメ'};
 const nP=()=>ASL.map((_,j)=>({l:20,m:MAIN[j].length===1?MAIN[j][0]:null,s:[[null,0],[null,0],[null,0],[null,0]]})),nST=()=>({f:null,t:[],o:[],r:{}});
-const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,cc:0,wl:99,wr:1,st:nST(),p:nP(),b:{}}))};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
+const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,st:nST(),p:nP(),b:{}}))};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
@@ -1471,7 +1471,7 @@ const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(o.i>=0&&o.i<AN)AS.i=o.i|0;
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];
-    const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(iv(x.cc,0,6))y.cc=x.cc;if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;if(x.b&&typeof x.b==='object')Object.entries(x.b).forEach(([id,v])=>{if(Array.isArray(v)&&typeof v[0]==='string'&&isFinite(+v[1]))y.b[id]=[v[0],+v[1]]});
+    const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;if(x.b&&typeof x.b==='object')Object.entries(x.b).forEach(([id,v])=>{if(Array.isArray(v)&&typeof v[0]==='string'&&isFinite(+v[1]))y.b[id]=[v[0],+v[1]]});
     if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;if(x.st.r&&typeof x.st.r==='object')Object.entries(x.st.r).forEach(([n,v])=>{if(typeof n==='string'&&v>=1&&v<=5)y.st.r[n]=v|0});['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
     else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;if([1,2,3,4,5].includes(q.r))y.p[j].r=q.r;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.max(+z[1]||0,0)]})});
@@ -1489,7 +1489,7 @@ function aRender(){
     :`<button type="button" class="apick aempty" data-p="w"><span class="aic aem">＋</span><span class="apt"><b>武器を選択</b><small>${wic(c.wp,15)}${c.wp}から選びます</small></span></button>`;
   const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
   const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>`
-    +`<div class="aopt"><span>命ノ星座</span>${seg('cc',0,6,x.cc,n=>n+'凸','命ノ星座')}</div></div>`:'';
+    +'</div>':'';
   const wl=w?Math.min(x.wl,aWL(w).length-1):0;
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
     +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
@@ -1595,12 +1595,12 @@ $('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)re
 $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');if(!b||b.disabled)return;const x=AS.s[AS.i],n=b.dataset.n;
   if(PK.t==='a'){const g=PK.g,st=x.st;if(g==='4'){st.f=n;st.t=[]}else (g==='2'?st.t:st.o)[PK.i]=n;aTrim(st);syncParts(x);
     asv();const i=PK.i;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"][data-i="${i}"]`);if(f)f.focus();return}
-  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.cl=13;x.cc=0;x.b={};if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.wl=99;x.wr=1}
+  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.cl=13;x.b={};if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.wl=99;x.wr=1}
   asv();const t=PK.t,fromTab=pRet?.classList.contains('atab');pRet=null;pClose();aRender();const f=fromTab?$('at'+AS.i):$('aPan').querySelector(`[data-p="${t}"]`);if(f)f.focus()});
-$('aPan').addEventListener('click',e=>{const sb=e.target.closest('[data-cc],[data-wr]');if(sb){const x=AS.s[AS.i],k=sb.dataset.cc!=null?'cc':'wr',v=+sb.dataset[k];x[k]=v;asv();sb.parentNode.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y===sb)));return}
+$('aPan').addEventListener('click',e=>{const sb=e.target.closest('[data-wr]');if(sb){const x=AS.s[AS.i],k='wr',v=+sb.dataset[k];x[k]=v;asv();sb.parentNode.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y===sb)));return}
   const rb=e.target.closest('[data-rar]');if(rb){const st=AS.s[AS.i].st,n=rb.dataset.n,v=+rb.dataset.rar;st.r[n]=v;syncParts(AS.s[AS.i]);asv();ASL.forEach((_,j)=>aTile(j));aPd(APJ);rb.parentNode.querySelectorAll('[data-rar]').forEach(y=>y.setAttribute('aria-pressed',String(+y.dataset.rar===v)));return}
   const p=e.target.closest('[data-p]');if(p&&!p.disabled){pOpen(p.dataset.p,p);return}
-  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);syncParts(x);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.cl=13;x.cc=0;x.b={};x.wl=99;x.wr=1;x.st=nST();x.p=nP();syncParts(x)}else{x.w=null;x.wl=99;x.wr=1}asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
+  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);syncParts(x);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.cl=13;x.b={};x.wl=99;x.wr=1;x.st=nST();x.p=nP();syncParts(x)}else{x.w=null;x.wl=99;x.wr=1}asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
 const aSel=k=>{AS.i=k;asv();aRender();$('at'+k).focus()};
 $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(!b)return;
   const k=+b.dataset.k,open=!AS.s[k].c||k===AS.i||e.target.closest('.aic');
@@ -1713,7 +1713,7 @@ function bGuess(r){const [, , ,k,,t]=r,el=(t.match(/(炎|水|氷|雷|風|岩|草
   else if(k==='defdn')g='defdn';else if(k==='ign')g='ign';
   return [g,g?bNum(t,BTK[g][2]):0]}
 // 解放条件：命ノ星座は凸数、突破1はLv20突破後（段階2）、突破4はLv60突破後（段階8）。
-function bLock(r,x){const m=r[0].match(/第(\d)重/);if(m&&x.cc<+m[1])return m[1]+'凸で解放';if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
+function bLock(r,x){if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
 const bRows=x=>(ABD&&x.c&&ABD.c[x.c])||[];
 function bCtl(id,v){return `<div class="abfc"><label><span>反映先</span><select data-bt="${esc(id)}" aria-label="反映先">${BT.map(t=>`<option value="${t[0]}"${t[0]===v[0]?' selected':''}>${t[1]}</option>`).join('')}</select></label><label><span>数値${BTK[v[0]]&&BTK[v[0]][2]?'（%）':''}</span><input type="number" inputmode="decimal" step="any" data-bv="${esc(id)}" value="${v[1]}" aria-label="数値"${v[0]?'':' disabled'}></label></div>`}
 function aBf(){const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
