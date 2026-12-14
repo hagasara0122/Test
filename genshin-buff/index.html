@@ -1983,6 +1983,7 @@ function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DAT
   if(typeof bAct==='function')bAct(x,limited||preliminary).forEach(([k,v,src])=>{const L=k==='dAll'?AEP.map(e=>'d'+e):k==='rdAll'?AEL.map(e=>'rd'+e):k==='rdAllP'?AEP.map(e=>'rd'+e):[k];L.forEach(q=>add(q,v,src))});
   if(S.baseAtk){for(const [src,v] of S.baseAtk){base.atk+=v;bsrc.atk.push([src,v])}}
   applyWeapons(x,add,preliminary);
+  if(AS.e&&AS.e.k==='ichi')AEP.forEach(e=>add('d'+e,900,'敵：イチカウイピリの庇護'));
   const sum=k=>(S[k]||[]).reduce((a,b)=>a+b[1],0);
   const tot=(b,P,F)=>({base:base[b],add:base[b]*sum(P)/100+sum(F),src:[...bsrc[b].map(([s,v])=>[s+'（基礎）',v]),...(S[P]||[]).map(([s,v])=>[s,v+'%']),...(S[F]||[]).map(([s,v])=>[s,v])]});
   return {S,sum,skip,hp:tot('hp','hpP','hpF'),atk:tot('atk','atkP','atkF'),def:tot('def','defP','defF')}}
@@ -2012,7 +2013,7 @@ function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]==
   el.innerHTML=`<div class="aseg aens" role="radiogroup" aria-label="敵">${AEN.map(([k,n])=>`<button type="button" role="radio" data-en="${k}" aria-checked="${k===d[0]}" aria-pressed="${k===d[0]}">${n}</button>`).join('')}</div>`
    +`<div class="acfg"><label class="aenl"><span>敵Lv</span><input type="number" class="aenlv" inputmode="numeric" min="1" max="200" value="${e.lv}" aria-label="敵Lv"></label>`
    +`<h5 class="aenh">元素・物理耐性</h5><div class="astg">${AEP.map(k=>`<div><span>${ic(k,15)}${k}</span><b>${R[k]}%</b></div>`).join('')}</div>`
-   +(d[2]?'':'<p class="anote">この敵の耐性は未確認のため、仮に全10%で計算しています。</p>')+'</div>'}
+   +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+(d[2]?'':'<p class="anote">この敵の耐性は未確認のため、仮に全10%で計算しています。</p>')+'</div>'}
 const lvN=i=>parseInt(LV[Math.min(i,LV.length-1)][0])||1;
 const resM=r=>r<0?1-r/2:r<0.75?1-r:1/(1+4*r);
 // 天賦倍率の行を攻撃に分解：[{n:名前, t:[[参照ステ,倍率%]], h:段数}]
