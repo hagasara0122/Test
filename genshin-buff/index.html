@@ -558,7 +558,10 @@ body.apkon{overflow:hidden}
 .apki small{font-size:10.5px;color:var(--mute)}
 .agrp{margin:0 0 14px;max-width:560px}.agrp h4{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:13.5px;color:var(--ink)}.agrp h4 small{font-size:11.5px;font-weight:400;color:var(--mute)}
 .agrp>.arow,.agrp>.apick{margin:0 0 6px}.apick.aset{min-height:52px}.asrw{max-width:none}
-.aset .apt b{display:flex;align-items:baseline;gap:6px;font-size:14.5px;color:var(--gold2)}.asr5{font-size:11.5px;color:var(--mute);font-weight:400}
+.aset .apt b{display:flex;align-items:baseline;gap:6px;font-size:14.5px;color:var(--gold2)}
+.arar{display:flex;gap:6px;margin:-2px 0 8px}
+.arar button{appearance:none;height:30px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#101013;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
+.arar button[aria-pressed=true]{border-color:var(--gold2);color:var(--ink);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
 .aeff{font-size:12.5px;line-height:1.55;color:var(--ink)}
 .apts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 8px}
 .apt5{appearance:none;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border:1px solid var(--line);border-radius:11px;background:#16161a;color:var(--ink);font:inherit;cursor:pointer}
@@ -1327,7 +1330,7 @@ const SUB=[['HP',298.75,0],['攻撃力',19.45,0],['防御力',23.15,0],['HP%',5.
 const sTy=k=>SUB.find(y=>y[0]===k),sMax=(k,l)=>{const y=sTy(k);if(!y)return 0;const m=y[1]*(1+Math.floor(l/4));return y[2]?Math.round(m*10)/10:Math.round(m)},sFmt=(k,v)=>{const y=sTy(k);return y&&y[2]?(+v).toFixed(1)+'%':String(Math.round(v))};
 const MAIN=[['HP'],['攻撃力'],['HP%','攻撃力%','防御力%','元素熟知','元素チャージ効率'],['HP%','攻撃力%','防御力%','元素熟知','炎元素ダメージ','水元素ダメージ','雷元素ダメージ','氷元素ダメージ','風元素ダメージ','岩元素ダメージ','草元素ダメージ','物理ダメージ'],['HP%','攻撃力%','防御力%','元素熟知','会心率','会心ダメージ','与える治療効果']];
 const MSH={'攻撃力%':'攻撃%','防御力%':'防御%','元素熟知':'熟知','元素チャージ効率':'チャージ','会心ダメージ':'会心ダメ','与える治療効果':'治療','物理ダメージ':'物理ダメ'};
-const nP=()=>ASL.map((_,j)=>({l:20,m:MAIN[j].length===1?MAIN[j][0]:null,s:[[null,0],[null,0],[null,0],[null,0]]})),nST=()=>({f:null,t:[],o:[]});
+const nP=()=>ASL.map((_,j)=>({l:20,m:MAIN[j].length===1?MAIN[j][0]:null,s:[[null,0],[null,0],[null,0],[null,0]]})),nST=()=>({f:null,t:[],o:[],r:{}});
 const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,st:nST(),p:nP()}))};let AW=null,AA=null,PK=null,APJ=0;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
@@ -1338,7 +1341,7 @@ const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(o.i>=0&&o.i<AN)AS.i=o.i|0;
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];
-    if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
+    if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;if(x.st.r&&typeof x.st.r==='object')Object.entries(x.st.r).forEach(([n,v])=>{if(typeof n==='string'&&v>=1&&v<=5)y.st.r[n]=v|0});['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
     else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.min(Math.max(+z[1]||0,0),sMax(z[0],y.p[j].l))]})});
     aTrim(y.st)}})}catch(_){}
@@ -1368,11 +1371,12 @@ function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
     :`<div class="amw"><span>メインオプ</span><b class="amf">${M[0]}（固定）</b></div>`;
   return `<h5>${n}</h5><label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="20" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}`
    +`<div class="asubs"><span class="asubt">サブオプ</span>${p.m?p.s.map((_,r)=>sRowH(p,j,r)).join(''):'<p class="anote">先にメインオプを選択してください</p>'}</div>`}
+const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
 function aArt(c,x){
   if(!c)return '<p class="anote">先にキャラを選択してください</p>';
   if(!AA)return '<p class="anote">聖遺物データを読み込み中…</p>';if(AA.err)return '<p class="anote">聖遺物データを読み込めませんでした</p>';
   const st=x.st,cap=aCap(st);
-  const row=(g,i,n)=>{const a=n&&aB(n);return a?`<div class="arow asrw"><button type="button" class="apick aset" data-p="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを変更：${esc(a.n)}"><span class="apt"><b>${esc(a.n)}<small class="asr5">★${a.r}</small></b><span class="aeff">${esc(a.e[g]).replace(/\n/g,'<br>')}</span></span></button><button type="button" class="aclr" data-clr="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを外す：${esc(a.n)}">×</button></div>`
+  const row=(g,i,n)=>{const a=n&&aB(n);return a?`<div class="arow asrw"><button type="button" class="apick aset" data-p="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを変更：${esc(a.n)}"><span class="apt"><b>${esc(a.n)}</b><span class="aeff">${esc(a.e[g]).replace(/\n/g,'<br>')}</span></span></button><button type="button" class="aclr" data-clr="a" data-g="${g}" data-i="${i}" aria-label="${g}セットを外す：${esc(a.n)}">×</button></div><div class="arar" role="group" aria-label="${esc(a.n)}のレア度">${a.rs.map(v=>`<button type="button" data-rar="${v}" data-n="${esc(a.n)}" aria-pressed="${aR(st,a)===v}">★${v}</button>`).join('')}</div>`
     :`<button type="button" class="apick aempty aset" data-p="a" data-g="${g}" data-i="${i}"><span class="aic aem" style="width:36px;height:36px">＋</span><span class="apt"><b>${g}セットを選択</b></span></button>`};
   const g4=st.t.length&&!st.f?'<p class="anote">2セット選択中は選べません</p>':row('4',0,st.f);
   const g2=st.f?'<p class="anote">4セット選択中は選べません</p>':[...st.t.map((n,i)=>row('2',i,n)),...(st.t.length<2?[row('2',st.t.length,null)]:[])].join('');
@@ -1387,7 +1391,7 @@ function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
     h=L.map(c=>{const u=used.get(pid(c.n));return `<button type="button" class="apki" data-n="${esc(c.n)}" aria-pressed="${x.c===c.n}"${u!=null?' disabled':''}>${cIc(c,58)}<span>${esc(c.n)}</span>${u!=null?`<small>${u+1}人目で選択中</small>`:''}</button>`}).join('')}
   else if(PK.t==='a'){const g=PK.g,st=x.st,lst=g==='4'?[st.f]:g==='2'?st.t:st.o,cur=lst[PK.i]||null,oth=lst.filter((_,i)=>i!==PK.i);
     const L=AA.s.filter(a=>a.e[g]&&!oth.includes(a.n)&&(!q||kata(a.n).includes(q))).sort((a,b)=>b.r-a.r);
-    h=L.map(a=>`<button type="button" class="apkr" data-n="${esc(a.n)}" aria-pressed="${cur===a.n}"><span class="apkrn"><b>${esc(a.n)}</b><small>★${a.r}</small></span><small>${esc(a.e[g].split('\n')[0])}</small></button>`).join('')}
+    h=L.map(a=>`<button type="button" class="apkr" data-n="${esc(a.n)}" aria-pressed="${cur===a.n}"><span class="apkrn"><b>${esc(a.n)}</b><small>${a.rs.map(v=>'★'+v).join('・')}</small></span><small>${esc(a.e[g].split('\n')[0])}</small></button>`).join('')}
   else{const wp=cBy(x.c).wp;const L=AW.w.map((w,i)=>[w,i]).filter(([w])=>w.w===wp&&(!q||kata(w.n).includes(q))).sort((a,b)=>b[0].r-a[0].r||a[1]-b[1]).map(a=>a[0]);
     h=L.map(w=>`<button type="button" class="apki" data-n="${esc(w.n)}" aria-pressed="${x.w===w.n}">${wIc(w,58)}<span>${esc(w.n)}</span><small>★${w.r}</small></button>`).join('')}
   $('aPkG').innerHTML=h||'<p class="apke">見つかりません</p>'}
@@ -1409,7 +1413,8 @@ $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');i
     asv();const i=PK.i;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"][data-i="${i}"]`);if(f)f.focus();return}
   if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;if(!o||o.wp!==cBy(n).wp)x.w=null}}else x.w=n;
   asv();const t=PK.t;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="${t}"]`);if(f)f.focus()});
-$('aPan').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p&&!p.disabled){pOpen(p.dataset.p,p);return}
+$('aPan').addEventListener('click',e=>{const rb=e.target.closest('[data-rar]');if(rb){const st=AS.s[AS.i].st,n=rb.dataset.n,v=+rb.dataset.rar;st.r[n]=v;asv();rb.parentNode.querySelectorAll('[data-rar]').forEach(y=>y.setAttribute('aria-pressed',String(+y.dataset.rar===v)));return}
+  const p=e.target.closest('[data-p]');if(p&&!p.disabled){pOpen(p.dataset.p,p);return}
   const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.st=nST();x.p=nP()}else x.w=null;asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
 const aSel=k=>{AS.i=k;asv();aRender();$('at'+k).focus()};
 $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(b&&+b.dataset.k!==AS.i)aSel(+b.dataset.k)});
@@ -1429,7 +1434,8 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);asv();aPd(j,'.amn');return}
   if(!t.classList.contains('asel'))return;const j=+t.dataset.j,r=+t.dataset.r,p=x.p[j];
   p.s[r]=[t.value||null,0];asv();aPd(j,`.asel[data-r="${r}"]`)});
-fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st)});aRender()}).catch(()=>{AA={s:[],err:1};aRender()});
+fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
+  const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r});aRender()}).catch(()=>{AA={s:[],err:1};aRender()});
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
 }
 function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:0}
