@@ -33,13 +33,11 @@ button,input{font:inherit;color:inherit}
 .weBox .aseg button:disabled{display:none}
 .weBox .alv,.weBox .anote,.weChoice{margin-top:9px}
 .bopts{padding:8px 12px 12px;font-size:13px;line-height:1.55}
-.bchoices,.bfields label{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:8px 0}
+.bchoices{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:8px 0}
 .bchoices span{width:100%;font-weight:bold}
 .bchoices button{border:1px solid #9997;background:transparent;color:inherit;border-radius:9px;font:inherit;min-height:36px;padding:5px 10px}
 .bchoices button[aria-pressed=true]{background:#f1cf89;color:#24222a;border-color:#f1cf89}
-.bfields label{justify-content:space-between}
-.bfields input{width:90px;min-width:0;border:1px solid #9997;border-radius:8px;font-size:16px;padding:6px;background:#8881;color:inherit;text-align:right}
-.bfields input::placeholder{color:inherit;opacity:.9}
+.bvals{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px;font-size:12.5px}.bvals>span{display:flex;justify-content:space-between;gap:8px}.bvals b{color:var(--gold2);font-variant-numeric:tabular-nums}.bvals b.z{color:var(--mute);font-weight:400}.bvals small{color:var(--mute)}
 .bopts .alv{margin-block:10px}
 </style>
 </head>
@@ -2172,8 +2170,6 @@ function bVal(r,g,x,v,get,limited=false){
    }else if((bChoices[i]||i===390||i===391)&&i!==90&&!elements.has(k.slice(-1)))continue;
    if(i===90&&!selected.length)continue;
    let val=Array.isArray(value)?value[j]:value;
-   const manual=opt.manual?.[k];
-   if(Number.isFinite(manual)){out.push([k,manual]);continue}
    if(i===8||i===9)val=100*(talent(j?'s9':'s4')/talent(j?'n5':'n0')-1);
    else if(i===436||i===437){
      // 天賦表が「%」のLv10だけ、既存の手動計算と同様にLv1の1.8倍を使用。
@@ -2292,7 +2288,7 @@ function bOpts(r,x){
  const target=r[6]==='ally'?`<div class="bchoices"><span>適用先</span>${['対象全員',...AS.s.map(y=>y.c)].map((name,j)=>name?`<button type="button" data-bto="${id}" data-slot="${j}" aria-pressed="${(o.recipient||0)===j}">${esc(name)}</button>`:'').join('')}</div>`:'';
  const values=bVal(r,x,x,v,bRefs());
  const note=i===641?'敵3体以上の値です。':i===219?'表示値はこのキャラの例です。適用先の元素エネルギーで再計算します。':'';
- return `<div class="bopts"><p class="anote">${esc(r[7].context)} ${note}</p>${buttons}${slider}${target}<div class="bfields">${values.map(([k,val])=>`<label><span>${esc(bName(k))}${bPct(k)&&!bName(k).endsWith('%')?'（%）':''}</span><input type="number" inputmode="decimal" step="any" data-bmanual="${id}" data-key="${esc(k)}" value="${o.manual[k]??''}" placeholder="${val==null?'要入力':+val.toFixed(4)}"></label>`).join('')}</div><p class="anote" data-bsummary="${id}"></p></div>`;
+ return `<div class="bopts"><p class="anote">${esc(r[7].context)} ${note}</p>${buttons}${slider}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
 }
 function bRefresh(){
  if(!ABD)return;
@@ -2300,13 +2296,8 @@ function bRefresh(){
  document.querySelectorAll('#aBf [data-bsummary]').forEach(p=>{
    const id=p.dataset.bsummary,r=bRows(x).find(z=>bId(z)===id),v=x.b[id];if(!r||v?.[0]!=='auto')return;
    const vals=bVal(r,x,x,v,get);
-   const node=p.closest('.bopts');
-   for(const t of node.querySelectorAll('[data-bmanual]')){
-     const val=vals.find(z=>z[0]===t.dataset.key)?.[1];
-     t.placeholder=val==null?'要入力':+val.toFixed(4);
-   }
    const estimation=[436,437].includes(r[7].id)&&x.tl[2]===10?'Lv10は推定倍率です。':'';
-   p.textContent=!vals.length?'対象を選択してください。':vals.some(z=>z[1]==null)?'要入力の欄に実際の上昇量を入力してください。':Object.keys(v[2].manual).length?'入力値を使用中。空欄に戻すと自動計算します。':estimation+'自動計算中。数値を入力すると上書きできます。';
+   p.innerHTML=!vals.length?'対象を選択してください。':vals.map(([k,val])=>`<span>${esc(bName(k))}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${bPct(k)?'+'+(+val.toFixed(2))+'%':'+'+(+val.toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('')+(estimation?`<small>${estimation}</small>`:'');
  });
 }
 $('aPan').addEventListener('click',e=>{
@@ -2319,11 +2310,9 @@ $('aPan').addEventListener('click',e=>{
  aBf();asv();
 });
 $('aPan').addEventListener('input',e=>{
- const t=e.target,id=t.dataset.bn||t.dataset.bmanual;if(!id)return;
+ const t=e.target,id=t.dataset.bn;if(!id)return;
  const o=AS.s[AS.i].b[id][2];
- if(t.dataset.bn){o.n=+t.value;t.closest('label').querySelector('output').textContent=o.n+' / '+t.max}
- else if(Number.isFinite(t.valueAsNumber))o.manual[t.dataset.key]=t.valueAsNumber;
- else delete o.manual[t.dataset.key];
+ o.n=+t.value;t.closest('label').querySelector('output').textContent=o.n+' / '+t.max;
  asv();
 });
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
