@@ -623,6 +623,36 @@ body.apkon{overflow:hidden}
 .apkn{color:var(--mute);text-align:center;border-style:dashed}
 .apke{grid-column:1/-1;margin:20px 0;text-align:center;color:var(--mute)}
 </style>
+<style>
+.ast{display:grid;gap:10px;max-width:640px}
+.astn{margin:0;font-size:12px;color:var(--mute);line-height:1.5}
+.astc{border:1px solid var(--line);border-radius:12px;background:#16161a;padding:8px 12px 10px}
+.astc h4{margin:2px 0 4px;font-size:13.5px;color:var(--gold2)}
+.astc h5{margin:10px 0 4px;font-size:12px;color:var(--mute);font-weight:700}
+.astr{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid #222228;font-size:14px}
+.astc h4+.astr,.astc h4+details>.astr{border-top:0}
+.astr>span{flex:1;min-width:0;color:#d6d3ca}
+.astr>b{font-size:15.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.astr>b.z,.astg b.z{color:#6d6a64;font-weight:400}
+.astr small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}
+details.astd>summary{list-style:none;cursor:pointer}
+details.astd>summary::-webkit-details-marker{display:none}
+details.astd>summary::after{content:"";flex:none;align-self:center;width:7px;height:7px;margin:0 2px 0 4px;border-right:1.5px solid #8d8a82;border-bottom:1.5px solid #8d8a82;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+details.astd[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.astr:not(summary)::after{content:"";flex:none;width:15px}
+details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:6px}
+.astu{list-style:none;margin:0 0 6px;padding:6px 10px;border-radius:8px;background:#101013;font-size:12.5px;color:var(--mute)}
+.astu li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.astu li b{color:#d6d3ca;font-weight:400;font-variant-numeric:tabular-nums}
+.astg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.astg>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:10px;background:#101013;font-size:11.5px;color:var(--mute)}
+.astg>div>span{display:flex;align-items:center;gap:3px}
+.astg .ei{width:15px;height:15px}
+.astg b{font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.astx{margin:6px 0 0;padding:0;list-style:none;font-size:12px;color:var(--mute)}
+.astx li{padding:2px 0}
+@media(prefers-reduced-motion:reduce){details.astd>summary::after{transition:none}}
+</style>
 <section class="band" id="s-auto" aria-labelledby="auT">
   <h2 class="t" id="auT">ダメージ計算(自動)</h2>
   <div class="atabs" id="aTabs" role="tablist" aria-label="キャラ枠"></div>
@@ -1420,7 +1450,7 @@ try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(o.i>=0&&o.i<AN)AS
     else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;if([1,2,3,4,5].includes(q.r))y.p[j].r=q.r;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.max(+z[1]||0,0)]})});
     aTrim(y.st)}})}catch(_){}
-const asv=()=>{try{localStorage.setItem('gauto',JSON.stringify(AS))}catch(_){}};
+const asv=()=>{try{localStorage.setItem('gauto',JSON.stringify(AS))}catch(_){}if(typeof aStat==='function')aStat()};
 function aRender(){
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目：${c?esc(c.n):'未選択'}"><span class="atn">${k+1}</span>${c?cIc(c,32)+`<span class="atl">${esc(c.n)}</span>`:'<span class="aic aem" style="width:32px;height:32px">＋</span><span class="atl am">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
@@ -1438,7 +1468,7 @@ function aRender(){
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
     +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
   $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}${wX}</div>`
-    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`}
+    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`+`<div class="dstep"><h3><b>4</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div>`;aStat()}
 function aCap(st){return 5-(st.f?4:0)-2*st.t.length}
 function aTrim(st){if(st.f)st.t=[];st.o=st.o.slice(0,Math.max(0,aCap(st)))}
 const aKey=j=>AS.i+'-'+j;
@@ -1579,6 +1609,58 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);asv();aPd(j,'.amn');return}
   if(!t.classList.contains('asel'))return;const j=+t.dataset.j,r=+t.dataset.r,p=x.p[j];
   p.s[r]=[t.value||null,0];asv();aPd(j,`.asel[data-r="${r}"]`)});
+/* ===== ステータス一覧（自動） ===== */
+// 含めるもの：キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果。
+// 武器効果・4セット効果・天賦・凸のバフは未反映（行は0で表示）。
+let AM=null;const ASO=new Set();
+const AEL=['炎','水','氷','雷','風','岩','草'],AEP=[...AEL,'物理'];
+const WSK={'攻撃力%':'atk','HP%':'atk','防御力%':'df','会心率':'cr','会心ダメージ':'cd','元素チャージ効率':'er','元素熟知':'em','物理ダメージ':'ph'};
+const SKEY={'HP':'hpF','攻撃力':'atkF','防御力':'defF','HP%':'hpP','攻撃力%':'atkP','防御力%':'defP','元素熟知':'em','元素チャージ効率':'er','会心率':'cr','会心ダメージ':'cd','与える治療効果':'heal','物理ダメージ':'d物理'};
+const sKey=n=>SKEY[n]||(/^(.)元素ダメージ$/.test(n)?'d'+n[0]:null);
+const FLAT=new Set(['HP','攻撃力','防御力','元素熟知']);
+// 2セット効果の文から常時の数値だけ読む。読めないもの（条件付き）は未反映として返す。
+const SETRX=[[/^(.)元素ダメージ\+([\d.]+)%$/,m=>[['d'+m[1],+m[2]]]],[/^物理ダメージ\+([\d.]+)%$/,m=>[['d物理',+m[1]]]],
+ [/^攻撃力\+([\d.]+)%$/,m=>[['atkP',+m[1]]]],[/^HP\+([\d.]+)%$/,m=>[['hpP',+m[1]]]],[/^防御力\+([\d.]+)%$/,m=>[['defP',+m[1]]]],
+ [/^HP上限\+([\d.]+)$/,m=>[['hpF',+m[1]]]],[/^防御\+([\d.]+)$/,m=>[['defF',+m[1]]]],[/^元素熟知\+([\d.]+)$/,m=>[['em',+m[1]]]],
+ [/^元素チャージ効率\+([\d.]+)%$/,m=>[['er',+m[1]]]],[/^会心率\+([\d.]+)%$/,m=>[['cr',+m[1]]]],[/^与える治療効果\+([\d.]+)%$/,m=>[['heal',+m[1]]]],
+ [/^受ける治療効果\+([\d.]+)%$/,m=>[['inheal',+m[1]]]],[/^シールド強化\+([\d.]+)%$/,m=>[['shield',+m[1]]]],
+ [/^(.)元素耐性\+([\d.]+)%$/,m=>[['r'+m[1],+m[2]]]],[/^すべての元素耐性\+([\d.]+)%$/,m=>AEL.map(e=>['r'+e,+m[1]])],
+ [/^通常攻撃と重撃の?ダメージ\+([\d.]+)%$/,m=>[['tna',+m[1]],['tca',+m[1]]]],[/^元素スキルのダメージ\+([\d.]+)%$/,m=>[['tsk',+m[1]]]],
+ [/^元素爆発のダメージ\+([\d.]+)%$/,m=>[['tbu',+m[1]]]],[/^落下攻撃の与えるダメージ\+([\d.]+)%$/,m=>[['tpl',+m[1]]]]];
+const setParse=t=>{const s=String(t||'').replace(/＋/g,'+').replace(/％/g,'%').replace(/[。\s]+$/,'');for(const [r,f] of SETRX){const m=s.match(r);if(m)return f(m)}return null};
+function aCalc(x){const c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(!D)return c?'load':null;
+  const S={},skip=[],add=(k,v,src)=>{if(!k||!v)return;(S[k]=S[k]||[]).push([src,v])};
+  const row=D.stats[Math.min(x.cl,D.stats.length-1)];
+  const base={hp:+row[0]||0,atk:+row[1]||0,def:+row[2]||0},bsrc={hp:[['キャラ',+row[0]||0]],atk:[['キャラ',+row[1]||0]],def:[['キャラ',+row[2]||0]]};
+  add('cr',5,'キャラ基礎');add('cd',50,'キャラ基礎');add('er',100,'キャラ基礎');
+  const bv=parseFloat(row[3]);if(bv)add({'攻撃力':'atkP','HP':'hpP','防御力':'defP'}[D.bonus]||sKey(D.bonus),bv,'突破ステータス');
+  const w=x.w&&wB(x.w),fam=w&&AW.fam&&AW.fam[w.f];
+  if(fam){const i=Math.min(x.wl,fam.atk.length-1);base.atk+=fam.atk[i];bsrc.atk.push(['武器',fam.atk[i]]);
+    const sub=WSK[w.s]&&fam.sub&&fam.sub[WSK[w.s]];if(sub)add(sKey(w.s),sub[Math.min(i,sub.length-1)],'武器サブステ')}
+  x.p.forEach((p,j)=>{if(p.m&&AM){const a=AM.values[p.rank]&&AM.values[p.rank][p.m],v=a&&a[p.l];if(v!=null)add(sKey(p.m),FLAT.has(p.m)?v:v*100,ASL[j][1]+'（メイン）')}
+    p.s.forEach(([k,v])=>{if(k&&v>0)add(sKey(k),v,ASL[j][1]+'（サブ）')})});
+  [x.st.f,...x.st.t].filter(Boolean).forEach(n=>{const a=aB(n),t=a&&a.e['2'];if(!t)return;const r=setParse(t);if(r)r.forEach(([k,v])=>add(k,v,n+'（2セット）'));else skip.push([n,t])});
+  const sum=k=>(S[k]||[]).reduce((a,b)=>a+b[1],0);
+  const tot=(b,P,F)=>({base:base[b],add:base[b]*sum(P)/100+sum(F),src:[...bsrc[b].map(([s,v])=>[s+'（基礎）',v]),...(S[P]||[]).map(([s,v])=>[s,v+'%']),...(S[F]||[]).map(([s,v])=>[s,v])]});
+  return {S,sum,skip,hp:tot('hp','hpP','hpF'),atk:tot('atk','atkP','atkF'),def:tot('def','defP','defF')}}
+const fI=v=>Math.round(v).toLocaleString('ja-JP'),fP=v=>(Math.round(v*10)/10).toFixed(1)+'%';
+const fV=(v,pct)=>pct?fP(v):fI(v);
+function aStat(){const el=$('aSt');if(!el)return;const x=AS.s[AS.i],R=aCalc(x);
+  if(!R||R==='load'){el.innerHTML=`<p class="astn">${R?'キャラデータを読み込み中…':'キャラを選ぶと表示されます。'}</p>`;return}
+  const src=(L,pct)=>L.length?`<ul class="astu">${L.map(([s,v])=>`<li><span>${esc(s)}</span><b>${typeof v==='string'?esc(fP(parseFloat(v))):fV(v,pct)}</b></li>`).join('')}</ul>`:'';
+  const det=(id,sum,body)=>body?`<details class="astd" data-id="${id}"${ASO.has(id)?' open':''}><summary class="astr">${sum}</summary>${body}</details>`:`<div class="astr">${sum}</div>`;
+  const big=(id,n,o)=>det(id,`<span>${n}<small>基礎 ${fI(o.base)} ＋ 追加 ${fI(o.add)}</small></span><b>${fI(o.base+o.add)}</b>`,src(o.src,false));
+  const one=(id,n,k,pct=true)=>{const v=R.sum(k);return det(id,`<span>${n}</span><b class="${v?'':'z'}">${fV(v,pct)}</b>`,src(R.S[k]||[],pct))};
+  const grid=(pre,L)=>`<div class="astg">${L.map(e=>{const v=R.sum(pre+e);return `<div><span>${ic(e,15)}${e}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('')}</div>`;
+  el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果を合計しています。武器効果・4セット効果・天賦・命ノ星座のバフはまだ入っていません。行をタップすると内訳が出ます。</p>`
+   +`<div class="astc"><h4>基本ステータス</h4>${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','元素チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div>`
+   +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>攻撃の種類</h5>${[['na','通常攻撃'],['ca','重撃'],['pl','落下攻撃'],['sk','元素スキル'],['bu','元素爆発']].map(([k,n])=>one('t'+k,n+'のダメージ','t'+k)).join('')}</div>`
+   +`<div class="astc"><h4>防御無視・敵へのデバフ</h4>${one('ign','防御無視','ign')}${one('defdn','敵の防御ダウン','defdn')}<h5>敵の元素耐性ダウン</h5>${grid('rd',AEP)}</div>`
+   +`<div class="astc"><h4>自身の元素耐性</h4>${grid('r',AEP)}</div>`
+   +(R.skip.length?`<div class="astc"><h4>未反映のセット効果（条件付き）</h4><ul class="astx">${R.skip.map(([n,t])=>`<li>${esc(n)}：${esc(t)}</li>`).join('')}</ul></div>`:'')}
+window.aStatR=aStat;
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
+fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat()}).catch(()=>{AM=null});
 fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
   const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r;syncParts(x)});aRender()}).catch(()=>{AA={s:[],err:1};aRender()});
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
@@ -1610,7 +1692,7 @@ $('totop').addEventListener('click',()=>window.scrollTo({top:0,behavior:smo()}))
 let navT=0;addEventListener('scroll',()=>{if(!navT)navT=requestAnimationFrame(()=>{navT=0;updNav()})},{passive:true});
 render();
 const FILES=['data-fire.json','data-water.json','data-ice.json','data-electro.json','data-anemo.json','data-geo.json','data-dendro.json','data-traveler.json'];
-Promise.all(FILES.map(f=>fetch(f).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(a=>{a.forEach(o=>Object.assign(DATA,o));loaded=true;render()});
+Promise.all(FILES.map(f=>fetch(f).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(a=>{a.forEach(o=>Object.assign(DATA,o));loaded=true;render();if(window.aStatR)aStatR()});
 }
 </script>
 </body>
