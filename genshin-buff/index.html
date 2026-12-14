@@ -573,6 +573,12 @@ body.apkon{overflow:hidden}
 .amw{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-size:12.5px;color:var(--mute)}.amw>span{flex:none;width:5.6em}.amw select{flex:1;min-width:0}.amf{font-size:14px;color:var(--ink)}
 .amn{appearance:none;-webkit-appearance:none;height:40px;border-radius:9px;border:1px solid var(--line);background:#1f1f25 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b9b6ad' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 8px center;padding:0 22px 0 10px;font:inherit;font-size:14px;color:var(--ink)}
 .asubs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.asubt{font-size:12.5px;color:var(--mute)}
+.acfg{max-width:560px;margin:8px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:#16161a}
+.acfg input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
+.aopt{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--mute)}.aopt>span{flex:none;width:5.2em}
+.aseg{flex:1;display:flex;gap:4px;min-width:0}
+.aseg button{appearance:none;flex:1;min-width:0;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:#101013;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}
+.aseg button[aria-pressed=true]{border-color:var(--gold2);color:var(--ink);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
 .alv{display:block;font-size:12.5px;color:var(--mute)}.alv span{display:flex;justify-content:space-between}.alvo{color:var(--gold2);font-weight:700}
 .apd input[type=range]{min-width:0;width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
 .asub{display:grid;grid-template-columns:minmax(0,8.6em) minmax(48px,1fr) 4.6em;align-items:center;gap:8px;margin-top:6px}
@@ -1372,7 +1378,7 @@ function syncParts(x){
 const MAIN=[['HP'],['攻撃力'],['HP%','攻撃力%','防御力%','元素熟知','元素チャージ効率'],['HP%','攻撃力%','防御力%','元素熟知','炎元素ダメージ','水元素ダメージ','雷元素ダメージ','氷元素ダメージ','風元素ダメージ','岩元素ダメージ','草元素ダメージ','物理ダメージ'],['HP%','攻撃力%','防御力%','元素熟知','会心率','会心ダメージ','与える治療効果']];
 const MSH={'攻撃力%':'攻撃%','防御力%':'防御%','元素熟知':'熟知','元素チャージ効率':'チャージ','会心ダメージ':'会心ダメ','与える治療効果':'治療','物理ダメージ':'物理ダメ'};
 const nP=()=>ASL.map((_,j)=>({l:20,m:MAIN[j].length===1?MAIN[j][0]:null,s:[[null,0],[null,0],[null,0],[null,0]]})),nST=()=>({f:null,t:[],o:[],r:{}});
-const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,st:nST(),p:nP()}))};let AW=null,AA=null,PK=null,APJ=0;
+const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,cc:0,wl:99,wr:1,st:nST(),p:nP()}))};let AW=null,AA=null,PK=null,APJ=0;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
@@ -1382,6 +1388,7 @@ const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(o.i>=0&&o.i<AN)AS.i=o.i|0;
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];
+    const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(iv(x.cc,0,6))y.cc=x.cc;if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;
     if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;if(x.st.r&&typeof x.st.r==='object')Object.entries(x.st.r).forEach(([n,v])=>{if(typeof n==='string'&&v>=1&&v<=5)y.st.r[n]=v|0});['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
     else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;if([1,2,3,4,5].includes(q.r))y.p[j].r=q.r;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.max(+z[1]||0,0)]})});
@@ -1397,7 +1404,13 @@ function aRender(){
     :!AW?`<p class="anote">武器データを読み込み中…</p>`:AW.err?`<p class="anote">武器データを読み込めませんでした</p>`
     :w?`<div class="arow"><button type="button" class="apick" data-p="w" aria-label="武器を変更：${esc(w.n)}">${wIc(w,52)}<span class="apt"><b>${esc(w.n)}</b><small>${wic(w.w,15)}${w.w}・★${w.r}${w.s&&w.s!=='なし'?'・'+esc(w.s):''}</small></span></button><button type="button" class="aclr" data-clr="w" aria-label="武器を外す">×</button></div>`
     :`<button type="button" class="apick aempty" data-p="w"><span class="aic aem">＋</span><span class="apt"><b>武器を選択</b><small>${wic(c.wp,15)}${c.wp}から選びます</small></span></button>`;
-  $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}</div>`
+  const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
+  const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>`
+    +`<div class="aopt"><span>命ノ星座</span>${seg('cc',0,6,x.cc,n=>n+'凸','命ノ星座')}</div></div>`:'';
+  const wl=w?Math.min(x.wl,aWL(w).length-1):0;
+  const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
+    +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
+  $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}${wX}</div>`
     +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`}
 function aCap(st){return 5-(st.f?4:0)-2*st.t.length}
 function aTrim(st){if(st.f)st.t=[];st.o=st.o.slice(0,Math.max(0,aCap(st)))}
@@ -1413,6 +1426,8 @@ function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   return `<h5>${n}</h5><label class="amw"><span>レア度</span><select class="amn partRank" data-j="${j}"><option value="">自動（★${defaultRank(x.st)}）</option>${[5,4,3,2,1].map(r=>`<option value="${r}"${r===p.r?' selected':''}>★${r}</option>`).join('')}</select></label><label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}`
    +`<div class="asubs"><span class="asubt"><span>サブオプ（各上限 <b class="rollCount">${rolls(p.rank,p.l)}</b>回）</span><b class="rollTotal">${totalText(p)}</b></span><div class="rollWarn" role="alert"></div>${p.m?p.s.map((_,r)=>sRowH(p,j,r)).join(''):'<p class="anote">先にメインオプを選択してください</p>'}</div>`}
 const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
+const aWL=w=>w.r<=2?['1','20 突破前','20 突破後','40 突破前','40 突破後','50 突破前','50 突破後','60 突破前','60 突破後','70']:LV.slice(0,14).map(x=>x[1]);
+const aLvT=t=>'Lv.'+t.replace(' 突破前','（突破前）').replace(' 突破後','（突破後）');
 function aArt(c,x){
   if(!c)return '<p class="anote">先にキャラを選択してください</p>';
   if(!AA)return '<p class="anote">聖遺物データを読み込み中…</p>';if(AA.err)return '<p class="anote">聖遺物データを読み込めませんでした</p>';
@@ -1452,11 +1467,12 @@ $('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)re
 $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');if(!b||b.disabled)return;const x=AS.s[AS.i],n=b.dataset.n;
   if(PK.t==='a'){const g=PK.g,st=x.st;if(g==='4'){st.f=n;st.t=[]}else (g==='2'?st.t:st.o)[PK.i]=n;aTrim(st);syncParts(x);
     asv();const i=PK.i;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"][data-i="${i}"]`);if(f)f.focus();return}
-  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;if(!o||o.wp!==cBy(n).wp)x.w=null}}else x.w=n;
+  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.cl=13;x.cc=0;if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.wl=99;x.wr=1}
   asv();const t=PK.t;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="${t}"]`);if(f)f.focus()});
-$('aPan').addEventListener('click',e=>{const rb=e.target.closest('[data-rar]');if(rb){const st=AS.s[AS.i].st,n=rb.dataset.n,v=+rb.dataset.rar;st.r[n]=v;syncParts(AS.s[AS.i]);asv();ASL.forEach((_,j)=>aTile(j));aPd(APJ);rb.parentNode.querySelectorAll('[data-rar]').forEach(y=>y.setAttribute('aria-pressed',String(+y.dataset.rar===v)));return}
+$('aPan').addEventListener('click',e=>{const sb=e.target.closest('[data-cc],[data-wr]');if(sb){const x=AS.s[AS.i],k=sb.dataset.cc!=null?'cc':'wr',v=+sb.dataset[k];x[k]=v;asv();sb.parentNode.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y===sb)));return}
+  const rb=e.target.closest('[data-rar]');if(rb){const st=AS.s[AS.i].st,n=rb.dataset.n,v=+rb.dataset.rar;st.r[n]=v;syncParts(AS.s[AS.i]);asv();ASL.forEach((_,j)=>aTile(j));aPd(APJ);rb.parentNode.querySelectorAll('[data-rar]').forEach(y=>y.setAttribute('aria-pressed',String(+y.dataset.rar===v)));return}
   const p=e.target.closest('[data-p]');if(p&&!p.disabled){pOpen(p.dataset.p,p);return}
-  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);syncParts(x);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.st=nST();x.p=nP();syncParts(x)}else x.w=null;asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
+  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);syncParts(x);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.cl=13;x.cc=0;x.wl=99;x.wr=1;x.st=nST();x.p=nP();syncParts(x)}else{x.w=null;x.wl=99;x.wr=1}asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
 const aSel=k=>{AS.i=k;asv();aRender();$('at'+k).focus()};
 $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(b&&+b.dataset.k!==AS.i)aSel(+b.dataset.k)});
 $('aTabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:AN-1}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();aSel((AS.i+d)%AN)});
@@ -1466,7 +1482,10 @@ const aPd=(j,sel)=>{$('aPd').innerHTML=pdH(AS.s[AS.i],j);aTile(j);if(sel){const 
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('.apt5');if(!b||+b.dataset.pj===APJ)return;APJ=+b.dataset.pj;
   $('aPan').querySelectorAll('.apt5').forEach(y=>y.setAttribute('aria-selected',String(+y.dataset.pj===APJ)));$('aPd').innerHTML=pdH(AS.s[AS.i],APJ)});
 $('aPan').addEventListener('keydown',e=>{const b=e.target.closest('.apt5');if(!b)return;const d={ArrowRight:1,ArrowLeft:4}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();const n=$('aPan').querySelector(`.apt5[data-pj="${(+b.dataset.pj+d)%5}"]`);n.click();n.focus()});
-$('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];if(!t.dataset||t.dataset.j==null)return;const j=+t.dataset.j,p=x.p[j],d=$('aPd');
+$('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
+  if(t.classList.contains('aclv')){x.cl=+t.value;$('aClO').textContent=aLvT(LV[x.cl][1]);asv();return}
+  if(t.classList.contains('awlv')){x.wl=+t.value;$('aWlO').textContent=aLvT(aWL(wB(x.w))[x.wl]);asv();return}
+  if(!t.dataset||t.dataset.j==null)return;const j=+t.dataset.j,p=x.p[j],d=$('aPd');
   let warning='';
   if(t.classList.contains('alr')){
     p.l=+t.value;fitPart(p);
