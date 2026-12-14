@@ -1691,7 +1691,7 @@ function aStat(){if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)ret
   const big=(id,n,o)=>det(id,`<span>${n}<small>基礎 ${fI(o.base)} ＋ 追加 ${fI(o.add)}</small></span><b>${fI(o.base+o.add)}</b>`,src(o.src,false));
   const one=(id,n,k,pct=true)=>{const v=R.sum(k);return det(id,`<span>${n}</span><b class="${v?'':'z'}">${fV(v,pct)}</b>`,src(R.S[k]||[],pct))};
   const grid=(pre,L)=>`<div class="astg">${L.map(e=>{const v=R.sum(pre+e);return `<div><span>${ic(e,15)}${e}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('')}</div>`;
-  el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、「4 キャラのバフ」でチェックしたバフを合計しています。武器効果・4セット効果と、味方からのバフはまだ入っていません。行をタップすると内訳が出ます。</p>`
+  el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、「4 キャラのバフ」でチェックしたバフを合計しています。他の3人がチェックした「味方」バフも加算します。対象や発動条件は手動で確認してください。武器効果・4セット効果は未反映です。行をタップすると内訳が出ます。</p>`
    +`<div class="astc"><h4>基本ステータス</h4>${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','元素チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div>`
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>攻撃の種類</h5>${[['na','通常攻撃'],['ca','重撃'],['pl','落下攻撃'],['sk','元素スキル'],['bu','元素爆発']].map(([k,n])=>one('t'+k,n+'のダメージ','t'+k)).join('')}</div>`
    +`<div class="astc"><h4>防御無視・敵へのデバフ</h4>${one('ign','防御無視','ign')}${one('defdn','敵の防御ダウン','defdn')}<h5>敵の元素耐性ダウン</h5>${grid('rd',AEP)}</div>`
@@ -1777,7 +1777,21 @@ function aBf(){const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
 function aBfLock(){const el=$('aBf');if(!el||!ABD)return;const x=AS.s[AS.i],R=new Map(bRows(x).map(r=>[bId(r),r]));let re=false;
   el.querySelectorAll('.abf').forEach(d=>{const r=R.get(d.dataset.bid);if(!r)return;const lk=bLock(r,x);if(d.classList.contains('lk')!==!!lk)re=true});if(re)aBf()}
-function bAct(x){const o=[];if(!ABD)return o;const R=new Map(bRows(x).map(r=>[bId(r),r]));for(const [id,v] of Object.entries(x.b||{})){const r=R.get(id);if(!r||!v[0]||!v[1]||bLock(r,x))continue;o.push([v[0],+v[1],r[1]+'（'+r[0]+'）'])}return o}
+function bAct(x){
+  const o=[];
+  if(!ABD)return o;
+  for(const giver of [x,...AS.s.filter(slot=>slot!==x)]){
+    if(!giver.c)continue;
+    const other=giver!==x;
+    for(const r of bRows(giver)){
+      if(other&&r[6]!=='ally')continue;
+      const v=giver.b?.[bId(r)];
+      if(!v||!v[0]||!v[1]||bLock(r,giver))continue;
+      o.push([v[0],+v[1],(other?giver.c+'・':'')+r[1]+'（'+r[0]+'）']);
+    }
+  }
+  return o
+}
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.bc!=null){const id=t.dataset.bc;if(t.checked){const r=bRows(x).find(r=>bId(r)===id);x.b[id]=r?bGuess(r):['',0]}else delete x.b[id];asv();aBf();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}asv();aBf();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
