@@ -23,7 +23,8 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #wePanel .weBox{margin-top:12px;padding:12px;border-radius:12px;background:#8881;font-size:14px}
-.weBox summary{cursor:pointer;font-weight:bold;padding:5px 0}
+.weHead{display:flex;align-items:baseline;gap:8px;padding:2px 0 4px}.weHead b{color:var(--gold2)}.weR{font-size:12px;color:var(--mute)}
+.weTxt{margin:0;font-size:13px;line-height:1.65;color:var(--ink)}
 .weCheck,.weChoice{display:flex;align-items:center;gap:8px;min-height:42px;flex-wrap:wrap}
 .weCheck input[type=checkbox]{width:19px;height:19px;accent-color:#ab803b}
 .weCheck input[type=number]{width:82px;font:inherit;color:inherit;background:transparent;border:1px solid #9998;border-radius:6px;padding:5px}
@@ -1906,17 +1907,16 @@ function weaponPanel(x,w){
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}" ${s==='－'?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`;
  }).join('');
- return `<div class="weBox"><details><summary>武器効果 ・ ${esc(w.en)}</summary><p class="anote">${esc(txt)}</p></details>${rows}<div class="anote" id="weResult"></div></div>`;
+ return `<div class="weBox"><div class="weHead"><b>武器効果 ・ ${esc(w.en)}</b><span class="weR">R${x.wr}</span></div><p class="weTxt">${esc(txt)}</p>${rows}<div class="anote" id="weResult"></div></div>`;
 }
 function updateWeapon(t){
  const x=AS.s[AS.i],v=t.type==='checkbox'?+t.checked:t.dataset.choice!==undefined?+t.dataset.choice:Math.min(+t.max,Math.max(0,Math.round(+t.value||0)));
  (x.we??={})[t.dataset.we]=v;
  if(t.type==='number'){t.value=v;asv();return}
  asv();
- const box=t.closest('.weBox'),open=box.querySelector('details').open;
+ const box=t.closest('.weBox');
  const key=t.dataset.we;
  box.outerHTML=weaponPanel(x,wB(x.w));
- $('wePanel').querySelector('details').open=open;
  weaponSummary(x);
  const focus=[...$('wePanel').querySelectorAll('[data-we]')].find(y=>y.dataset.we===key&&y.getAttribute('aria-pressed')!=='false');
  focus?.focus({preventScroll:true});
