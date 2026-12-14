@@ -609,9 +609,10 @@ body.apkon{overflow:hidden}
 .aenl input::-webkit-outer-spin-button,.aenl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .aenh{margin:10px 0 4px;font-size:12px;color:var(--mute)}
 .arx{margin:0 0 2px}.admx{font-style:normal;color:var(--gold2);font-weight:700}
-.admr{padding:8px 0;border-top:1px solid var(--line)}.admn{display:flex;flex-direction:column;gap:1px;font-size:13px;font-weight:700}.admn small{font-weight:400;font-size:11.5px;color:var(--mute)}
-.admv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.admv span{display:flex;flex-direction:column;align-items:flex-end;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}.admv small{font-size:10.5px;font-weight:400;color:var(--mute)}
-.astc .alv{margin:2px 0 4px}.astc input.atlv{width:100%;height:30px;accent-color:var(--gold);margin:0}
+.adm{padding:6px 10px 4px}.admh{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:end;gap:4px;padding:0 0 3px}.admh h4{margin:0;display:flex;align-items:baseline;gap:6px}.admh h4 small{font-size:11px;color:var(--mute);font-weight:400}.admh>span{text-align:right;font-size:10.5px;color:var(--mute)}
+.admr{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:center;gap:4px;padding:4px 0;border-top:1px solid var(--line)}.admn{min-width:0;display:flex;flex-direction:column;line-height:1.3}.admn b{font-size:12.5px}.admn b i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-left:4px}.admn small{font-size:10.5px;color:var(--mute)}
+.admv{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.acfg .atl{margin-top:4px}
 .acfg{max-width:560px;margin:8px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:#16161a}
 .acfg input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
 .aopt{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--mute)}.aopt>span{flex:none;width:5.2em}
@@ -1507,6 +1508,7 @@ function aRender(){
     :`<button type="button" class="apick aempty" data-p="w"><span class="aic aem">＋</span><span class="apt"><b>武器を選択</b><small>${wic(c.wp,15)}${c.wp}から選びます</small></span></button>`;
   const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
   const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>`
+    +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output></span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label>`}).join('')
     +'</div>':'';
   const wl=w?Math.min(x.wl,aWL(w).length-1):0;
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
@@ -2026,16 +2028,16 @@ function aDmg(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.
   const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP={amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}};
   const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];return m?{mul:m*(1+2.78*em/(em+1400)+R.sum('rxAmp')/100),add:0,tag:(rx==='amp1'?'蒸発':'溶解')+'×'+m}:null}
     if(rx==='agg'&&(el2==='雷'||el2==='草')){const sp=el2==='草';return {mul:1,add:(sp?1.25:1.15)*rlv*(1+5*em/(em+1200)+R.sum(sp?'rxSpr':'rxAgg')/100),tag:sp?'草激化':'超激化'}}return null};
-  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=D.tl&&D.tl[k];if(!t)return '';const lv=Math.min(x.tl[gi],t.max),A=[];
+  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=D.tl&&D.tl[k];if(!t)return '';const lv=Math.min(x.tl[gi],t.max),A=[];const sl=$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
     t.rows.forEach(([lbl,v])=>{const s=v[lv-1];if(s)tParse(lbl,s).forEach(a=>A.push(a))});
     const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       const el2=k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(AEL.includes(c.el)?c.el:'物理'):'物理';
       const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)+R.sum('f'+ty)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty))/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
-      const nc=base*bon*defM*res*(rf?rf.mul:1),critD=cd+R.sum('cd'+ty)/100,critR=Math.min(1,cr+R.sum('cr'+ty)/100),cc=nc*(1+critD),ex=nc*(1+critR*critD);
-      return `<div class="admr"><div class="admn">${esc(a.n)}${a.h>1?`<small>×${a.h}段（1段あたり）</small>`:''}<small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2+'元素'}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><div class="admv"><span><small>非会心</small>${fI(nc)}</span><span><small>会心</small>${fI(cc)}</span><span><small>期待値</small>${fI(ex)}</span></div></div>`}).join('');
-    return `<div class="astc"><h4>${esc(t.name)}</h4><label class="alv"><span>天賦Lv <output class="alvo">Lv.${lv}</output></span><input type="range" class="atlv" data-g="${gi}" min="1" max="${t.max}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
-  const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div><p class="anote">蒸発：炎×1.5・水×2.0／溶解：炎×2.0・氷×1.5／激化：雷は超激化、草は草激化。対象の元素の攻撃だけに反映します。</p>`;
-  el.innerHTML=rxH+`<p class="astn">「5 ステータス一覧」の値と選んだ敵で計算しています（キャラLv${cl}・敵Lv${elv}、防御補正${defM.toFixed(3)}）。元素付与・特殊状態・天賦の特殊効果・元素反応（月反応・星反応の行は非表示）は含みません。通常攻撃は、法器と弓の狙い撃ち（チャージあり）・特殊な矢を元素、それ以外を物理として計算します。</p>`+grp}
+      const nc=base*bon*defM*res*(rf?rf.mul:1),critD=cd+R.sum('cd'+ty)/100,cc=nc*(1+critD);
+      return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
+    return `<div class="astc adm"><div class="admh"><h4>${esc(t.name)}<small>Lv.${lv}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
+  const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
+  el.innerHTML=rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defM.toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊状態・月反応・星反応は含みません。</p>`+grp}
 
 $('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if(xb){AS.s[AS.i].rx=xb.dataset.rx;asv();return}const b=e.target.closest('[data-en]');if(!b)return;AS.e.k=b.dataset.en;aEn();asv()});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('aenlv'))return;let v=Math.round(+t.value);if(!(v>=1))v=1;if(v>200)v=200;t.value=v;AS.e.lv=v;asv()});
