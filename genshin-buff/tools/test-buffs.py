@@ -25,6 +25,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-auto')
     page.click('#at0')
     page.locator('#aPkG .apki[data-n="ドゥリン"]').click()
+    bonuses=page.locator('#aReactionBonuses')
+    assert bonuses.locator('.astr').count()==28
+    vap=page.locator('.abf').filter(has_text='蒸発反応によるダメージ+40%').locator('input[type=checkbox]')
+    vap.check()
+    assert bonuses.locator('[data-id="rx-蒸発-"] summary b').inner_text()=='40.0%'
+    assert bonuses.locator('.astr').nth(1).locator('b').inner_text()=='0.0%'
+    vap.uncheck()
     row=page.locator('.abf[data-bid*="底無き想い"]')
     def elements():
         data=page.locator('#aSt .astg').first.inner_text().splitlines()
@@ -63,6 +70,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         for(const r of bRows(slot))if(ids.includes(r[7].id))slot.b[bId(r)]=bDefault(r);
       }
       function pick(slot,i,...opts){slot.b[bId(bRows(slot).find(r=>r[7].id===i))][2].choice=opts}
+      set(x,'ナヒーダ',143);aRender();
+      const panel=document.querySelector('#aReactionBonuses');
+      if(!panel.textContent.includes('烈開花・会心ダメージ')||panel.querySelectorAll('details').length!==8)throw Error('反応会心');
+      set(x,'ミティヤ',165);aRender();
+      if(!document.querySelector('#aReactionBonuses').textContent.includes('星電導・基礎ダメージボーナス'))throw Error('星電導');
       set(x,'ドゥリン',282,288);set(y,'胡桃');set(z,'ベネット',359,1090);set(u,'鍾離',431);
       pick(x,282,'雷','風');pick(x,288,'氷','水');
       const R=aCalc(y),base=aCalc(z).atk.base;

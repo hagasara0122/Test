@@ -1996,12 +1996,42 @@ function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof
   const big=(id,n,o)=>det(id,`<span>${n}<small>基礎 ${fI(o.base)} ＋ 追加 ${fI(o.add)}</small></span><b>${fI(o.base+o.add)}</b>`,src(o.src,false));
   const one=(id,n,k,pct=true)=>{const v=R.sum(k);return det(id,`<span>${n}</span><b class="${v?'':'z'}">${fV(v,pct)}</b>`,src(R.S[k]||[],pct))};
   const grid=(pre,L)=>`<div class="astg">${L.map(e=>{const v=R.sum(pre+e);return `<div><span>${ic(e,15)}${e}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('')}</div>`;
-  const extra=Object.keys(R.S).filter(k=>!BTK[k]&&k!=='baseAtk'&&(ABD?.labels?.[k]||weaponLabels[k]||/^[一-龠]/.test(k)));
+  // 計算に使う元のキーは維持し、共通分を対象の反応ごとに表示する。
+  const reactionKeys=new Set();
+  function reactionRow(name,label,keys,pct=true,always=false){
+    keys.forEach(k=>reactionKeys.add(k));
+    const entries=keys.flatMap(k=>R.S[k]||[]);
+    if(!always&&!entries.length)return '';
+    const value=entries.reduce((sum,[,n])=>sum+n,0);
+    return det('rx-'+name+'-'+label,`<span>${name}${label?'・'+label:''}</span><b class="${value?'':'z'}">${fV(value,pct)}</b>`,src(entries,pct));
+  }
+  function reaction(name){
+    const group=name.startsWith('月')?'月反応':name.startsWith('星')?'星反応':'';
+    const aliases={蒸発:['rxVap','rxAmp'],溶解:['rxMelt','rxAmp'],超激化:['rxAgg'],草激化:['rxSpr']};
+    const keys=aliases[name]||[name,name+'ダメージバフ'];
+    if(group)keys.push(group);
+    let html=reactionRow(name,'',keys,true,true);
+    for(const suffix of ['基礎ダメージボーナス','ダメージ向上','実数ダメージ加算','会心率','会心ダメージ','天賦倍率アップ']){
+      const sub=[name+suffix];
+      if(suffix==='会心ダメージ'){
+        sub.push(name+'会心');
+        if(group)sub.push(group+'会心');
+      }
+      html+=reactionRow(name,suffix,sub,suffix!=='実数ダメージ加算',
+        !!group&&(suffix==='基礎ダメージボーナス'||suffix==='ダメージ向上'));
+    }
+    return html;
+  }
+  const reactions=[['蒸発・溶解・激化',['蒸発','溶解','超激化','草激化']],
+    ['劇変反応',['過負荷','超電導','感電','氷砕き','拡散','燃焼','開花','超開花','烈開花']],
+    ['月反応',['月感電','月開花','月結晶']],['星反応',['星電導','星拡散']]]
+    .map(([title,names])=>`<h5>${title}</h5>${names.map(reaction).join('')}`).join('');
+  const extra=Object.keys(R.S).filter(k=>!reactionKeys.has(k)&&!BTK[k]&&k!=='baseAtk'&&(ABD?.labels?.[k]||weaponLabels[k]||/^[一-龠]/.test(k)));
   el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、「4 キャラのバフ」でチェックしたバフを合計しています。他の3人がチェックした「味方」バフと「敵」へのデバフも加算します。対象や発動条件は手動で確認してください。武器欄の反映中の効果を含みます。4セット効果は未反映です。行をタップすると内訳が出ます。</p>`
    +`<div class="astc"><h4>基本ステータス</h4>${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','元素チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div>`
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>攻撃の種類</h5>${[['na','通常攻撃'],['ca','重撃'],['pl','落下攻撃'],['sk','元素スキル'],['bu','元素爆発']].map(([k,n])=>one('t'+k,n+'のダメージ','t'+k)).join('')}</div>`
-   +`<div class="astc"><h4>元素反応ボーナス</h4>${one('rxAmp','蒸発・溶解','rxAmp')}${one('rxAgg','超激化','rxAgg')}${one('rxSpr','草激化','rxSpr')}</div>`
-   +(extra.length?`<div class="astc"><h4>攻撃・反応別の追加補正</h4>${extra.map(k=>one(k,bName(k),k,bPct(k))).join('')}</div>`:'')
+   +`<div class="astc" id="aReactionBonuses"><h4>元素反応ボーナス</h4><p class="astn">反応別のダメージバフを表示します。元素熟知による補正は含みません。</p>${reactions}</div>`
+   +(extra.length?`<div class="astc"><h4>攻撃別の追加補正</h4>${extra.map(k=>one(k,bName(k),k,bPct(k))).join('')}</div>`:'')
    +`<div class="astc"><h4>防御無視・敵へのデバフ</h4>${one('ign','防御無視','ign')}${one('defdn','敵の防御ダウン','defdn')}<h5>敵の元素耐性ダウン</h5>${grid('rd',AEP)}</div>`
    +(R.skip.length?`<div class="astc"><h4>未反映のセット効果（条件付き）</h4><ul class="astx">${R.skip.map(([n,t])=>`<li>${esc(n)}：${esc(t)}</li>`).join('')}</ul></div>`:'')}
 window.aStatR=aStat;
