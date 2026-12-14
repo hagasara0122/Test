@@ -15,5 +15,6 @@ ClaudeとChatGPTの両方で編集している。
 - コミットメッセージは日本語で具体的に書く。
 - サイト本体は genshin-buff/ 。main に push すると GitHub Actions（.github/workflows/static.yml）で自動公開される。
 - フォント fonts/GenEiLateGoP.woff は使う文字だけのサブセット。新しい文字を追加したら genshin-buff で `bash tools/subset.sh` を実行して作り直す（元フォント tools/GenEiLateGoP_v2.ttf が必要）。元フォントがなければ再生成できないことをユーザーに伝える。
+- プルダウンは標準の `<select>` の見た目にしない。サイト共通の黒いプルダウンを使う（詳しくは genshin-buff/CLAUDE.md の「プルダウン」）。スマホ幅で実際に開いて確認すること。
 - tools/automark.py はファイル全体を実行するとデータファイルを上書きするので、そのまま実行しない。
 - 返答は日本語で、スマホで読みやすく簡潔に。

@@ -505,6 +505,10 @@ foot{display:block}
 .ddb:focus-visible{outline:2px solid var(--gold2);outline-offset:1px}
 .ddl{position:fixed;z-index:40;max-height:min(52vh,380px);overflow:auto;overscroll-behavior:contain;background:#1a181c;border:1px solid #3a3530;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.7);padding:4px}
 .ddl[hidden]{display:none}
+.ddl button[disabled]{opacity:.35;cursor:default;background:none}
+.amw .ddb{flex:1;min-width:0;height:40px;border-radius:9px;font-size:14px;padding:0 22px 0 10px;background-position:right 8px center}
+.asub .ddb{height:38px;border-radius:9px;font-size:13px;padding:0 22px 0 8px;background-position:right 8px center}
+.amw,.asub{position:relative}
 .ddl button{display:block;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;padding:11px 12px;border-radius:8px;cursor:pointer}
 .ddl button:hover,.ddl button:focus-visible{background:rgba(255,255,255,.07);outline:none}
 .ddl button[aria-selected=true]{background:rgba(226,176,124,.2);color:#f3c48f;font-weight:700}
@@ -1065,18 +1069,21 @@ matInit();
 {const L=document.createElement('div');L.className='ddl';L.hidden=true;L.setAttribute('role','listbox');document.body.appendChild(L);let cur=null;
  const close=f=>{if(!cur)return;L.hidden=true;cur.b.setAttribute('aria-expanded','false');if(f)cur.b.focus();cur=null};
  const refresh=()=>document.querySelectorAll('select.ddn').forEach(x=>{const b=x.nextElementSibling;if(b&&b.classList.contains('ddb'))b.textContent=x.options[x.selectedIndex]?x.options[x.selectedIndex].text:''});
- const open=(x,b)=>{cur={x,b};L.innerHTML=[...x.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===x.selectedIndex}">${o.text}</button>`).join('');
+ const open=(x,b)=>{cur={x,b};L.innerHTML=[...x.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===x.selectedIndex}"${o.disabled?' disabled aria-disabled="true"':''}>${esc(o.text)}</button>`).join('');
    L.hidden=false;b.setAttribute('aria-expanded','true');const r=b.getBoundingClientRect(),w=Math.max(r.width,120);L.style.width=w+'px';
    L.style.left=Math.min(r.left,innerWidth-w-8)+'px';const h=L.offsetHeight,below=innerHeight-r.bottom-12;
    L.style.top=(below>=h||below>=r.top?r.bottom+4:Math.max(8,r.top-h-4))+'px';
    const sel=L.querySelector('[aria-selected=true]');if(sel){L.scrollTop=sel.offsetTop-L.clientHeight/2+sel.offsetHeight/2;sel.focus({preventScroll:true})}};
- const wire=x=>{x.classList.add('ddn');x.tabIndex=-1;const b=document.createElement('button');b.type='button';b.className='ddb';
+ const wire=x=>{if(x.classList.contains('ddn')||x.dataset.native!=null)return;x.classList.add('ddn');x.tabIndex=-1;x.addEventListener('focus',()=>{const bb=x.nextElementSibling;if(bb&&bb.classList.contains('ddb'))bb.focus()});const b=document.createElement('button');b.type='button';b.className='ddb';
    b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label',x.getAttribute('aria-label')||('レベルの'+((x.closest('label')||{}).firstChild||{}).textContent||'').trim());
    x.after(b);b.addEventListener('click',e=>{e.preventDefault();if(cur&&cur.b===b){close();return}close();open(x,b)});
    const lb=x.closest('label');if(lb&&!lb.dataset.dw){lb.dataset.dw=1;lb.addEventListener('click',e=>{if(e.target.closest('.ddb'))return;e.preventDefault();const bb=lb.querySelector('.ddb');if(bb)bb.click()})}};
  document.querySelectorAll('#s-mat select').forEach(wire);window.ddWire=x=>{wire(x);refresh()};
- L.addEventListener('click',e=>{const o=e.target.closest('button');if(!o||!cur)return;const {x}=cur;x.selectedIndex=+o.dataset.i;close(true);x.dispatchEvent(new Event('change',{bubbles:true}));refresh()});
- L.addEventListener('keydown',e=>{const bs=[...L.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+ /* select は自動で黒いプルダウンにする（標準の見た目のままにしたいものだけ data-native を付ける） */
+ const DQ='select:not(.ddn):not([data-native])';window.ddScan=(r=document)=>{const n=r.querySelectorAll(DQ);if(n.length){n.forEach(wire);refresh()}};
+ new MutationObserver(()=>{if(document.querySelector(DQ))ddScan()}).observe(document.body,{childList:true,subtree:true});ddScan();
+ L.addEventListener('click',e=>{const o=e.target.closest('button');if(!o||o.disabled||!cur)return;const {x}=cur;x.selectedIndex=+o.dataset.i;close(true);x.dispatchEvent(new Event('change',{bubbles:true}));refresh()});
+ L.addEventListener('keydown',e=>{const bs=[...L.querySelectorAll('button:not([disabled])')],i=bs.indexOf(document.activeElement);
    if(e.key==='ArrowDown'){e.preventDefault();(bs[i+1]||bs[i]).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(bs[i-1]||bs[0]).focus()}else if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab')close()});
  document.addEventListener('pointerdown',e=>{if(cur&&!L.contains(e.target)&&e.target!==cur.b)close()});
  addEventListener('scroll',()=>close(),{passive:true});addEventListener('resize',()=>close());
@@ -1538,7 +1545,7 @@ $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(b&&
 $('aTabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:AN-1}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();aSel((AS.i+d)%AN)});
 aRender();
 const aTile=j=>{const b=$('aPan').querySelector(`.apt5[data-pj="${j}"]`);if(b)b.outerHTML=tileH(AS.s[AS.i],j)};
-const aPd=(j,sel)=>{$('aPd').innerHTML=pdH(AS.s[AS.i],j);aTile(j);if(sel){const f=$('aPd').querySelector(sel);if(f)f.focus()}};
+const aPd=(j,sel)=>{$('aPd').innerHTML=pdH(AS.s[AS.i],j);aTile(j);if(window.ddScan)ddScan($('aPd'));if(sel){const f=$('aPd').querySelector(sel);if(f)f.focus()}};
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('.apt5');if(!b||+b.dataset.pj===APJ)return;APJ=+b.dataset.pj;
   $('aPan').querySelectorAll('.apt5').forEach(y=>y.setAttribute('aria-selected',String(+y.dataset.pj===APJ)));$('aPd').innerHTML=pdH(AS.s[AS.i],APJ)});
 $('aPan').addEventListener('keydown',e=>{const b=e.target.closest('.apt5');if(!b)return;const d={ArrowRight:1,ArrowLeft:4}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();const n=$('aPan').querySelector(`.apt5[data-pj="${(+b.dataset.pj+d)%5}"]`);n.click();n.focus()});
