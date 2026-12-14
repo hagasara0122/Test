@@ -1695,7 +1695,6 @@ function aStat(){if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)ret
    +`<div class="astc"><h4>基本ステータス</h4>${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','元素チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div>`
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>攻撃の種類</h5>${[['na','通常攻撃'],['ca','重撃'],['pl','落下攻撃'],['sk','元素スキル'],['bu','元素爆発']].map(([k,n])=>one('t'+k,n+'のダメージ','t'+k)).join('')}</div>`
    +`<div class="astc"><h4>防御無視・敵へのデバフ</h4>${one('ign','防御無視','ign')}${one('defdn','敵の防御ダウン','defdn')}<h5>敵の元素耐性ダウン</h5>${grid('rd',AEP)}</div>`
-   +`<div class="astc"><h4>自身の元素耐性</h4>${grid('r',AEP)}</div>`
    +(R.skip.length?`<div class="astc"><h4>未反映のセット効果（条件付き）</h4><ul class="astx">${R.skip.map(([n,t])=>`<li>${esc(n)}：${esc(t)}</li>`).join('')}</ul></div>`:'')}
 window.aStatR=aStat;
 /* ===== 敵とダメージ（自動） ===== */
