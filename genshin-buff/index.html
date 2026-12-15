@@ -2410,6 +2410,8 @@ function aStat(){bRefresh();aEnRes();if($('weResult'))weaponSummary(AS.s[AS.i]);
   const det=(id,sum,body)=>body?`<details class="astd" data-id="${id}"${ASO.has(id)?' open':''}><summary class="astr">${sum}</summary>${body}</details>`:`<div class="astr">${sum}</div>`;
   const big=(id,n,o)=>det(id,`<span>${n}<small>${fI(o.base)}＋${fI(o.add)}</small></span><b>${fI(o.base+o.add)}</b>`,src(o.src,false));
   const one=(id,n,k,pct=true)=>{const v=R.sum(k);return det(id,`<span>${n}</span><b class="${v?'':'z'}">${fV(v,pct)}</b>`,src(R.S[k]||[],pct))};
+  const basic=`<div class="astc"><h4>基本ステータス</h4><div class="astbg">${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div></div>`;
+  if(!isFront(x)){el.innerHTML=basic;return}
   const grid=(pre,L)=>`<div class="astg">${L.map(e=>{const v=R.sum(pre+e);return `<div><span>${ic(e,15)}${e}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('')}</div>`;
   // 全ダメージ（2026-12-15 ユーザー指定で表示を追加）：計算では8つの元素・物理に足し込んでいるので、8つすべてに同じ出所・同じ値で入っている分を集めて表示する（計算には使わない）
   const allD=(R.S['d'+AEP[0]]||[]).filter(([s0,v0],i,a)=>a.findIndex(([s1,v1])=>s1===s0&&v1===v0)===i&&AEP.every(e=>{const n=(R.S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length;return n>0})).flatMap(([s0,v0])=>{const n=Math.min(...AEP.map(e=>(R.S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length));return Array(n).fill([s0,v0])});
@@ -2440,7 +2442,7 @@ function aStat(){bRefresh();aEnRes();if($('weResult'))weaponSummary(AS.s[AS.i]);
     +(rxOther?`<div class="astc"><h4>その他の反応補正</h4>${rxOther}${det('rxo','<span class="astk">内訳</span>',src(oL,true))}</div>`:'');
   const extra=Object.keys(R.S).filter(k=>!reactionKeys.has(k)&&!BTK[k]&&k!=='baseAtk'&&(ABD?.labels?.[k]||weaponLabels[k]||/^[一-龠]/.test(k)));
   el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、聖遺物効果（常時分とチェックしたもの）、「4 キャラのバフ」でチェックしたバフを合計しています。他の3人がチェックした「味方」バフと「敵」へのデバフも加算します。対象や発動条件は手動で確認してください。武器欄の反映中の効果を含みます。4セット効果は未反映です。行をタップすると内訳が出ます。</p>`
-   +`<div class="astc"><h4>基本ステータス</h4><div class="astbg">${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div></div>`
+   +basic
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>全ダメージ・攻撃の種類</h5>${tyGrid()}</div>`
    +`<div id="aReactionBonuses">${reactions}</div>`
    +(extra.length?`<div class="astc"><h4>攻撃別の追加補正</h4>${extra.map(k=>one(k,bName(k),k,bPct(k))).join('')}</div>`:'')

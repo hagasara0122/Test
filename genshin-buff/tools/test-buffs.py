@@ -316,6 +316,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(c==='コレイ'&&aCalc(x).byId(1081)!==20)throw Error('保存済み自己バフ');
       }
     }""")
+    damage=page.locator('.dkTr').inner_text()
+    for i in (1,2,3,0):
+        page.locator(f'#at{i}').tap()
+        assert page.locator('#aSt .astbg > *').count()==10
+        assert page.locator('.dkTr').inner_text()==damage
+        if i:
+            assert page.locator('#aSt h4').all_inner_texts()==['基本ステータス']
+            assert page.locator('#aSt > *').count()==1
+            page.locator('#aSt [data-id=hp] summary').tap()
+            assert page.locator('#aSt [data-id=hp] .astu').is_visible()
+            page.locator('#aSt [data-id=hp] summary').tap()
+        else:
+            assert page.locator('#aReactionBonuses').is_visible()
     assert not errors,errors
     print('OK',result)
     browser.close()
