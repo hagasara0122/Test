@@ -176,6 +176,40 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert not page.evaluate("hits().some(a=>a[0].startsWith('星電導・'))")
     page.locator('[data-direct=mode][data-value=星拡散]').tap()
     assert page.evaluate("hits().filter(a=>a[0].startsWith('星拡散・')).length")==3
+    page.locator('[data-direct=mode][data-value=星電導]').tap()
+    page.evaluate("""()=>{
+      const x=AS.s[0],y=AS.s[1];
+      Object.assign(y,{c:'セノ',w:null,b:{},inf:{}});
+      const snap=()=>[aCalc(x).sum('d氷'),aCalc(y).sum('d雷'),aCalc(x).sum('d水'),hits().find(a=>a[0].startsWith('星電導・'))[2]];
+      const base=snap();
+      [20,29,30,31,32,33,34,35,36,37,38,39,40].forEach((buff,i)=>{
+        document.querySelector('[data-direct=polar][data-value="'+i+'"]').click();
+        const v=snap();
+        const expected=[base[0]+buff,base[1]+buff,base[2],base[3]*buff/20];
+        if(v.some((n,j)=>Math.abs(n-expected[j])>1e-6))throw Error(i+' '+v+' '+expected);
+      });
+      if(JSON.parse(localStorage.gauto).polar!=='12')throw Error('polar save');
+      document.querySelector('[data-direct=polar][data-value=off]').click();
+      if(String(snap())!==String(base))throw Error('polar reset');
+      y.c=null;
+    }""")
+    page.set_default_timeout(3000)
+    page.click('#vt-dmg')
+    def radio(name,value):
+        page.locator(f'input[name="{name}"][value="{value}"]').tap()
+    radio('dk','l')
+    radio('dr','星電導')
+    page.locator('[data-s=polar][data-x="1"]').tap()
+    assert page.locator('#dRows .dv').first.inner_text()=='1.45'
+    radio('dk','n')
+    page.locator('[data-s=polarEl][data-x="1"]').tap()
+    db=page.locator('#dRows .dv').nth(4)
+    assert db.inner_text()=='1.756',db.inner_text()
+    page.locator('[data-s=polar][data-x="0"]').tap()
+    assert db.inner_text()=='1.666'
+    page.locator('[data-s=polarEl][data-x="0"]').tap()
+    assert db.inner_text()=='1.466'
+    page.click('#vt-auto')
     page.evaluate("""()=>{
       const x=AS.s[0];
       Object.assign(x,{c:'フリンズ',b:{},direct:{},rx:''});aRender();

@@ -1328,6 +1328,14 @@ fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel
 function directDamage(c,base,sp,bb,bonus,flat,up,crit,res){
  return (c*base*sp*bb*bonus+flat)*up*crit*res;
 }
+// 未展開と展開直後の0カウントを区別。係数は氷・雷バフの百分率値÷20。
+const polarOptions=[['off','なし'],...Array.from({length:13},(_,i)=>[String(i),String(i)])];
+function polarField(count){
+ const i=polarOptions.findIndex(([key])=>key===count)-1;
+ const buff=i<0?0:i===0?20:28+i;
+ return {buff,kc:buff?buff/20:1};
+}
+function polarNote(p){return '星電導 ×'+p.kc+' ／ 氷・雷元素ダメージ ＋'+p.buff+'%'}
 const directCoeff={'月感電':3,'月開花':1,'月結晶':1.6,'星拡散':1};
 const directEM=e=>6*e/(e+2000);
 /* ===== ダメージ計算 ===== */
@@ -1349,7 +1357,7 @@ const directEM=e=>6*e/(e+2000);
   :[r+'反応ダメージ ＝ '+(ADDR.test(r)?'( ':''),RK[r]?RK[r]+' × ':['反応係数'],RK[r]?'':' × ',['キャラLv毎の反応固有値'],' × ',['元素反応補正'],...(ADDR.test(r)?[' ＋ ',['実数ダメージ加算'],' )']:[]),...(TCR.test(r)?[' × ',['固定値反応会心補正']]:[]),' × ',['敵の耐性補正']];
  const sv=()=>{try{localStorage.setItem('gdmg',JSON.stringify(ds))}catch(_){}};
  /* --- 計算 --- */
- const DEF={lv:89,elv:100,st:'atk',sv:2000,mv:100,sp:1,fl:0,db:46.6,cr:50,cd:100,cm:'c',em:0,rb:0,rb2:0,bb:0,up:0,res:10,res2:10,dd:0,di:0,amp:'',tc:'',tcm:'c',adsl:[],ilc:'1',ups:[],ucol:'1',uzb:0,ilv:'10',swe:'炎',swamp:'',swag:'1',rb3:0,ads:[],alv:'10',ssl:'1',kc:1};
+ const DEF={lv:89,elv:100,st:'atk',sv:2000,mv:100,sp:1,fl:0,db:46.6,cr:50,cd:100,cm:'c',em:0,rb:0,rb2:0,bb:0,up:0,res:10,res2:10,dd:0,di:0,amp:'',tc:'',tcm:'c',adsl:[],ilc:'1',ups:[],ucol:'1',uzb:0,ilv:'10',swe:'炎',swamp:'',swag:'1',rb3:0,ads:[],alv:'10',ssl:'1',polar:'off'};
  const PCK=['lv','em','rb','up','cr','cd','cm','ups','ucol','uzb'],LUN=/^(月感電|月結晶|星拡散)$/,PW=[1,1/2,1/12,1/12];
  const isPC=()=>cK==='t'&&LUN.test(cR||'');
  const pn=()=>Math.min(Math.max(parseInt(ds.pn)||1,1),4),pt=()=>Math.min(Math.max(parseInt(ds.pt)||0,0),pn()-1);
@@ -1419,16 +1427,18 @@ const directEM=e=>6*e/(e+2000);
  const SWA={'炎':['','v15','m2'],'水':['','v2'],'氷':['','m15'],'雷':[]};
  const ex=(...a)=>a.filter(x=>x!==null).map(x=>typeof x==='number'?fmt(x):x).join(' ');
  const LCO=directCoeff;
- function calc(k,r,v){const R=[],T=[];const lm=LM(v),res=resF(N(v.res)),cr=crF(v);
+ function calc(k,r,v){const R=[],T=[],polar=polarField(v.polar);
+  const fieldInputs=[['note','極星フィールドのカウント'],['seg','polar',polarOptions],['note',polarNote(polar)]];
+  const lm=LM(v),res=resF(N(v.res)),cr=crF(v);
   const row=(op,n,val,f)=>R.push({op,n,val,f:f||[]});
-  if(k==='n'){const S=N(v.sv),mv=N(v.mv)/100,sp=N(v.sp),fl=N(v.fl),db=1+N(v.db)/100,a=AMP[v.amp]||AMP[''];
+  if(k==='n'){const S=N(v.sv),mv=N(v.mv)/100,sp=N(v.sp),fl=N(v.fl),db=1+(N(v.db)+(v.polarEl==='1'?polar.buff:0))/100,a=AMP[v.amp]||AMP[''];
    let am=1,add=0;if(v.amp==='ag'||v.amp==='sp')add=a[1]*lm*(1+emC(N(v.em))+N(v.rb)/100);else if(v.amp)am=a[1]*(1+emA(N(v.em))+N(v.rb)/100);
    const df=defF(v);
    row('','参照ステータス',S,[['seg','st',Object.entries(STN)],F_('sv',STN[v.st]||'攻撃力')]);
    row('×','天賦倍率',mv,[F_('mv','天賦倍率','%')]);
    row('×','特殊乗算',sp,[F_('sp','倍率','倍')]);
    row('＋','実数ダメージ加算',fl,[F_('fl','加算する値')]);
-   row('×','ダメージバフ',db,[F_('db','ダメージバフ合計','%')]);
+   row('×','ダメージバフ',db,[F_('db','ダメージバフ（極星を除く）','%'),['seg','polarEl',[['0','その他'],['1','氷・雷ダメージ']]],...(v.polarEl==='1'?fieldInputs:[])]);
    row('×','会心補正',cr,fCr);
    row(add?'＋':'×','元素反応補正',add?add:am,[['seg','amp',Object.entries(AMP).map(([a,b])=>[a,b[0]])]].concat(v.amp?fEm():[]),add?'激化は加算':'');
    row('×','敵の防御補正',df,[fLv,F_('elv','敵Lv'),F_('dd','防御ダウン','%'),F_('di','防御無視','%')]);
@@ -1461,8 +1471,8 @@ const directEM=e=>6*e/(e+2000);
    const tc=TCR.test(r)?tcRow(r,v,row):1;
    row('×','敵の耐性補正',res,[fRes]);
    T.push([r+'反応',(c*lm*X+fl)*tc*res,ex(ADDR.test(r)?'(':null,c,'×',lm,'×',X,...(ADDR.test(r)?['＋',fl,')']:[]),...(TCR.test(r)?['×',tc]:[]),'×',res)])}
-  else{const c=r==='星電導'?N(v.kc):LCO[r],S=N(v.sv),mv=N(v.mv)/100,sp=N(v.sp),bb=bbF(r,v),X=1+emL(N(v.em))+N(v.rb)/100,fl=N(v.fl),up=upF(r,v);
-   row('','反応係数',c,r==='星電導'?[F_('kc','係数','1.0～2.0')]:[]);
+  else{const c=r==='星電導'?polar.kc:LCO[r],S=N(v.sv),mv=N(v.mv)/100,sp=N(v.sp),bb=bbF(r,v),X=1+emL(N(v.em))+N(v.rb)/100,fl=N(v.fl),up=upF(r,v);
+   row('','反応係数',c,r==='星電導'?fieldInputs:[]);
    row('×','参照ステータス',S,[['seg','st',Object.entries(STN)],F_('sv',STN[v.st]||'攻撃力')]);
    row('×','天賦倍率',mv,[F_('mv','天賦倍率','%')]);row('×','特殊乗算',sp,[F_('sp','倍率','倍')]);
    row('×','基礎ダメージボーナス',bb,bbFs(r,v));
@@ -1679,7 +1689,7 @@ function enhancementPanel(x){
  el.innerHTML=html?`<div class="abfg"><h4>元素付与・特殊強化</h4>${html}</div>`:'';
 }
 
-const AS={i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
+const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
@@ -1687,7 +1697,7 @@ const wB=n=>AW&&AW.w.find(x=>x.n===n);
 const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px">${cimg(c.n,s,'')}</span>`;
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120)}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(polarField(o.polar).buff)AS.polar=o.polar;if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120)}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(x.ae&&typeof x.ae==="object")y.ae={...x.ae};
@@ -2300,6 +2310,8 @@ function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DAT
     const t=DATA[g.c]?.tl?.b;
     if(t)add('月反応',parseFloat(t.rows[1][1][Math.min(g.tl[2],t.max)-1]),'コロンビーナ・月の領域');
   }
+  const fieldBuff=polarField(AS.polar).buff;
+  if(fieldBuff)for(const e of ['氷','雷'])add('d'+e,fieldBuff,'極星フィールド（'+AS.polar+'）');
   applyWeapons(x,add,preliminary);
   applyArtifacts(x,add,preliminary);
   if(AS.e&&AS.e.k==='ichi')AEP.forEach(e=>add('d'+e,900,'敵：イチカウイピリの庇護'));
@@ -2520,11 +2532,15 @@ function reactionTalents(x,D,R){
    if(mode)add('s','夢浮かみ・強化後の追撃',W,1000,'em');
    if(check('c1','1凸・二十三夜待ち'))add('s','二十三夜待ち・追撃',mode,mode?400:1000,'em');break;
  }
- const kc=Object.values(rows).flat().some(a=>a.r===E)?num('kc','星電導の係数（1〜2）',1,2,1):1;
+ const field=polarField(AS.polar),kc=field.kc;
+ if(field.buff||modes.includes(E)||name==='ミティヤ'||AS.s.some(g=>['氷','雷'].includes(g.c&&cBy(g.c)?.el))||name==='ドール'){
+   ui.push('<div class="aopt arx"><span>極星フィールドのカウント（チーム共通）</span><div class="aseg" role="group" aria-label="極星フィールドのカウント">'+polarOptions.map(([key,label])=>`<button type="button" data-direct="polar" data-value="${key}" aria-pressed="${AS.polar===key}">${label}</button>`).join('')+'</div></div><p class="anote">'+polarNote(field)+'</p>');
+ }
  return {rows,skip,kc,html:ui.length?'<div class="astc directOpts"><h4>天賦の発動条件</h4>'+ui.join('')+'<p class="anote">攻撃の条件を選び、バフは「4」で設定してください。</p></div>':''};
 }
 
 function setDirect(t,value){
+ if(t.dataset.direct==='polar'){AS.polar=value;asv();return}
  const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;asv();
 }
 $('aPan').addEventListener('click',e=>{
