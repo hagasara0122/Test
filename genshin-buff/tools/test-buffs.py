@@ -145,7 +145,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
             throw Error(w.n+' R'+i);
         }
       }
-      Object.assign(x,{c:'胡桃',w:'護摩の杖',wr:1});aRender();
+      Object.assign(x,{c:'旅人・炎',w:'蝶の羽化',wr:1});aRender();
+    }""")
+    assert page.locator('.weTxt .weName').all_inner_texts()==['忠誠の風','叛逆の風']
+    page.locator('#wePanel .weCheck span').last.tap()
+    assert page.locator('.weTxt .weName.on').all_inner_texts()==['叛逆の風']
+    page.evaluate("""()=>{
+      Object.assign(AS.s[0],{c:'胡桃',w:'護摩の杖',wr:1,we:{}});aRender();
     }""")
     page.locator('#wePanel .weCheck span').tap()
     page.locator('#wePanel .bf').last.tap()

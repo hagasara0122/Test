@@ -25,6 +25,8 @@ button,input{font:inherit;color:inherit}
 #wePanel .weBox{margin-top:12px;padding:12px;border-radius:12px;background:#8881;font-size:14px}
 .weHead{display:flex;align-items:baseline;gap:8px;padding:2px 0 4px}.weHead b{color:var(--gold2)}.weR{font-size:12px;color:var(--mute)}
 .weTxt{margin:0;font-size:13px;line-height:1.65;color:var(--ink)}
+.weTxt .weName{color:#ffda94;background:#b8893a33;border-radius:3px;padding:1px 2px;font-weight:700}
+.weTxt .weName.on{color:#18130b;background:#efc477}
 .weTxt:has(.bf){line-height:1.8;overflow-wrap:anywhere}
 .weCheck input[type=checkbox]+span{padding:2px 5px;border-radius:4px;cursor:pointer}
 .weCheck input[type=checkbox]:checked+span{background:color-mix(in srgb,var(--gold) 20%,transparent);color:#ffda94}
@@ -2051,19 +2053,30 @@ function weaponEffects(x,base,controls){
  return out;
 }
 // 武器検索の強調文がない2本は、チェック欄の説明内だけで補う。
-function weaponDescription(w,rank,hasCheck){
+function weaponDescription(w,rank,controls){
  const refine=s=>s.replace(rankSeries,v=>v.split('/')[rank-1]);
- if(!hasCheck)return esc(refine(w.e));
+ const checks=controls.filter(c=>c.max===1);
+ if(!checks.length)return esc(refine(w.e));
  let text=w.em||w.e;
  if(!w.em&&w.n==='飛天御剣')text=text.replace(/攻撃力と移動速度[^、]+/,'{atk|n|$&}');
  if(!w.em&&w.n==='碧落の瓏')text=text.replace(/1000ごとに[^。]+/,'{dmg|n|$&}');
- return mark(refine(text));
+ // チェックの保存キーは変えず、略称は本文の効果名に対応させる。
+ const aliases={'奮起の欠片を2枚消費':'千年の大楽章・抗争の歌','囁きの欠片を4枚消費':'千年の大楽章・旗掲げの歌',
+   '追憶の欠片を4枚消費':'千年の大楽章・別れの歌','聖歌を3層消費':'蛇舌の猛毒','声援が最大':'声援'};
+ return mark(refine(text)).split(/(<[^>]+>)/).map((part,i)=>{
+   if(i%2)return part;
+   for(const {label,n} of checks){
+     const name=esc(aliases[label]||label.replace(/状態の敵$/,''));
+     part=part.replaceAll(name,()=>`<strong class="weName${n?' on':''}">${name}</strong>`);
+   }
+   return part;
+ }).join('');
 }
 function weaponPanel(x,w){
  if(!w||!w.e||w.e==='なし')return '';
  const controls=[];
  weaponEffects(x,null,controls);
- const txt=weaponDescription(w,x.wr,controls.some(c=>c.max===1));
+ const txt=weaponDescription(w,x.wr,controls);
  const rows=controls.map(({label,max,n,choices})=>{
    const key='data-we="'+esc(label)+'"';
    if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
