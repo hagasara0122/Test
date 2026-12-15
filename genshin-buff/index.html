@@ -2939,7 +2939,8 @@ function bVal(r,g,x,v,get,limited=false){
      const cost=DATA[x.c]?.tl?.b?.rows.find(row=>row[0]==='元素エネルギー')?.[1]?.[0];
      val=parseFloat(cost)*talent('s3');
    }else if(i===238||i===239||i===240)val=limited?null:Math.min(talent('b3'),stat('atk')*talent(i===239?'b2':'b1')/100);
-   else if(i===275)val=limited?null:Math.min(talent('s4'),stat('atk')*talent('s3')/100);
+   // ニコのスキル（虚己の恵み）：ニコの攻撃力×上昇率（上限あり）。参照する攻撃力からは、ニコ自身のスキル・突破1（276）・2凸（278）の攻撃力アップを除く（2026-12-15 ユーザー指定）
+   else if(i===275){const R=limited?null:get(g);val=limited?null:Math.min(talent('s4'),(stat('atk')-(R?R.byId(276,'atkF')+R.byId(278,'atkF'):0))*talent('s3')/100)}
    else if(i===299)val=limited?null:stat('atk')*[.6,.9,1.2][j];
    else if(i===382)val=15*Math.max(0,party.filter(e=>e==='岩').length-1);
    else if(i===383)val=60*party.filter(e=>e==='水').length;
