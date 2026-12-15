@@ -2177,13 +2177,14 @@ function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof
 window.aStatR=aStat;
 /* ===== 敵とダメージ（自動） ===== */
 // 敵：[キー, 名前, 元素・物理耐性(%)（null は未確認で仮に全10%）]
-const AEN=[['normal','普通敵',{}],['ichi','イチカウイピリの庇護',null],['scara','週ボス スカラマシュ',null]];
+const AEN=[['normal','普通敵',{}],['ichi','イチカウイピリの庇護',{草:50}],['scara','週ボス スカラマシュ',{炎:-140,水:-140,氷:-140,雷:-80,風:-140,岩:-140,草:-140,物理:-140}]];
+// 耐性は基準10%から：イチカウイピリは草+40%、スカラマシュは雷−90%・ほか（物理含む）−150%（2026-12-15 ユーザー指定）
 const enR=e=>{const d=AEN.find(y=>y[0]===e.k)||AEN[0];return Object.fromEntries(AEP.map(k=>[k,(d[2]&&d[2][k]!=null)?d[2][k]:10]))};
 function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]===e.k)||AEN[0],R=enR(e);
   el.innerHTML=`<div class="aseg aens" role="radiogroup" aria-label="敵">${AEN.map(([k,n])=>`<button type="button" role="radio" data-en="${k}" aria-checked="${k===d[0]}" aria-pressed="${k===d[0]}">${n}</button>`).join('')}</div>`
    +`<div class="acfg"><label class="aenl"><span>敵Lv</span><input type="number" class="aenlv" inputmode="numeric" min="1" max="200" value="${e.lv}" aria-label="敵Lv"></label>`
    +`<h5 class="aenh">元素・物理耐性</h5><div class="astg">${AEP.map(k=>`<div><span>${ic(k,15)}${k}</span><b>${R[k]}%</b></div>`).join('')}</div>`
-   +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+(d[2]?'':'<p class="anote">この敵の耐性は未確認のため、仮に全10%で計算しています。</p>')+'</div>'}
+   +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>'}
 const lvN=i=>parseInt(LV[Math.min(i,LV.length-1)][0])||1;
 const resM=r=>r<0?1-r/2:r<0.75?1-r:1/(1+4*r);
 // 天賦倍率の行を攻撃に分解：[{n:名前, t:[[参照ステ,倍率%]], h:段数}]
