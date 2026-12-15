@@ -2761,7 +2761,7 @@ const bChoices={
  542:[['星電導','雷'],['星拡散','風']],569:[['星電導','雷'],['星拡散','風']],
  11:swirlChoices.map(([,e])=>[e,e]),14:swirlChoices,40:swirlChoices,90:swirlChoices,
  94:swirlChoices.map(([,e])=>[e,e]),95:swirlChoices.map(([,e])=>[e,e]),
- 279:AEL.map(e=>[e,e]),282:fireChoices,288:[['蒸発','水'],['溶解','氷'],...fireChoices],
+ 282:fireChoices,288:[['蒸発','水'],['溶解','氷'],...fireChoices],
  470:[['星電導','雷'],['星拡散','風']],603:swirlChoices.map(([,e])=>[e,e]),
  611:[['炎','炎'],['水','水'],['雷','雷']],637:[['月感電','雷'],['月開花','草'],['月結晶','岩']],
  1076:swirlChoices.map(([,e])=>[e,e])
@@ -2862,7 +2862,9 @@ function bVal(r,g,x,v,get,limited=false){
    }
    return null;
  }
- const selected=opt.choice||[],elements=new Set([fixedElement[i],...selected]);
+ const selected=opt.choice||[],elements=new Set([fixedElement[i],...(i===279?[]:selected)]);
+ // ニコ2凸（聖祝の導きの元素耐性ダウン）：対象元素はパーティにいるキャラの元素から自動判定（2026-12-15 ユーザー指定。選択欄は削除）。同じ元素は重ねない
+ if(i===279)party.filter(e=>AEL.includes(e)).forEach(e=>elements.add(e));
  if(i===390||i===391){
    const samples=party.filter(e=>'炎水氷雷'.includes(e));if(samples.length<3)samples.push('岩');
    samples.forEach(e=>elements.add(e));
@@ -2871,7 +2873,7 @@ function bVal(r,g,x,v,get,limited=false){
  for(const [j,k] of keys.entries()){
    if(i===542||i===569){
      if(!selected.includes(k.includes('拡散')?'風':'雷'))continue;
-   }else if((bChoices[i]||i===390||i===391)&&i!==90&&!elements.has(k.slice(-1)))continue;
+   }else if((bChoices[i]||i===279||i===390||i===391)&&i!==90&&!elements.has(k.slice(-1)))continue;
    if(i===90&&!selected.length)continue;
    let val=Array.isArray(value)?value[j]:value;
    if(i===8||i===9)val=100*(talent(j?'s9':'s4')/talent(j?'n5':'n0')-1);
@@ -2984,7 +2986,7 @@ const bPct=k=>BTK[k]?!!BTK[k][2]:k!=='baseAtk'&&!k.startsWith('f')&&!bName(k).in
 function bOpts(r,x){
  const i=r[7].id,v=x.b[bId(r)],o=v[2],id=esc(bId(r));
  const choices=bChoices[i],max=bLevels[i]?.length||bStacks[i];
- const tag=choices?(i===611?'蓮光幻変':i===279||i===11?'対象元素':[603,1076,94,95].includes(i)?'元素変化':'反応を選択'):'';
+ const tag=choices?(i===611?'蓮光幻変':i===11?'対象元素':[603,1076,94,95].includes(i)?'元素変化':'反応を選択'):'';
  const buttons=choices?`<div class="bchoices"><span>${tag}${fixedElement[i]?'（'+fixedElement[i]+'は常時対象）':''}</span>${choices.map(([name,e])=>`<button type="button" data-br="${id}" data-el="${e}" aria-pressed="${o.choice.includes(e)}">${name}</button>`).join('')}</div>`:'';
  const label=({30:'天梯昇り',68:'救命の理念',198:'命の契約（%）',293:'戦意',303:'命の契約（%）',585:'消費HP',586:'消費HP',653:'テンション',655:'超過ポイント',670:'経過秒数',659:'HP30%を超えた分（%）',295:'戦意',495:'氷・水の人数',76:'元素の種類',669:'元素の種類',239:'夜魂値',69:'救命の理念',70:'救命の理念',71:'救命の理念',505:'秘律カウント',506:'秘律カウント'})[i]||'層数・段階';
  const slider=max?`<label class="alv"><span>${label}<output class="alvo">${o.n} / ${max}</output></span><input type="range" data-bn="${id}" min="${i===670?0:1}" max="${max}" value="${o.n}"></label>`:'';
