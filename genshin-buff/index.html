@@ -1769,7 +1769,7 @@ function aArt(c,x){
    +(eff?`<ul class="aseff">${eff}</ul>`:'<p class="anote">セットは未装備です（選ばなくても計算できます）。</p>')
    +`<div class="agrp" id="aePanel">${artifactPanel(x)}</div><div class="agrp"><h4>部位<small>メインオプ→サブオプの順に設定</small>${eq<5?`<button type="button" class="aoffall">未装備を一括解除（${5-eq}）</button>`:''}</h4><div class="apts" aria-label="聖遺物の部位">${ASL.map((_,j)=>tileH(x,j)).join('')}</div></div>`
    +`<div class="apk apdm" id="aPdM" ${APO?'':'hidden'}><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="aPdT"><div class="apkh"><h3 id="aPdT">${ASL[APJ][1]}</h3><button type="button" class="apkx" id="aPdX" aria-label="閉じる">×</button></div><div class="apd" id="aPd">${pdH(x,APJ)}</div></div></div>`
-   +`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`}
+   +(AS.i===0?`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`:'')}
 const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60));
 const EO=[...EL,'全'],rk=c=>/^旅人・/.test(c.n)?1:c.n==='アーロイ'?1.5:c.rr===5?0:2;
 function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
@@ -2551,6 +2551,8 @@ $('aPan').addEventListener('change',e=>{
 });
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
 function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];
+  // 待機中（2〜4人目）のキャラはダメージを表示しない（2026-12-15 ユーザー指定）
+  if(AS.i!==0){el.innerHTML='<p class="astn">待機中（オフフィールド）のキャラはダメージを表示しません。ダメージは1人目（出場中）の枠で確認してください。</p>';return}
   if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const R=aCalc(x);if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
