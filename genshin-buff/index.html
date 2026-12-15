@@ -679,6 +679,7 @@ body.apkon{overflow:hidden}
 .asubt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 .rollTotal,.aso small{color:var(--gold2)}
 .aso small{display:block;font-size:11px}
+.aoffallw:empty{display:none}
 .rollWarn,.aoffw{color:#ffb49d;font-size:12px;min-height:1.6em;margin-top:4px}
 .apd .asr{appearance:none;-webkit-appearance:none;background:transparent;--rail:linear-gradient(to right,var(--gold2) var(--limit),#44444f var(--limit))}
 .asr::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--rail)}
@@ -1772,7 +1773,7 @@ function aArt(c,x){
   const eff=[st.f&&[st.f,'4'],...st.t.map(n=>[n,'2']),...st.o.map(n=>[n,'1'])].filter(Boolean).map(([n,g])=>{const a=aB(n);return a?`<li><b>${esc(n)}</b>${setText(a,g).replace(/\n/g,'<br>')}</li>`:''}).join('');
   return `<div class="asets"><div class="ascol"><h4>4セット<small>${st.t.length&&!st.f?'0':'1つ'}</small></h4>${c4}</div><div class="ascol"><h4>2セット<small>${st.f?'0':'2つ'}</small></h4>${c2}</div><div class="ascol"><h4>1セット<small>${cap}枠</small></h4>${c1}</div></div>`
    +(eff?`<ul class="aseff">${eff}</ul>`:'<p class="anote">セットは未装備です（選ばなくても計算できます）。</p>')
-   +`<div class="agrp" id="aePanel">${artifactPanel(x)}</div><div class="agrp"><h4>部位<small>メインオプ→サブオプの順に設定</small>${eq<5?`<button type="button" class="aoffall">一括装備（${5-eq}）</button>`:''}</h4><div class="apts" aria-label="聖遺物の部位">${ASL.map((_,j)=>tileH(x,j)).join('')}</div></div>`
+   +`<div class="agrp" id="aePanel">${artifactPanel(x)}</div><div class="agrp"><h4>部位<small>メインオプ→サブオプの順に設定</small><button type="button" class="aoffall">${eq<5?`一括装備（${5-eq}）`:'一括未装備'}</button></h4><p class="aoffw aoffallw" aria-live="polite"></p><div class="apts" aria-label="聖遺物の部位">${ASL.map((_,j)=>tileH(x,j)).join('')}</div></div>`
    +`<div class="apk apdm" id="aPdM" ${APO?'':'hidden'}><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="aPdT"><div class="apkh"><h3 id="aPdT">${ASL[APJ][1]}</h3><button type="button" class="apkx" id="aPdX" aria-label="閉じる">×</button></div><div class="apd" id="aPd">${pdH(x,APJ)}</div></div></div>`
    +(AS.i===0?`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`:'')}
 const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60));
@@ -1819,8 +1820,12 @@ $('aTabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:AN-1}[
 aRender();
 const aTile=j=>{const b=$('aPan').querySelector(`.apt5[data-pj="${j}"]`);if(b)b.outerHTML=tileH(AS.s[AS.i],j)};
 const aPd=(j,sel)=>{$('aPd').innerHTML=pdH(AS.s[AS.i],j);aTile(j);if(window.ddScan)ddScan($('aPd'));if(sel){const f=$('aPd').querySelector(sel);if(f)f.focus()}};
-// 一括装備：未装備の部位をすべて装備に戻す（2026-12-15 ユーザー指定。表示名は同日「一括装備」に変更）
-$('aPan').addEventListener('click',e=>{if(!e.target.closest('.aoffall'))return;const x=AS.s[AS.i];x.p.forEach(p=>p.off=false);syncParts(x);asv();aRender();$('aPan').querySelector('.apt5')?.focus()});
+// 一括装備／一括未装備ボタン（2026-12-15 ユーザー指定）
+// 押すたびに切り替え（同日ユーザー指定）：未装備が1つでもあれば全部位を装備、全部装備中なら全部位を未装備。
+// 全部未装備にするとセット効果に必要な部位数を下回る場合は、未装備チェックと同じく警告して何もしない。
+$('aPan').addEventListener('click',e=>{if(!e.target.closest('.aoffall'))return;const x=AS.s[AS.i],on=aEq(x)<5;
+  if(!on&&aNeed(x.st)>0){const w=$('aPan').querySelector('.aoffallw');if(w)w.textContent=`セット効果に${aNeed(x.st)}部位が必要なため、一括未装備にできません。先にセットを外してください。`;return}
+  x.p.forEach(p=>p.off=!on);syncParts(x);asv();aRender();$('aPan').querySelector('.aoffall')?.focus()});
 // 部位の設定はポップアップ（2026-12-15 ユーザー指定）。APO：開いているか（再描画しても開いたまま）
 let APO=false,APR=null;
 function aPdOpen(j,from){APJ=j;APO=true;APR=from||null;const m=$('aPdM');if(!m)return;$('aPdT').textContent=ASL[j][1];$('aPd').innerHTML=pdH(AS.s[AS.i],j);if(window.ddScan)ddScan($('aPd'));m.hidden=false;document.body.classList.add('apkon');$('aPdX').focus()}
