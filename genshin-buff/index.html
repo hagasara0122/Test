@@ -1678,6 +1678,7 @@ function infused(x,ty){
 }
 function enhancementPanel(x){
  const el=$('enhance');if(!el)return;
+ if(!isFront(x)&&!fields[x.c]){el.innerHTML='';return}
  const def=enhancements[x.c],v=x.inf||{},locked=def&&(!isFront(x)&&boostNeedsFront(x)?'出場中のみ':x.cl<(def[2]||0)?'Lv20突破後に解放':''),opt=extraChecks[x.c];
  const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（'+locked+'）':''}</span></label></div>`;
  const pick=(key,title,list,val)=>`<p class="anote">${title}</p><div class="aseg">${list.map(e=>`<button type="button" data-infsel="${key}" data-el="${e}" aria-pressed="${e===val}">${e}</button>`).join('')}</div>`;
@@ -2740,7 +2741,12 @@ $('aPan').addEventListener('click',e=>{
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
-  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id));if(!R.length){el.innerHTML=enhancements[x.c]?'':'<p class="abfe">このキャラの強調されたバフはありません。</p>';return}
+  // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
+  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&(isFront(x)||r[6]!=='self'&&r[7]?.id!==378));
+  if(!R.length){
+    el.innerHTML=$('enhance').innerHTML?'':`<p class="abfe">${isFront(x)?'このキャラの強調されたバフはありません。':'味方へのバフ・敵へのデバフはありません。'}</p>`;
+    return
+  }
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});
   el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。発動中の効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
     return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');

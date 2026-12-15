@@ -296,6 +296,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('[data-six]').tap()
     assert page.evaluate("aCalc(AS.s[2]).byId(619)")==50
     assert page.evaluate("document.documentElement.scrollWidth")==375
+    page.evaluate("""()=>{
+      for(const [i,c] of [[1,'胡桃'],[2,'ドゥリン'],[3,'リンネア'],[1,'コレイ'],[0,'胡桃']]){
+        AS.i=i;
+        const x=AS.s[i];Object.assign(x,{c,b:{},inf:{}});
+        if(c==='コレイ'){
+          const r=bRows(x).find(r=>r[7].id===1081);
+          x.b[bId(r)]=bDefault(r);
+        }
+        aRender();
+        const shown=new Set([...document.querySelectorAll('#aBf [data-bid]')].map(d=>d.dataset.bid));
+        for(const r of bRows(x)){
+          const id=r[7].id,visible=shown.has(bId(r));
+          if(i&&(r[6]==='self'||id===378)&&visible)throw Error('自己 '+id);
+          if([324,282,288,377].includes(id)&&!visible)throw Error('味方・敵 '+id);
+        }
+        if(c==='胡桃'&&!!document.querySelector('#enhance [data-inf]')!==(i===0))throw Error('本人強化');
+        if(c==='コレイ'&&aCalc(x).byId(1081)!==20)throw Error('保存済み自己バフ');
+      }
+    }""")
     assert not errors,errors
     print('OK',result)
     browser.close()
