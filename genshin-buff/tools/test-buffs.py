@@ -37,7 +37,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         data=page.locator('#aSt .astg').first.inner_text().splitlines()
         return dict(zip(data[::2],data[1::2]))
     row.locator('input[type=checkbox]').check()
-    assert elements()['炎']=='50.0%' and elements()['水']=='0.0%'
+    # ドゥリン2凸の炎は反応を選んだときだけ（2026-12-15 ユーザー指定で常時対象を解除）
+    assert elements()['炎']=='0.0%' and elements()['水']=='0.0%'
     for el in '水氷雷風岩草':
         row.locator(f'[data-el="{el}"]').tap()
         assert elements()[el]==elements()['炎']=='50.0%'
@@ -47,7 +48,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert elements()['水']=='0.0%' and elements()['氷']=='50.0%'
     page.evaluate("""()=>{const s=JSON.parse(localStorage.gauto);for(const key in s.s[0].b)s.s[0].b[key]=['',0];localStorage.gauto=JSON.stringify(s)}""")
     page.reload(wait_until='networkidle')
-    assert elements()['炎']=='50.0%' and elements()['氷']=='0.0%'
+    assert elements()['炎']=='0.0%' and elements()['氷']=='0.0%'
     result=page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       let total=0;
