@@ -1660,7 +1660,8 @@ const fields={ベネット:'炎',キャンディス:'水',重雲:'氷'};
 const replaceable=new Set(['刻晴','神里綾華','楓原万葉','リネット','千織','ドリー']);
 const extraChecks={アルレッキーノ:[1088,'1凸・赤死の宴の係数に100%加算'],フリーナ:[657,'プネウマの追加分（HP上限の25%）'],ノエル:[463,'6凸・防御力の50%を追加']};
 const managedIDs=new Set([589,592,...Object.values(enhancements).flatMap(v=>v[1]),126,590,...Object.values(extraChecks).map(v=>v[0])]);
-const boosted=x=>!!(x?.inf?.on&&enhancements[x.c]&&x.cl>=(enhancements[x.c][2]||0));
+const boostNeedsFront=x=>!fields[x.c]&&enhancements[x.c]?.[1].some(i=>frontOnly.has(i));
+const boosted=x=>!!(x?.inf?.on&&enhancements[x.c]&&(!boostNeedsFront(x)||isFront(x))&&x.cl>=(enhancements[x.c][2]||0));
 const fieldElements=()=>new Set(AS.s.filter(g=>fields[g.c]&&boosted(g)).map(g=>fields[g.c]));
 function fieldElement(){
  const s=fieldElements();
@@ -1669,15 +1670,15 @@ function fieldElement(){
  return [...s][0]||'';
 }
 function infused(x,ty){
- const c=cBy(x.c),n=x.c,team=['片手剣','両手剣','長柄武器'].includes(c.wp)?fieldElement():'';
+ const c=cBy(x.c),n=x.c,team=isFront(x)&&['片手剣','両手剣','長柄武器'].includes(c.wp)?fieldElement():'';
  if(!boosted(x)||fields[n]||team&&replaceable.has(n))return team;
  if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return team;
  return n==='ドール'?x.inf.el||'炎':c.el;
 }
 function enhancementPanel(x){
  const el=$('enhance');if(!el)return;
- const def=enhancements[x.c],v=x.inf||{},locked=def&&x.cl<(def[2]||0),opt=extraChecks[x.c];
- const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（Lv20突破後に解放）':''}</span></label></div>`;
+ const def=enhancements[x.c],v=x.inf||{},locked=def&&(!isFront(x)&&boostNeedsFront(x)?'出場中のみ':x.cl<(def[2]||0)?'Lv20突破後に解放':''),opt=extraChecks[x.c];
+ const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（'+locked+'）':''}</span></label></div>`;
  const pick=(key,title,list,val)=>`<p class="anote">${title}</p><div class="aseg">${list.map(e=>`<button type="button" data-infsel="${key}" data-el="${e}" aria-pressed="${e===val}">${e}</button>`).join('')}</div>`;
  let html=def?check('on',def[0]):'';
  if(boosted(x)){
@@ -1687,14 +1688,23 @@ function enhancementPanel(x){
  }
  const s=fieldElements();
  if(s.size===3)html+='<p class="anote">3人同時は最後にオンにした付与が優先されます。</p>';
- if(s.size)html+=`<p class="anote">味方の付与（片手剣・両手剣・長柄武器）　${[...s].join('＋')} → ${fieldElement()}</p>`;
- if(x.c&&(s.size||boosted(x))){
+ if(s.size)html+=`<p class="anote">出場者への付与（片手剣・両手剣・長柄武器）　${[...s].join('＋')} → ${fieldElement()}</p>`;
+ if(isFront(x)&&x.c&&(s.size||boosted(x))){
    const base=cBy(x.c).wp==='法器'?cBy(x.c).el:'物理';
    html+=`<p class="anote">通常攻撃：${infused(x,'na')||base}${boosted(x)&&replaceable.has(x.c)&&s.size?'（味方の付与が優先）':''}</p>`;
  }
  el.innerHTML=html?`<div class="abfg"><h4>元素付与・特殊強化</h4>${html}</div>`:'';
 }
 
+// 枠は表示中のタブと独立。tools/buff-targets.csv のIDで受け手を絞る。
+const isFront=x=>x===AS.s[0];
+const witches=new Set('フィッシュル レザー ローエン モナ ニコ ドゥリン クレー ファルカ ウェンティ プルーネ スクロース アルベド'.split(' '));
+const moons=new Set('ネフェル ラウマ フリンズ イネファ コロンビーナ アイノ ヤフォダ リンネア 兹白 イルーガ'.split(' '));
+const frontOnly=new Set([32,34,42,44,49,53,64,65,140,160,166,169,180,194,207,209,214,220,233,236,237,238,239,240,242,243,247,248,255,256,257,258,259,266,276,286,293,295,300,308,317,323,333,351,352,355,359,360,361,370,371,379,411,427,428,429,436,437,441,442,443,449,454,455,464,482,483,497,501,507,520,523,539,547,551,556,557,567,569,570,571,577,578,595,596,605,606,610,611,619,620,629,630,631,670,672,673,676,693,694,695,696,697,702,1083,1084,1090,1094,1096,1097]);
+const backOnly=new Set([647,648,1075,1081]);
+const ownerAlso=new Set([53,64,180,214,258,259,379,693]);
+const excludeOwner=new Set([21,58,59,61,84,90,91,135,162,223,242,276,286,319,320,324,327,334,438,439,440,444,445,446,471,487,497,501,503,528,547,563,597,647,648,681]);
+const bRecipients={346:'炎雷',377:'水岩',394:'岩',395:'炎',396:'水',397:'氷'};
 const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
@@ -1902,6 +1912,8 @@ function weaponEffects(x,base,controls){
  const w=x.w&&wB(x.w),out=[];
  if(!w||!x.c)return out;
  const rank=x.wr-1,ref=s=>+s.split('/')[rank], [a,b,c,d,e]=(w.e.match(rankSeries)||[]).map(ref);
+ const active=AS.s[0],front=isFront(x);
+ if(!front&&['蝶の羽化','異端を狩る熔刃','災憾','王の近侍','トゥライトゥーラの記憶','四風原典','流浪楽章'].includes(w.n))return out;
  const party=AS.s.filter(y=>y.c),el=cBy(x.c).el,own='d'+el,elems=party.map(y=>cBy(y.c).el);
  const same=elems.filter(t=>t===el).length,diff=party.length-same;
  let cached;
@@ -1912,12 +1924,13 @@ function weaponEffects(x,base,controls){
    return cached[k]?cached[k].base+cached[k].add:cached.sum(k);
  };
  const add=(keys,value,target=x)=>{
-   if(!value||!Number.isFinite(value))return;
+   if(!value||!Number.isFinite(value)||!target||typeof target==='object'&&!target.c)return;
    for(const k of keys.split(' '))out.push([k,value,target]);
  };
  function pick(label,max=1,choices=null){
-   const v=x.we?.[label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;
-   if(controls)controls.push({label,max,choices,n});
+   const fixed={'導きの光の対象':'導きの光','夜を照らす鏡の対象':'夜を照らす鏡','次に登場するキャラ':'交代後の攻撃力アップ','唯識の葉を拾ったキャラ':'唯識の葉を取得','蘇生の葉を拾ったキャラ':'蘇生の葉を取得'}[label];
+   const v=fixed?Number(!!x.we?.[label]):x.we?.[label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;
+   if(controls)controls.push({label,max,choices,n,fixed});
    return n;
  }
  const choose=(label,...opts)=>pick(label,opts.length,['なし',...opts]);
@@ -1935,7 +1948,7 @@ function weaponEffects(x,base,controls){
   case '星鋒の剣': if(x.c.startsWith('旅人')){on('共鳴した元素数','cd',a,7);on(hit,'atkP',b)};break;
   case '白銀の湖を舞う翼': n=pick('湖色の哀しみ',3);add('atkP',n*a);if(n===3)add('星反応会心',b);break;
   case '三日月の含光': add('defP',a);on(skill,'月結晶',b);break;
-  case '黒蝕': add('cdbu',a);n=pick('白昼の刃')*(1+.75*pick(magic));add('atkP',b*n);add('atkP',c*n,recipient('出場中の味方',true));break;
+  case '黒蝕': add('cdbu',a);n=pick('白昼の刃')*(1+.75*pick(magic));add('atkP',b*n);add('atkP',c*n,front?null:active);break;
   case '蒼耀': n=pick(skill);m=n*pick('元素エネルギーが0');add('atkP',a*n+b*m);add('cd',c*m);break;
   case '岩峰を巡る歌': n=pick('栄華の歌',2);add('defP',a*n);add('element',b*n);if(n===2||pick('2層到達後の全員強化'))add('element',Math.min(d,stat('def')*c/1000),all);break;
   case '赦罪': add('cd',a);on('命の契約が増加','dAll',b,3);break;
@@ -1965,7 +1978,7 @@ function weaponEffects(x,base,controls){
   case '狼牙': add('tsk tbu',a);on('スキル命中','crsk',b,4);on('爆発命中','crbu',c,4);break;
   case '東花坊時雨': on('紙傘の邪気状態の敵','dAll',a);break;
   case 'サイフォスの月明かり':case 'マカイラの水色':case '彷徨える星': t=w.n==='サイフォスの月明かり'?'er':'atkF';n=stat('em')*a*(t==='er'?1:.01);add(t,n);add(t,n*.3,others);break;
-  case '原木刀':case '森林のレガリア': add('em',a,recipient('唯識の葉を拾ったキャラ'));break;
+  case '原木刀':case '森林のレガリア': add('em',a,pick('唯識の葉を拾ったキャラ')?active:null);break;
   case '籠釣瓶一心': on('鋭い風','atkP',15);break;
   case 'シナバースピンドル': on('スキル強化が有効','fsk',stat('def')*a/100);break;
   case 'ダークアレイの閃光': if(!pick('被ダメージ後5秒以内'))add('dAll',a);break;
@@ -2004,7 +2017,7 @@ function weaponEffects(x,base,controls){
   case '銜玉の海皇': add('tbu',a);break;
   case '桂木斬長正':case '喜多院十文字槍': add('tsk',a);break;
   case '千岩古剣':case '千岩長槍': n=pick('璃月出身の人数',4);add('atkP',a*n);add('cr',b*n);break;
-  case '螭龍の剣': on('出場中の強化','dAll',a,5);break;
+  case '螭龍の剣': on(front?'出場中の強化':'退場後に残った強化','dAll',a,5);break;
   case '雨裁':case '魔導緒論': on('水・雷付着の敵','dAll',a);break;
   case '鐘の剣': on('シールド状態','dAll',b);break;
   case '飛天大御剣': on('通常攻撃・重撃命中','atkP',a,4);break;
@@ -2012,11 +2025,11 @@ function weaponEffects(x,base,controls){
   case '災憾': n=1+.75*pick(magic);on('無赦','tna tca',a*n);on('無癒','tsk tbu',b*n);break;
   case '血染めの荒れ地': on(burst,'月感電',a);on('荒涼たる挽歌','cd',b);break;
   case '砕け散る光輪': on('スキル・爆発発動後','atkP',a);on('流電の聖勅','月感電',b,1,all);break;
-  case '香りのシンフォニスト': add('atkP',a);on('待機中','atkP',b);t=recipient('甘美なメロディーの治療対象');if(t){add('atkP',c);if(t!==x)add('atkP',c,t)};break;
+  case '香りのシンフォニスト': add('atkP',a);if(!front)add('atkP',b);t=recipient('甘美なメロディーの治療対象');if(t){add('atkP',c);if(t!==x)add('atkP',c,t)};break;
   case 'ルミドゥースの挽歌': add('atkP',a);on('燃焼による強化','dAll',b,2);break;
   case '赤月のシルエット': n=choose('命の契約','30%未満','30%以上');add('dAll',[0,a,a+b][n]);break;
   case '赤砂の杖': add('atkF',stat('em')*(a+b*pick('赤砂の夢',3))/100);break;
-  case '息災': add('element',a);n=pick('円頓',6);add('atkP',b*n*(1+pick('待機中')));break;
+  case '息災': add('element',a);n=pick('円頓',6);add('atkP',b*n*(front?1:2));break;
   case '草薙の稲光': add('atkP',Math.min(b,Math.max(0,stat('er')-100)*a/100));on(burst,'er',c);break;
   case '護摩の杖': add('hpP',a);add('atkF',stat('hp')*(b+c*pick('HP50%未満'))/100);break;
   case '和璞鳶': n=pick(hit,7);add('atkP',n*a);if(n===7)add('dAll',b);break;
@@ -2028,7 +2041,7 @@ function weaponEffects(x,base,controls){
   case '鎮山の釘': add('tsk',a);on('味方のスキル発動後','tsk',b);break;
   case 'プロスペクタードリル':case 'レンジゲージ': n=pick('消費した団結マーク',3);add('atkP',a*n);add('element',b*n);break;
   case 'フィヨルドの歌': if(new Set(elems).size>=3)add('em',a);break;
-  case 'ムーンピアサー': add('atkP',a,recipient('蘇生の葉を拾ったキャラ'));break;
+  case 'ムーンピアサー': add('atkP',a,pick('蘇生の葉を拾ったキャラ')?active:null);break;
   case '「漁獲」': add('tbu',a);add('crbu',b);break;
   case '死闘の槍': n=choose('近くの敵','2人以上','2人未満');if(n===1){add('atkP',a);add('defP',b)}if(n===2)add('atkP',c);break;
   case '星鎌・試作': on(skill,'tna tca',a,2);break;
@@ -2050,7 +2063,7 @@ function weaponEffects(x,base,controls){
   case '風に遊ぶ弦': add('er',a);on('聖歌を3層消費','星反応',b,1,all);break;
   case '霜雪の契':case '天光のリュート': on(skill,'em',a);break;
   case '千鈞懸黎': add('em',(same-1)*a);add('atkP',diff*b);break;
-  case '虹蛇の雨弦': on('待機中に命中','atkP',a);break;
+  case '虹蛇の雨弦': if(!front)on('待機中に命中','atkP',a);break;
   case '花飾りの羽': on('狙い撃ちの強化','tca',a,6);break;
   case 'チェーンブレイカー': n=pick('ナタ出身または異元素の人数',4);add('atkP',n*a);if(n>=3)add('em',b);break;
   case '築雲': on('元素エネルギー減少','em',a,2);break;
@@ -2063,7 +2076,7 @@ function weaponEffects(x,base,controls){
   case '破魔の弓': n=1+pick('元素エネルギー満タン');add('tna',a*n);add('tca',b*n);break;
   case '幽夜のワルツ': on('通常攻撃命中後','tsk',a);on('スキル命中後','tna',b);break;
   case '風花の頌歌': on(skill,'atkP',a);break;
-  case 'ダークアレイの狩人': on('待機中の強化段階','dAll',a,10);break;
+  case 'ダークアレイの狩人': on(front?'登場後に残った強化段階':'待機中の強化段階','dAll',a,10);break;
   case 'リングボウ': on('通常攻撃・狙い撃ち命中','atkP',a,4);break;
   case '澹月・試作': on('重撃が弱点に命中','atkP',a);break;
   case '弓蔵': add('tna',a);add('tca',-10);break;
@@ -2071,14 +2084,19 @@ function weaponEffects(x,base,controls){
   case '弾弓': add('tna tca',[0,a,-10][choose('命中までの時間','0.3秒以内','遅れて命中')]);break;
   case 'シャープシューターの誓い': on('弱点に命中','dAll',a);break;
   case '秘星の聖典': add('cd',a);if(pick('晶質調合')){n=pick('炉中の法則',3);add('em',b+c*n);on('輝映・星電導','星電導会心',d*n)};break;
-  case '旋流の讃美歌': add('heal',a);n=pick('真実を告げる蜜酒',3)*(1+.75*pick('凍結・星拡散後'));add('hpP',n*b);add('atkP',n*Math.min(d,Math.max(0,stat('hp')-40000)*c/1000),recipient('出場中のキャラ'));break;
-  case '塵と光の七つの誓約': add('atkP',a);add('dAll',Math.min(c,stat('atk')*b/1000),recipient('導きの光の対象'));break;
+  case '旋流の讃美歌': add('heal',a);n=pick('真実を告げる蜜酒',3)*(1+.75*pick('凍結・星拡散後'));add('hpP',n*b);add('atkP',n*Math.min(d,Math.max(0,stat('hp')-40000)*c/1000),active);break;
+  case '塵と光の七つの誓約': add('atkP',a);if(pick('導きの光の対象')){
+     const bonus=Math.min(c,stat('atk')*b/1000);
+     add('dAll',bonus,active);
+     if(party.filter(y=>witches.has(y.c)).length>=2&&pick(magic))
+       for(const y of party)if(y!==active&&witches.has(y.c))add('dAll',bonus/2,y);
+   }break;
   case '帳の夜曲': add('hpP',a);if(pick('豊饒の海の神酒')){add('hpP',c);add('月反応会心',d)};break;
   case '真言の匣': add('cr',a);n=pick('嘘の秘密');m=pick('真実の月');add('em',b*n*(1+.5*m));add('cd',c*m*(1+.5*n));break;
   case '夜を紡ぐ天鏡': n=pick('北の果ての聖言');m=pick('朔月の詩');add('em',a*n+b*m);if(n&&m){add('開花',c,all);add('超開花 烈開花',d,all);add('月開花',e,all)};break;
   case 'ヴィヴィッド・ハート': add('atkP',a);on('初霞の彩り','cdpl',b);on('薄暮の輝き','cdpl',c);break;
   case '寝正月の初晴': on('拡散反応後','em',a);on('スキル命中後','em',b);on('爆発命中後','em',c);break;
-  case '祭星者の眺め': add('em',a);add('dAll',b,recipient('夜を照らす鏡の対象'));break;
+  case '祭星者の眺め': add('em',a);add('dAll',b,pick('夜を照らす鏡の対象')?active:null);break;
   case 'サーフィンタイム': add('hpP',a);on('盛夏','tna',b,4);break;
   case '鶴鳴の余韻': on('落下攻撃命中後','tpl',a,1,all);break;
   case '凛流の監視者': add('atkP',a);n=pick('HP増減',3);add('tna',b*n);add('tca',c*n);add('星電導',d*n);break;
@@ -2099,7 +2117,7 @@ function weaponEffects(x,base,controls){
   case 'ヤシュチェの環': on('鍛冶の冠','tna',Math.min(b,stat('hp')*a/1000));break;
   case '果てなき紺碧の唄': n=pick('通常攻撃・重撃命中',3);add('tna',a*n);add('tca',b*n);break;
   case '純水流華': on(skill,'element',a);add('element',Math.min(c,pick('クリア時の命の契約（実数）',100000)*b/1000));break;
-  case '古祠の瓏': if(pick('待機5秒超の強化')){add('hpP',a);add('em',b)};break;
+  case '古祠の瓏': if(pick(front?'登場後10秒未満（待機5秒超）':'待機5秒超の強化')){add('hpP',a);add('em',b)};break;
   case '満悦の実': n=pick('盈虚',5);add('em',a*n);add('atkP',-5*n);break;
   case '誓いの明瞳': on(skill,'er',a);break;
   case '白辰の輪': n=choose('雷関連反応の相手元素',...AEL.filter(v=>v!=='雷'));if(n){const pair=['雷',AEL.filter(v=>v!=='雷')[n-1]];for(const y of party)if(pair.includes(cBy(y.c).el))add('d'+cBy(y.c).el,a,y)};break;
@@ -2110,7 +2128,7 @@ function weaponEffects(x,base,controls){
   case '流浪楽章': n=choose('テーマ曲','叙唱','詠唱','間奏曲');if(n)add(['','atkP','element','em'][n],[0,a,b,c][n]);break;
   case '特級の宝玉': on('敵を倒した後','atkP',a);break;
   case '翡玉法珠': on('対象の元素反応後','atkP',a);break;
-  case '龍殺しの英傑譚': add('atkP',a,recipient('次に登場するキャラ',true));break;
+  case '龍殺しの英傑譚': add('atkP',a,!front&&pick('次に登場するキャラ')?active:null);break;
  }
  return out;
 }
@@ -2139,9 +2157,9 @@ function weaponPanel(x,w){
  const controls=[];
  weaponEffects(x,null,controls);
  const txt=weaponDescription(w,x.wr,controls);
- const rows=controls.map(({label,max,n,choices})=>{
+ const rows=controls.map(({label,max,n,choices,fixed})=>{
    const key='data-we="'+esc(label)+'"';
-   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
+   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(fixed?fixed+'（出場者）':label)}</span></label>`;
    if(max>20)return `<label class="weCheck">${esc(label)}<input type="number" inputmode="numeric" ${key} min="0" max="${max}" value="${n}"></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}" ${s==='－'?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`;
@@ -2185,14 +2203,14 @@ function weaponBase(x){
 const AE_MELEE=['片手剣','両手剣','長柄武器'];
 function artifactEffects(x,base,controls){
  const out=[];if(!x.c||!x.st)return out;
- const c=cBy(x.c),own=c.el,st=x.st,four=st.f,two=[st.f,...st.t].filter(Boolean),all='全員';
+ const front=isFront(x),c=cBy(x.c),own=c.el,st=x.st,four=st.f,two=[st.f,...st.t].filter(Boolean),all='全員';
  let cached;const stat=k=>{if(!base)return 0;if(cached===undefined){cached=base();if(cached==='load')cached=null}if(!cached)return 0;return cached[k]?cached[k].base+cached[k].add:cached.sum(k)};
  const add=(set,keys,v,target=x)=>{if(!v||!Number.isFinite(v))return;for(const k of keys.split(' '))out.push([k,v,target,set])};
  const pick=(set,label,max=1,choices=null)=>{const v=x.ae?.[set+'|'+label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;if(controls)controls.push({set,label,max,choices,n});return n};
  const choose=(set,label,...o)=>pick(set,label,o.length,['なし',...o]);
  const on=(set,label,k,v,t=x)=>{const n=pick(set,label);add(set,k,v*n,t);return n};
  // 条件付きの2セット効果
- if(two.includes('黒曜の秘典'))on('黒曜の秘典','夜魂の加護中・フィールド上','dAll',15);
+ if(front&&two.includes('黒曜の秘典'))on('黒曜の秘典','夜魂の加護中・フィールド上','dAll',15);
  const s=four;let n,m;
  switch(s){
   case '氷風を彷徨う勇士': n=choose(s,'敵の状態','氷元素の影響','凍結');add(s,'cr',[0,20,40][n]);break;
@@ -2216,7 +2234,7 @@ function artifactEffects(x,base,controls){
   case '追憶のしめ縄': on(s,'元素エネルギー15消費後','tna tca tpl',50);break;
   case '絶縁の旗印': add(s,'tbu',Math.min(75,stat('er')*.25));break;
   case '華館夢醒形骸記': n=pick(s,'問答（層）',4);add(s,'defP d岩',6*n);break;
-  case '辰砂往生録': if(pick(s,'潜光（元素爆発後）'))add(s,'atkP',8+10*pick(s,'HP損失（回）',4));break;
+  case '辰砂往生録': if(front&&pick(s,'潜光（元素爆発後）'))add(s,'atkP',8+10*pick(s,'HP損失（回）',4));break;
   case '来歆の余響': if(pick(s,'幽谷祭祀発動'))add(s,'fna',stat('atk')*.7);break;
   case '深林の記憶': on(s,'スキル・爆発命中後','rd草',30,all);break;
   case '金メッキの夢': if(pick(s,'元素反応後')){const els=AS.s.filter(y=>y.c&&y!==x).map(y=>cBy(y.c).el);n=els.filter(e=>e===own).length;add(s,'atkP',14*n);add(s,'em',50*(els.length-n))}break;
@@ -2225,19 +2243,24 @@ function artifactEffects(x,base,controls){
   case '水仙の夢': n=pick(s,'鏡中の水仙（層）',3);add(s,'atkP',[0,7,16,25][n]);add(s,'d水',[0,4,9,15][n]);break;
   case '花海甘露の光': add(s,'tsk tbu',10*(1+.8*pick(s,'ダメージを受けた後（層）',5)));break;
   case 'ファントムハンター': add(s,'cr',12*pick(s,'HP増減後（層）',3));break;
-  case '黄金の劇団': add(s,'tsk',25);on(s,'待機中','tsk',25);break;
+  case '黄金の劇団': add(s,'tsk',25);if(!front||pick(s,'登場後2秒未満'))add(s,'tsk',25);break;
   case '残響の森で囁かれる夜話': if(pick(s,'元素スキル発動後'))add(s,'d岩',20*(1+1.5*pick(s,'結晶シールド・月籠あり')));break;
   case '諧律奇想の断章': add(s,'dAll',18*pick(s,'命の契約増減後（層）',3));break;
   case '遂げられなかった想い': on(s,'戦闘外3秒後・燃焼の敵あり','dAll',50);break;
   case '灰燼の都に立つ英雄の絵巻': if(pick(s,'自身の元素の反応後')){const others=AEL.filter(e=>e!==own);m=choose(s,'反応相手の元素',...others);const v=12+28*pick(s,'夜魂の加護中');add(s,'d'+own,v,all);if(m)add(s,'d'+others[m-1],v,all)}break;
-  case '黒曜の秘典': on(s,'夜魂値消費後','cr',40);break;
+  case '黒曜の秘典': if(front)on(s,'夜魂値消費後','cr',40);break;
   case '長き夜の誓い': add(s,'tpl',15*pick(s,'永遠に輝く流光（層）',5));break;
   case '深廊の終曲': n=choose(s,'元素エネルギー0で有効','通常攻撃','元素爆発','両方');if(n&1)add(s,'tna',60);if(n&2)add(s,'tbu',60);break;
-  case '天穹の顕現せし夜': if(pick(s,'月反応後（フィールド上）')){n=choose(s,'月兆','初照','満照');add(s,'cr',[0,15,30][n])}break;
+  case '天穹の顕現せし夜': if(front&&pick(s,'月反応後（フィールド上）')){n=choose(s,'月兆','初照','満照');add(s,'cr',[0,15,30][n])}break;
   case '月を紡ぐ夜の歌': n=choose(s,'元素ダメージ後・月兆','初照','満照');add(s,'em',[0,60,120][n],all);break;
-  case '暁の星と月の歌': if(pick(s,'待機中'))add(s,'月反応',20+40*pick(s,'月兆・満照以上'));break;
-  case '風立ちの日': if(pick(s,'攻撃命中後')){add(s,'atkP',25);on(s,'魔女の課題クリア','cr',20)}break;
-  case '天からの贈り物': on(s,'魔女の課題クリア・スキル発動後','d'+own,20,all);break;
+  case '暁の星と月の歌': if(!front||pick(s,'登場後3秒未満'))add(s,'月反応',20+40*pick(s,'月兆・満照以上'));break;
+  case '風立ちの日': if(pick(s,'攻撃命中後')){add(s,'atkP',25);if(witches.has(x.c))on(s,'魔女の課題クリア','cr',20)}break;
+  case '天からの贈り物': if(witches.has(x.c)&&pick(s,'魔女の課題クリア・スキル発動後')){
+    const magic=AS.s.filter(y=>witches.has(y.c)).length>=2&&pick(s,'魔導秘儀');
+    const elements=new Set([own]);
+    if(magic&&AS.s[0].c)elements.add(cBy(AS.s[0].c).el);
+    for(const e of elements)if(AEL.includes(e))add(s,'d'+e,magic?40:20,all);
+  }break;
   case '影に沈む幻': add(s,'超電導',80);add(s,'星電導',40);on(s,'超電導・星電導の影響を受けた敵','cr',16);break;
   case '紅血の証': if(pick(s,'星拡散後')){add(s,'cr',16);add(s,'星拡散',40)}break;
   case '炉炎溶錬の心': if(pick(s,'星反応後')){add(s,'atkP',12);add(s,'星反応',50,all)}break;
@@ -2264,8 +2287,10 @@ function applyArtifacts(x,add,preliminary){
  const l=aeLunar();if(l)add('月反応',l,'月輝明光');
 }
 function artifactPanel(x){
- const controls=[];artifactEffects(x,null,controls);if(!controls.length)return '';
- const sets=[...new Set(controls.map(c=>c.set))];
+ const controls=[];artifactEffects(x,null,controls);
+ const passive=x.st.f==='黄金の劇団'&&!isFront(x);
+ if(!controls.length&&!passive)return '';
+ const sets=passive?[x.st.f]:[...new Set(controls.map(c=>c.set))];
  return sets.map(set=>{const a=aB(set),g=set===x.st.f?'4':'2',t=!a?'':set==='黒曜の秘典'&&g==='4'?'2セット：'+a.e['2']+'　4セット：'+a.e['4']:a.e[g];
   const rows=controls.filter(c=>c.set===set).map(({label,max,choices,n})=>{const key=`data-ae="${esc(set+'|'+label)}"`;
    if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
@@ -2684,7 +2709,12 @@ function legacyGuess(r){const [, , ,k,,t]=r,el=(t.match(/(炎|水|氷|雷|風|�
   else if(k==='defdn')g='defdn';else if(k==='ign')g='ign';
   return [g,g?bNum(t,BTK[g][2]):0]}
 // 解放条件：命ノ星座は凸数、突破1はLv20突破後（段階2）、突破4はLv60突破後（段階8）。
-function bLock(r,x){if(r[7]?.id===525&&boosted(x))return 'アイスラッシュ中は無効';if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
+function bLock(r,x){
+ const id=r[7]?.id;
+ if(id===242&&isFront(x))return '待機中のみ発動';
+ if(r[6]==='self'&&frontOnly.has(id)&&!isFront(x))return '出場中のみ';
+ if(r[6]==='self'&&backOnly.has(id)&&isFront(x))return '待機中のみ';
+ if(r[7]?.id===525&&boosted(x))return 'アイスラッシュ中は無効';if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
 const bRows=x=>(ABD&&x.c&&ABD.c[x.c])||[];
 function bCtl(id,v){return `<div class="abfc"><label><span>反映先</span><select data-bt="${esc(id)}" aria-label="反映先">${BT.map(t=>`<option value="${t[0]}"${t[0]===v[0]?' selected':''}>${t[1]}</option>`).join('')}</select></label><label><span>数値${BTK[v[0]]&&BTK[v[0]][2]?'（%）':''}</span><input type="number" inputmode="decimal" step="any" data-bv="${esc(id)}" value="${v[1]}" aria-label="数値"${v[0]?'':' disabled'}></label></div>`}
 $('aPan').addEventListener('change',e=>{
@@ -2707,7 +2737,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id));if(!R.length){el.innerHTML=enhancements[x.c]?'':'<p class="abfe">このキャラの強調されたバフはありません。</p>';return}
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});
-  el.innerHTML=`<p class="abfe">発動中の効果をチェックしてください。反応・適用先は選択できます。固有技の補正は対応する攻撃種で計算します。</p>`+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
+  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。発動中の効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
     return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
@@ -2758,8 +2788,45 @@ const bScale={
  667:['hp',.0006,30],668:['hp',.0012,60],672:['hp','s4'],680:['er',.2],697:['hp',.0005],
  1077:['base',.32],1090:['base',.2],1097:['er',.1]
 };
-const bOther=new Set([21,53,84,90,91,135,162,223,319,320,324,327,334,471,487,503,528,563,597,647,648]);
-const bRecipients={346:'炎雷',394:'岩',395:'炎',396:'水',397:'氷'};
+function sixthActive(g,i){
+ const ids=i===276?[281]:[622,623];
+ return bRows(g).some(r=>ids.includes(r[7].id)&&g.b[bId(r)]);
+}
+function bEligible(r,g,x,opt={}){
+ if(!x.c)return false;
+ const i=r[7].id,front=isFront(x),self=x===g,active=AS.s[0];
+ if(r[6]==='debuff')return true;
+ if(r[6]==='self'&&!self)return false;
+ // 凸による適用範囲の拡大。味方対象のチェックと独立した判定。
+ if([276,619,620].includes(i)&&(opt.six||sixthActive(g,i)))return true;
+ if(excludeOwner.has(i)&&self)return false;
+ if(i===242&&isFront(g))return false;
+ if(i===378)return self;
+ if(i===496&&!AS.s.every(y=>y.c&&['水','氷'].includes(cBy(y.c).el)))return false;
+ if(i===370||i===371||i===372){
+   if(!active.c)return false;
+   return moons.has(active.c)?i!==372&&front:i!==371&&self;
+ }
+ if(frontOnly.has(i)&&!front&&!(self&&ownerAlso.has(i)))return false;
+ if(backOnly.has(i)&&front)return false;
+ if([61,93,95,277,421,422,689].includes(i)&&!witches.has(x.c))return false;
+ if([66,67].includes(i)&&!moons.has(x.c))return false;
+ if([466,469,472].includes(i)&&!self&&isFront(g))return false;
+ const c=cBy(x.c);
+ if(bRecipients[i]&&!bRecipients[i].includes(c.el))return false;
+ if(i===360&&!AE_MELEE.includes(c.wp))return false;
+ if(i===90&&!opt.choice?.includes(c.el))return false;
+ if((i===696||i===697)&&!infused(x,'na')&&c.wp!=='法器')return false;
+ return true;
+}
+function bApplies(r,g,x,opt={}){
+ if(!bEligible(r,g,x,opt))return false;
+ // 限定先として選択できるのは対象者だけ。固定対象の旧保存には従わない。
+ const i=r[7].id;
+ if(r[6]!=='ally'||frontOnly.has(i)||i===370||i===378||!opt.recipient)return true;
+ if(i===485&&x===g)return true;
+ return AS.s[opt.recipient-1]===x;
+}
 // 同じ効果の説明と数値が別々に強調されている場合や上位効果が置き換える場合の共通ID。
 const bGroup={9:8,42:41,197:195,69:68,70:68,71:68,204:203,261:260,263:260,312:311,313:311,371:370,372:370,400:399,404:403,425:424,433:432,434:432,435:432,458:457,459:457,483:482,488:484,543:542,544:542,570:569,571:569,586:585,616:615,617:615,648:647,4:3,34:32,59:58,99:98,111:110,123:122,174:173,177:172,182:181,184:183,199:198,235:234,239:238,240:238,256:255,374:373,385:384,391:390,420:419,422:421,468:467,475:474,477:476,594:593,626:625,1101:1100};
 function bTeam(){return AS.s.filter(y=>y.c).map(y=>cBy(y.c).el)}
@@ -2860,6 +2927,7 @@ function bVal(r,g,x,v,get,limited=false){
    else if(i===676)val=limited?null:stat('hp')*talent('b'+(j+1))/100;
    else if(r[3]==='flat'&&r[7].ref)val=limited?null:stat(r[7].ref)*r[7].ratio;
    if(bStacks[i]&&![30,194,210,351,492,525,541,585,586,653,670].includes(i)&&val!=null)val*=n;
+   if(i>=682&&i<=686&&!isFront(x))val*=1.6;
    if(i===195||i===197)val=Math.min(val,i===195?1800:2700);
    out.push([k,Number.isFinite(val)?val:null]);
  }
@@ -2886,16 +2954,10 @@ function bAct(x,limited=false){
      const linked=enhancements[g.c]?.[1].includes(id)||id===463&&g.inf?.extra;
      const v=managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if((id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
-     if((id===696||id===697)&&!infused(x,'na')&&cBy(x.c).wp!=='法器')continue;
-     if(!v||bLock(r,g)||g!==x&&r[6]==='self')continue;
+     if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
      const src=(g===x?'':g.c+'・')+r[1]+'（'+r[0]+'）';
      if(v[0]!=='auto'){if(BTK[v[0]]&&v[0]&&v[1])out.push([v[0],v[1],src]);continue}
      const i=r[7].id;
-     if(g===x&&bOther.has(i))continue;
-     if(bRecipients[i]&&!bRecipients[i].includes(cBy(x.c).el))continue;
-     if(i===360&&!['片手剣','両手剣','長柄武器'].includes(cBy(x.c).wp))continue;
-     if(i===90&&!v[2].choice.includes(cBy(x.c).el))continue;
-     if(v[2].recipient&&v[2].recipient!==AS.s.indexOf(x)+1)continue;
      for(const [key,value] of bVal(r,g,x,v,get,limited)){
        if(!value)continue;
        const group=(bGroup[i]||i)+'|'+key;
@@ -2915,17 +2977,21 @@ function bOpts(r,x){
  const buttons=choices?`<div class="bchoices"><span>${tag}${fixedElement[i]?'（'+fixedElement[i]+'は常時対象）':''}</span>${choices.map(([name,e])=>`<button type="button" data-br="${id}" data-el="${e}" aria-pressed="${o.choice.includes(e)}">${name}</button>`).join('')}</div>`:'';
  const label=({30:'天梯昇り',68:'救命の理念',198:'命の契約（%）',293:'戦意',303:'命の契約（%）',585:'消費HP',586:'消費HP',653:'テンション',655:'超過ポイント',670:'経過秒数',659:'HP30%を超えた分（%）',295:'戦意',495:'氷・水の人数',76:'元素の種類',669:'元素の種類',239:'夜魂値',69:'救命の理念',70:'救命の理念',71:'救命の理念',505:'秘律カウント',506:'秘律カウント'})[i]||'層数・段階';
  const slider=max?`<label class="alv"><span>${label}<output class="alvo">${o.n} / ${max}</output></span><input type="range" data-bn="${id}" min="${i===670?0:1}" max="${max}" value="${o.n}"></label>`:'';
- const target=r[6]==='ally'?`<div class="bchoices"><span>適用先</span>${['対象全員',...AS.s.map(y=>y.c)].map((name,j)=>name?`<button type="button" data-bto="${id}" data-slot="${j}" aria-pressed="${(o.recipient||0)===j}">${esc(name)}</button>`:'').join('')}</div>`:'';
- const values=bVal(r,x,x,v,bRefs());
- const note=i===641?'敵3体以上の値です。':i===219?'表示値はこのキャラの例です。適用先の元素エネルギーで再計算します。':'';
- return `<div class="bopts"><p class="anote">${esc(r[7].context)} ${note}</p>${buttons}${slider}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
+ const eligible=AS.s.filter(y=>bEligible(r,x,y,o));
+ const extend=[276,619,620].includes(i)&&!sixthActive(x,i)?`<label class="weCheck"><input type="checkbox" data-six="${id}" ${o.six?'checked':''}><span>6凸・全員に適用</span></label>`:'';
+ const fixed=frontOnly.has(i)||i===378||!eligible.length;
+ const target=r[6]!=='ally'?'':fixed?`<p class="anote">適用先　${eligible.map(y=>esc(y.c)).join('・')||'該当なし'}</p>`:`<div class="bchoices"><span>適用先</span>${['対象全員',...AS.s.map(y=>eligible.includes(y)?y.c:'')].map((name,j)=>name?`<button type="button" data-bto="${id}" data-slot="${j}" aria-pressed="${(o.recipient||0)===j}">${esc(name)}</button>`:'').join('')}</div>`;
+ const note=i===641?'敵3体以上の値です。':i===219?'表示は先頭の対象者の例です。各対象者の元素エネルギーで再計算します。':i>=682&&i<=686?'待機者が発動すると効果は元の160%です。':'';
+ return `<div class="bopts"><p class="anote">${esc(r[7].context)} ${note}</p>${buttons}${slider}${extend}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
 }
 function bRefresh(){
  if(!ABD)return;
  const x=AS.s[AS.i],get=bRefs();
  document.querySelectorAll('#aBf [data-bsummary]').forEach(p=>{
    const id=p.dataset.bsummary,r=bRows(x).find(z=>bId(z)===id),v=x.b[id];if(!r||v?.[0]!=='auto')return;
-   const vals=bVal(r,x,x,v,get);
+   const target=r[6]==='ally'?AS.s.find(y=>bApplies(r,x,y,v[2])):bEligible(r,x,x,v[2])?x:null;
+   if(!target){p.textContent='現在の編成・選択では適用先がありません。';return}
+   const vals=bVal(r,x,target,v,get);
    const estimation=[436,437].includes(r[7].id)&&x.tl[2]===10?'Lv10は推定倍率です。':'';
    p.innerHTML=!vals.length?'対象を選択してください。':vals.map(([k,val])=>`<span>${esc(bName(k))}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${bPct(k)?'+'+(+val.toFixed(2))+'%':'+'+(+val.toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('')+(estimation?`<small>${estimation}</small>`:'');
  });
@@ -2946,6 +3012,7 @@ $('aPan').addEventListener('input',e=>{
  asv();
 });
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
+  if(t.dataset.six!=null){x.b[t.dataset.six][2].six=t.checked;aBf();asv();return}
   if(t.dataset.bc!=null){const id=t.dataset.bc;if(t.checked){const r=bRows(x).find(r=>bId(r)===id);x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});

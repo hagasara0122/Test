@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -79,7 +79,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       pick(x,282,'雷','風');pick(x,288,'氷','水');
       const R=aCalc(y),base=aCalc(z).atk.base;
       const v=['d炎','d氷','d水','d雷','rd炎','rd雷','rd風','rd物理'].map(k=>R.sum(k));
-      const ben=R.S.atkF.filter(([src])=>src.includes('ベネット')).reduce((s,r)=>s+r[1],0);
+      if(R.sum('d炎')!==50||R.S.atkF?.some(([src])=>src.includes('ベネット')))throw Error('ベネット待機枠');
+      const ben=aCalc(x).S.atkF.filter(([src])=>src.includes('ベネット')).reduce((s,r)=>s+r[1],0);
       if(Math.abs(ben-base*1.21)>.001)throw Error('ベネット');
       set(z,'楓原万葉',40);pick(z,40,'炎','水');set(u,'フリーナ',653);
       const r=aCalc(y);
@@ -87,7 +88,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[730,[65,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[730,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const set=(g,n)=>Object.assign(g,{c:n,b:{},inf:{on:false},cl:13,tl:[10,10,10]});
@@ -221,6 +222,80 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(Math.abs(d-expected)>1e-6)throw Error(n+' '+d+' '+expected);
       });
     }""")
+    # 固定の出場枠、待機者、元素・装備条件と閲覧タブの独立性
+    page.evaluate("""()=>{
+      const [x,y,z,u]=AS.s;
+      const init=(g,c,...ids)=>{
+        Object.assign(g,{c,b:{},inf:{},cl:13,w:null,we:{},ae:{},st:{f:null,t:[],o:[],r:{}},wr:1});
+        for(const r of bRows(g))if(ids.includes(r[7].id))g.b[bId(r)]=bDefault(r);
+      };
+      function check(label,fn,expected){
+        const v=AS.s.map(fn);
+        if(v.some((a,i)=>Math.abs(a-expected[i])>.001||!Number.isFinite(a)))throw Error(label+' '+v);
+      }
+      const buff=id=>g=>aCalc(g).byId(id);
+      const src=(name,key)=>g=>(aCalc(g).S[key]||[]).filter(([s])=>s.includes(name)).reduce((v,r)=>v+r[1],0);
+      init(x,'胡桃');init(y,'夜蘭',670,671);init(z,'シロネン',394,395,396,397);init(u,'七七');
+      AS.i=3;aRender();
+      check('夜蘭',buff(670),[1,0,0,0]);
+      check('岩',buff(394),[0,0,50,0]);
+      check('炎',buff(395),[45,0,0,0]);
+      check('水',buff(396),[0,45,0,0]);
+      check('氷',buff(397),[0,0,0,60]);
+      init(z,'イアンサ',242);check('待機中の付与者',buff(242),[30,0,0,0]);
+      init(x,'イアンサ',242);init(z,'コレイ',1081);
+      check('出場中の付与者',buff(242),[0,0,0,0]);
+      check('待機自己',buff(1081),[0,0,20,0]);
+      init(y,'シグウィン',647);
+      const row=bRows(y).find(r=>r[7].id===647);
+      check('待機・本人除外',g=>+bEligible(row,y,g),[0,0,1,1]);
+      const old=y.p[0].s;
+      y.p[0].s=[['HP',25000]];
+      check('シグウィン',g=>+(buff(647)(g)>0),[0,0,1,1]);
+      y.p[0].s=old;
+      init(y,'アイノ',693);check('本人と出場者',buff(693),[80,80,0,0]);
+      init(y,'ヴォジャニーツァ',619);check('デュエット',buff(619),[50,0,0,0]);
+      init(y,'ヴォジャニーツァ',619,622);check('デュエット6凸',buff(619),[50,50,50,50]);
+      init(y,'リンネア',370);check('非月兆',g=>+(buff(370)(g)>0),[0,1,0,0]);
+      init(x,'アイノ');check('月兆',g=>+(buff(370)(g)>0),[1,0,0,0]);
+      init(x,'刻晴');init(y,'ベネット');init(z,'モナ');init(u,'フィッシュル');
+      y.w='黒蝕';y.we={'白昼の刃':1,'出場中の味方':4};
+      check('黒蝕',src(y.w,'atkP'),[16,20,0,0]);
+      z.w='龍殺しの英傑譚';z.we={'次に登場するキャラ':4};
+      check('龍殺し',src(z.w,'atkP'),[24,0,0,0]);
+      z.w='塵と光の七つの誓約';z.we={'導きの光の対象':1,'魔導秘儀':1};
+      const light=src(z.w,'d雷'),v=light(x);
+      if(!(v>0))throw Error('導きの光');
+      check('魔導待機',light,[v,0,v/2,v/2]);
+      for(const g of AS.s){g.st.f='黄金の劇団';g.ae={'黄金の劇団|待機中':1}}
+      check('黄金',src('黄金の劇団','tsk'),[45,70,70,70]);
+      for(const g of AS.s){g.st.f='黒曜の秘典';g.ae={'黒曜の秘典|夜魂値消費後':1}}
+      check('黒曜',src('黒曜の秘典','cr'),[40,0,0,0]);
+      for(const g of AS.s)g.st.f='剣闘士のフィナーレ';
+      check('武器制限',src('剣闘士','tna'),[35,35,0,0]);
+      for(const g of AS.s)g.st.f='大地を流浪する楽団';
+      check('弓・法器',src('大地を流浪する楽団','tca'),[0,0,35,35]);
+      init(y,'ヤフォダ',66);init(u,'フリンズ');check('月兆限定',buff(66),[0,5,0,5]);
+      init(y,'クレー');init(z,'モナ',689);check('魔導限定',buff(689),[0,15,15,0]);
+      z.w='塵と光の七つの誓約';z.we={'導きの光の対象':1,'魔導秘儀':1};
+      init(y,'ベネット');init(u,'フィッシュル');
+      AS.i=2;aRender();asv();
+    }""")
+    page.reload(wait_until='networkidle')
+    assert page.evaluate("AS.i===2&&aCalc(AS.s[0]).sum('d雷')>0")
+    page.locator('#at1').tap()
+    assert page.evaluate("AS.i===1&&aCalc(AS.s[0]).sum('d雷')>0")
+    page.evaluate("""()=>{
+      const y=AS.s[1];
+      Object.assign(y,{c:'ヴォジャニーツァ',b:{},inf:{}});
+      const r=bRows(y).find(r=>r[7].id===619);
+      y.b[bId(r)]=bDefault(r);
+      aRender();
+    }""")
+    assert page.evaluate("aCalc(AS.s[2]).byId(619)")==0
+    page.locator('[data-six]').tap()
+    assert page.evaluate("aCalc(AS.s[2]).byId(619)")==50
+    assert page.evaluate("document.documentElement.scrollWidth")==375
     assert not errors,errors
     print('OK',result)
     browser.close()
