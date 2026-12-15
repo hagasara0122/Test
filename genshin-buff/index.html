@@ -237,6 +237,7 @@ body:is(.vdmg,.vauto) .totop{bottom:calc(116px + env(safe-area-inset-bottom))}
 .scoreDock{display:block;padding:7px 11px}
 /* 下部固定のダメージ（2026-12-15 ユーザー指定）：通常・スキル・爆発の3ページを横スライド */
 .dkDm{margin:0}
+.dkWho{margin:0 0 4px;font-size:11px;color:var(--mute);text-align:center}
 .dkTabs{display:flex;gap:4px;align-items:center;font-size:11.5px}
 .dkTabs button{appearance:none;flex:1;min-height:26px;padding:0 4px;border:1px solid #4d3f2c;border-radius:7px;background:none;color:#ccc4b7;font:inherit;cursor:pointer}
 .dkTabs button[aria-pressed=true]{border-color:var(--gold2);color:#18130b;background:var(--gold2);font-weight:700}
@@ -1741,7 +1742,7 @@ function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
     +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
   $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`
-    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`+`<div class="dstep"><h3><b>4</b>キャラのバフ</h3><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div><div class="dstep"><h3><b>5</b>敵</h3><div id="aEn"></div></div><div class="dstep"><h3><b>6</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div><div class="dstep"><h3><b>7</b>ダメージ</h3><div class="ast" id="aDm"></div></div>`;aBf();queueMicrotask(()=>aEn());aStat()}
+    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`+`<div class="dstep"><h3><b>4</b>キャラのバフ</h3><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div><div class="dstep"><h3><b>5</b>敵</h3><div id="aEn"></div></div><div class="dstep"><h3><b>6</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div><div class="dstep"><h3><b>7</b>ダメージ</h3><div class="ast" id="aDm"></div></div>`+`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`;aBf();queueMicrotask(()=>aEn());aStat()}
 // eq：装備中の部位数（未装備を除く。2026-12-15）
 function aEq(x){return x.p.filter(p=>!p.off).length}
 function aNeed(st){return (st.f?4:0)+2*st.t.length+st.o.length}
@@ -1785,7 +1786,7 @@ function aArt(c,x){
    +(eff?`<ul class="aseff">${eff}</ul>`:'<p class="anote">セットは未装備です（選ばなくても計算できます）。</p>')
    +`<div class="agrp" id="aePanel">${artifactPanel(x)}</div><div class="agrp"><h4>部位<small>メインオプ→サブオプの順に設定</small><button type="button" class="aoffall">${eq<5?`一括装備（${5-eq}）`:'一括未装備'}</button></h4><p class="aoffw aoffallw" aria-live="polite"></p><div class="apts" aria-label="聖遺物の部位">${ASL.map((_,j)=>tileH(x,j)).join('')}</div></div>`
    +`<div class="apk apdm" id="aPdM" ${APO?'':'hidden'}><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="aPdT"><div class="apkh"><h3 id="aPdT">${ASL[APJ][1]}</h3><button type="button" class="apkx" id="aPdX" aria-label="閉じる">×</button></div><div class="apd" id="aPd">${pdH(x,APJ)}</div></div></div>`
-   +(AS.i===0?`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`:'')}
+   }
 const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60));
 const EO=[...EL,'全'],rk=c=>/^旅人・/.test(c.n)?1:c.n==='アーロイ'?1.5:c.rr===5?0:2;
 function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
@@ -2609,9 +2610,12 @@ $('aPan').addEventListener('change',e=>{
  const t=e.target;if(t.matches('input[data-direct]'))setDirect(t,t.type==='checkbox'?t.checked:t.valueAsNumber);
 });
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
-function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];
-  // 待機中（2〜4人目）のキャラはダメージを表示しない（2026-12-15 ユーザー指定）
-  if(AS.i!==0){el.innerHTML='<p class="astn">待機中（オフフィールド）のキャラはダメージを表示しません。ダメージは1人目（出場中）の枠で確認してください。</p>';return}
+function aDmg0(){const real=$('aDm');if(!real)return;
+  // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
+  // 計算結果は下部固定のダメージ表示（ADP）にだけ使う（同日ユーザー指定：他キャラのタブでも下部固定を表示）
+  const off=AS.i!==0,el=off?document.createElement('div'):real;
+  if(off)real.innerHTML='<p class="astn">待機中（オフフィールド）のキャラはダメージを表示しません。画面下にはオンフィールド（1人目）のキャラのダメージを表示しています。</p>';
+  const x=AS.s[0],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];
   if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const R=aCalc(x);if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
@@ -2624,7 +2628,7 @@ function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
-  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=D.tl&&D.tl[k];if(!t)return '';const lv=Math.min(x.tl[gi],t.max),A=[];const sl=$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
+  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=D.tl&&D.tl[k];if(!t)return '';const lv=Math.min(x.tl[gi],t.max),A=[];const sl=off?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
       if(!alt&&direct.skip.has(k+idx))return;
@@ -2672,11 +2676,12 @@ function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x
   el.innerHTML=direct.html+rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp}
 
 // 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの3ページに。表示中のページは DKP で保持
-function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;
+function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const fc=AS.s[0].c&&cBy(AS.s[0].c);
+  if(!fc){d.innerHTML='<p class="anote">オンフィールド（左端のタブ）のキャラを選ぶとダメージを表示します</p>';return}
   if(!ADP||!ADP.length){d.innerHTML='<p class="anote">ダメージはキャラデータの読み込み後に表示されます</p>';return}
   const pg=DKN.map((n,g)=>{const p=ADP.find(y=>y.g===g);
     return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)} Lv.${p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2])=>`<div class="dkR"><b>${ic(e2,12)}${esc(n2)}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
-  d.innerHTML=`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
+  d.innerHTML=(AS.i!==0?`<p class="dkWho">オンフィールド：${esc(fc.n)}のダメージ</p>`:'')+`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
   const tr=d.querySelector('.dkTr');tr.scrollLeft=DKP*tr.clientWidth;
   tr.addEventListener('scroll',()=>{const g=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(g!==DKP){DKP=g;d.querySelectorAll('[data-dkp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dkp===g)))}},{passive:true})}
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-dkp]');if(!b)return;const tr=b.closest('.dkDm').querySelector('.dkTr');DKP=+b.dataset.dkp;tr.scrollTo({left:DKP*tr.clientWidth,behavior:'smooth'});b.parentNode.querySelectorAll('[data-dkp]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))});
