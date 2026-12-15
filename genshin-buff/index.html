@@ -1725,7 +1725,7 @@ function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
     +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
   $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`
-    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`+`<div class="dstep"><h3><b>4</b>キャラのバフ</h3><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div><div class="dstep"><h3><b>5</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div><div class="dstep"><h3><b>6</b>敵</h3><div id="aEn"></div></div><div class="dstep"><h3><b>7</b>ダメージ</h3><div class="ast" id="aDm"></div></div>`;aBf();queueMicrotask(()=>aEn());aStat()}
+    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`+`<div class="dstep"><h3><b>4</b>キャラのバフ</h3><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div><div class="dstep"><h3><b>5</b>敵</h3><div id="aEn"></div></div><div class="dstep"><h3><b>6</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div><div class="dstep"><h3><b>7</b>ダメージ</h3><div class="ast" id="aDm"></div></div>`;aBf();queueMicrotask(()=>aEn());aStat()}
 // eq：装備中の部位数（未装備を除く。2026-12-15）
 function aEq(x){return x.p.filter(p=>!p.off).length}
 function aNeed(st){return (st.f?4:0)+2*st.t.length+st.o.length}
