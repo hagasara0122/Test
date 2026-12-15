@@ -2182,7 +2182,7 @@ const AEN=[['normal','普通敵',{}],['ichi','イチカウイピリの庇護',{�
 const enR=e=>{const d=AEN.find(y=>y[0]===e.k)||AEN[0];return Object.fromEntries(AEP.map(k=>[k,(d[2]&&d[2][k]!=null)?d[2][k]:10]))};
 function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]===e.k)||AEN[0],R=enR(e);
   el.innerHTML=`<div class="aseg aens" role="radiogroup" aria-label="敵">${AEN.map(([k,n])=>`<button type="button" role="radio" data-en="${k}" aria-checked="${k===d[0]}" aria-pressed="${k===d[0]}">${n}</button>`).join('')}</div>`
-   +`<div class="acfg"><label class="aenl"><span>敵Lv</span><input type="number" class="aenlv" inputmode="numeric" min="1" max="200" value="${e.lv}" aria-label="敵Lv"></label>`
+   +`<div class="acfg"><div class="alv"><span>敵Lv <output class="alvo" id="aEnO">${e.lv}</output></span><span class="asrw"><button type="button" class="asb aenb" data-d="-1" aria-label="敵Lvを1下げる">−</button><input type="range" class="aenlv" min="1" max="200" step="1" value="${e.lv}" aria-label="敵Lv"><button type="button" class="asb aenb" data-d="1" aria-label="敵Lvを1上げる">+</button></span></div>`
    +`<h5 class="aenh">元素・物理耐性</h5><div class="astg">${AEP.map(k=>`<div><span>${ic(k,15)}${k}</span><b>${R[k]}%</b></div>`).join('')}</div>`
    +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>'}
 const lvN=i=>parseInt(LV[Math.min(i,LV.length-1)][0])||1;
@@ -2232,7 +2232,10 @@ function aDmg(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.
   el.innerHTML=rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月反応・星反応は含みません。</p>`+grp}
 
 $('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if(xb){AS.s[AS.i].rx=xb.dataset.rx;asv();return}const b=e.target.closest('[data-en]');if(!b)return;AS.e.k=b.dataset.en;aEn();asv()});
-$('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('aenlv'))return;let v=Math.round(+t.value);if(!(v>=1))v=1;if(v>200)v=200;t.value=v;AS.e.lv=v;asv()});
+// 敵Lv：スライダー（1〜200）と−／＋。動かすたびにダメージ（防御補正）を再計算
+const aEnLv=v=>{v=Math.max(1,Math.min(200,Math.round(+v)||1));AS.e.lv=v;const r=document.querySelector('.aenlv');if(r)r.value=v;const o=$('aEnO');if(o)o.textContent=v;asv()};
+$('aPan').addEventListener('input',e=>{if(e.target.classList.contains('aenlv'))aEnLv(e.target.value)});
+$('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenb');if(b)aEnLv(AS.e.lv+(+b.dataset.d))});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;AS.s[AS.i].tl[+t.dataset.g]=+t.value;asv()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
