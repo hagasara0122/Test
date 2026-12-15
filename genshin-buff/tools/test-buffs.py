@@ -162,7 +162,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         const check={宵宮:['mulna',61.7],放浪者:['mulca',43],リオセスリ:['mulna',70.3],胡桃:['atkF',Math.min((r.hp.base+r.hp.add)*.0626,4*r.atk.base)],荒瀧一斗:['atkF',(r.def.base+r.def.add)*1.037],ノエル:['atkF',(r.def.base+r.def.add)*.72],魈:['tna',95.2],ナヴィア:['tna',40],フリーナ:['fna',(r.hp.base+r.hp.add)*.18],エミリエ:['fna',(r.atk.base+r.atk.add)*3],アルレッキーノ:['fna',(r.atk.base+r.atk.add)*2.38]}[n];
         if(check)assert(near(r.sum(check[0])-prev.sum(check[0]),check[1]),n+' '+r.sum(check[0])+' vs '+check[1]);
         if(n==='ドール'){
-          document.querySelector('#enhance [data-el="水"]').click();
+          document.querySelector('.adoll [data-el="水"]').click();assert(!document.querySelector('#enhance [data-infsel]'),'ドールの元素は天賦Lvの下');
           assert(normal().includes('水'),'ドールの選択');
         }
         if(n==='アルレッキーノ'){

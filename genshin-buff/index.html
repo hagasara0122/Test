@@ -700,6 +700,7 @@ body.apkon{overflow:hidden}
 .asr::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
 .asr::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff1cd;border:2px solid var(--gold)}
 .asr:disabled{opacity:.45}
+.adoll{margin-top:10px}.adoll>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.adoll .aseg{flex-wrap:wrap}.adoll .aseg button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .asrw{display:flex;align-items:center;gap:4px;min-width:0}.asrw .asr{flex:1}.abond{display:block}.abond .asrw{margin-top:4px}.abond .asrw input{flex:1;min-width:0}
 .asb{appearance:none;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer;touch-action:manipulation}
 .asb:hover{border-color:var(--gold2)}.asb:active{background:color-mix(in srgb,var(--gold2) 22%,#1f1f25)}.asb:disabled{opacity:.45;cursor:default}
@@ -1712,7 +1713,6 @@ function enhancementPanel(x){
    if(opt)html+=check('extra',opt[1]);
    // 命の契約のスライダーの左右に1%ずつ増減するボタン（2026-12-15 ユーザー指定）
    if(x.c==='アルレッキーノ')html+=`<div class="anote abond"><span>命の契約（HP上限比） <output>${v.bond??100}%</output></span><span class="asrw"><button type="button" class="asb abondb" data-d="-1" aria-label="命の契約を1%下げる">−</button><input style="accent-color:var(--gold)" type="range" min="30" max="200" value="${v.bond??100}" data-inf="bond" aria-label="命の契約（HP上限比）"><button type="button" class="asb abondb" data-d="1" aria-label="命の契約を1%上げる">＋</button></span></div>`;
-   if(x.c==='ドール')html+=pick('el','自身の元素',[...'炎水氷雷風岩草'],v.el||'炎');
  }
  const s=fieldElements();
  if(s.size===3)html+='<p class="anote">3人同時は最後にオンにした付与が優先されます。</p>';
@@ -1764,6 +1764,8 @@ function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(
   const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
   const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>`
     +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output></span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label>`}).join('')
+    // ドールの元素は天賦Lvの下で選ぶ（2026-12-15 ユーザー指定。以前は「4」の元素付与・特殊強化の中）
+    +(c.n==='ドール'?`<div class="adoll"><span>ドールの元素</span><div class="aseg" role="group" aria-label="ドールの元素">${[...'炎水氷雷風岩草'].map(e=>`<button type="button" data-infsel="el" data-el="${e}" aria-pressed="${e===(x.inf?.el||'炎')}">${ic(e,14)}${e}</button>`).join('')}</div></div>`:'')
     +'</div>':'';
   const wl=w?Math.min(x.wl,aWL(w).length-1):0;
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
@@ -3120,7 +3122,7 @@ $('aPan').addEventListener('input',e=>{
 });
 $('aPan').addEventListener('click',e=>{
  const b=e.target.closest('[data-infsel="el"]');if(!b)return;
- const x=AS.s[AS.i];x.inf.el=b.dataset.el;asv();enhancementPanel(x);
+ const x=AS.s[AS.i];(x.inf??={}).el=b.dataset.el;b.parentNode.querySelectorAll('[data-infsel]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));asv();enhancementPanel(x);
 });
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
