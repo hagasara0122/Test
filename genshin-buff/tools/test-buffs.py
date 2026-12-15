@@ -65,6 +65,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         const R=aCalc(x);
         if(!R||R==='load'||!Number.isFinite(R.atk.add))throw Error(name);
         aRender();
+        if(hits().some(row=>!Number.isFinite(row[2])||!Number.isFinite(row[3])))throw Error('ダメージ '+name);
       }
       function set(slot,name,...ids){
         slot.c=name;slot.b={};slot.cl=13;slot.inf={on:name==='ベネット'};
@@ -90,6 +91,39 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
     assert result==[730,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    page.evaluate("""()=>{
+      const [x,y,z,u]=AS.s;
+      const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});
+      for(const g of [y,z,u])init(g,null);
+      const find=n=>{const a=hits().find(a=>a[0].includes(n));if(!a)throw Error(x.c+' missing '+n);return a};
+      const ratio=(n,source,k)=>{for(const i of [2,3]){
+        const a=find(n),v=find(source);if(!Number.isFinite(a[i])||Math.abs(a[i]-v[i]*k)>.001)throw Error(n+' '+a+' '+v);
+      }};
+      for(const [c,label,f,count] of [['放浪者','空居・不生断',.4,3],['宵宮','熾焔の矢の',.6,5]]){
+        init(x,c);aRender();
+        if(hits().some(a=>a[0].startsWith('6凸')))throw Error('off '+c);
+        x.inf.on=true;
+        for(const lv of [1,10]){
+          x.tl=[lv,lv,lv];asv();
+          for(let i=1;i<=count;i++)ratio('6凸 '+label+(c==='放浪者'?'の40%':'60%（確率50%）')+'・'+i+'段',i+'段ダメージ',f);
+        }
+      }
+      init(x,'チャスカ');aRender();ratio('流紅・風','シャドウチェイサー弾のダメージ',1.5);
+      init(y,'胡桃');init(z,'夜蘭');aRender();
+      for(const e of ['炎','水'])ratio('流紅・'+e,'光輝のダメージ・'+e,1.5);
+      if(hits().some(a=>a[0].includes('流紅・風'))||hits().filter(a=>a[0].includes('流紅')).length!==2)throw Error('元素変化');
+      x.tl[1]=1;asv();ratio('流紅・炎','光輝のダメージ・炎',1.5);
+      init(x,'シグウィン');aRender();ratio('追加分','ヒーリングバブルのダメージ',1);
+      init(x,'千織');aRender();ratio('きぬ','「たもと」のダメージ',1.7);
+      init(x,'神里綾華');aRender();ratio('小型・斬撃','斬撃ダメージ',.2);
+      init(x,'セノ');aRender();ratio('6凸 渡荒の雷','渡荒の雷',1);
+      init(x,'ナヒーダ');aRender();find('6凸 滅浄三業');
+      init(x,'リンネア');init(y,'アイノ');init(z,'行秋');aRender();
+      if(!document.querySelector('[data-reaction="2凸 月籠の共鳴"]'))throw Error('リンネア');
+      init(x,'コロンビーナ');aRender();
+      if(document.querySelectorAll('[data-reaction^="新月の法則"]').length!==2)throw Error('新月の法則');
+      if(document.documentElement.scrollWidth>375)throw Error('追撃幅');
+    }""")
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const set=(g,n)=>Object.assign(g,{c:n,b:{},inf:{on:false},cl:13,tl:[10,10,10]});
