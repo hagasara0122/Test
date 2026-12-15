@@ -2352,7 +2352,14 @@ function teamEnemy(){const key=JSON.stringify(AS)+'|'+Object.keys(DATA).length;i
       const own=AS.s.some(h=>h.c&&String(src).startsWith(h.c+'・'));const lb=own?src:g.c+'・'+src,id=k+'|'+lb;
       if(!M.has(id)||M.get(id)[2]<v)M.set(id,[k,lb,v])}}
   const v={};for(const [k,lb,val] of M.values())(v[k]=v[k]||[]).push([lb,val]);
+  // マーヴィカ2凸（焚曜の輪＝追撃モード）と6凸（双駆輪＝バイクモード）の防御ダウンは同時に掛からない（2026-12-15 ユーザー指定）。
+  // 共通の値では1つにまとめて大きい方（上限20%）。モード別の値は MAV に残し、マーヴィカ自身の攻撃で使い分ける
+  MAV={c2:0,c6:0};
+  if(v.defdn){const is=(lb,n)=>String(lb).startsWith('マーヴィカ・')&&String(lb).includes('命ノ星座 第'+n+'重');
+    MAV.c2=v.defdn.filter(([lb])=>is(lb,2)).reduce((a,b)=>a+b[1],0);MAV.c6=v.defdn.filter(([lb])=>is(lb,6)).reduce((a,b)=>a+b[1],0);
+    if(MAV.c2&&MAV.c6){v.defdn=v.defdn.filter(([lb])=>!is(lb,2)&&!is(lb,6));v.defdn.push(['マーヴィカ・2凸／6凸（同時には掛からない）',Math.max(MAV.c2,MAV.c6)])}}
   TEC={key,v};return v}
+var MAV={c2:0,c6:0};
 function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(!D)return c?'load':null;
   const effects=[],S={},skip=[],add=(k,v,src)=>{if(!k||!v)return;(S[k]=S[k]||[]).push([src,v])};
   const row=D.stats[Math.min(x.cl,D.stats.length-1)];
@@ -2630,8 +2637,9 @@ function aDmg0(){const real=$('aDm');if(!real)return;
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
   const cd=R.sum('cd')/100,cl=lvN(x.cl),elv=AS.e.lv,ER=enR(AS.e);
   // マーヴィカの双駆輪（バイク）の攻撃と元素爆発：2凸の防御ダウン（焚曜の輪のとき）は掛からない。6凸ならバイクでも防御ダウン（301）が掛かる（2026-12-15 ユーザー指定）
-  const mavC2=x.c==='マーヴィカ'?(R.S.defdn||[]).filter(([src])=>String(src).startsWith('マーヴィカ・')&&String(src).includes('命ノ星座 第2重')).reduce((a,b)=>a+b[1],0):0;
-  const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-Math.min(R.sum('defdn')-(bike?mavC2:0),100)/100)*(1-Math.min(R.sum('ign')+R.sum('ign'+ty),100)/100));
+  // 2凸と6凸は同時に掛からない（上限20%）：双駆輪の攻撃・元素爆発は6凸分だけ、それ以外は2凸分だけを入れる（MAV は teamEnemy が設定）
+  const mav=x.c==='マーヴィカ',mavAll=mav&&MAV.c2&&MAV.c6?Math.max(MAV.c2,MAV.c6):mav?MAV.c2+MAV.c6:0;
+  const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-Math.min(R.sum('defdn')-mavAll+(mav?(bike?MAV.c6:MAV.c2):0),100)/100)*(1-Math.min(R.sum('ign')+R.sum('ign'+ty),100)/100));
   const SN={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};
   const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP={amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}};
   const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];return m?{mul:m*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(rx==='amp1'?'rxVap':'rxMelt'))/100),add:0,tag:(rx==='amp1'?'蒸発':'溶解')+'×'+m}:null}
