@@ -1557,7 +1557,8 @@ const SUB=[
 const sTy=k=>SUB.find(y=>y[0]===k);
 const maxLevel=r=>[0,4,4,12,16,20][r];
 const rolls=(r,l)=>[null,[0,1],[1,1],[1,1,1,2],[1,1,2,3,4],[1,2,3,4,5,6]][r][Math.floor(l/4)];
-const totalCap=p=>[0,1,2,5,7,7][p.rank];
+// 4本の合計回数の上限：★1〜5（2026-12-15 ユーザー指定で★5は7→9。初期4＋強化5回）
+const totalCap=p=>[0,1,2,5,7,9][p.rank];
 
 // 同じ合計を作れる最小回数と、回数上限別の全候補を作る。位置0は未設定。
 function rollTable(steps,max){

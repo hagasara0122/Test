@@ -61,15 +61,15 @@ with sync_playwright() as pw:
           count++;
         }
       }
-      // 10.88%は4回、10.89%は3回。3回までなら10.89%だけ選べる。
-      const p={rank:5,l:20,s:[['会心ダメージ',15.54],['会心率',10.89],['攻撃力%',4.08],['防御力%',5.1]]};
+      // 10.88%は4回、10.89%は3回。3回までなら10.89%だけ選べる（★5の合計上限は9回。2026-12-15）。
+      const p={rank:5,l:20,s:[['会心ダメージ',15.54],['会心率',10.89],['攻撃力%',4.08],['防御力%',15.3]]};
       fitPart(p);
-      if(spent(p)!==7||allowed(p,1)!==3||p.s[1][1]!==10.89||sliderPos('会心率',p,10.88,3)!==-1)
+      if(spent(p)!==9||allowed(p,1)!==3||p.s[1][1]!==10.89||sliderPos('会心率',p,10.88,3)!==-1)
         throw Error('overlap');
       // 4つすべてが0より大きくなるまで、どの行も1回分まで（2026-12-15）。
       const q={rank:5,l:20,s:[['会心ダメージ',40.42],['攻撃力',0],['防御力',0],[null,0]]};
       fitPart(q);
-      if(q.s[0][1]!==7.77||q.s[1][1]!==13.62||allowed(q,0)!==1||allowed(q,3)!==4)throw Error('one roll');
+      if(q.s[0][1]!==7.77||q.s[1][1]!==13.62||allowed(q,0)!==1||allowed(q,3)!==6)throw Error('one roll');
       // ★5はLv4、★4はLv8、★3はLv12から0を選べない。★2以下は対象外。
       const mp=(rank,l)=>minPos({rank,l,s:[[null,0],[null,0],[null,0],[null,0]]},0);
       if([mp(5,3),mp(5,4),mp(4,4),mp(4,8),mp(3,8),mp(3,12),mp(2,4),mp(1,4)].join()!=='0,1,0,1,0,1,0,0')throw Error('need4');
@@ -99,23 +99,24 @@ with sync_playwright() as pw:
     assert value(a)=='6.22%'
     a.press('End')
     b.press('End')
-    assert value(a)=='31.08%' and value(b)=='23.31'
+    assert value(a)=='46.62%' and value(b)=='23.31'
     assert '超えます' in warn()
     assert page.evaluate("JSON.parse(localStorage.gauto).s[0].p[0].s[1][1]")==23.31
     page.reload(wait_until='networkidle')
     page.click('.apt5[data-pj="0"]')
     a,b,c,d=page.locator('.asr').all()
-    assert value(a)=='31.08%' and value(b)=='23.31'
+    assert value(a)=='46.62%' and value(b)=='23.31'
     # －／＋ボタンは1段階ずつ動き、上限を超える＋は警告して止まる（2026-12-15）。
     pos=lambda r:int(r.input_value())
     rowA=page.locator('.asub').nth(0)
     p0=pos(a)
     rowA.locator('.asb[data-d="-1"]').click()
-    assert pos(a)==p0-1 and value(a)!='31.08%'
+    assert pos(a)==p0-1 and value(a)!='46.62%'
     rowA.locator('.asb[data-d="1"]').click()
-    assert pos(a)==p0 and value(a)=='31.08%'
-    rowA.locator('.asb[data-d="1"]').click()
-    assert value(a)=='31.08%' and '超えます' in warn()
+    assert pos(a)==p0 and value(a)=='46.62%'
+    # ★5の合計上限は9回（2026-12-15）。aは1本の上限6回、合計9回に達しているのでbの＋は警告して止まる。
+    page.locator('.asub').nth(1).locator('.asb[data-d="1"]').click()
+    assert value(a)=='46.62%' and value(b)=='23.31' and '超えます' in warn()
     assert rowA.locator('.asb').first.bounding_box()['width']>=28
     page.locator('.alr').press('Home')
     assert value(a)=='7.77%' and value(b)=='23.31'
