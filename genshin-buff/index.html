@@ -2730,6 +2730,24 @@ $('aPan').addEventListener('change',e=>{
  const key=e.target.dataset.join;if(!key)return;
  const x=AS.s[0];(x.direct??={})[key]=e.target.checked;asv();
 });
+// 凸・固有天賦の追撃ダメージ（2026-12-15 ユーザー指定）：固有天賦・命ノ星座の説明文から「〇〇の△%分の…ダメージ」を抜き出す。
+// 元素は文中の「○元素」（なければキャラの元素）、攻撃種は「〜ダメージとみなす」（なければその他）、月・星反応とみなすものは反応扱い。
+// シールド（吸収）や既存の攻撃が変わるもの（「〜に変わる／となる」）は除く。凸の所持は判定しない（行に凸数を表示）。
+const XST={攻撃力:'atk','HP上限':'hp',防御力:'def',元素熟知:'em'},XTY={通常攻撃:'na',重撃:'ca',落下攻撃:'pl',元素スキル:'sk',元素爆発:'bu'};
+function extraHits(cn){const D=DATA[cn],c=cBy(cn);if(!D||!D.tal)return [];const out=[];
+  const rx=/(攻撃力|HP上限|防御力|元素熟知)(?:の)?([\d.]+)%(?:分|相当)?(?:に相当する|の)([^、。]{0,45}?)ダメージ(?!(?:アップ|を(?:アップ|増加)|が(?:アップ|増加)|ボーナス|\+|へと変わ|に変わ|とな|を吸収))/g;
+  for(const t of D.tal){const tt=t.t||'';if(!/^(固有天賦|命ノ星座)/.test(tt))continue;
+    const txt=String(t.full||'').replace(/\{[^|}]*\|[^|}]*\|([^|}]*)(?:\|[^}]*)?\}/g,'$1');let m;
+    while((m=rx.exec(txt))){const mid=m[3];if(/吸収|シールド/.test(mid))continue;
+      // 判定に使う文：同じ文の前後と、次の文が「この／これら〜」で始まるときはその文まで
+      const pre=txt.slice(0,m.index).split(/[。\n]/).pop(),rest=txt.slice(m.index+m[0].length).split('。'),after=pre+'｜'+mid+'｜'+rest[0]+(/^\s*(この|これら)/.test(rest[1]||'')?'。'+rest[1]:'');
+      const el=(mid.match(/(炎|水|氷|雷|風|岩|草)元素/)||[])[1]||(/物理/.test(mid)?'物理':(AEL.includes(c.el)?c.el:'物理'));
+      const rm=mid.match(/(月感電|月開花|月結晶|星拡散|星電導)/)||after.match(/(月感電|月開花|月結晶|星拡散|星電導)(?:反応)?(?:による)?(?:ダメージ)?と(?:み|見)な[さす]/);
+      const tm=after.match(/(通常攻撃|重撃|落下攻撃|元素スキル|元素爆発)(?:の|による)?(?:ダメージ)?と(?:み|見)な[さす]/);
+      const lb=(tt.match(/第(\d)重/)?.[1]?tt.match(/第(\d)重/)[1]+'凸':tt.replace('固有天賦','固有'))+' '+(t.n||'');
+      out.push({n:lb+(tm?'（'+tm[1]+'扱い）':''),t:[[XST[m[1]],+m[2]]],el,ty:tm?XTY[tm[1]]:'etc',r:rm?rm[1]:null,h:1});
+    }}
+  return out}
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
 function aDmg0(){const real=$('aDm');if(!real)return;
   // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
@@ -2752,7 +2770,8 @@ function aDmg0(){const real=$('aDm');if(!real)return;
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
-  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=D.tl&&D.tl[k];if(!t)return '';const lv=Math.min(x.tl[gi],t.max),A=[];const sl=off?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
+  const XH=extraHits(c.n),XT=XH.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
+  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(x.tl[gi],t.max),A=k==='x'?[...XH]:[];const sl=off?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
       if(!alt&&direct.skip.has(k+idx))return;
@@ -2763,9 +2782,9 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       const s=v[level-1];if(s)tParse(lbl,s).forEach(a=>A.push(a))
     });
     if(alt&&x.c==='兹白')for(const [lbl,v] of t.rows)if(lbl.includes('落下'))A.push(...tParse(lbl,v[lv-1]));
-    A.push(...direct.rows[k]);
+    A.push(...(direct.rows[k]||[]));
     const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};ADP.push(pg);
-    const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
+    const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=a.ty?a.ty:k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       const arkhe=k==='n'&&x.c==='フリーナ'&&/霊息|迸発/.test(a.n);
       const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&!arkhe&&!a.n.includes('落下期間')?S.hp*.25:0;
       const el2=a.el||(arkhe?'水':(k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理'));
@@ -2807,7 +2826,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       pg.r.push([a.n,a.h,nc,cc,el2]);
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
-    return `<div class="astc adm"><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${alt?'スキル ':''}Lv.${level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
+    return `<div class="astc adm"><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${k==='x'?'持っている凸だけ参照':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   el.innerHTML=direct.html+rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+autoReactionPanel(x,R,ER)}
 
