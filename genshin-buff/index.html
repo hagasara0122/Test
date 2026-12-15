@@ -30,6 +30,7 @@ button,input{font:inherit;color:inherit}
 .weTxt:has(.bf){line-height:1.8;overflow-wrap:anywhere}
 .weCheck input[type=checkbox]+span{padding:2px 5px;border-radius:4px;cursor:pointer}
 .weCheck input[type=checkbox]:checked+span{background:color-mix(in srgb,var(--gold) 20%,transparent);color:#ffda94}
+.weSel .ddb{min-width:5.5em}
 .weCheck,.weChoice{display:flex;align-items:center;gap:8px;min-height:42px;flex-wrap:wrap}
 .weCheck input[type=checkbox]{width:19px;height:19px;accent-color:#ab803b}
 /* チェックボックスの行は枠付きのボタン風にして目立たせる（2026-12-15 ユーザー指定） */
@@ -2180,6 +2181,8 @@ function weaponDescription(w,rank,controls){
    return part;
  }).join('');
 }
+// プルダウンで選ぶ武器効果の段階（2026-12-15 ユーザー指定：星鋒の剣の共鳴した元素数）
+const WESEL=new Set(['共鳴した元素数']);
 function weaponPanel(x,w){
  if(!w||!w.e||w.e==='なし')return '';
  const controls=[];
@@ -2188,6 +2191,7 @@ function weaponPanel(x,w){
  const rows=controls.map(({label,max,n,choices,fixed})=>{
    const key='data-we="'+esc(label)+'"';
    if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(fixed?fixed+'（出場者）':label)}</span></label>`;
+   if(WESEL.has(label))return `<label class="weCheck weSel"><span>${esc(label)}</span><select ${key}>${Array.from({length:max+1},(_,i)=>`<option value="${i}"${i===n?' selected':''}>${i}</option>`).join('')}</select></label>`;
    if(max>20)return `<label class="weCheck">${esc(label)}<input type="number" inputmode="numeric" ${key} min="0" max="${max}" value="${n}"></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}" ${s==='－'?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`;
@@ -2195,7 +2199,7 @@ function weaponPanel(x,w){
  return `<div class="weBox"><div class="weHead"><b>武器効果 ・ ${esc(w.en)}</b><span class="weR">R${x.wr}</span></div><p class="weTxt">${txt}</p>${rows}<div class="anote" id="weResult"></div></div>`;
 }
 function updateWeapon(t){
- const x=AS.s[AS.i],v=t.type==='checkbox'?+t.checked:t.dataset.choice!==undefined?+t.dataset.choice:Math.min(+t.max,Math.max(0,Math.round(+t.value||0)));
+ const x=AS.s[AS.i],v=t.tagName==='SELECT'?+t.value:t.type==='checkbox'?+t.checked:t.dataset.choice!==undefined?+t.dataset.choice:Math.min(+t.max,Math.max(0,Math.round(+t.value||0)));
  (x.we??={})[t.dataset.we]=v;
  if(t.type==='number'){t.value=v;asv();return}
  asv();
@@ -2203,11 +2207,12 @@ function updateWeapon(t){
  const key=t.dataset.we;
  box.outerHTML=weaponPanel(x,wB(x.w));
  weaponSummary(x);
+ if(window.ddScan)ddScan($('wePanel'));
  const focus=[...$('wePanel').querySelectorAll('[data-we]')].find(y=>y.dataset.we===key&&y.getAttribute('aria-pressed')!=='false');
  focus?.focus({preventScroll:true});
 }
 $('aPan').addEventListener('click',e=>{const t=e.target.closest('button[data-we]');if(t&&!t.disabled)updateWeapon(t)});
-$('aPan').addEventListener('change',e=>{if(e.target.matches('input[data-we]'))updateWeapon(e.target)});
+$('aPan').addEventListener('change',e=>{if(e.target.matches('input[data-we],select[data-we]'))updateWeapon(e.target)});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.matches('input[type=range][data-we]')){t.closest('label').querySelector('output').textContent=t.value+' / '+t.max;(AS.s[AS.i].we??={})[t.dataset.we]=+t.value;asv()}});
 const weaponLabels={element:'全元素ダメージ'};
 for(const [ty,name] of Object.entries({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発'})){
