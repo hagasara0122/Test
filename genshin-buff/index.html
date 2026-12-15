@@ -2678,7 +2678,8 @@ const autoReactions={
  氷:'超電導 星拡散 氷拡散',雷:'感電 過負荷 超電導 超開花 月感電 雷拡散',
  風:'炎拡散 水拡散 氷拡散 雷拡散 星拡散',岩:'炎結晶 水結晶 氷結晶 雷結晶 月結晶',草:'燃焼 開花'
 };
-function reactionList(x){
+// キャラが与えられる元素ダメージ（本人の元素・元素付与・チャスカ等の編成元素・拡散）。元素反応ダメージの候補と月・星反応の参加判定で共通
+function reactionEls(x){
  const els=new Set([x.c==='ドール'?x.inf?.el||'炎':cBy(x.c).el,infused(x,'na')]);
  const four=['炎','水','雷','氷'];
  if(['チャスカ','ファルカ'].includes(x.c)){
@@ -2686,14 +2687,19 @@ function reactionList(x){
    for(const e of x.c==='ファルカ'?available.slice(0,1):available)els.add(e);
  }
  if(['ウェンティ','楓原万葉','スクロース','早柚','旅人・風','リネット','藍硯','鹿野院平蔵','ヤフォダ','プルーネ'].includes(x.c))four.forEach(e=>els.add(e));
- return [...new Set([...els].flatMap(e=>autoReactions[e]?.split(' ')||[]))];
+ els.delete('');return els;
 }
+function reactionList(x){return [...new Set([...reactionEls(x)].flatMap(e=>autoReactions[e]?.split(' ')||[]))]}
+// 月感電・月結晶・星拡散に参加できるのは、その反応に関わる元素のダメージを与えられるキャラだけ（2026-12-15 ユーザー指定）。
+// 元素付与を受けた出場キャラ、チャスカなど編成の元素を扱うキャラ、拡散するキャラは reactionEls の元素で判定する
+const sharedEls={月感電:['雷','水'],月結晶:['岩','水'],星拡散:['風','氷']};
+const canJoin=(g,r)=>!!g.c&&sharedEls[r].some(e=>reactionEls(g).has(e));
 const reactionCoeff={燃焼:.25,過負荷:2.75,烈開花:3,感電:2,開花:2,超電導:1.5,超開花:3,拡散:.6,月感電:1.8,月結晶:.96};
 const reactionType={燃焼:'炎',過負荷:'炎',烈開花:'草',感電:'雷',開花:'草',超電導:'氷',超開花:'草',月感電:'雷',月結晶:'岩'};
 function autoReactionPanel(x,R,ER,extras){
  const names=reactionList(x),cache=new Map([[x,R]]);
  const sum=(v,r,k='')=>rxKeys(r,k).reduce((a,b)=>a+v.sum(b),0);
- const members=r=>AS.s.filter(g=>g===x||g.c&&x.direct?.['join'+r+g.c]);
+ const members=r=>AS.s.filter(g=>g===x||g.c&&x.direct?.['join'+r+g.c]&&canJoin(g,r));
  const controls=[],rows=[];
  function row(n,a,b,desc,fx){
    rows.push(`<div class="admr" data-reaction="${n}"${fxA(fx)}><div class="admn"><b>${n}</b><small>${desc}</small></div><span class="admv">${a==null?'—':fI(a)}</span><span class="admv">${b==null?'—':fI(b)}</span></div>`);
@@ -2705,8 +2711,10 @@ function autoReactionPanel(x,R,ER,extras){
    const shared=['月感電','月結晶','星拡散'].includes(r);
    const team=shared?members(r):[x];
    if(shared){
-     const opts=AS.s.slice(1).filter(g=>g.c).map(g=>`<label class="weCheck"><input type="checkbox" data-join="${esc('join'+r+g.c)}" ${team.includes(g)?'checked':''}>${esc(g.c)}</label>`).join(' ');
+     const no=AS.s.slice(1).filter(g=>g.c&&!canJoin(g,r)).map(g=>g.c);
+     const opts=AS.s.slice(1).filter(g=>canJoin(g,r)).map(g=>`<label class="weCheck"><input type="checkbox" data-join="${esc('join'+r+g.c)}" ${team.includes(g)?'checked':''}>${esc(g.c)}</label>`).join(' ');
      if(opts)controls.push(`<p class="anote">${r}に参加する味方</p>${opts}`);
+     if(no.length)controls.push(`<p class="anote">${esc(no.join('・'))}は${sharedEls[r].join('・')}元素のダメージを与えないため${r}に参加できません</p>`);
    }
    const variants=r==='星拡散'?[['風星拡散','風',.45],['氷星拡散 Lv.1','氷',1.2],['氷星拡散 Lv.2','氷',1.8]]:[[name,reactionType[r]||name[0],reactionCoeff[r]]];
    for(const [label,e,k] of variants){
