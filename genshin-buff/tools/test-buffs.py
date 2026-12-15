@@ -236,6 +236,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       }
       const buff=id=>g=>aCalc(g).byId(id);
       const src=(name,key)=>g=>(aCalc(g).S[key]||[]).filter(([s])=>s.includes(name)).reduce((v,r)=>v+r[1],0);
+      AS.i=0;init(x,'フリンズ');init(y,'アイノ');init(z,'ニィロウ');init(u,'白朮');aRender();
+      const selectMoon=n=>document.querySelector('[data-moon="'+n+'"]').click();
+      const lunar=g=>aCalc(g).sum('月反応');
+      selectMoon('ニィロウ');const hp=aCalc(z).hp;
+      check('満照・水',lunar,Array(4).fill(Math.min(36,(hp.base+hp.add)*.0006)));
+      const saved=z.p[0].s;z.p[0].s=[['HP',70000]];
+      check('満照・上限',lunar,[36,36,36,36]);z.p[0].s=saved;
+      selectMoon('白朮');check('満照・上書き',lunar,Array(4).fill(Math.min(36,aCalc(u).sum('em')*.0225)));
+      if(document.documentElement.scrollWidth>375)throw Error('moon width');
+      init(y,'行秋');asv();check('初照',lunar,[0,0,0,0]);
       init(x,'胡桃');init(y,'夜蘭',670,671);init(z,'シロネン',394,395,396,397);init(u,'七七');
       AS.i=3;aRender();
       check('夜蘭・自動',buff(669),[0,30,0,0]);
