@@ -656,7 +656,7 @@ body.apkon{overflow:hidden}
 .aenl{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}.aenl input{width:6em;height:38px;border-radius:9px;border:1px solid var(--line);background:#1f1f25;color:var(--ink);font:inherit;font-size:15px;padding:0 10px;-moz-appearance:textfield}
 .aenl input::-webkit-outer-spin-button,.aenl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .aenh{margin:10px 0 4px;font-size:12px;color:var(--mute)}
-.arx{margin:0 0 2px}.admx{font-style:normal;color:var(--gold2);font-weight:700}
+.directOpts .aseg{flex-wrap:wrap}.directOpts .aseg button{min-width:40px}.directOpts .weCheck{font-size:13px}.directOpts .weCheck input[type=checkbox]{flex:none}.arx{margin:0 0 2px}.admx{font-style:normal;color:var(--gold2);font-weight:700}
 .adm{padding:6px 10px 4px}.admh{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:end;gap:4px;padding:0 0 3px}.admh h4{margin:0;display:flex;align-items:baseline;gap:6px}.admh h4 small{font-size:11px;color:var(--mute);font-weight:400}.admh>span{text-align:right;font-size:10.5px;color:var(--mute)}
 .admr{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:center;gap:4px;padding:4px 0;border-top:1px solid var(--line)}.admn{min-width:0;display:flex;flex-direction:column;line-height:1.3}.admn b{font-size:12.5px}.admn b i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-left:4px}.admn small{font-size:10.5px;color:var(--mute)}
 .admv{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -1324,6 +1324,12 @@ wFilters();wRender();
 fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel&&!wByN(ws.sel))ws.sel=null;if(ws.sel){$('wq').value=ws.sel;$('wclr').hidden=false}wRender()}).catch(()=>{$('wgrid').innerHTML='<p class="emptyl">武器データを読み込めませんでした</p>'});
 }
 
+// 手動・自動共通の月／星反応扱いダメージ。倍率は比率、補正は1を含む。
+function directDamage(c,base,sp,bb,bonus,flat,up,crit,res){
+ return (c*base*sp*bb*bonus+flat)*up*crit*res;
+}
+const directCoeff={'月感電':3,'月開花':1,'月結晶':1.6,'星拡散':1};
+const directEM=e=>6*e/(e+2000);
 /* ===== ダメージ計算 ===== */
 {const DK=[['n','通常ダメージ','通常攻撃・元素スキル・元素爆発などのダメージ'],['t','元素反応ダメージ','反応そのものが与える固定値ダメージ'],['l','元素反応扱いダメージ','天賦などが月反応・星反応として与えるダメージ']];
  const DR={t:['燃焼','過負荷','超電導','感電','拡散','氷砕き','開花','超開花','烈開花','月感電','月結晶','星拡散'],l:['月感電','月結晶','月開花','星電導','星拡散']};
@@ -1352,7 +1358,7 @@ fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel
  const N=x=>{const n=parseFloat(x);return isFinite(n)?n:0};
  const fmt=(x,d=3)=>isFinite(x)?(+x.toFixed(d)).toLocaleString('ja-JP',{maximumFractionDigits:d}):'—';
  const LM=v=>parseFloat(RLV[v.lv]);
- const emT=e=>16*e/(e+2000),emL=e=>6*e/(e+2000),emA=e=>2.78*e/(e+1400),emC=e=>5*e/(e+1200);
+ const emT=e=>16*e/(e+2000),emL=directEM,emA=e=>2.78*e/(e+1400),emC=e=>5*e/(e+1200);
  const resF=r=>{r/=100;return r<0?1-r/2:r<.75?1-r:1/(4*r+1)};
  const crF=v=>v.cm==='c'?1+N(v.cd)/100:v.cm==='n'?1:1+Math.min(Math.max(N(v.cr),0),100)/100*N(v.cd)/100;
  const defF=v=>{const l=RLL[v.lv];return (l+100)/((1-N(v.di)/100)*(1-N(v.dd)/100)*(N(v.elv)+100)+l+100)};
@@ -1412,7 +1418,7 @@ fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel
  const rl=(k,r,q,v)=>k==='t'&&r==='拡散'?resLab(SWE(v||V())):k==='n'?'敵の元素耐性補正':k==='t'&&r==='星拡散'?resLab(q?'氷':'風'):k==='l'&&LEL[r]?resLab(LEL[r].includes((v||V())['rel_'+r])?(v||V())['rel_'+r]:LEL[r][0]):REL[r]?resLab(REL[r]):'敵の元素耐性補正';
  const SWA={'炎':['','v15','m2'],'水':['','v2'],'氷':['','m15'],'雷':[]};
  const ex=(...a)=>a.filter(x=>x!==null).map(x=>typeof x==='number'?fmt(x):x).join(' ');
- const LCO={'月感電':3,'月開花':1,'月結晶':1.6,'星拡散':1};
+ const LCO=directCoeff;
  function calc(k,r,v){const R=[],T=[];const lm=LM(v),res=resF(N(v.res)),cr=crF(v);
   const row=(op,n,val,f)=>R.push({op,n,val,f:f||[]});
   if(k==='n'){const S=N(v.sv),mv=N(v.mv)/100,sp=N(v.sp),fl=N(v.fl),db=1+N(v.db)/100,a=AMP[v.amp]||AMP[''];
@@ -1462,7 +1468,7 @@ fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel
    row('×','基礎ダメージボーナス',bb,bbFs(r,v));
    row('×','元素反応補正',X,fEm());const fa=r==='月感電'?0:adRow(r,v,row,'＋','l',1);
    row('×','ダメージ向上',up,upFs(r,v));row('×','会心補正',cr,fCr);row('×','敵の耐性補正',res,[fRes]);
-   T.push([r+'扱いダメージ',(c*S*mv*sp*bb*X+fa)*up*cr*res,ex(r!=='月感電'?'{':null,c,'×',S,'×',mv,'×',sp,'×',bb,'×',X,...(r!=='月感電'?['＋',fa,'}']:[]),'×',up,'×',cr,'×',res)])}
+   T.push([r+'扱いダメージ',directDamage(c,S*mv,sp,bb,X,fa,up,cr,res),ex(r!=='月感電'?'{':null,c,'×',S,'×',mv,'×',sp,'×',bb,'×',X,...(r!=='月感電'?['＋',fa,'}']:[]),'×',up,'×',cr,'×',res)])}
   let q=0;R.forEach(x=>{if(/^敵の(元素)?耐性補正$/.test(x.n)){x.n=rl(k,r,q++,v);x.f=x.f.map(f=>f===fRes?F_('res',x.n.replace(/^敵の|補正$/g,''),'%'):f);if(k==='l'&&LEL[r])x.f.unshift(['note','ダメージの元素'],['seg','rel_'+r,LEL[r].map(e=>[e,e+'元素'])])}});
   return {R,T}}
  const fH=(f,v)=>f[0]==='sel'?`<label class="dfld dfw"><span>${esc(f[3])}</span><select data-v="${f[1]}" aria-label="${esc(f[3])}">${f[2].map(([a,b])=>`<option value="${a}" ${String(v[f[1]])===a?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`
@@ -1637,7 +1643,7 @@ const enhancements={
 const fields={ベネット:'炎',キャンディス:'水',重雲:'氷'};
 const replaceable=new Set(['刻晴','神里綾華','楓原万葉','リネット','千織','ドリー']);
 const extraChecks={アルレッキーノ:[1088,'1凸・赤死の宴の係数に100%加算'],フリーナ:[657,'プネウマの追加分（HP上限の25%）'],ノエル:[463,'6凸・防御力の50%を追加']};
-const managedIDs=new Set([...Object.values(enhancements).flatMap(v=>v[1]),126,590,...Object.values(extraChecks).map(v=>v[0])]);
+const managedIDs=new Set([589,592,...Object.values(enhancements).flatMap(v=>v[1]),126,590,...Object.values(extraChecks).map(v=>v[0])]);
 const boosted=x=>!!(x?.inf?.on&&enhancements[x.c]&&x.cl>=(enhancements[x.c][2]||0));
 const fieldElements=()=>new Set(AS.s.filter(g=>fields[g.c]&&boosted(g)).map(g=>fields[g.c]));
 function fieldElement(){
@@ -1685,7 +1691,7 @@ try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(['炎','水','氷
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(x.ae&&typeof x.ae==="object")y.ae={...x.ae};
-    const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(['amp1','amp2','agg'].includes(x.rx))y.rx=x.rx;if(Array.isArray(x.tl))x.tl.slice(0,3).forEach((v,i)=>{if(iv(v,1,15))y.tl[i]=v});if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;if(x.b&&typeof x.b==='object')Object.entries(x.b).forEach(([id,v])=>{if(Array.isArray(v)&&typeof v[0]==='string'&&isFinite(+v[1]))y.b[id]=[v[0],+v[1],v[2]]});
+    const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(x.direct&&typeof x.direct==="object")y.direct={...x.direct};if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(['amp1','amp2','agg'].includes(x.rx))y.rx=x.rx;if(Array.isArray(x.tl))x.tl.slice(0,3).forEach((v,i)=>{if(iv(v,1,15))y.tl[i]=v});if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;if(x.b&&typeof x.b==='object')Object.entries(x.b).forEach(([id,v])=>{if(Array.isArray(v)&&typeof v[0]==='string'&&isFinite(+v[1]))y.b[id]=[v[0],+v[1],v[2]]});
     if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;if(x.st.r&&typeof x.st.r==='object')Object.entries(x.st.r).forEach(([n,v])=>{if(typeof n==='string'&&v>=1&&v<=5)y.st.r[n]=v|0});['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
     else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;if([1,2,3,4,5].includes(q.r))y.p[j].r=q.r;if(q.off===true)y.p[j].off=true;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.max(+z[1]||0,0)]})});
@@ -1782,12 +1788,12 @@ $('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)re
 $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');if(!b||b.disabled)return;const x=AS.s[AS.i],n=b.dataset.n;
   if(PK.t==='a'){const g=PK.g,st=x.st;if(g==='4'){st.f=n;st.t=[]}else (g==='2'?st.t:st.o)[PK.i]=n;aTrim(st,aEq(x));syncParts(x);
     asv();const i=PK.i;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"][data-i="${i}"]`);if(f)f.focus();return}
-  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.we={};x.cl=13;x.tl=[10,10,10];x.rx='';x.b={};delete x.inf;if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.we={};x.wl=99;x.wr=1}
+  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.we={};x.cl=13;x.tl=[10,10,10];x.rx='';x.b={};delete x.inf;delete x.direct;if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.we={};x.wl=99;x.wr=1}
   asv();const t=PK.t,fromTab=pRet?.classList.contains('atab');pRet=null;pClose();aRender();const f=fromTab?$('at'+AS.i):$('aPan').querySelector(`[data-p="${t}"]`);if(f)f.focus()});
 $('aPan').addEventListener('click',e=>{const sb=e.target.closest('[data-wr]');if(sb){const x=AS.s[AS.i],k='wr',v=+sb.dataset[k];x[k]=v;$('wePanel').innerHTML=weaponPanel(x,wB(x.w));asv();sb.parentNode.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y===sb)));return}
   const rb=e.target.closest('[data-rar]');if(rb){const st=AS.s[AS.i].st,n=rb.dataset.n,v=+rb.dataset.rar;st.r[n]=v;syncParts(AS.s[AS.i]);asv();ASL.forEach((_,j)=>aTile(j));aPd(APJ);rb.parentNode.querySelectorAll('[data-rar]').forEach(y=>y.setAttribute('aria-pressed',String(+y.dataset.rar===v)));return}
   const p=e.target.closest('[data-p]');if(p&&!p.disabled){pOpen(p.dataset.p,p);return}
-  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);syncParts(x);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.we={};x.ae={};x.cl=13;x.b={};delete x.inf;x.wl=99;x.wr=1;x.st=nST();x.p=nP();syncParts(x)}else{x.w=null;x.we={};x.wl=99;x.wr=1}asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
+  const r=e.target.closest('[data-clr]');if(!r)return;const x=AS.s[AS.i];if(r.dataset.clr==='a'){const g=r.dataset.g,st=x.st;if(g==='4')st.f=null;else (g==='2'?st.t:st.o).splice(+r.dataset.i,1);aTrim(st);syncParts(x);asv();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"]`);if(f)f.focus();return}if(r.dataset.clr==='c'){x.c=null;x.w=null;x.we={};x.ae={};x.cl=13;x.b={};delete x.inf;delete x.direct;x.wl=99;x.wr=1;x.st=nST();x.p=nP();syncParts(x)}else{x.w=null;x.we={};x.wl=99;x.wr=1}asv();aRender();const f=$('aPan').querySelector(`[data-p="${r.dataset.clr}"]`);if(f)f.focus()});
 const aSel=k=>{AS.i=k;asv();aRender();$('at'+k).focus()};
 $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(!b)return;
   const k=+b.dataset.k,open=!AS.s[k].c||k===AS.i||e.target.closest('.aic');
@@ -2277,7 +2283,7 @@ function applyWeapons(x,add,preliminary){
 }
 
 function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(!D)return c?'load':null;
-  const S={},skip=[],add=(k,v,src)=>{if(!k||!v)return;(S[k]=S[k]||[]).push([src,v])};
+  const effects=[],S={},skip=[],add=(k,v,src)=>{if(!k||!v)return;(S[k]=S[k]||[]).push([src,v])};
   const row=D.stats[Math.min(x.cl,D.stats.length-1)];
   const base={hp:+row[0]||0,atk:+row[1]||0,def:+row[2]||0},bsrc={hp:[['キャラ',+row[0]||0]],atk:[['キャラ',+row[1]||0]],def:[['キャラ',+row[2]||0]]};
   add('cr',5,'キャラ基礎');add('cd',50,'キャラ基礎');add('er',100,'キャラ基礎');
@@ -2288,8 +2294,12 @@ function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DAT
   x.p.forEach((p,j)=>{if(p.off)return;if(p.m&&AM){const a=AM.values[p.rank]&&AM.values[p.rank][p.m],v=a&&a[p.l];if(v!=null)add(sKey(p.m),FLAT.has(p.m)?v:v*100,ASL[j][1]+'（メイン）')}
     p.s.forEach(([k,v])=>{if(k&&v>0)add(sKey(k),v,ASL[j][1]+'（サブ）')})});
   [x.st.f,...x.st.t].filter(Boolean).forEach(n=>{const a=aB(n),t=a&&a.e['2'];if(!t)return;const r=setParse(t);if(r)r.forEach(([k,v])=>add(k,v,n+'（2セット）'));else if(n!=='黒曜の秘典')skip.push([n,t])});
-  if(typeof bAct==='function')bAct(x,limited||preliminary).forEach(([k,v,src])=>{const L=k==='dAll'?AEP.map(e=>'d'+e):k==='rdAll'?AEL.map(e=>'rd'+e):k==='rdAllP'?AEP.map(e=>'rd'+e):[k];L.forEach(q=>add(q,v,src))});
+  if(typeof bAct==='function')bAct(x,limited||preliminary).forEach(([k,v,src,id])=>{effects.push([id,k,v]);const L=k==='dAll'?AEP.map(e=>'d'+e):k==='rdAll'?AEL.map(e=>'rd'+e):k==='rdAllP'?AEP.map(e=>'rd'+e):[k];L.forEach(q=>add(q,v,src))});
   if(S.baseAtk){for(const [src,v] of S.baseAtk){base.atk+=v;bsrc.atk.push([src,v])}}
+  for(const g of AS.s)if(g.c==='コロンビーナ'&&g.direct?.domain===true){
+    const t=DATA[g.c]?.tl?.b;
+    if(t)add('月反応',parseFloat(t.rows[1][1][Math.min(g.tl[2],t.max)-1]),'コロンビーナ・月の領域');
+  }
   applyWeapons(x,add,preliminary);
   applyArtifacts(x,add,preliminary);
   if(AS.e&&AS.e.k==='ichi')AEP.forEach(e=>add('d'+e,900,'敵：イチカウイピリの庇護'));
@@ -2306,9 +2316,13 @@ function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DAT
     if(x.c==='エミリエ')flat(['na','ca'],total('atk')*3);
     if(x.c==='旅人・氷')flat(['na','ca','pl'],total('atk')*.8);
   }
-  return {S,sum,skip,hp:tot('hp','hpP','hpF'),atk:tot('atk','atkP','atkF'),def:tot('def','defP','defF')}}
+  const byId=(id,key)=>effects.find(([i,k])=>i===id&&(!key||key===k))?.[2]||0;
+  return {S,sum,skip,byId,hp:tot('hp','hpP','hpF'),atk:tot('atk','atkP','atkF'),def:tot('def','defP','defF')}}
 const fI=v=>Math.round(v).toLocaleString('ja-JP'),fP=v=>(Math.round(v*10)/10).toFixed(1)+'%';
 const fV=(v,pct)=>pct?fP(v):fI(v);
+  const RXG=name=>name.startsWith('月')?'月反応':name.startsWith('星')?'星反応':'';
+  const rxKeys=(name,suffix)=>{const group=RXG(name);if(!suffix){const aliases={蒸発:['rxVap','rxAmp'],溶解:['rxMelt','rxAmp'],超激化:['rxAgg'],草激化:['rxSpr']};const k=[...(aliases[name]||[name,name+'ダメージバフ'])];if(group)k.push(group);return k}
+    const k=[name+suffix];if(suffix==='会心ダメージ'){k.push(name+'会心');if(group)k.push(group+'会心')}return k};
 function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)return;const x=AS.s[AS.i],R=aCalc(x);
   if(!R||R==='load'){el.innerHTML=`<p class="astn">${R?'キャラデータを読み込み中…':'キャラを選ぶと表示されます。'}</p>`;return}
   const src=(L,pct)=>L.length?`<ul class="astu">${L.map(([s,v])=>`<li><span>${esc(s)}</span><b>${typeof v==='string'?esc(fP(parseFloat(v))):fV(v,pct)}</b></li>`).join('')}</ul>`:'';
@@ -2331,9 +2345,6 @@ function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof
     const value=entries.reduce((sum,[,n])=>sum+n,0);
     return det('rx-'+name+'-'+label,`<span>${name}${label?'・'+label:''}</span><b class="${value?'':'z'}">${fV(value,pct)}</b>`,src(entries,pct));
   }
-  const RXG=name=>name.startsWith('月')?'月反応':name.startsWith('星')?'星反応':'';
-  const rxKeys=(name,suffix)=>{const group=RXG(name);if(!suffix){const aliases={蒸発:['rxVap','rxAmp'],溶解:['rxMelt','rxAmp'],超激化:['rxAgg'],草激化:['rxSpr']};const k=[...(aliases[name]||[name,name+'ダメージバフ'])];if(group)k.push(group);return k}
-    const k=[name+suffix];if(suffix==='会心ダメージ'){k.push(name+'会心');if(group)k.push(group+'会心')}return k};
   const RXN=['蒸発','溶解','超激化','草激化','過負荷','超電導','感電','氷砕き','拡散','燃焼','開花','超開花','烈開花','月感電','月開花','月結晶','星電導','星拡散'];
   // 反応×補正の種類ごとに小さなマスで表示し、0でない分だけ内訳を下に出す
   function rxCells(suffix,list,L){return `<div class="astg astg3">${list.map(n=>{const ks=rxKeys(n,suffix);ks.forEach(k=>reactionKeys.add(k));const E=ks.flatMap(k=>R.S[k]||[]),v=E.reduce((a,b)=>a+b[1],0);E.forEach(([sr,val])=>L.push([n+(suffix&&!['基礎ダメージボーナス','ダメージ向上'].includes(suffix)?suffix:'')+'：'+sr,val]));return `<div><span>${n}</span><b class="${v?'':'z'}">${suffix==='実数ダメージ加算'?fI(v):fP(v)}</b></div>`}).join('')}</div>`}
@@ -2378,6 +2389,150 @@ function tParse(lbl,val){if(!/ダメージ|狙い撃ち/.test(lbl)||!/%/.test(va
     const h=+((p.match(/[×xX*＊]\s*(\d+)/)||[])[1]||1);
     const tag=P.length>1?(L.length===P.length?L[i]:(i+1)+'つ目'):'';
     return {n:lbl+(tag?`（${tag}）`:''),t:T,h}}).filter(a=>a.t.length)}
+// 月・星反応扱いの天賦。倍率表の行番号は各天賦内で0始まり。
+// 通常の行と反応への置換を同じ場所で指定し、両方の式での二重表示を防ぐ。
+function reactionTalents(x,D,R){
+ const name=x.c,o=x.direct||{},rows={n:[],s:[],b:[]},skip=new Set(),ui=[];
+ const E='星電導',W='星拡散',L='月感電',B='月開花',C='月結晶';
+ const both=['オデット','サンドローネ','旅人・氷'].includes(name);
+ const modes=both?[E,W]:['セノ','八重神子','七七','リオセスリ'].includes(name)?[E]:['ヴェスナ','夢見月瑞希'].includes(name)?[W]:[];
+ const mode=modes.includes(o.mode)?o.mode:'';
+ const star=mode||E;
+ function buttons(key,label,options,value){
+   ui.push(`<div class="aopt arx"><span>${label}</span><div class="aseg" role="group" aria-label="${label}">${options.map(v=>`<button type="button" data-direct="${key}" data-value="${v}" aria-pressed="${v===value}">${v||'なし'}</button>`).join('')}</div></div>`);
+ }
+ function check(key,label){
+   ui.push(`<label class="weCheck"><input type="checkbox" data-direct="${key}" ${o[key]===true?'checked':''}><span>${label}</span></label>`);
+   return o[key]===true;
+ }
+ function num(key,label,min,max,def){
+   const v=Number.isFinite(o[key])?Math.min(max,Math.max(min,o[key])):def;
+   ui.push(`<label class="weCheck">${label}<input type="number" inputmode="decimal" step="any" min="${min}" max="${max}" data-direct="${key}" value="${v}"></label>`);
+   return v;
+ }
+ if(modes.length)buttons('mode','輝映',['',...modes],mode);
+ const val=(k,i)=>{const t=D.tl[k];return t.rows[i][1][Math.min(t.max,x.tl['nsb'.indexOf(k)])-1]||''};
+ const rate=(k,i,j=0)=>parseFloat(val(k,i).split('/')[j]?.match(/[\d.]+/)?.[0]);
+ const omit=(k,...ids)=>ids.forEach(i=>skip.add(k+i));
+ function add(k,n,r,m,q='atk',h=1,el=''){
+   if(!Number.isFinite(m)){ui.push(`<p class="anote">${esc(n)}：この天賦Lvの倍率は未登録です。</p>`);return}
+   rows[k].push({n,r,t:[[q,m]],h,el:el||({月感電:'雷',月開花:'草',月結晶:'岩'}[r]||cBy(name).el)});
+ }
+ function use(k,i,r,n,q='atk',multiple=1,part=0,h){
+   omit(k,i);
+   add(k,n,r,rate(k,i,part)*multiple,q,h||+(val(k,i).match(/×(\d+)/)?.[1]||1));
+ }
+ switch(name){
+ case 'フリンズ':{
+   const full=check('full','月兆・満照＋雷雲あり');
+   use('b',1,L,'中段攻撃','atk',1,0,full?4:2);use('b',2,L,'最終攻撃');
+   use('b',5,L,'雷霆のシンフォニー');omit('b',6);
+   if(full)use('b',6,L,'雷霆のシンフォニー・追加');
+   if(check('c2','2凸・北国の嵐槍後の通常命中'))add('n','2凸・追加攻撃',L,50);
+   break}
+ case 'イネファ':
+   if(x.cl>=2)add('s','オーバークロック・雷雲付近の追加放電',L,65);
+   if(check('c2','2凸・懲戒訓示'))add('b','懲戒訓示',L,300);
+   if(check('c6','6凸・雷雲の雷撃後'))add('s','6凸・雷撃後の追撃',L,135);
+   break;
+ case 'コロンビーナ':{
+   check('domain','月の領域・チームの月反応強化');
+   use('n',5,B,'月露浄化','hp');
+   const list=[L,B,C],r=list.includes(o.gravity)?o.gravity:L;
+   buttons('gravity','引力の干渉',list,r);
+   const i=list.indexOf(r)+2;
+   use('s',i,r,'引力の干渉','hp');
+   if(check('c1','1凸・スキル発動時にも発動'))use('s',i,r,'1凸・引力の干渉','hp');
+   break}
+ case 'ネフェル':
+   for(let i=3;i<=5;i++)use('s',i,B,'幻の戯・虚ろな影'+(i-2)+'段','em');
+   if(check('c6','6凸・幻の戯を強化')){omit('s',2);add('s','自身の幻の戯・2段',B,85,'em');add('s','幻の戯・終了時',B,120,'em')}
+   break;
+ case 'ラウマ':{
+   const drops=['1','2','3'].includes(o.drops)?o.drops:'1';
+   buttons('drops','草露の消費数',['1','2','3'],drops);
+   use('s',2,B,'永眠の祈祷歌・2段','em',+drops);
+   if(check('c6','6凸・霜林の聖域／蒼の讃歌')){add('s','霜林の聖域・追加',B,185,'em');add('n','蒼の讃歌消費時',B,150,'em')}
+   break}
+ case 'リンネア':
+   if(check('cage','月籠あり（とっておき形態）')){omit('s',0);use('s',1,C,'パワーハンマー','def')}else omit('s',1);
+   use('s',2,C,'100万トンハンマー','def');break;
+ case '兹白':
+   use('s',6,C,'翔ける霊駒・2段','def');use('b',1,C,'元素爆発・2段','def');
+   if(boosted(x)&&check('full','月兆・満照（強化通常4段目）'))use('s',7,C,'通常4段・追加','def',check('c4','4凸・月の華あり')?2.5:1);
+   break;
+ case 'ミティヤ':
+   use('n',8,E,'段階的爆破・ビーコン消費','em');
+   if(check('c4','4凸・ビーコン5個消費'))add('s','検知コア・追撃',E,300,'em');break;
+ case 'セノ':
+   if(x.cl>=2)add('s',mode?'渡荒の雷・伴星':'渡荒の雷',mode,mode?200:100,'atk',3);break;
+ case '八重神子':
+   if(x.cl>=2)add('s','殺生櫻3株・追加雷撃',mode,mode?50:40);
+   if(mode)add('s','強化落雷後の追加雷撃',E,200);break;
+ case '七七':
+   if(mode){const m=rate('b',5);add('b','救苦度厄・追加',E,Number.isFinite(m)?m:num('q'+x.tl[2],'追加倍率（未登録・%）',0,9999,0)||NaN)}
+   break;
+ case 'リオセスリ':
+   if(mode){
+     const c2=check('c2','2凸・星電導倍率強化'),c6=check('c6','6凸・氷柱追加');
+     const mult=1+R.sum('mulna')/100;
+     if(boosted(x)){
+       omit('n',2,4);
+       for(const i of [2,4])add('n','リペルブロー・'+(i+1)+'段',E,rate('n',i)*mult*(i===2?.6:.8)*(c2?1.5:1));
+       if(c6)add('n','5段・氷柱',E,rate('n',4)*mult*.2);
+     }
+     add('n','天輝・ヴォールティングアッパー',E,rate('n',5)*(c2?1.5:1));
+     if(c6)add('n','天輝・氷柱',E,rate('n',5)*.2);
+   }break;
+ case 'オデット':{
+   const j=+(mode===W);
+   use('s',2,star,'払暁のコーダ・終了時','atk',1,j);
+   if(mode){omit('s',3,5);use('s',4,mode,'プルームステップ','atk',1,j);use('s',6,mode,'ウィングステップ','atk',1,j)}
+   if(check('c1','1凸・コーダ終了時の追加攻撃'))add('s','コーダ・1凸追撃',star,j?450:300);
+   if(check('c4','4凸・雪鳥の夢の追撃'))add('b','雪鳥の夢・追撃',star,j?99:66);
+   break}
+ case 'サンドローネ':{
+   const j=+(mode===W);
+   if(mode){
+     omit('n',4);omit('b',1);
+     use('n',5+j,mode,'冷却ビーム');use('s',1+j,mode,'プリズム弾・2発目');use('b',2+j,mode,'負温度エネルギー光線');
+     if(check('c4','4凸・プリズム共振砲'))add('s','プリズム共振砲・連携',mode,j?187.5:125);
+   }
+   if(check('c6','6凸・集束型冷却ビーム'))add('n','集束型冷却ビーム・追加',mode,mode?(j?120:80):100,'atk',4);
+   break}
+ case '旅人・氷':{
+   const i=mode===E?2:mode===W?4:0;
+   const stacks=String(Math.min(8,Math.max(0,parseInt(o.light)||0)));
+   buttons('light','寒光の層数',[...'012345678'],stacks);
+   omit('b',0);add('b','投げ槍・1回',mode,rate('b',i)+rate('b',i+1)*Number(stacks));
+   if(check('blade','氷の刃3層・重撃を凝結に変更')){
+     omit('n',5);
+     val('n',5).split('/').forEach((part,j)=>add('n','重撃・凝結（'+(j?'蛍':'空')+'）',mode,140+part.split('+').reduce((a,v)=>a+parseFloat(v),0)));
+   }break}
+ case 'ヴェスナ':
+   if(mode){omit('s',3,4,5);omit('b',0);
+     for(const i of [6,7,8])use('s',i,W,['ランク2・霊剣','ランク3・霊剣','ランク3・霊剣の最終攻撃'][i-6]);
+     use('b',1,W,'霊剣');
+   }
+   if(check('c6','6凸・飛翔の剣・変'))add('s','飛翔の剣・変の霊剣',mode,200);
+   break;
+ case '夢見月瑞希':
+   if(mode)add('s','夢浮かみ・強化後の追撃',W,1000,'em');
+   if(check('c1','1凸・二十三夜待ち'))add('s','二十三夜待ち・追撃',mode,mode?400:1000,'em');break;
+ }
+ const kc=Object.values(rows).flat().some(a=>a.r===E)?num('kc','星電導の係数（1〜2）',1,2,1):1;
+ return {rows,skip,kc,html:ui.length?'<div class="astc directOpts"><h4>天賦の発動条件</h4>'+ui.join('')+'<p class="anote">攻撃の条件を選び、バフは「4」で設定してください。</p></div>':''};
+}
+
+function setDirect(t,value){
+ const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;asv();
+}
+$('aPan').addEventListener('click',e=>{
+ const t=e.target.closest('button[data-direct]');if(t)setDirect(t,t.dataset.value);
+});
+$('aPan').addEventListener('change',e=>{
+ const t=e.target;if(t.matches('input[data-direct]'))setDirect(t,t.type==='checkbox'?t.checked:t.valueAsNumber);
+});
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
 function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];
   if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
@@ -2389,11 +2544,13 @@ function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x
   const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP={amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}};
   const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];return m?{mul:m*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(rx==='amp1'?'rxVap':'rxMelt'))/100),add:0,tag:(rx==='amp1'?'蒸発':'溶解')+'×'+m}:null}
     if(rx==='agg'&&(el2==='雷'||el2==='草')){const sp=el2==='草';return {mul:1,add:(sp?1.25:1.15)*rlv*(1+5*em/(em+1200)+R.sum(sp?'rxSpr':'rxAgg')/100),tag:sp?'草激化':'超激化'}}return null};
+  const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
   const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=D.tl&&D.tl[k];if(!t)return '';const lv=Math.min(x.tl[gi],t.max),A=[];const sl=$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
-    source.rows.forEach(([lbl,v])=>{
+    source.rows.forEach(([lbl,v],idx)=>{
+      if(!alt&&direct.skip.has(k+idx))return;
       if(k==='s'&&['フリンズ','兹白'].includes(x.c)&&(specialRow(lbl)||lbl.includes('隙を過ぐる月・4段目追加')))return;
       if(alt&&!specialRow(lbl))return;
       if(k==='s'&&['宵宮','放浪者','リオセスリ'].includes(x.c)&&/[(（](通常攻撃|重撃)ダメージ/.test(lbl))return;
@@ -2401,18 +2558,41 @@ function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x
       const s=v[level-1];if(s)tParse(lbl,s).forEach(a=>A.push(a))
     });
     if(alt&&x.c==='兹白')for(const [lbl,v] of t.rows)if(lbl.includes('落下'))A.push(...tParse(lbl,v[lv-1]));
+    A.push(...direct.rows[k]);
     const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};ADP.push(pg);
     const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       const arkhe=k==='n'&&x.c==='フリーナ'&&/霊息|迸発/.test(a.n);
       const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&!arkhe&&!a.n.includes('落下期間')?S.hp*.25:0;
-      const el2=arkhe?'水':(k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理');
-      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*R.sum('rate'+ty)/100+(arkhe?0:R.sum('f'+ty))+plume+R.sum('flat'+el2)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty))/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
-      const nc=base*bon*defFor(ty)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2))/100,cc=nc*(1+critD);
+      const el2=a.el||(arkhe?'水':(k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理'));
+      if(a.r){
+        const r=a.r,coeff=r==='星電導'?direct.kc:directCoeff[r];
+        const sum=suffix=>rxKeys(r,suffix).reduce((v,key)=>v+R.sum(key),0);
+        const bb=1+sum('基礎ダメージボーナス')/100,up=1+sum('ダメージ向上')/100;
+        const bonus=1+directEM(em)+(sum('')-(x.c==='兹白'&&!a.n.startsWith('翔ける霊駒')?R.byId(386):0))/100;
+        let flat=sum('実数ダメージ加算'),extraCD=0;
+        if(a.n==='月露浄化')flat-=R.byId(634,'月開花実数ダメージ加算');
+        if(a.n.startsWith('翔ける霊駒'))flat+=R.byId(381)+R.byId(388);
+        if(a.n==='100万トンハンマー'){flat+=R.byId(376);extraCD+=R.byId(378)}
+        if(a.n==='渡荒の雷・伴星')flat+=R.byId(206);
+        if(x.c==='リオセスリ')extraCD+=R.byId(517);
+        if(a.n.includes('冷却ビーム'))extraCD+=R.byId(479)+R.byId(480);
+        if(r==='星拡散')flat-=R.byId(20,'星拡散実数ダメージ加算');
+        const sp=x.c==='ネフェル'?1+R.byId(1078)/100:1;
+        const res=resM((ER[el2]-R.sum('rd'+el2))/100);
+        const base=a.t.reduce((v,[q,m])=>v+S[q]*m/100,0);
+        const nc=directDamage(coeff,base,sp,bb,bonus,flat,up,1,res);
+        const cc=nc*(1+cd+(sum('会心ダメージ')+extraCD+R.sum('cd'+el2))/100);
+        pg.r.push([r+'・'+a.n,a.h,nc,cc,el2]);
+        return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}×${coeff}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
+      }
+      const excluded=ty==='sk'?(R.byId(381)+R.byId(388)+R.byId(376)+R.byId(206)):0;
+      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty))/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
+      const nc=base*bon*defFor(ty)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       pg.r.push([a.n,a.h,nc,cc,el2]);
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${alt?'スキル ':''}Lv.${level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
-  el.innerHTML=rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月反応・星反応は含みません。</p>`+grp}
+  el.innerHTML=direct.html+rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp}
 
 // 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの3ページに。表示中のページは DKP で保持
 function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;
@@ -2667,7 +2847,7 @@ function bAct(x,limited=false){
      for(const [key,value] of bVal(r,g,x,v,get,limited)){
        if(!value)continue;
        const group=(bGroup[i]||i)+'|'+key;
-       if(!used.has(group)||used.get(group)[1]<value)used.set(group,[key,value,src]);
+       if(!used.has(group)||used.get(group)[1]<value)used.set(group,[key,value,src,i]);
      }
    }
    out.push(...used.values());
@@ -2722,7 +2902,7 @@ fetch('buffs.json?v=catalog1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
   for(const g of AS.s){
     const old=bRows(g).filter(r=>managedIDs.has(r[7]?.id)&&g.b[bId(r)]);
     if(!old.length)continue;
-    if(!g.inf){
+    if(!g.inf&&old.some(r=>![589,592].includes(r[7].id))){
       g.inf={on:true,extra:old.some(r=>r[7].id===extraChecks[g.c]?.[0])};
       if(fields[g.c]&&!AS.field)AS.field=fields[g.c];
     }

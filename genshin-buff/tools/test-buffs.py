@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -160,6 +160,33 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('[data-wr="5"]').tap()
     assert '1.8%' in page.locator('#wePanel .bf').last.inner_text()
     assert page.locator('#wePanel input[type=checkbox]').is_checked()
+    page.evaluate("""()=>{
+      AS.i=0; AS.s.slice(1).forEach(x=>x.c=null);
+      for(const [mode,names] of Object.entries({
+        月感電:'イネファ フリンズ コロンビーナ',月開花:'ネフェル ラウマ',月結晶:'兹白 リンネア',
+        星拡散:'夢見月瑞希 ヴェスナ',星電導:'ミティヤ セノ 八重神子 リオセスリ 七七 旅人・氷 オデット サンドローネ'
+      }))for(const c of names.split(' ')){
+        Object.assign(AS.s[0],{c,w:null,we:{},b:{},cl:13,tl:[10,10,10],inf:{},direct:{mode,q10:200}});
+        aRender();
+        const rows=hits();
+        if(!rows.some(a=>a[0].startsWith(mode+'・'))||rows.some(a=>!Number.isFinite(a[2]+a[3])))throw Error(c+JSON.stringify(rows));
+      }
+    }""")
+    page.locator('[data-direct=mode][data-value=""]').tap()
+    assert not page.evaluate("hits().some(a=>a[0].startsWith('星電導・'))")
+    page.locator('[data-direct=mode][data-value=星拡散]').tap()
+    assert page.evaluate("hits().filter(a=>a[0].startsWith('星拡散・')).length")==3
+    page.evaluate("""()=>{
+      const x=AS.s[0];
+      Object.assign(x,{c:'フリンズ',b:{},direct:{},rx:''});aRender();
+      const before=hits(),r=bRows(x).find(r=>r[7].id===171);
+      x.b[bId(r)]=bDefault(r);aRender();
+      const R=aCalc(x),em=R.sum('em'),bonus=1+6*em/(2000+em)+(R.sum('月感電')+R.sum('月反応'))/100;
+      hits().forEach(([n,h,d],i)=>{
+        const expected=before[i][2]*(n.startsWith('月感電・')?bonus/(bonus-.2):1);
+        if(Math.abs(d-expected)>1e-6)throw Error(n+' '+d+' '+expected);
+      });
+    }""")
     assert not errors,errors
     print('OK',result)
     browser.close()
