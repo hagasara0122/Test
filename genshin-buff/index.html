@@ -575,6 +575,8 @@ foot{display:block}
 .atab[aria-selected=true]{background:var(--bg);color:var(--gold2);border-color:var(--line);box-shadow:inset 0 3px 0 var(--gold2)}
 .atab .aic{width:48px!important;height:48px!important;border-radius:0;background:none!important;box-shadow:none!important;border:0!important}
 .atab .aic img{object-fit:contain}
+.astg b.aendn{color:#7fe0ff}
+.aeng{grid-template-columns:1fr!important;margin-bottom:6px}
 .atab .atsp{display:grid;place-items:center;width:48px;height:48px;font-size:11px;font-weight:400}
 .atab:focus-visible{outline:2px solid var(--gold2);outline-offset:-3px}
 .atn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.02em;color:var(--mute)}
@@ -2296,7 +2298,19 @@ function applyWeapons(x,add,preliminary){
  for(const [k,[v,src]] of Object.entries(exclusive))add(k,v,src);
 }
 
-function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(!D)return c?'load':null;
+// 敵へのデバフ（防御ダウン・元素耐性ダウン）は敵に付くので、4枠どのキャラでも同じ値（2026-12-15 ユーザー指定「敵の箇所はどのキャラでも共通」）。
+// 各枠の集計を合わせ、同じ付与者・同じ名前の効果は最大値を1回だけ数える。
+const ENK=k=>k==='defdn'||/^rd/.test(k);
+let TEC=null;
+function teamEnemy(){const key=JSON.stringify(AS)+'|'+Object.keys(DATA).length;if(TEC&&TEC.key===key)return TEC.v;
+  const M=new Map();
+  for(const g of AS.s){if(!g.c)continue;const R=aCalc(g,false,false,true);if(!R||R==='load')continue;
+    for(const [k,L] of Object.entries(R.S))if(ENK(k))for(const [src,v] of L){
+      const own=AS.s.some(h=>h.c&&String(src).startsWith(h.c+'・'));const lb=own?src:g.c+'・'+src,id=k+'|'+lb;
+      if(!M.has(id)||M.get(id)[2]<v)M.set(id,[k,lb,v])}}
+  const v={};for(const [k,lb,val] of M.values())(v[k]=v[k]||[]).push([lb,val]);
+  TEC={key,v};return v}
+function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(!D)return c?'load':null;
   const effects=[],S={},skip=[],add=(k,v,src)=>{if(!k||!v)return;(S[k]=S[k]||[]).push([src,v])};
   const row=D.stats[Math.min(x.cl,D.stats.length-1)];
   const base={hp:+row[0]||0,atk:+row[1]||0,def:+row[2]||0},bsrc={hp:[['キャラ',+row[0]||0]],atk:[['キャラ',+row[1]||0]],def:[['キャラ',+row[2]||0]]};
@@ -2332,6 +2346,7 @@ function aCalc(x,preliminary=false,limited=false){const c=x.c&&cBy(x.c),D=c&&DAT
     if(x.c==='エミリエ')flat(['na','ca'],total('atk')*3);
     if(x.c==='旅人・氷')flat(['na','ca','pl'],total('atk')*.8);
   }
+  if(!preliminary&&!limited&&!solo){const T=teamEnemy();for(const k of Object.keys(S))if(ENK(k))delete S[k];Object.assign(S,JSON.parse(JSON.stringify(T)))}
   const byId=(id,key)=>effects.find(([i,k])=>i===id&&(!key||key===k))?.[2]||0;
   return {S,sum,skip,byId,hp:tot('hp','hpP','hpF'),atk:tot('atk','atkP','atkF'),def:tot('def','defP','defF')}}
 const fI=v=>Math.round(v).toLocaleString('ja-JP'),fP=v=>(Math.round(v*10)/10).toFixed(1)+'%';
@@ -2339,7 +2354,7 @@ const fV=(v,pct)=>pct?fP(v):fI(v);
   const RXG=name=>name.startsWith('月')?'月反応':name.startsWith('星')?'星反応':'';
   const rxKeys=(name,suffix)=>{const group=RXG(name);if(!suffix){const aliases={蒸発:['rxVap','rxAmp'],溶解:['rxMelt','rxAmp'],超激化:['rxAgg'],草激化:['rxSpr']};const k=[...(aliases[name]||[name,name+'ダメージバフ'])];if(group)k.push(group);return k}
     const k=[name+suffix];if(suffix==='会心ダメージ'){k.push(name+'会心');if(group)k.push(group+'会心')}return k};
-function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)return;const x=AS.s[AS.i],R=aCalc(x);
+function aStat(){bRefresh();aEnRes();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)return;const x=AS.s[AS.i],R=aCalc(x);
   if(!R||R==='load'){el.innerHTML=`<p class="astn">${R?'キャラデータを読み込み中…':'キャラを選ぶと表示されます。'}</p>`;return}
   const src=(L,pct)=>L.length?`<ul class="astu">${L.map(([s,v])=>`<li><span>${esc(s)}</span><b>${typeof v==='string'?esc(fP(parseFloat(v))):fV(v,pct)}</b></li>`).join('')}</ul>`:'';
   const det=(id,sum,body)=>body?`<details class="astd" data-id="${id}"${ASO.has(id)?' open':''}><summary class="astr">${sum}</summary>${body}</details>`:`<div class="astr">${sum}</div>`;
@@ -2379,7 +2394,7 @@ function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>全ダメージ・攻撃の種類</h5>${tyGrid()}</div>`
    +`<div id="aReactionBonuses">${reactions}</div>`
    +(extra.length?`<div class="astc"><h4>攻撃別の追加補正</h4>${extra.map(k=>one(k,bName(k),k,bPct(k))).join('')}</div>`:'')
-   +`<div class="astc"><h4>防御無視・敵へのデバフ</h4>${one('ign','防御無視','ign')}${one('defdn','敵の防御ダウン','defdn')}<h5>敵の元素耐性ダウン</h5>${grid('rd',AEP)}</div>`
+   +`<div class="astc"><h4>防御無視</h4>${one('ign','防御無視','ign')}<p class="anote">敵の防御ダウン・元素耐性ダウンは「5 敵」にまとめて表示（全員共通）。</p></div>`
    +(R.skip.length?`<div class="astc"><h4>未反映のセット効果（条件付き）</h4><ul class="astx">${R.skip.map(([n,t])=>`<li>${esc(n)}：${esc(t)}</li>`).join('')}</ul></div>`:'')}
 window.aStatR=aStat;
 /* ===== 敵とダメージ（自動） ===== */
@@ -2387,11 +2402,18 @@ window.aStatR=aStat;
 const AEN=[['normal','普通敵',{}],['ichi','イチカウイピリの庇護',{草:50}],['scara','週ボス スカラマシュ',{炎:-140,水:-140,氷:-140,雷:-80,風:-140,岩:-140,草:-140,物理:-140}]];
 // 耐性は基準10%から：イチカウイピリは草+40%、スカラマシュは雷−90%・ほか（物理含む）−150%（2026-12-15 ユーザー指定）
 const enR=e=>{const d=AEN.find(y=>y[0]===e.k)||AEN[0];return Object.fromEntries(AEP.map(k=>[k,(d[2]&&d[2][k]!=null)?d[2][k]:10]))};
-function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]===e.k)||AEN[0],R=enR(e);
-  el.innerHTML=`<div class="aseg aens" role="radiogroup" aria-label="敵">${AEN.map(([k,n])=>`<button type="button" role="radio" data-en="${k}" aria-checked="${k===d[0]}" aria-pressed="${k===d[0]}">${n}</button>`).join('')}</div>`
+function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]===e.k)||AEN[0];
+  el.innerHTML=`<p class="anote">敵の設定とデバフは全員共通です（どのキャラのタブでも同じ表示）。</p><div class="aseg aens" role="radiogroup" aria-label="敵">${AEN.map(([k,n])=>`<button type="button" role="radio" data-en="${k}" aria-checked="${k===d[0]}" aria-pressed="${k===d[0]}">${n}</button>`).join('')}</div>`
    +`<div class="acfg"><div class="alv"><span>敵Lv <output class="alvo" id="aEnO">${e.lv}</output></span><span class="asrw"><button type="button" class="asb aenb" data-d="-1" aria-label="敵Lvを1下げる">−</button><input type="range" class="aenlv" min="1" max="120" step="1" value="${e.lv}" aria-label="敵Lv"><button type="button" class="asb aenb" data-d="1" aria-label="敵Lvを1上げる">+</button></span></div>`
-   +`<h5 class="aenh">元素・物理耐性</h5><div class="astg">${AEP.map(k=>`<div><span>${ic(k,15)}${k}</span><b>${R[k]}%</b></div>`).join('')}</div>`
-   +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>'}
+   +`<div id="aEnR"></div>`
+   +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>';aEnRes()}
+// 敵の防御ダウン・耐性（デバフ後）。チーム共通（teamEnemy）。aStat のたびに更新（スライダーは作り直さない）
+function aEnRes(){const el=$('aEnR');if(!el)return;const R=enR(AS.e),T=AS.s.some(g=>g.c)?teamEnemy():{};
+  const sm=k=>(T[k]||[]).reduce((a,b)=>a+b[1],0),fp=v=>(Math.round(v*10)/10)+'%';
+  const dd=sm('defdn'),src=[...(T.defdn||[]).map(([l,v])=>[l,'防御 −'+fp(v)]),...AEP.flatMap(k=>(T['rd'+k]||[]).map(([l,v])=>[l,(k==='物理'?'物理':k+'元素')+'耐性 −'+fp(v)]))];
+  el.innerHTML=`<div class="astg aeng"><div><span>敵の防御ダウン</span><b>${fp(dd)}</b></div></div>`
+   +`<h5 class="aenh">元素・物理耐性（デバフ後。下がっている値は青）</h5><div class="astg">${AEP.map(k=>{const r=sm('rd'+k),f=R[k]-r;return `<div><span>${ic(k,15)}${k}</span><b${r?' class="aendn" title="基準'+R[k]+'%−'+fp(r)+'"':''}>${fp(f)}</b></div>`}).join('')}</div>`
+   +(src.length?`<details class="astd" data-id="enemy"${ASO.has('enemy')?' open':''}><summary class="astr"><span>内訳</span></summary><ul class="astu">${src.map(([l,v])=>`<li><span>${esc(l)}</span><b>${v}</b></li>`).join('')}</ul></details>`:'<p class="anote">敵へのデバフはありません。</p>')}
 const lvN=i=>parseInt(LV[Math.min(i,LV.length-1)][0])||1;
 const resM=r=>r<0?1-r/2:r<0.75?1-r:1/(1+4*r);
 // 天賦倍率の行を攻撃に分解：[{n:名前, t:[[参照ステ,倍率%]], h:段数}]
