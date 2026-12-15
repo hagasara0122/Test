@@ -628,7 +628,7 @@ body.apkon{overflow:hidden}
 .aseg button[aria-pressed=true]{border-color:var(--gold2);color:var(--ink);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
 .alv{display:block;font-size:12.5px;color:var(--mute)}.alv span{display:flex;justify-content:space-between}.alvo{color:var(--gold2);font-weight:700}
 .apd input[type=range]{min-width:0;width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
-.asub{display:grid;grid-template-columns:minmax(0,8.6em) minmax(48px,1fr) 4.6em;align-items:center;gap:8px;margin-top:6px}
+.asub{display:grid;grid-template-columns:minmax(0,8.6em) minmax(120px,1fr) 4.6em;align-items:center;gap:8px;margin-top:6px}
 .asel{appearance:none;-webkit-appearance:none;width:100%;height:38px;border-radius:9px;border:1px solid var(--line);background:#1f1f25 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b9b6ad' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 8px center;padding:0 22px 0 8px;font:inherit;font-size:13px;color:var(--ink)}
 .asubt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 .rollTotal,.aso small{color:var(--gold2)}
@@ -640,9 +640,12 @@ body.apkon{overflow:hidden}
 .asr::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
 .asr::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff1cd;border:2px solid var(--gold)}
 .asr:disabled{opacity:.45}
+.asrw{display:flex;align-items:center;gap:4px;min-width:0}.asrw .asr{flex:1}
+.asb{appearance:none;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer;touch-action:manipulation}
+.asb:hover{border-color:var(--gold2)}.asb:active{background:color-mix(in srgb,var(--gold2) 22%,#1f1f25)}.asb:disabled{opacity:.45;cursor:default}
 @media(max-width:520px){
   .asub:has(.asr){grid-template-columns:minmax(0,1fr) auto;row-gap:0}
-  .asub .asr{grid-column:1/-1;grid-row:2}
+  .asub .asrw{grid-column:1/-1;grid-row:2}
 }
 .aso{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .apkg.apkl{display:flex;flex-direction:column;gap:6px}
@@ -1650,7 +1653,7 @@ function aTrim(st){if(st.f)st.t=[];st.o=st.o.slice(0,Math.max(0,aCap(st)))}
 const aKey=j=>AS.i+'-'+j;
 function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
   return `<div class="asub" data-j="${j}" data-r="${r}"><select class="asel" data-j="${j}" data-r="${r}" aria-label="${ASL[j][1]}のサブオプ${r+1}の種類"><option value="">－なし－</option>${SUB.map(([n])=>`<option value="${n}"${n===k?' selected':''}${n!==k&&(used.includes(n)||n===p.m)?' disabled':''}>${n}</option>`).join('')}</select>`
-   +(y?`<input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v,allowed(p,r))}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
+   +(y?`<span class="asrw"><button type="button" class="asb" data-d="-1" aria-label="${k}を1段階下げる" ${rolls(p.rank,p.l)?"":"disabled"}>−</button><input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v,allowed(p,r))}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><button type="button" class="asb" data-d="1" aria-label="${k}を1段階上げる" ${rolls(p.rank,p.l)?"":"disabled"}>+</button></span><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
 const mSh=m=>m?(MSH[m]||m.replace(/元素ダメージ$/,'ダメ')):'未選択';
 function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];return `<button type="button" role="tab" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-selected="${j===APJ}" aria-controls="aPd" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small></button>`}
 // 有効サブオプはキャラ名別に保存。★5の最大値1回分を1点とする。
@@ -1784,9 +1787,13 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
   d.querySelectorAll('.asr').forEach(r=>{
     const i=+r.dataset.r,z=p.s[i],m=sliderEnd(z[0],p);
     r.max=m;r.disabled=!m;r.value=sliderPos(z[0],p,z[1],allowed(p,i));r.setAttribute("aria-valuetext",sFmt(...z));r.style.setProperty('--limit',limitPct(p,i));
-    r.nextElementSibling.innerHTML=`${sFmt(...z)}<small>${cost(z,p)} / ${allowed(p,i)}回</small>`;
+    r.parentNode.querySelectorAll('.asb').forEach(b=>b.disabled=!m);
+    r.closest('.asub').querySelector('.aso').innerHTML=`${sFmt(...z)}<small>${cost(z,p)} / ${allowed(p,i)}回</small>`;
   });
   aTile(j);refreshScore();asv()});
+// サブオプの－／＋：スライダーを1段階動かし、スライダー操作と同じ補正（上限・0不可など）を通す
+$('aPan').addEventListener('click',e=>{const b=e.target.closest('.asb');if(!b||b.disabled)return;const r=b.parentNode.querySelector('.asr');if(!r||r.disabled)return;
+  const v=Math.max(+r.min,Math.min(+r.max,+r.value+(+b.dataset.d)));if(v===+r.value)return;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))});
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('partRank')){const j=+t.dataset.j;x.p[j].r=+t.value||null;syncParts(x);asv();aPd(j,'.partRank');return}
   if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);fitPart(p);asv();aPd(j,'.amn');return}

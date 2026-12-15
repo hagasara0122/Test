@@ -103,6 +103,17 @@ with sync_playwright() as pw:
     page.reload(wait_until='networkidle')
     a,b,c,d=page.locator('.asr').all()
     assert value(a)=='31.08%' and value(b)=='23.31'
+    # －／＋ボタンは1段階ずつ動き、上限を超える＋は警告して止まる（2026-12-15）。
+    pos=lambda r:int(r.input_value())
+    rowA=page.locator('.asub').nth(0)
+    p0=pos(a)
+    rowA.locator('.asb[data-d="-1"]').click()
+    assert pos(a)==p0-1 and value(a)!='31.08%'
+    rowA.locator('.asb[data-d="1"]').click()
+    assert pos(a)==p0 and value(a)=='31.08%'
+    rowA.locator('.asb[data-d="1"]').click()
+    assert value(a)=='31.08%' and '超えます' in warn()
+    assert rowA.locator('.asb').first.bounding_box()['width']>=28
     page.locator('.alr').press('Home')
     assert value(a)=='7.77%' and value(b)=='23.31'
     c.press('Home')
