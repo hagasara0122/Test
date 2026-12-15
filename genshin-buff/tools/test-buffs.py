@@ -23,7 +23,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
-    page.click('#at0')
+    page.click('.apick[data-p="c"]')
     page.locator('#aPkG .apki[data-n="ドゥリン"]').click()
     bonuses=page.locator('#aReactionBonuses')
     assert bonuses.locator('.astg > div').count()==28
