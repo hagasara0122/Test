@@ -32,6 +32,15 @@ button,input{font:inherit;color:inherit}
 .weCheck input[type=checkbox]:checked+span{background:color-mix(in srgb,var(--gold) 20%,transparent);color:#ffda94}
 .weCheck,.weChoice{display:flex;align-items:center;gap:8px;min-height:42px;flex-wrap:wrap}
 .weCheck input[type=checkbox]{width:19px;height:19px;accent-color:#ab803b}
+/* チェックボックスの行は枠付きのボタン風にして目立たせる（2026-12-15 ユーザー指定） */
+.weCheck:has(input[type=checkbox]){margin-top:9px;padding:6px 12px;border:1.5px solid #b8893a99;border-radius:10px;background:#b8893a1f;cursor:pointer;flex-wrap:nowrap;font-weight:700;color:#f3dcb0}
+.weCheck:has(input[type=checkbox]):hover{border-color:var(--gold2)}
+.weCheck:has(input[type=checkbox]:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 26%,#141417);color:#ffe7b5}
+.weCheck input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--gold2);border-radius:6px;background:#101013;display:grid;place-items:center;cursor:pointer}
+.weCheck input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+.weCheck input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #18130b;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.weCheck input[type=checkbox]:focus-visible{outline:2px solid #ffda94;outline-offset:2px}
+.weCheck:has(input[type=checkbox]) input+span,.weCheck:has(input[type=checkbox]) input:checked+span{padding:0;background:none;color:inherit}
 .weCheck input[type=number]{width:82px;font:inherit;color:inherit;background:transparent;border:1px solid #9998;border-radius:6px;padding:5px}
 .weBox .aseg{display:flex;flex-wrap:wrap;gap:3px;max-width:100%}
 .weBox .aseg button{white-space:normal;min-height:36px;padding:5px 9px}
