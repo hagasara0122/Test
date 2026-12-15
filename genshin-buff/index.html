@@ -225,6 +225,7 @@ select.ddn{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .dpx-f div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 .dpx-f span{color:var(--mute)}.dpx-f b{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 #s-auto,#s-dmg{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#s-auto:has(.scoreDock){padding-bottom:calc(260px + env(safe-area-inset-bottom))}
 .resultDock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;right:10px;margin:auto;max-width:560px;z-index:17;border:1px solid #83643c;border-radius:15px;color:var(--ink);background:#201c17;box-shadow:0 5px 25px #0009;padding:9px 13px;display:flex;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .resultDock strong{color:#ffd394;font-size:20px}
 .resultDock button{text-decoration:none;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px}
@@ -237,10 +238,24 @@ body:is(.vdmg,.vauto) .totop{bottom:calc(116px + env(safe-area-inset-bottom))}
 .scoreSettings summary{cursor:pointer;color:var(--gold2)}
 .scoreSettings p{line-height:1.6;color:#c3bdb3}
 .scoreSettings .dseg{display:flex;flex-wrap:wrap;gap:6px}
-.scoreDock{display:grid;grid-template-columns:auto 1fr 1fr;text-align:right;gap:3px 10px;font-size:12px}
-.scoreDock span:first-child,.scoreDock b{text-align:left}
-.scoreDock span{color:#ccc4b7}
-.scoreDock strong{font-size:17px}
+.scoreDock{display:block;padding:7px 11px}
+.dkSc{display:grid;grid-template-columns:auto 1fr 1fr;text-align:right;gap:1px 10px;font-size:12px}
+.dkSc span:first-child,.dkSc b{text-align:left}
+.dkSc span{color:#ccc4b7}
+.dkSc strong{font-size:16px}
+/* 下部固定のダメージ（2026-12-15 ユーザー指定）：通常・スキル・爆発の3ページを横スライド */
+.dkDm{margin-top:6px;border-top:1px solid #685339;padding-top:5px}
+.dkTabs{display:flex;gap:4px;align-items:center;font-size:11.5px}
+.dkTabs button{appearance:none;flex:1;min-height:26px;padding:0 4px;border:1px solid #4d3f2c;border-radius:7px;background:none;color:#ccc4b7;font:inherit;cursor:pointer}
+.dkTabs button[aria-pressed=true]{border-color:var(--gold2);color:#18130b;background:var(--gold2);font-weight:700}
+.dkTr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:4px}
+.dkTr::-webkit-scrollbar{display:none}
+.dkPg{flex:0 0 100%;min-width:0;scroll-snap-align:start;max-height:96px;overflow-y:auto}
+.dkH,.dkR{display:grid;grid-template-columns:minmax(0,1fr) 5.6em 5.6em;gap:6px;align-items:center;text-align:right}
+.dkH{font-size:10.5px;color:#a39a8b}.dkH span:first-child{text-align:left}
+.dkR{font-size:12px;min-height:20px}.dkR b{text-align:left;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9e1d3;display:flex;align-items:center;gap:3px}
+.dkR b img{flex:none}.dkR span:last-child{color:#ffd394;font-weight:700}
+.dkPg .anote{margin:4px 0;font-size:11.5px}
 .dtot{margin-top:14px;padding:12px 14px;border-radius:12px;background:#1d1912;border:1.5px solid #e2b07c}
 .dtot div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}
 .dtot span{font-size:14px;color:#f3c48f}
@@ -836,6 +851,7 @@ const DSW={'ドール':['doll-m','doll-f']},dsw=n=>DSW[n]||(/^旅人・/.test(n)
 const cimg=(n,s,cls)=>dsw(n)?`<span class="${cls} dsw" style="width:${s}px;height:${s}px"><img src="icons/ch/${dsw(n)[0]}.webp" alt="" width="${s}" height="${s}"><img src="icons/ch/${dsw(n)[1]}.webp" alt="" width="${s}" height="${s}"></span>`:`<img class="${cls}" src="icons/ch/${CI[n]}.webp" alt="" width="${s}" height="${s}" loading="lazy" decoding="async">`;
 const EF={炎:'pyro',水:'hydro',氷:'cryo',雷:'electro',草:'dendro',風:'anemo',岩:'geo'};
 const WF={'片手剣':'sword','両手剣':'claymore','長柄武器':'polearm','弓':'bow','法器':'catalyst'},wic=(w,s)=>`<img class="ei wi" src="icons/${WF[w]}.png" alt="" width="${s}" height="${s}">`,wim=(w,s,c)=>w.im?`<img class="${c}" src="icons/w/${w.im}.webp" alt="" width="${s}" height="${s}" loading="lazy" decoding="async">`:wic(w.w,s);
+var ADP=null,DKP=0,DKN=['通常攻撃','元素スキル','元素爆発'];
 const ic=(e,s)=>!EF[e]?'':`<img class="ei" src="icons/${EF[e]}.png" alt="" width="${s}" height="${s}">`;
 const RR=[5,4];
 const chars=[];let el='',rr=0;
@@ -1698,17 +1714,18 @@ function scoreText(x,j){
   };
   return `<span>聖遺物</span><span>一般スコア</span><span>有効スコア</span><b>${ASL[j][1]}</b>${pair([x.p[j]])}<b>5部位合計</b>${pair(x.p)}`;
 }
-function scorePanel(x,j){
+function scorePanel(x,j){queueMicrotask(()=>{if($('aPd')?.querySelector('.dkDm:empty'))dockDmg()});
   return `<details class="scoreSettings"><summary>${esc(x.c)}の有効サブオプ・計算方法</summary>
     <p>一般スコア ＝ 会心率×2＋会心ダメージ＋攻撃力%</p>
     <p>有効スコアは、選んだサブオプを★5の最大上昇値で割った合計です。最大値1回分を1点として、レア度を問わず比較できます。</p>
     <p>有効な項目を選択（キャラ別に保存）</p>
     <div class="dseg">${SUB.map(([k])=>`<button type="button" data-score="${k}" aria-pressed="${scoreKeys(x).includes(k)}">${k}</button>`).join('')}</div>
-    </details><div class="resultDock scoreDock">${scoreText(x,j)}</div>`;
+    </details><div class="resultDock scoreDock"><div class="dkSc">${scoreText(x,j)}</div><div class="dkDm"></div></div>`;
 }
 function refreshScore(){
-  const dock=$('aPd')?.querySelector('.scoreDock');
+  const dock=$('aPd')?.querySelector('.dkSc');
   if(dock)dock.innerHTML=scoreText(AS.s[AS.i],APJ);
+  if($('aPd')?.querySelector('.dkDm:empty'))dockDmg();
 }
 $('aPan').addEventListener('click',e=>{
   const b=e.target.closest('[data-score]');if(!b)return;
@@ -2240,7 +2257,8 @@ function tParse(lbl,val){if(!/ダメージ|狙い撃ち/.test(lbl)||!/%/.test(va
     const h=+((p.match(/[×xX*＊]\s*(\d+)/)||[])[1]||1);
     const tag=P.length>1?(L.length===P.length?L[i]:(i+1)+'つ目'):'';
     return {n:lbl+(tag?`（${tag}）`:''),t:T,h}}).filter(a=>a.t.length)}
-function aDmg(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.c),D=c&&DATA[c.n];
+function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
+function aDmg0(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];
   if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const R=aCalc(x);if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
@@ -2262,17 +2280,28 @@ function aDmg(){const el=$('aDm');if(!el)return;const x=AS.s[AS.i],c=x.c&&cBy(x.
       const s=v[level-1];if(s)tParse(lbl,s).forEach(a=>A.push(a))
     });
     if(alt&&x.c==='兹白')for(const [lbl,v] of t.rows)if(lbl.includes('落下'))A.push(...tParse(lbl,v[lv-1]));
+    const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};ADP.push(pg);
     const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       const arkhe=k==='n'&&x.c==='フリーナ'&&/霊息|迸発/.test(a.n);
       const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&!arkhe&&!a.n.includes('落下期間')?S.hp*.25:0;
       const el2=arkhe?'水':(k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理');
       const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*R.sum('rate'+ty)/100+(arkhe?0:R.sum('f'+ty))+plume+R.sum('flat'+el2)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty))/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
       const nc=base*bon*defFor(ty)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2))/100,cc=nc*(1+critD);
+      pg.r.push([a.n,a.h,nc,cc,el2]);
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${alt?'スキル ':''}Lv.${level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   el.innerHTML=rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月反応・星反応は含みません。</p>`+grp}
 
+// 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの3ページに。表示中のページは DKP で保持
+function dockDmg(){const d=$('aPd')?.querySelector('.dkDm');if(!d)return;
+  if(!ADP||!ADP.length){d.innerHTML='<p class="anote">ダメージはキャラデータの読み込み後に表示されます</p>';return}
+  const pg=DKN.map((n,g)=>{const p=ADP.find(y=>y.g===g);
+    return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)} Lv.${p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2])=>`<div class="dkR"><b>${ic(e2,12)}${esc(n2)}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
+  d.innerHTML=`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
+  const tr=d.querySelector('.dkTr');tr.scrollLeft=DKP*tr.clientWidth;
+  tr.addEventListener('scroll',()=>{const g=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(g!==DKP){DKP=g;d.querySelectorAll('[data-dkp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dkp===g)))}},{passive:true})}
+$('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-dkp]');if(!b)return;const tr=b.closest('.dkDm').querySelector('.dkTr');DKP=+b.dataset.dkp;tr.scrollTo({left:DKP*tr.clientWidth,behavior:'smooth'});b.parentNode.querySelectorAll('[data-dkp]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))});
 $('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if(xb){AS.s[AS.i].rx=xb.dataset.rx;asv();return}const b=e.target.closest('[data-en]');if(!b)return;AS.e.k=b.dataset.en;aEn();asv()});
 // 敵Lv：スライダー（1〜120、2026-12-15 ユーザー指定）と−／＋。動かすたびにダメージ（防御補正）を再計算
 const aEnLv=v=>{v=Math.max(1,Math.min(120,Math.round(+v)||1));AS.e.lv=v;const r=document.querySelector('.aenlv');if(r)r.value=v;const o=$('aEnO');if(o)o.textContent=v;asv()};
