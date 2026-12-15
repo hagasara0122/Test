@@ -1861,7 +1861,10 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('aoff')){const j=+t.dataset.j,p=x.p[j];
     // 未装備にするとセット効果に必要な部位数を下回る場合は警告して戻す
     if(t.checked&&aEq(x)-1<aNeed(x.st)){t.checked=false;$('aPd').querySelector('.aoffw').textContent=`セット効果に${aNeed(x.st)}部位が必要なため、未装備にできません。先にセットを外してください。`;return}
-    p.off=t.checked;aTrim(x.st,aEq(x));syncParts(x);asv();aRender();aPdOpen(j);$('aPd').querySelector('.aoff')?.focus();return}
+    p.off=t.checked;aTrim(x.st,aEq(x));syncParts(x);asv();aRender();
+    // 未装備にしたらそのまま詳細（ポップアップ）を閉じる（2026-12-15 ユーザー指定）。外したときは開いたまま設定を表示
+    if(t.checked){aPdClose();return}
+    aPdOpen(j);$('aPd').querySelector('.aoff')?.focus();return}
   if(t.classList.contains('partRank')){const j=+t.dataset.j;x.p[j].r=+t.value||null;syncParts(x);asv();aPd(j,'.partRank');return}
   if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);fitPart(p);asv();aPd(j,'.amn');return}
   if(!t.classList.contains('asel'))return;const j=+t.dataset.j,r=+t.dataset.r,p=x.p[j];
