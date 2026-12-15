@@ -719,6 +719,17 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 .astu li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .astu li b{color:#d6d3ca;font-weight:400;font-variant-numeric:tabular-nums}
 .astg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+/* 基本ステータス：2列のコンパクト表示（2026-12-15 ユーザー指定）。開いた内訳は全幅 */
+.astbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.astbg>details,.astbg>.astr{min-width:0}
+.astbg>details[open]{grid-column:1/-1}
+.astbg .astr{border-top:0;padding:4px 6px;border-radius:7px;background:#101013;font-size:12px;align-items:center;gap:4px;line-height:1.25}
+.astbg .astr>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.astbg .astr>b{font-size:13.5px;white-space:nowrap}
+.astbg .astr small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.astbg details.astd>summary::after{width:5px;height:5px;margin:0 0 0 2px}
+.astbg .astr:not(summary)::after{width:9px}
+.astbg .astu{margin:4px 0 2px}
 .astg>div{display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0;padding:4px 6px;border-radius:7px;background:#101013;font-size:11px;color:var(--mute);line-height:1.2}
 .astg>div>span{display:flex;align-items:center;gap:2px;flex:none}
 .astg .ei{width:13px;height:13px}
@@ -2302,7 +2313,7 @@ function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof
   if(!R||R==='load'){el.innerHTML=`<p class="astn">${R?'キャラデータを読み込み中…':'キャラを選ぶと表示されます。'}</p>`;return}
   const src=(L,pct)=>L.length?`<ul class="astu">${L.map(([s,v])=>`<li><span>${esc(s)}</span><b>${typeof v==='string'?esc(fP(parseFloat(v))):fV(v,pct)}</b></li>`).join('')}</ul>`:'';
   const det=(id,sum,body)=>body?`<details class="astd" data-id="${id}"${ASO.has(id)?' open':''}><summary class="astr">${sum}</summary>${body}</details>`:`<div class="astr">${sum}</div>`;
-  const big=(id,n,o)=>det(id,`<span>${n}<small>基礎 ${fI(o.base)} ＋ 追加 ${fI(o.add)}</small></span><b>${fI(o.base+o.add)}</b>`,src(o.src,false));
+  const big=(id,n,o)=>det(id,`<span>${n}<small>${fI(o.base)}＋${fI(o.add)}</small></span><b>${fI(o.base+o.add)}</b>`,src(o.src,false));
   const one=(id,n,k,pct=true)=>{const v=R.sum(k);return det(id,`<span>${n}</span><b class="${v?'':'z'}">${fV(v,pct)}</b>`,src(R.S[k]||[],pct))};
   const grid=(pre,L)=>`<div class="astg">${L.map(e=>{const v=R.sum(pre+e);return `<div><span>${ic(e,15)}${e}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('')}</div>`;
   // 計算に使う元のキーは維持し、共通分を対象の反応ごとに表示する。
@@ -2331,7 +2342,7 @@ function aStat(){bRefresh();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof
     +(rxOther?`<div class="astc"><h4>その他の反応補正</h4>${rxOther}${det('rxo','<span class="astk">内訳</span>',src(oL,true))}</div>`:'');
   const extra=Object.keys(R.S).filter(k=>!reactionKeys.has(k)&&!BTK[k]&&k!=='baseAtk'&&(ABD?.labels?.[k]||weaponLabels[k]||/^[一-龠]/.test(k)));
   el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、聖遺物効果（常時分とチェックしたもの）、「4 キャラのバフ」でチェックしたバフを合計しています。他の3人がチェックした「味方」バフと「敵」へのデバフも加算します。対象や発動条件は手動で確認してください。武器欄の反映中の効果を含みます。4セット効果は未反映です。行をタップすると内訳が出ます。</p>`
-   +`<div class="astc"><h4>基本ステータス</h4>${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','元素チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div>`
+   +`<div class="astc"><h4>基本ステータス</h4><div class="astbg">${big('hp','HP',R.hp)}${big('atk','攻撃力',R.atk)}${big('def','防御力',R.def)}${one('em','元素熟知','em',false)}${one('cr','会心率','cr')}${one('cd','会心ダメージ','cd')}${one('er','チャージ効率','er')}${one('heal','与える治療効果','heal')}${one('inheal','受ける治療効果','inheal')}${one('shield','シールド強化','shield')}</div></div>`
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>攻撃の種類</h5>${[['na','通常攻撃'],['ca','重撃'],['pl','落下攻撃'],['sk','元素スキル'],['bu','元素爆発']].map(([k,n])=>one('t'+k,n+'のダメージ','t'+k)).join('')}</div>`
    +`<div id="aReactionBonuses">${reactions}</div>`
    +(extra.length?`<div class="astc"><h4>攻撃別の追加補正</h4>${extra.map(k=>one(k,bName(k),k,bPct(k))).join('')}</div>`:'')
