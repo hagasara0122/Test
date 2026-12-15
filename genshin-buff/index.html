@@ -2629,7 +2629,9 @@ function aDmg0(){const real=$('aDm');if(!real)return;
   const R=aCalc(x);if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
   const cd=R.sum('cd')/100,cl=lvN(x.cl),elv=AS.e.lv,ER=enR(AS.e);
-  const defFor=ty=>(cl+100)/((cl+100)+(elv+100)*(1-Math.min(R.sum('defdn'),100)/100)*(1-Math.min(R.sum('ign')+R.sum('ign'+ty),100)/100));
+  // マーヴィカの双駆輪（バイク）の攻撃と元素爆発：2凸の防御ダウン（焚曜の輪のとき）は掛からない。6凸ならバイクでも防御ダウン（301）が掛かる（2026-12-15 ユーザー指定）
+  const mavC2=x.c==='マーヴィカ'?(R.S.defdn||[]).filter(([src])=>String(src).startsWith('マーヴィカ・')&&String(src).includes('命ノ星座 第2重')).reduce((a,b)=>a+b[1],0):0;
+  const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-Math.min(R.sum('defdn')-(bike?mavC2:0),100)/100)*(1-Math.min(R.sum('ign')+R.sum('ign'+ty),100)/100));
   const SN={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};
   const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP={amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}};
   const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];return m?{mul:m*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(rx==='amp1'?'rxVap':'rxMelt'))/100),add:0,tag:(rx==='amp1'?'蒸発':'溶解')+'×'+m}:null}
@@ -2677,7 +2679,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       }
       const excluded=ty==='sk'?(R.byId(381)+R.byId(388)+R.byId(376)+R.byId(206)):0;
       const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty))/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
-      const nc=base*bon*defFor(ty)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
+      const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       pg.r.push([a.n,a.h,nc,cc,el2]);
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${alt?'スキル ':''}Lv.${level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
@@ -2750,7 +2752,8 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&(isFront(x)||r[6]!=='self'&&r[7]?.id!==378));
+  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&(isFront(x)||r[6]!=='self'&&r[7]?.id!==378&&r[7]?.id!==301));
+  // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':`<p class="abfe">${isFront(x)?'このキャラの強調されたバフはありません。':'味方へのバフ・敵へのデバフはありません。'}</p>`;
     return
@@ -2814,6 +2817,7 @@ function sixthActive(g,i){
 function bEligible(r,g,x,opt={}){
  if(!x.c)return false;
  const i=r[7].id,front=isFront(x),self=x===g,active=AS.s[0];
+ if(i===301&&!isFront(g))return false;
  if(r[6]==='debuff')return true;
  if(r[6]==='self'&&!self)return false;
  // 凸による適用範囲の拡大。味方対象のチェックと独立した判定。
