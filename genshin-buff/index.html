@@ -640,6 +640,10 @@ body.apkon{overflow:hidden}
 .asr::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
 .asr::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff1cd;border:2px solid var(--gold)}
 .asr:disabled{opacity:.45}
+@media(max-width:520px){
+  .asub:has(.asr){grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+  .asub .asr{grid-column:1/-1;grid-row:2}
+}
 .aso{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .apkg.apkl{display:flex;flex-direction:column;gap:6px}
 .apkr{appearance:none;flex:none;display:flex;flex-direction:column;gap:3px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#101013;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -1451,33 +1455,46 @@ fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel
 /* ===== ダメージ計算(自動) ===== */
 {
 const AN=4,ASL=[['花','生の花'],['羽','死の羽'],['砂','時の砂'],['杯','空の杯'],['冠','理の冠']];
-// tools/artifact-substats.csv：種類、1回最大値、%表示、1回最低値（★1→5、100倍の整数）
+// tools/artifact-substats.csv の1回分。種類、%表示、★1→5の伸び幅（100倍の整数）
 const SUB=[
-  ["HP", [2988, 7170, 14340, 23900, 29875], 0, [2390, 5019, 10038, 16730, 20913]],
-  ["攻撃力", [195, 467, 934, 1556, 1945], 0, [156, 327, 654, 1089, 1362]],
-  ["防御力", [231, 556, 1111, 1852, 2315], 0, [185, 389, 778, 1296, 1620]],
-  ["HP%", [146, 233, 350, 466, 583], 1, [117, 163, 245, 326, 408]],
-  ["攻撃力%", [146, 233, 350, 466, 583], 1, [117, 163, 245, 326, 408]],
-  ["防御力%", [182, 291, 437, 583, 729], 1, [146, 204, 306, 408, 510]],
-  ["元素熟知", [583, 933, 1399, 1865, 2331], 0, [466, 653, 979, 1306, 1632]],
-  ["元素チャージ効率", [162, 259, 389, 518, 648], 1, [130, 181, 272, 363, 453]],
-  ["会心率", [97, 155, 233, 311, 389], 1, [78, 109, 163, 218, 272]],
-  ["会心ダメージ", [194, 311, 466, 622, 777], 1, [155, 218, 326, 435, 544]]];
+  ["HP", 0, [[2390, 2988], [5019, 6095, 7170], [10038, 11472, 12906, 14340], [16730, 19120, 21510, 23900], [20913, 23900, 26888, 29875]]],
+  ["攻撃力", 0, [[156, 195], [327, 397, 467], [654, 747, 840, 934], [1089, 1245, 1400, 1556], [1362, 1556, 1751, 1945]]],
+  ["防御力", 0, [[185, 231], [389, 472, 556], [778, 889, 1000, 1111], [1296, 1482, 1667, 1852], [1620, 1852, 2083, 2315]]],
+  ["HP%", 1, [[117, 146], [163, 198, 233], [245, 280, 315, 350], [326, 373, 420, 466], [408, 466, 525, 583]]],
+  ["攻撃力%", 1, [[117, 146], [163, 198, 233], [245, 280, 315, 350], [326, 373, 420, 466], [408, 466, 525, 583]]],
+  ["防御力%", 1, [[146, 182], [204, 248, 291], [306, 350, 393, 437], [408, 466, 525, 583], [510, 583, 656, 729]]],
+  ["元素熟知", 0, [[466, 583], [653, 793, 933], [979, 1119, 1259, 1399], [1306, 1492, 1679, 1865], [1632, 1865, 2098, 2331]]],
+  ["元素チャージ効率", 1, [[130, 162], [181, 220, 259], [272, 311, 350, 389], [363, 414, 466, 518], [453, 518, 583, 648]]],
+  ["会心率", 1, [[78, 97], [109, 132, 155], [163, 186, 210, 233], [218, 249, 280, 311], [272, 311, 350, 389]]],
+  ["会心ダメージ", 1, [[155, 194], [218, 264, 311], [326, 373, 420, 466], [435, 497, 560, 622], [544, 622, 699, 777]]]];
 const sTy=k=>SUB.find(y=>y[0]===k);
 const maxLevel=r=>[0,4,4,12,16,20][r];
 const rolls=(r,l)=>[null,[0,1],[1,1],[1,1,1,2],[1,1,2,3,4],[1,2,3,4,5,6]][r][Math.floor(l/4)];
-// 値は百分の一単位で比較し、1回最大値のちょうど整数倍を正しく数える。
 const totalCap=p=>[0,1,2,5,7,7][p.rank];
-const unit100=(k,p)=>sTy(k)[1][p.rank-1];
-const sMax=(k,p,n=rolls(p.rank,p.l))=>unit100(k,p)*n/100;
-const cost=([k,v],p)=>k?Math.ceil(Math.round(v*100)/unit100(k,p)):0;
+
+// 同じ合計を作れる最小回数と、回数上限別の全候補を作る。位置0は未設定。
+function rollTable(steps,max){
+  const counts=new Map([[0,0]]),lists=[[0]];
+  let prev=new Set([0]);
+  for(let n=1;n<=max;n++){
+    const next=new Set();
+    for(const v of prev)for(const step of steps)next.add(v+step);
+    for(const v of next)if(!counts.has(v))counts.set(v,n);
+    lists.push([...counts.keys()].sort((a,b)=>a-b));
+    prev=next;
+  }
+  return {counts,lists};
+}
+const rollTables=new Map(SUB.map(([k,,ranks])=>[k,ranks.map((steps,i)=>rollTable(steps,rolls(i+1,maxLevel(i+1))))]));
+const tableFor=(k,p)=>rollTables.get(k)[p.rank-1];
+const cost=([k,v],p)=>k?tableFor(k,p).counts.get(Math.round(v*100)):0;
 const spent=p=>p.s.reduce((n,z)=>n+cost(z,p),0);
 const allowed=(p,i)=>Math.min(rolls(p.rank,p.l),totalCap(p)-spent(p)+cost(p.s[i],p));
-// スライダーの位置0は未設定。位置1が最低値、以降は0.01刻み。保存・集計は実数値のまま。
-const min100=(k,p)=>sTy(k)[3][p.rank-1];
-const sliderPos=(k,p,v)=>v>0?Math.max(1,Math.round(v*100)-min100(k,p)+1):0;
-const sliderValue=(k,p,pos)=>pos>0?(pos-1+min100(k,p))/100:0;
-const sliderEnd=(k,p,n)=>sliderPos(k,p,sMax(k,p,n));
+// 数値の大小と必要回数は逆転する場合があるので、残り回数別に並べ直した候補を使う。
+const candidates=(k,p,n=rolls(p.rank,p.l))=>tableFor(k,p).lists[n];
+const sliderEnd=(k,p,n)=>candidates(k,p,n).length-1;
+const sliderPos=(k,p,v,n)=>candidates(k,p,n).indexOf(Math.round(v*100));
+const sliderValue=(k,p,pos,n)=>candidates(k,p,n)[pos]/100;
 function limitPct(p,i){
   const k=p.s[i][0];
   return 100*sliderEnd(k,p,allowed(p,i))/(sliderEnd(k,p)||1)+'%';
@@ -1486,11 +1503,16 @@ const totalText=p=>`合計 ${spent(p)}/${totalCap(p)}回・残り${totalCap(p)-s
 function fitPart(p){
   let left=totalCap(p);
   for(const z of p.s)if(z[0]){
-    z[1]=Math.min(sliderValue(z[0],p,sliderPos(z[0],p,z[1])),sMax(z[0],p,Math.min(left,rolls(p.rank,p.l))));
+    // 旧版の任意の正値は最も近い有効値に移す。同距離なら小さい方。
+    const values=candidates(z[0],p,Math.min(left,rolls(p.rank,p.l)));
+    const target=Math.round(z[1]*100);
+    let best=z[1]>0&&values.length>1?1:0;
+    for(let i=best+1;i<values.length&&Math.abs(values[i]-target)<Math.abs(values[best]-target);i++)best=i;
+    z[1]=values[best]/100;
     left-=cost(z,p);
   }
 }
-const sFmt=(k,v)=>String(v)+(sTy(k)[2]?'%':'');
+const sFmt=(k,v)=>String(v)+(sTy(k)[1]?'%':'');
 function defaultRank(st){
   const a=aB(st.f||st.t[0]||st.o[0]);
   return a?aR(st,a):5;
@@ -1619,7 +1641,7 @@ function aTrim(st){if(st.f)st.t=[];st.o=st.o.slice(0,Math.max(0,aCap(st)))}
 const aKey=j=>AS.i+'-'+j;
 function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
   return `<div class="asub" data-j="${j}" data-r="${r}"><select class="asel" data-j="${j}" data-r="${r}" aria-label="${ASL[j][1]}のサブオプ${r+1}の種類"><option value="">－なし－</option>${SUB.map(([n])=>`<option value="${n}"${n===k?' selected':''}${n!==k&&(used.includes(n)||n===p.m)?' disabled':''}>${n}</option>`).join('')}</select>`
-   +(y?`<input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v)}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
+   +(y?`<input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v,allowed(p,r))}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
 const mSh=m=>m?(MSH[m]||m.replace(/元素ダメージ$/,'ダメ')):'未選択';
 function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];return `<button type="button" role="tab" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-selected="${j===APJ}" aria-controls="aPd" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small></button>`}
 // 有効サブオプはキャラ名別に保存。★5の最大値1回分を1点とする。
@@ -1636,7 +1658,7 @@ function scoreText(x,j){
     for(const p of parts)for(const [k,v] of p.s){
       if(!k)continue;
       basic+=Math.round(v*100)*(k==='会心率'?2:['会心ダメージ','攻撃力%'].includes(k)?1:0);
-      if(keys.includes(k))effective+=Math.round(v*100)/sTy(k)[1][4];
+      if(keys.includes(k))effective+=Math.round(v*100)/sTy(k)[2][4].at(-1);
     }
     return `<strong>${(basic/100).toFixed(2)}</strong><strong>${keys.length?effective.toFixed(2):'—'}</strong>`;
   };
@@ -1744,13 +1766,13 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
   }else if(t.classList.contains('asr')){
     const i=+t.dataset.r,z=p.s[i],n=allowed(p,i),max=sliderEnd(z[0],p,n);
     if(+t.value>max)warning=`合計${totalCap(p)}回を超えます。ほかの項目を減らしてください。`;
-    z[1]=sliderValue(z[0],p,Math.min(+t.value,max));
+    z[1]=sliderValue(z[0],p,Math.min(+t.value,max),n);
   }else return;
   d.querySelector('.rollTotal').textContent=totalText(p);
   d.querySelector('.rollWarn').textContent=warning;
   d.querySelectorAll('.asr').forEach(r=>{
     const i=+r.dataset.r,z=p.s[i],m=sliderEnd(z[0],p);
-    r.max=m;r.disabled=!m;r.value=sliderPos(z[0],p,z[1]);r.setAttribute("aria-valuetext",sFmt(...z));r.style.setProperty('--limit',limitPct(p,i));
+    r.max=m;r.disabled=!m;r.value=sliderPos(z[0],p,z[1],allowed(p,i));r.setAttribute("aria-valuetext",sFmt(...z));r.style.setProperty('--limit',limitPct(p,i));
     r.nextElementSibling.innerHTML=`${sFmt(...z)}<small>${cost(z,p)} / ${allowed(p,i)}回</small>`;
   });
   aTile(j);refreshScore();asv()});
