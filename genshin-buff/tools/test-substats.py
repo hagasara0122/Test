@@ -25,7 +25,7 @@ for stats in tables.values():
         assert table == sums
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+    browser = pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
     page = browser.new_page(viewport={'width':375,'height':812},has_touch=True)
     errors = []
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -62,37 +62,48 @@ with sync_playwright() as pw:
         }
       }
       // 10.88%は4回、10.89%は3回。3回までなら10.89%だけ選べる。
-      const p={rank:5,l:20,s:[['会心ダメージ',31.08],['会心率',10.89]]};
+      const p={rank:5,l:20,s:[['会心ダメージ',15.54],['会心率',10.89],['攻撃力%',4.08],['防御力%',5.1]]};
       fitPart(p);
       if(spent(p)!==7||allowed(p,1)!==3||p.s[1][1]!==10.89||sliderPos('会心率',p,10.88,3)!==-1)
         throw Error('overlap');
+      // 4つすべてが0より大きくなるまで、どの行も1回分まで（2026-12-15）。
+      const q={rank:5,l:20,s:[['会心ダメージ',40.42],['攻撃力',0],['防御力',0],['元素チャージ効率',0]]};
+      fitPart(q);
+      if(q.s[0][1]!==7.77||allowed(q,0)!==1||allowed(q,1)!==1)throw Error('one roll');
       return count
     }""",json.loads(json.dumps(tables)))
     assert count==610,count
-    saved={'s':[{'c':'胡桃','p':[{'r':5,'l':20,'s':[['会心ダメージ',7.63],['元素熟知',0]]}]}]}
+    saved={'s':[{'c':'胡桃','p':[{'r':5,'l':20,'s':[['会心ダメージ',7.63],['元素熟知',0],['攻撃力%',0],['防御力%',0]]}]}]}
     page.evaluate('s=>localStorage.gauto=s',json.dumps(saved))
     page.reload(wait_until='networkidle')
     page.click('#vt-auto')
-    a,b=page.locator('.asr').all()
+    a,b,c,d=page.locator('.asr').all()
     def value(slider):
         return slider.get_attribute('aria-valuetext')
+    warn=lambda: page.locator('.rollWarn').inner_text()
     assert value(a)=='7.77%'
     a.press('ArrowRight')
-    assert value(a)=='10.88%'
+    assert value(a)=='7.77%' and 'すべてのサブオプ' in warn()
     a.press('Home')
     assert value(a)=='0%'
     for value1 in ['5.44%', '6.22%', '6.99%', '7.77%']:
         a.press('ArrowRight')
         assert value(a)==value1
-    b.press('ArrowRight')
-    assert value(b)=='16.32'
+    for slider,v in [(b,'16.32'),(c,'4.08%'),(d,'5.1%')]:
+        slider.press('ArrowRight')
+        assert value(slider)==v
+    a.press('ArrowRight')
+    assert value(a)=='10.88%'
     a.press('End')
     b.press('End')
-    assert value(a)=='46.62%' and value(b)=='23.31'
-    assert '超えます' in page.locator('.rollWarn').inner_text()
+    assert value(a)=='31.08%' and value(b)=='23.31'
+    assert '超えます' in warn()
+    c.press('Home')
+    assert value(c)=='4.08%' and 'すべてのサブオプ' in warn()
     assert page.evaluate("JSON.parse(localStorage.gauto).s[0].p[0].s[1][1]")==23.31
     page.reload(wait_until='networkidle')
-    assert value(a)=='46.62%' and value(b)=='23.31'
+    a,b,c,d=page.locator('.asr').all()
+    assert value(a)=='31.08%' and value(b)=='23.31'
     page.locator('.alr').press('Home')
     assert value(a)=='7.77%' and value(b)=='23.31'
     assert a.bounding_box()['width']>200

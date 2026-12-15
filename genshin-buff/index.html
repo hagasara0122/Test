@@ -1489,7 +1489,12 @@ const rollTables=new Map(SUB.map(([k,,ranks])=>[k,ranks.map((steps,i)=>rollTable
 const tableFor=(k,p)=>rollTables.get(k)[p.rank-1];
 const cost=([k,v],p)=>k?tableFor(k,p).counts.get(Math.round(v*100)):0;
 const spent=p=>p.s.reduce((n,z)=>n+cost(z,p),0);
-const allowed=(p,i)=>Math.min(rolls(p.rank,p.l),totalCap(p)-spent(p)+cost(p.s[i],p));
+// 2026-12-15 ユーザー指定：4つすべてが0より大きくなるまで、どの行も1回分まで。
+const othersSet=(p,i)=>p.s.every((z,j)=>j===i||z[0]&&z[1]>0);
+const allowed=(p,i)=>Math.min(othersSet(p,i)?rolls(p.rank,p.l):Math.min(1,rolls(p.rank,p.l)),totalCap(p)-spent(p)+cost(p.s[i],p));
+// ほかの行が2回以上伸びているときは、この行を未設定（0）に戻せない。
+const minPos=(p,i)=>p.s.some((z,j)=>j!==i&&cost(z,p)>1)?1:0;
+const ONE_WARN='4つすべてのサブオプに数値を入れるまで、1つだけを2回以上伸ばすことはできません。';
 // 数値の大小と必要回数は逆転する場合があるので、残り回数別に並べ直した候補を使う。
 const candidates=(k,p,n=rolls(p.rank,p.l))=>tableFor(k,p).lists[n];
 const sliderEnd=(k,p,n)=>candidates(k,p,n).length-1;
@@ -1502,9 +1507,10 @@ function limitPct(p,i){
 const totalText=p=>`合計 ${spent(p)}/${totalCap(p)}回・残り${totalCap(p)-spent(p)}回`;
 function fitPart(p){
   let left=totalCap(p);
+  const full=p.s.every(z=>z[0]&&z[1]>0);
   for(const z of p.s)if(z[0]){
     // 旧版の任意の正値は最も近い有効値に移す。同距離なら小さい方。
-    const values=candidates(z[0],p,Math.min(left,rolls(p.rank,p.l)));
+    const values=candidates(z[0],p,Math.min(left,full?rolls(p.rank,p.l):Math.min(1,rolls(p.rank,p.l))));
     const target=Math.round(z[1]*100);
     let best=z[1]>0&&values.length>1?1:0;
     for(let i=best+1;i<values.length&&Math.abs(values[i]-target)<Math.abs(values[best]-target);i++)best=i;
@@ -1765,8 +1771,10 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
     d.querySelector('.alvo').textContent='+'+p.l;
   }else if(t.classList.contains('asr')){
     const i=+t.dataset.r,z=p.s[i],n=allowed(p,i),max=sliderEnd(z[0],p,n);
-    if(+t.value>max)warning=`合計${totalCap(p)}回を超えます。ほかの項目を減らしてください。`;
-    z[1]=sliderValue(z[0],p,Math.min(+t.value,max),n);
+    const lo=minPos(p,i);
+    if(+t.value>max)warning=!othersSet(p,i)&&max<sliderEnd(z[0],p,Math.min(rolls(p.rank,p.l),totalCap(p)-spent(p)+cost(z,p)))?ONE_WARN:`合計${totalCap(p)}回を超えます。ほかの項目を減らしてください。`;
+    else if(+t.value<lo)warning=ONE_WARN;
+    z[1]=sliderValue(z[0],p,Math.max(lo,Math.min(+t.value,max)),n);
   }else return;
   d.querySelector('.rollTotal').textContent=totalText(p);
   d.querySelector('.rollWarn').textContent=warning;
@@ -1778,9 +1786,12 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
   aTile(j);refreshScore();asv()});
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('partRank')){const j=+t.dataset.j;x.p[j].r=+t.value||null;syncParts(x);asv();aPd(j,'.partRank');return}
-  if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);asv();aPd(j,'.amn');return}
+  if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);fitPart(p);asv();aPd(j,'.amn');return}
   if(!t.classList.contains('asel'))return;const j=+t.dataset.j,r=+t.dataset.r,p=x.p[j];
-  p.s[r]=[t.value||null,0];asv();aPd(j,`.asel[data-r="${r}"]`)});
+  p.s[r]=[t.value||null,0];
+  // ほかの行が2回以上伸びていれば、新しい種類は1回最低値から始める。種類を外したら他の行を1回分に戻す。
+  if(t.value&&minPos(p,r))p.s[r][1]=candidates(t.value,p,1)[1]/100;else if(!t.value)fitPart(p);
+  asv();aPd(j,`.asel[data-r="${r}"]`)});
 /* ===== ステータス一覧（自動） ===== */
 // 含めるもの：キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果。
 // 4セット効果は未反映。武器の参照値は変換前のステータスで計算。
