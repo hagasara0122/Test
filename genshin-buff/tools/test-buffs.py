@@ -242,7 +242,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       y.inf={on:true};asv();
       if(!names().includes('過負荷')||names().length!==9)throw Error('field '+names());
       init(x,'凝光');aRender();
-      if(!names().includes('雷結晶')||names().length!==5||document.querySelector('#autoReactions').innerText.includes('NaN'))throw Error('geo '+names());
+      // 結晶（シールド耐久値）は表示しない（2026-12-15 ユーザー指定）
+      if(names().some(n=>/^[炎水氷雷]結晶$/.test(n))||names().join()!=='月結晶'||document.querySelector('#autoReactions').innerText.includes('NaN'))throw Error('geo '+names());
       init(x,'チャスカ');aRender();
       if(!names().includes('過負荷')||!names().includes('超開花')||names().includes('開花')||new Set(names()).size!==names().length)throw Error('chasca '+names());
       const moon=()=>document.querySelector('[data-reaction="月感電"] .admv').innerText;

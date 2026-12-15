@@ -2687,12 +2687,8 @@ function autoReactionPanel(x,R,ER){
  }
  for(const name of names){
    const swirl=/^[炎水氷雷]拡散$/.test(name),r=swirl?'拡散':name;
-   if(/^[炎水氷雷]結晶$/.test(name)){
-     // PlayerShieldLevelCo (Genshin Optimizer, reaction.ts)
-     const base={1:91.1791,20:303.82642,40:584.9965,50:786.79193,60:1030.077,70:1314.7529,80:1596.8143,90:1851.0603}[lvN(x.cl)];
-     const em=R.sum('em'),v=base*(1+40/9*em/(1400+em))*(1+R.sum('shield')/100);
-     row(name,base?v:null,null,base?'シールド吸収量（同元素は2.5倍）':'吸収量の基礎値未確認');continue;
-   }
+   // 結晶反応（シールド耐久値）はダメージではないので表示しない（2026-12-15 ユーザー指定）
+   if(/^[炎水氷雷]結晶$/.test(name))continue;
    const shared=['月感電','月結晶','星拡散'].includes(r);
    const team=shared?members(r):[x];
    if(shared){
