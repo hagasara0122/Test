@@ -80,6 +80,8 @@ with sync_playwright() as pw:
     page.evaluate('s=>localStorage.gauto=s',json.dumps(saved))
     page.reload(wait_until='networkidle')
     page.click('#vt-auto')
+    # 部位の設定はポップアップ（2026-12-15）。花を開く
+    page.click('.apt5[data-pj="0"]')
     def value(slider):
         return slider.get_attribute('aria-valuetext')
     warn=lambda: page.locator('.rollWarn').inner_text()
@@ -101,6 +103,7 @@ with sync_playwright() as pw:
     assert '超えます' in warn()
     assert page.evaluate("JSON.parse(localStorage.gauto).s[0].p[0].s[1][1]")==23.31
     page.reload(wait_until='networkidle')
+    page.click('.apt5[data-pj="0"]')
     a,b,c,d=page.locator('.asr').all()
     assert value(a)=='31.08%' and value(b)=='23.31'
     # －／＋ボタンは1段階ずつ動き、上限を超える＋は警告して止まる（2026-12-15）。
