@@ -128,10 +128,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       init(x,'神里綾華');aRender();ratio('小型・斬撃','斬撃ダメージ',.2);
       init(x,'セノ');aRender();ratio('6凸 渡荒の雷','渡荒の雷',1);
       init(x,'ナヒーダ');aRender();find('6凸 滅浄三業');
+      const onlyExtra=label=>{
+        const rows=[...document.querySelectorAll('#aDm .admr')].filter(r=>r.querySelector('b')?.textContent.includes(label));
+        if(rows.length!==1||!rows[0].closest('#extraDamage')||rows[0].querySelectorAll('.admv').length!==2)throw Error('追撃欄 '+label);
+      };
+      onlyExtra('破業障');
+      init(x,'イネファ');x.direct={c2:true,c6:true};aRender();
+      for(const n of ['追加放電','懲戒訓示','雷撃後の追撃'])onlyExtra(n);
+      x.direct.c2=false;asv();if(hits().some(r=>r[0].includes('懲戒訓示')))throw Error('2凸OFF');
+      init(x,'セノ');x.direct.mode='星電導';aRender();onlyExtra('6凸 渡荒の雷・伴星');
+      init(x,'放浪者');x.inf.on=true;aRender();onlyExtra('空居・不生断の40%・1段');
+      init(x,'チャスカ');aRender();onlyExtra('流紅・炎');
       init(x,'リンネア');init(y,'アイノ');init(z,'行秋');aRender();
-      if(!document.querySelector('[data-reaction="2凸 月籠の共鳴"]'))throw Error('リンネア');
+      if(!document.querySelector('#extraDamage [data-reaction="2凸 月籠の共鳴"]'))throw Error('リンネア');
       init(x,'コロンビーナ');aRender();
-      if(document.querySelectorAll('[data-reaction^="新月の法則"]').length!==2)throw Error('新月の法則');
+      if(document.querySelectorAll('#extraDamage [data-reaction^="新月の法則"]').length!==2)throw Error('新月の法則');
       if(document.documentElement.scrollWidth>375)throw Error('追撃幅');
     }""")
     page.evaluate("""()=>{
@@ -404,6 +415,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
             page.locator('#aSt [data-id=hp] summary').tap()
         else:
             assert page.locator('#aReactionBonuses').is_visible()
+    roster=sorted({line.split('|')[1] for line in Path('tools/extra-attack-types.md').read_text().splitlines() if line.startswith('|') and not line.startswith(('|キャラ|','|---'))})
+    assert len(roster)==86
+    page.evaluate("""names=>{
+      AS.i=0;
+      const [x,y,z,u]=AS.s;
+      for(const g of AS.s)Object.assign(g,{c:null,w:null,b:{},inf:{},direct:{},cl:13,tl:[10,10,10]});
+      for(const c of names){
+        x.c=c;y.c=c==='アイノ'?'イネファ':'アイノ';z.c=c==='胡桃'?'宵宮':'胡桃';
+        x.direct={c1:true,c2:true,c4:true,c6:true,mode:['夢見月瑞希','ヴェスナ'].includes(c)?'星拡散':'星電導'};
+        x.inf={on:true};aRender();
+        const p=document.querySelector('#extraDamage');
+        if(!p?.querySelector('.admr')||p.textContent.includes('NaN')||document.documentElement.scrollWidth>375)throw Error('追撃表示 '+c);
+      }
+    }""",roster)
     assert not errors,errors
     print('OK',result)
     browser.close()
