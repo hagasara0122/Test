@@ -2748,6 +2748,17 @@ function extraHits(cn){const D=DATA[cn],c=cBy(cn);if(!D||!D.tal)return [];const 
       out.push({n:lb+(tm?'（'+tm[1]+'扱い）':''),t:[[XST[m[1]],+m[2]]],el,ty:tm?XTY[tm[1]]:'etc',r:rm?rm[1]:null,h:1});
     }}
   return out}
+// ニコがパーティにいるとき、オンフィールド（1人目）のキャラの追撃欄に「ミステリウムの影」と1凸「ミステリウムの影・合性」を出す（2026-12-15 ユーザー指定）。
+// ステータスはオンフィールドのキャラ（攻撃力）、倍率だけニコ（影＝ニコの元素爆発Lvの倍率、合性＝600%）。元素はオンフィールドのキャラの元素、そのキャラのダメージとして計算。
+// 魔導秘儀（ID 277をニコの枠でチェック、魔導キャラ2人以上、オンフィールドが魔導キャラ）なら影にニコの攻撃力300%分を加算。
+function nicoHits(x,c){const g=AS.s.find(y=>y.c==='ニコ');if(!g)return [];const D=DATA['ニコ'],row=D?.tl?.b?.rows.find(r=>r[0].startsWith('ミステリウムの影・ダメージ'));
+  const el=c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理',out=[];
+  if(row){const v=parseFloat(row[1][Math.min(g.tl[2],row[1].length)-1]);let flat=0;
+    const on=bRows(g).some(r=>r[7].id===277&&g.b[bId(r)]);
+    if(on&&witches.has(x.c)&&AS.s.filter(y=>y.c&&witches.has(y.c)).length>=2){const R=aCalc(g);if(R&&R!=='load')flat=(R.atk.base+R.atk.add)*3}
+    if(v)out.push({n:'ニコ・ミステリウムの影'+(flat?'（魔導秘儀）':''),t:[['atk',v]],el,ty:'etc',r:null,h:1,flat})}
+  out.push({n:'ニコ1凸・ミステリウムの影・合性',t:[['atk',600]],el,ty:'etc',r:null,h:1});
+  return out}
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
 function aDmg0(){const real=$('aDm');if(!real)return;
   // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
@@ -2770,7 +2781,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
-  const XH=extraHits(c.n),XT=XH.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
+  const XH=[...extraHits(c.n),...nicoHits(x,c)],XT=XH.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
   const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(x.tl[gi],t.max),A=k==='x'?[...XH]:[];const sl=off?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
@@ -2822,7 +2833,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       if(ty==='bu'&&!a.n.includes('氷晶の嵐'))excluded+=R.byId(500);
       if(ty==='bu'&&!a.n.includes('熾炎崩滅'))excluded+=R.byId(349);
       if(ty==='ca'&&!a.n.includes('荒瀧逆袈裟'))excluded+=R.byId(412);
-      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
+      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0)+(a.flat||0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       pg.r.push([a.n,a.h,nc,cc,el2]);
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
