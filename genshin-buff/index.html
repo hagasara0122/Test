@@ -2863,8 +2863,11 @@ function bVal(r,g,x,v,get,limited=false){
    return null;
  }
  const selected=opt.choice||[],elements=new Set([fixedElement[i],...(i===279?[]:selected)]);
- // ニコ2凸（聖祝の導きの元素耐性ダウン）：対象元素はパーティにいるキャラの元素から自動判定（2026-12-15 ユーザー指定。選択欄は削除）。同じ元素は重ねない
- if(i===279)party.filter(e=>AEL.includes(e)).forEach(e=>elements.add(e));
+ // ニコ2凸（聖祝の導きの元素耐性ダウン）：対象元素は自動判定、選択欄なし（2026-12-15 ユーザー指定）。凸数の大きい効果を優先。
+ //  6凸（281）がオン → チーム全員の元素。突破1（276）がオン → オンフィールド（1人目）の元素＋炎。どちらもオフ → 炎（ニコ本人）のみ。同じ元素は重ねない
+ if(i===279){const has=id=>bRows(g).some(r=>r[7].id===id&&g.b[bId(r)]&&!bLock(r,g));
+   if(has(281))party.filter(e=>AEL.includes(e)).forEach(e=>elements.add(e));
+   else{elements.add('炎');const f=AS.s[0].c&&cBy(AS.s[0].c);if(has(276)&&f&&AEL.includes(f.el))elements.add(f.el)}}
  if(i===390||i===391){
    const samples=party.filter(e=>'炎水氷雷'.includes(e));if(samples.length<3)samples.push('岩');
    samples.forEach(e=>elements.add(e));
