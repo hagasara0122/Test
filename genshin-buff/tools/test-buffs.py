@@ -108,6 +108,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           for(let i=1;i<=count;i++)ratio('6凸 '+label+(c==='放浪者'?'の40%':'60%（確率50%）')+'・'+i+'段',i+'段ダメージ',f);
         }
       }
+      for(const [c,n,t] of [['アルレッキーノ','凶月血炎','etc'],['フィッシュル','オズ連携','etc'],['エミリエ','清露コロン','etc'],['珊瑚宮心海','遊魚','etc'],['シトラリ','スカル・黒星','etc'],['ナヒーダ','破業障','sk'],['エウルア','光臨の剣の欠片','bu'],['チャスカ','流紅','ca'],['楓原万葉','乱れ嵐斬・炎','pl']]){
+        init(x,c);aRender();if(find(n)[5]!==t)throw Error(c+' '+find(n));
+      }
+      for(const [c,n,t] of [['八重神子','殺生櫻3株','etc'],['セノ','6凸 渡荒','sk']]){
+        init(x,c);aRender();const before=find(n)[2];
+        x.st.t=['黄金の劇団'];asv();
+        if(find(n)[5]!==t||((find(n)[2]>before)!==(t==='sk')))throw Error(c+' スキル判定');
+        x.direct.mode='星電導';asv();const star=find(n);
+        x.st.t=[];asv();if(star[5]!=='星電導'||star[2]!==find(n)[2])throw Error(c+' 反応判定');
+      }
       init(x,'チャスカ');aRender();ratio('流紅・風','シャドウチェイサー弾のダメージ',1.5);
       init(y,'胡桃');init(z,'夜蘭');aRender();
       for(const e of ['炎','水'])ratio('流紅・'+e,'光輝のダメージ・'+e,1.5);
