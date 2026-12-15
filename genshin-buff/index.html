@@ -25,6 +25,9 @@ button,input{font:inherit;color:inherit}
 #wePanel .weBox{margin-top:12px;padding:12px;border-radius:12px;background:#8881;font-size:14px}
 .weHead{display:flex;align-items:baseline;gap:8px;padding:2px 0 4px}.weHead b{color:var(--gold2)}.weR{font-size:12px;color:var(--mute)}
 .weTxt{margin:0;font-size:13px;line-height:1.65;color:var(--ink)}
+.weTxt:has(.bf){line-height:1.8;overflow-wrap:anywhere}
+.weCheck input[type=checkbox]+span{padding:2px 5px;border-radius:4px;cursor:pointer}
+.weCheck input[type=checkbox]:checked+span{background:color-mix(in srgb,var(--gold) 20%,transparent);color:#ffda94}
 .weCheck,.weChoice{display:flex;align-items:center;gap:8px;min-height:42px;flex-wrap:wrap}
 .weCheck input[type=checkbox]{width:19px;height:19px;accent-color:#ab803b}
 .weCheck input[type=number]{width:82px;font:inherit;color:inherit;background:transparent;border:1px solid #9998;border-radius:6px;padding:5px}
@@ -951,8 +954,16 @@ function rlvHTML(i){return `<span class="tl1 rlv"><input type="range" class="rlv
 function bub(t,btn,box){const b=btn.getBoundingClientRect(),c=box.getBoundingClientRect(),w=c.width-16;t.style.left='8px';t.style.width=w+'px';t.style.top=(b.bottom-c.top+12)+'px';t.style.setProperty('--ax',Math.min(Math.max(16,b.left+b.width/2-c.left-8),w-16)+'px');
   requestAnimationFrame(()=>{const r=t.getBoundingClientRect();if(r.bottom>innerHeight-12){const d=Math.min(r.bottom-innerHeight+12,b.top-12);if(d>0)scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})}
 function closePop(back){const p=$('pop');if(p.hidden)return;p.hidden=true;$('pdim').hidden=true;document.querySelectorAll('.bf.act,.sb.act,.ef.act,.sel.act').forEach(b=>b.classList.remove('act'));if(back&&popFrom)popFrom.focus({preventScroll:true});popFrom=null}
-$('wbody').addEventListener('click',e=>{const b=e.target.closest('.bf');if(b){e.stopPropagation();openPop(b)}});
-$('wbody').addEventListener('keydown',e=>{const b=e.target.closest('.bf');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();openPop(b)}});
+// 武器検索とダメ計自動の武器欄で同じ計算式ポップアップを使う。
+for(const [root,selector] of [[$('wbody'),'.bf'],[$('aPan'),'.weTxt .bf']]){
+  const showEffect=e=>{
+    const b=e.target.closest(selector);
+    if(!b)return;
+    e.preventDefault();e.stopPropagation();openPop(b);
+  };
+  root.addEventListener('click',showEffect);
+  root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')showEffect(e)});
+}
 $('tal').addEventListener('click',e=>{const f=e.target.closest('.ef');if(f){e.stopPropagation();openEff(f);return}const b=e.target.closest('.bf');if(b){e.stopPropagation();openPop(b)}});
 const togProf=()=>{const p=$('pop');if(!p.hidden&&p.classList.contains('pf'))closePop(true);else openProf($('sel'))};
 $('sel').addEventListener('click',e=>{if($('sel').classList.contains('hasp')){e.stopPropagation();togProf()}});
@@ -2039,19 +2050,28 @@ function weaponEffects(x,base,controls){
  }
  return out;
 }
+// 武器検索の強調文がない2本は、チェック欄の説明内だけで補う。
+function weaponDescription(w,rank,hasCheck){
+ const refine=s=>s.replace(rankSeries,v=>v.split('/')[rank-1]);
+ if(!hasCheck)return esc(refine(w.e));
+ let text=w.em||w.e;
+ if(!w.em&&w.n==='飛天御剣')text=text.replace(/攻撃力と移動速度[^、]+/,'{atk|n|$&}');
+ if(!w.em&&w.n==='碧落の瓏')text=text.replace(/1000ごとに[^。]+/,'{dmg|n|$&}');
+ return mark(refine(text));
+}
 function weaponPanel(x,w){
  if(!w||!w.e||w.e==='なし')return '';
  const controls=[];
  weaponEffects(x,null,controls);
- const txt=w.e.replace(rankSeries,s=>s.split('/')[x.wr-1]);
+ const txt=weaponDescription(w,x.wr,controls.some(c=>c.max===1));
  const rows=controls.map(({label,max,n,choices})=>{
    const key='data-we="'+esc(label)+'"';
-   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}>${esc(label)}</label>`;
+   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
    if(max>20)return `<label class="weCheck">${esc(label)}<input type="number" inputmode="numeric" ${key} min="0" max="${max}" value="${n}"></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}" ${s==='－'?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`;
  }).join('');
- return `<div class="weBox"><div class="weHead"><b>武器効果 ・ ${esc(w.en)}</b><span class="weR">R${x.wr}</span></div><p class="weTxt">${esc(txt)}</p>${rows}<div class="anote" id="weResult"></div></div>`;
+ return `<div class="weBox"><div class="weHead"><b>武器効果 ・ ${esc(w.en)}</b><span class="weR">R${x.wr}</span></div><p class="weTxt">${txt}</p>${rows}<div class="anote" id="weResult"></div></div>`;
 }
 function updateWeapon(t){
  const x=AS.s[AS.i],v=t.type==='checkbox'?+t.checked:t.dataset.choice!==undefined?+t.dataset.choice:Math.min(+t.max,Math.max(0,Math.round(+t.value||0)));

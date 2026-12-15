@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -130,6 +130,30 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     }""")
     page.reload(wait_until='networkidle')
     assert '水' in page.locator('#aDm .admr').first.inner_text()
+    # Checkbox effects retain their original description at each refinement.
+    page.evaluate("""()=>{
+      const panel=document.createElement('div'),x=AS.s[0];
+      Object.assign(x,{c:'旅人・炎',we:{},inf:{}});
+      for(const w of weapons()){
+        x.w=w.n;
+        for(let i=1;i<=5;i++){
+          x.wr=i;
+          panel.innerHTML=weaponPanel(x,w);
+          if(!panel.querySelector('.weCheck input[type=checkbox]'))continue;
+          const txt=panel.querySelector('.weTxt');
+          if(!txt.querySelector('.bf')||txt.textContent!==w.e.replace(rankSeries,s=>s.split('/')[i-1]))
+            throw Error(w.n+' R'+i);
+        }
+      }
+      Object.assign(x,{c:'胡桃',w:'護摩の杖',wr:1});aRender();
+    }""")
+    page.locator('#wePanel .weCheck span').tap()
+    page.locator('#wePanel .bf').last.tap()
+    assert '1%' in page.locator('#pop .pq').inner_text()
+    page.locator('#pop .px').tap()
+    page.locator('[data-wr="5"]').tap()
+    assert '1.8%' in page.locator('#wePanel .bf').last.inner_text()
+    assert page.locator('#wePanel input[type=checkbox]').is_checked()
     assert not errors,errors
     print('OK',result)
     browser.close()
