@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror',lambda e: errors.append(str(e)))
     html = Path('index.html').read_text().replace('function sRowH(','''
-    Object.assign(window,{minPos,sliderEnd,sliderValue,sliderPos,fitPart,maxLevel,rolls,cost,spent,allowed});
+    Object.assign(window,{minPos,sliderEnd,sliderValue,sliderPos,fitPart,maxLevel,rolls,cost,spent,allowed,totalCap});
     function sRowH(''')
     def local(route):
         path = route.request.url.split('?')[0]
@@ -73,6 +73,12 @@ with sync_playwright() as pw:
       // ★5はLv4、★4はLv8、★3はLv12から0を選べない。★2以下は対象外。
       const mp=(rank,l)=>minPos({rank,l,s:[[null,0],[null,0],[null,0],[null,0]]},0);
       if([mp(5,3),mp(5,4),mp(4,4),mp(4,8),mp(3,8),mp(3,12),mp(2,4),mp(1,4)].join()!=='0,1,0,1,0,1,0,0')throw Error('need4');
+      // 合計上限はLvが4下がるごとに1回減る（全レア度共通。2026-12-15）。
+      const tc=(rank,l)=>totalCap({rank,l});
+      if([tc(5,20),tc(5,19),tc(5,16),tc(5,4),tc(5,0),tc(4,16),tc(4,0),tc(3,12),tc(3,0),tc(2,4),tc(2,0),tc(1,4),tc(1,0)].join()!=='9,8,8,5,4,7,3,5,2,2,1,1,0')throw Error('level cap');
+      // Lvを下げると合計が上限に収まるよう補正される。
+      const lp={rank:5,l:20,s:[['会心ダメージ',46.62],['会心率',3.89],['攻撃力%',5.83],['防御力%',7.29]]};fitPart(lp);lp.l=8;fitPart(lp);
+      if(spent(lp)>tc(5,8))throw Error('level fit '+spent(lp));
       return count
     }""",json.loads(json.dumps(tables)))
     assert count==610,count

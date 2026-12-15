@@ -651,6 +651,8 @@ body.apkon{overflow:hidden}
 .apts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 8px}
 .apt5{appearance:none;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border:1px solid var(--line);border-radius:11px;background:#16161a;color:var(--ink);font:inherit;cursor:pointer}
 .apt5 .ask{width:30px;height:30px;font-size:13.5px}.apt5 b{font-size:11.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.apt5 small{font-size:10.5px;color:var(--mute)}
+.apt5 .amtv{color:var(--gold2);font-weight:700;font-size:10px;margin-top:-2px}
+.amvw .amval{color:var(--gold2)}
 .apt5.anm b{color:var(--mute);font-weight:400}
 .apt5[aria-selected=true]{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 14%,#16161a)}.apt5[aria-selected=true] .ask{border-color:var(--gold2);color:var(--gold2)}
 .apt5:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
@@ -1557,8 +1559,11 @@ const SUB=[
 const sTy=k=>SUB.find(y=>y[0]===k);
 const maxLevel=r=>[0,4,4,12,16,20][r];
 const rolls=(r,l)=>[null,[0,1],[1,1],[1,1,1,2],[1,1,2,3,4],[1,2,3,4,5,6]][r][Math.floor(l/4)];
-// 4本の合計回数の上限：★1〜5（2026-12-15 ユーザー指定で★5は7→9。初期4＋強化5回）
-const totalCap=p=>[0,1,2,5,7,9][p.rank];
+// 4本の合計回数の上限：最大Lvで★1〜5＝1/2/5/7/9回（2026-12-15 ユーザー指定で★5は7→9）。
+// Lvが4下がるごとに1回減る（全レア度共通、同日ユーザー指定）。強化回数はLv÷4の切り捨てで数える（例：★5はLv0で4回、Lv19で8回）
+const totalCap=p=>Math.max(0,[0,1,2,5,7,9][p.rank]-(Math.floor(maxLevel(p.rank)/4)-Math.floor(p.l/4)));
+// メインオプのその部位のレア度・Lvでの数値（artifact-main.json）。読み込み前・未選択は ''（2026-12-15 ユーザー指定で表示）
+const mainV=p=>{if(!p.m||!AM)return '';const a=AM.values[p.rank]&&AM.values[p.rank][p.m],v=a&&a[p.l];return v==null?'':FLAT.has(p.m)?Math.round(v).toLocaleString('ja-JP'):(Math.round(v*1000)/10).toFixed(1)+'%'};
 
 // 同じ合計を作れる最小回数と、回数上限別の全候補を作る。位置0は未設定。
 function rollTable(steps,max){
@@ -1755,15 +1760,16 @@ function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
   return `<div class="asub" data-j="${j}" data-r="${r}"><select class="asel" data-j="${j}" data-r="${r}" aria-label="${ASL[j][1]}のサブオプ${r+1}の種類"><option value="">－なし－</option>${SUB.map(([n])=>`<option value="${n}"${n===k?' selected':''}${n!==k&&(used.includes(n)||n===p.m)?' disabled':''}>${n}</option>`).join('')}</select>`
    +(y?`<span class="asrw"><button type="button" class="asb" data-d="-1" aria-label="${k}を1段階下げる" ${rolls(p.rank,p.l)?"":"disabled"}>−</button><input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v,allowed(p,r))}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><button type="button" class="asb" data-d="1" aria-label="${k}を1段階上げる" ${rolls(p.rank,p.l)?"":"disabled"}>+</button></span><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
 const mSh=m=>m?(MSH[m]||m.replace(/元素ダメージ$/,'ダメ')):'未選択';
-function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];if(p.off)return `<button type="button" class="apt5 anm aoff" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：未装備"><span class="ask" aria-hidden="true">${k}</span><b>未装備</b><small>－</small></button>`;return `<button type="button" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small></button>`}
+function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];if(p.off)return `<button type="button" class="apt5 anm aoff" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：未装備"><span class="ask" aria-hidden="true">${k}</span><b>未装備</b><small>－</small></button>`;return `<button type="button" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small>${mainV(p)?`<small class="amtv">${mainV(p)}</small>`:''}</button>`}
 function refreshScore(){if($('aPan').querySelector('.dkDm:empty'))dockDmg()}
 function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   const mH=M.length>1?`<label class="amw"><span>メインオプ</span><select class="amn" data-j="${j}" aria-label="${n}のメインオプ"><option value="">－選択してください－</option>${M.map(m=>`<option value="${m}"${m===p.m?' selected':''}>${m}</option>`).join('')}</select></label>`
     :`<div class="amw"><span>メインオプ</span><b class="amf">${M[0]}（固定）</b></div>`;
+  const vH=`<div class="amw amvw"${p.m?'':' hidden'}><span>数値</span><b class="amval">${mainV(p)?`${esc(p.m||'')} ${mainV(p)}`:'－'}</b></div>`;
   const oH=`<label class="weCheck aoffc"><input type="checkbox" class="aoff" data-j="${j}" ${p.off?'checked':''}><span>未装備</span></label><div class="aoffw" role="alert"></div>`;
   if(p.off)return oH+'<p class="anote">この部位は未装備です（メインオプ・サブオプは計算に入りません）。チェックを外すと以前の設定に戻ります。</p>';
   const rH=`<label class="amw"><span>レア度</span><select class="amn partRank" data-j="${j}"><option value="">自動（★${defaultRank(x.st)}）</option>${[5,4,3,2,1].map(r=>`<option value="${r}"${r===p.r?' selected':''}>★${r}</option>`).join('')}</select></label>`;
-  return oH+rH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}`
+  return oH+rH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}${vH}`
    +`<div class="asubs"><span class="asubt"><span>サブオプ（各上限 <b class="rollCount">${rolls(p.rank,p.l)}</b>回）</span><b class="rollTotal">${totalText(p)}</b></span><div class="rollWarn" role="alert"></div>${p.m?p.s.map((_,r)=>sRowH(p,j,r)).join(''):'<p class="anote">先にメインオプを選択してください</p>'}</div>`}
 const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
 const aWL=w=>w.r<=2?['1','20 突破前','20 突破後','40 突破前','40 突破後','50 突破前','50 突破後','60 突破前','60 突破後','70']:LV.slice(0,14).map(x=>x[1]);
@@ -1856,6 +1862,7 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
     p.l=+t.value;fitPart(p);
     d.querySelector('.rollCount').textContent=rolls(p.rank,p.l);
     d.querySelector('.alvo').textContent='+'+p.l;
+    const mv=d.querySelector('.amval');if(mv)mv.textContent=mainV(p)?p.m+' '+mainV(p):'－';
   }else if(t.classList.contains('asr')){
     const i=+t.dataset.r,z=p.s[i],n=allowed(p,i),max=sliderEnd(z[0],p,n);
     const lo=minPos(p,i);
