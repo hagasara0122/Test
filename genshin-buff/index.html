@@ -238,6 +238,15 @@ body:is(.vdmg,.vauto) .totop{bottom:calc(116px + env(safe-area-inset-bottom))}
 /* 下部固定のダメージ（2026-12-15 ユーザー指定）：通常・スキル・爆発の3ページを横スライド */
 .dkDm{margin:0}
 .dkWho{margin:0 0 4px;font-size:11px;color:var(--mute);text-align:center}
+.admr[data-fx],.dkR[data-fx]{cursor:pointer}.admr[data-fx]:hover,.admr[data-fx]:focus-visible,.dkR[data-fx]:hover,.dkR[data-fx]:focus-visible{background:rgba(226,176,124,.1);outline:none}
+.afx{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:13px}
+.afxs{margin:0 0 6px;color:var(--mute);font-size:12px}
+.afxf{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#101013;color:#e4e1d8;line-height:1.6;font-size:12.5px}
+.afxr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 2px;border-top:1px solid var(--line)}
+.afxr b{font-weight:400;color:#ccc4b7}.afxr span{color:var(--gold2);font-weight:700;font-variant-numeric:tabular-nums}
+.afxr small{grid-column:1/-1;color:var(--mute);font-size:11.5px;line-height:1.5}
+.afxo{margin-top:6px;border-top:1px solid #4d3f2c;padding-top:4px}
+.afxo div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:4px 2px}.afxo b{color:#e9e1d3}.afxo span{color:#ffd394;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}.afxo small{grid-column:1/-1;color:var(--mute);font-size:11.5px}
 .dkTabs{display:flex;gap:4px;align-items:center;font-size:11.5px}
 .dkTabs button{appearance:none;flex:1;min-height:26px;padding:0 4px;border:1px solid #4d3f2c;border-radius:7px;background:none;color:#ccc4b7;font:inherit;cursor:pointer}
 .dkTabs button[aria-pressed=true]{border-color:var(--gold2);color:#18130b;background:var(--gold2);font-weight:700}
@@ -1844,7 +1853,8 @@ $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(!b)
   if(k!==AS.i)aSel(k)});
 {const vth=()=>document.documentElement.style.setProperty('--vth',TBH()+'px');vth();addEventListener('resize',vth);addEventListener('load',vth)}
 $('aTabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:AN-1}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();aSel((AS.i+d)%AN)});
-aRender();
+// 初回の描画はスクリプト全体の読み込み後に行う（月兆2人の保存データで、後ろで定義される fP などを先に使って読み込みが止まっていた）
+queueMicrotask(aRender);
 const aTile=j=>{const b=$('aPan').querySelector(`.apt5[data-pj="${j}"]`);if(b)b.outerHTML=tileH(AS.s[AS.i],j)};
 const aPd=(j,sel)=>{$('aPd').innerHTML=pdH(AS.s[AS.i],j);aTile(j);if(window.ddScan)ddScan($('aPd'));if(sel){const f=$('aPd').querySelector(sel);if(f)f.focus()}};
 // 一括装備／一括未装備ボタン（2026-12-15 ユーザー指定）
@@ -2685,8 +2695,8 @@ function autoReactionPanel(x,R,ER,extras){
  const sum=(v,r,k='')=>rxKeys(r,k).reduce((a,b)=>a+v.sum(b),0);
  const members=r=>AS.s.filter(g=>g===x||g.c&&x.direct?.['join'+r+g.c]);
  const controls=[],rows=[];
- function row(n,a,b,desc){
-   rows.push(`<div class="admr" data-reaction="${n}"><div class="admn"><b>${n}</b><small>${desc}</small></div><span class="admv">${a==null?'—':fI(a)}</span><span class="admv">${b==null?'—':fI(b)}</span></div>`);
+ function row(n,a,b,desc,fx){
+   rows.push(`<div class="admr" data-reaction="${n}"${fxA(fx)}><div class="admn"><b>${n}</b><small>${desc}</small></div><span class="admv">${a==null?'—':fI(a)}</span><span class="admv">${b==null?'—':fI(b)}</span></div>`);
  }
  for(const name of names){
    const swirl=/^[炎水氷雷]拡散$/.test(name),r=swirl?'拡散':name;
@@ -2712,20 +2722,26 @@ function autoReactionPanel(x,R,ER,extras){
        const bonus=1+(shared?directEM(em):16*em/(em+2000))+sum(v,r)/100;
        const bb=shared?1+sum(R,r,'基礎ダメージボーナス')/100:1;
        const up=shared?1+sum(v,r,'ダメージ向上')/100:1;
-       let raw=k*lm*bb*bonus+flat;
+       let raw=k*lm*bb*bonus+flat,ampT='',aggT='';
        if(swirl){
          const amp=({amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}})[x.rx]?.[e];
-         if(amp)raw*=amp*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(x.rx==='amp1'?'rxVap':'rxMelt'))/100);
-         if(e==='雷'&&x.rx==='agg')raw+=1.15*lm*(1+5*em/(em+1200)+R.sum('rxAgg')/100);
+         if(amp){const am=amp*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(x.rx==='amp1'?'rxVap':'rxMelt'))/100);raw*=am;ampT=` × ${x.rx==='amp1'?'蒸発':'溶解'}の倍率 ${fxM(am)}（${amp} × (1 ＋ 2.78×熟知÷(熟知＋1400) ＋ 反応バフ)）`}
+         if(e==='雷'&&x.rx==='agg'){const ag=1.15*lm*(1+5*em/(em+1200)+R.sum('rxAgg')/100);raw+=ag;aggT=` ＋ 超激化 ${fxN(ag)}（1.15 × 反応固有値 × (1 ＋ 5×熟知÷(熟知＋1200) ＋ 反応バフ)）`}
        }
        const a=raw*up*res,cd=(shared?v.sum('cd'):0)+sum(v,r,'会心ダメージ');
-       values.set(g,[a,a*(1+cd/100)]);
+       const emB=shared?directEM(em):16*em/(em+2000);
+       values.set(g,[a,a*(1+cd/100),`(${k} × 反応固有値 ${fxN(lm)}（Lv${lv}）${shared?` × 基礎ボーナス ${fxM(bb)}`:''} × 反応ボーナス ${fxM(bonus)} ＋ 実数加算 ${fxN(flat)})${ampT}${aggT}${shared?` × ダメージ向上 ${fxM(up)}`:''} × 耐性補正 ${fxM(res)}。反応ボーナス＝1 ＋ 熟知ボーナス ${fxP(emB*100)}（元素熟知 ${fxN(em)}：${shared?'6×熟知÷(熟知＋2000)':'16×熟知÷(熟知＋2000)'}） ＋ 反応バフ ${fxP(sum(v,r))}。会心ダメージ ${fxP(cd)}`]);
      }
      const total=(j,group=team)=>group.filter(g=>values.has(g)).map(g=>values.get(g)[j]).sort((a,b)=>b-a).reduce((s,v,i)=>s+v*[1,.5,1/12,1/12][i],0);
-     row(label,total(0),shared||sum(R,r,'会心率')>0?total(1):null,e+'元素'+(shared?'・'+team.length+'人':''));
+     const mk=(t,group,crit)=>{const ms=group.filter(g=>values.has(g)).sort((a,b)=>values.get(b)[0]-values.get(a)[0]);
+       return fxAdd({t,sub:e+'元素'+(shared?'・'+ms.length+'人':''),f:shared?'キャラごとに (係数 × 反応固有値 × 基礎ボーナス × 反応ボーナス ＋ 実数加算) × ダメージ向上 × 耐性補正 を計算し、大きい順に ×1・×1/2・×1/12・×1/12 して合算':'(係数 × 反応固有値 × 反応ボーナス ＋ 実数加算) × 耐性補正',
+         s:[['反応係数',String(k),label],fxRes(e,ER[e],R.sum('rd'+e)),...ms.map(g=>[g.c+'（非会心）',fxN(values.get(g)[0]),values.get(g)[2]]),
+           ...(shared&&ms.length>1?[['合算（非会心）',fxN(total(0,group)),ms.map((g,i)=>`${g.c} ${fxN(values.get(g)[0])} × ${['1','1/2','1/12','1/12'][i]}`).join(' ＋ ')]]:[])],
+         nc:total(0,group),cc:crit?total(1,group):null,cdT:shared?'キャラごとに 1 ＋ 会心ダメージ を掛けてから合算':`1 ＋ 会心ダメージ ${fxP(sum(R,r,'会心ダメージ'))}`})};
+     row(label,total(0),shared||sum(R,r,'会心率')>0?total(1):null,e+'元素'+(shared?'・'+team.length+'人':''),mk(label,team,shared||sum(R,r,'会心率')>0));
      if(x.c==='コロンビーナ'&&x.cl>=8&&['月感電','月結晶'].includes(r))
-       extras.push({n:'新月の法則・'+r,el:e,shared:[total(0),total(1)],desc:'固有・追加1回・33%（月の領域）'});
-     if(resonance.length)extras.push({n:'2凸 月籠の共鳴',el:e,shared:[total(0,resonance),total(1,resonance)],desc:'月結晶・満照・水と岩の全員'});
+       extras.push({n:'新月の法則・'+r,el:e,shared:[total(0),total(1)],desc:'固有・追加1回・33%（月の領域）',fx:mk('新月の法則・'+r,team,true)});
+     if(resonance.length)extras.push({n:'2凸 月籠の共鳴',el:e,shared:[total(0,resonance),total(1,resonance)],desc:'月結晶・満照・水と岩の全員',fx:mk('2凸 月籠の共鳴',resonance,true)});
    }
  }
  return `<div class="astc adm" id="autoReactions"><div class="admh"><h4>元素反応ダメージ</h4><span>非会心</span><span>会心</span></div>${rows.join('')}<div class="weBox">${controls.join('')}</div><p class="anote">反応1回あたりの試算。拡散には上の蒸発・溶解・激化の選択を反映します。月・星反応は本人と選択した味方の寄与を合算します。</p></div>`;
@@ -2873,13 +2889,31 @@ function nicoHits(x,c){const g=AS.s.find(y=>y.c==='ニコ');if(!g)return [];cons
     if(v)out.push({n:'ニコ・ミステリウムの影'+(flat?'（魔導秘儀）':''),t:[['atk',v]],el,ty:'etc',r:null,h:1,flat})}
   out.push({n:'ニコ1凸・ミステリウムの影・合性',t:[['atk',600]],el,ty:'etc',r:null,h:1});
   return out}
+// ダメージの計算式（2026-12-15 ユーザー指定）：各ダメージの行（7 ダメージ・下部固定）をタップすると、係数ごとの数値と式を下からのシートで表示。
+// AFX は aDmg0 の計算中に行ごとの内訳 {t:名前,sub,f:式,s:[[係数名,値,説明]],nc,cc,cdT} を集めたもの。行には data-fx で番号を付ける。
+var AFX=[],FXR=null;
+const TYN={na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'};
+const fxP=v=>(Math.round(v*100)/100)+'%',fxM=v=>(Math.round(v*1000)/1000).toFixed(3),fxN=v=>Math.abs(v)>=1000?fI(v):String(Math.round(v*10)/10);
+const fxAdd=o=>(AFX.push(o),AFX.length-1),fxA=i=>i==null?'':` data-fx="${i}" tabindex="0" role="button"`;
+function fxRes(e,b,dn){const r=(b-dn)/100;return [`耐性補正（${e}）`,fxM(resM(r)),`敵の${e}耐性 ${fxP(b)}${dn?` − 耐性ダウン ${fxP(dn)} ＝ ${fxP(b-dn)}`:''}。${r<0?'0%未満：1 − 耐性 ÷ 2':r<.75?'0〜75%未満：1 − 耐性':'75%以上：1 ÷ (1 ＋ 4 × 耐性)'}`]}
+function fxOpen(i){const o=AFX[i];if(!o)return;let m=$('aFxM');
+  if(!m){document.body.insertAdjacentHTML('beforeend','<div class="apk" id="aFxM" hidden><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="aFxT"><div class="apkh"><h3 id="aFxT"></h3><button type="button" class="apkx" id="aFxX" aria-label="閉じる">×</button></div><div class="afx" id="aFx"></div></div></div>');m=$('aFxM');
+    m.addEventListener('click',e=>{if(e.target===m||e.target.closest('#aFxX'))fxClose()})}
+  $('aFxT').textContent=o.t;
+  $('aFx').innerHTML=(o.sub?`<p class="afxs">${esc(o.sub)}</p>`:'')+`<p class="afxf">${esc(o.f)}</p>`+o.s.map(([n,v,d])=>`<div class="afxr"><b>${esc(n)}</b><span>${esc(String(v))}</span>${d?`<small>${esc(d)}</small>`:''}</div>`).join('')
+    +`<div class="afxo"><div><b>非会心</b><span>${fI(o.nc)}</span></div>${o.cc!=null?`<div><b>会心</b><span>${fI(o.cc)}</span><small>${esc(o.cdT.startsWith('1')?`非会心 × (${o.cdT})`:o.cdT)}</small></div>`:''}</div>`;
+  FXR=document.activeElement;m.hidden=false;document.body.classList.add('apkon');$('aFxX').focus()}
+function fxClose(){const m=$('aFxM');if(!m||m.hidden)return;m.hidden=true;if(!APO)document.body.classList.remove('apkon');FXR?.focus?.({preventScroll:true});FXR=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fxClose()});
+$('aPan').addEventListener('click',e=>{const r=e.target.closest('[data-fx]');if(r&&!e.target.closest('button,input,label,a'))fxOpen(+r.dataset.fx)});
+$('aPan').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-fx]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fxOpen(+r.dataset.fx)}});
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
 function aDmg0(){const real=$('aDm');if(!real)return;
   // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
   // 計算結果は下部固定のダメージ表示（ADP）にだけ使う（同日ユーザー指定：他キャラのタブでも下部固定を表示）
   const off=AS.i!==0,el=off?document.createElement('div'):real;
   if(off)real.innerHTML='<p class="astn">待機中（オフフィールド）のキャラはダメージを表示しません。画面下にはオンフィールド（1人目）のキャラのダメージを表示しています。</p>';
-  const x=AS.s[0],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];
+  const x=AS.s[0],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];AFX=[];
   if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const R=aCalc(x);if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
@@ -2887,11 +2921,15 @@ function aDmg0(){const real=$('aDm');if(!real)return;
   // マーヴィカの双駆輪（バイク）の攻撃と元素爆発：2凸の防御ダウン（焚曜の輪のとき）は掛からない。6凸ならバイクでも防御ダウン（301）が掛かる（2026-12-15 ユーザー指定）
   // 2凸と6凸は同時に掛からない（上限20%）：双駆輪の攻撃・元素爆発は6凸分だけ、それ以外は2凸分だけを入れる（MAV は teamEnemy が設定）
   const mav=x.c==='マーヴィカ',mavAll=mav&&MAV.c2&&MAV.c6?Math.max(MAV.c2,MAV.c6):mav?MAV.c2+MAV.c6:0;
-  const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-Math.min(R.sum('defdn')-mavAll+(mav?(bike?MAV.c6:MAV.c2):0),100)/100)*(1-Math.min(R.sum('ign')+R.sum('ign'+ty),100)/100));
+  const defDn=bike=>Math.min(R.sum('defdn')-mavAll+(mav?(bike?MAV.c6:MAV.c2):0),100),defIg=ty=>Math.min(R.sum('ign')+R.sum('ign'+ty),100);
+  const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-defDn(bike)/100)*(1-defIg(ty)/100));
+  const defLine=(ty,bike)=>['防御補正',fxM(defFor(ty,bike)),`(キャラLv${cl}＋100) ÷ ((キャラLv${cl}＋100) ＋ (敵Lv${elv}＋100) × (1 − 防御ダウン ${fxP(defDn(bike))}) × (1 − 防御無視 ${fxP(defIg(ty))}))`];
   const SN={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};
   const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP={amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}};
-  const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];return m?{mul:m*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(rx==='amp1'?'rxVap':'rxMelt'))/100),add:0,tag:(rx==='amp1'?'蒸発':'溶解')+'×'+m}:null}
-    if(rx==='agg'&&(el2==='雷'||el2==='草')){const sp=el2==='草';return {mul:1,add:(sp?1.25:1.15)*rlv*(1+5*em/(em+1200)+R.sum(sp?'rxSpr':'rxAgg')/100),tag:sp?'草激化':'超激化'}}return null};
+  const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];if(!m)return null;const eb=2.78*em/(em+1400),rb=R.sum('rxAmp')+R.sum(rx==='amp1'?'rxVap':'rxMelt'),nm=rx==='amp1'?'蒸発':'溶解',mul=m*(1+eb+rb/100);
+      return {mul,add:0,tag:nm+'×'+m,line:[nm+'の倍率',fxM(mul),`${m} × (1 ＋ 熟知ボーナス ${fxP(eb*100)} ＋ 反応バフ ${fxP(rb)})。熟知ボーナス＝2.78 × 元素熟知 ${fxN(em)} ÷ (元素熟知 ＋ 1400)`]}}
+    if(rx==='agg'&&(el2==='雷'||el2==='草')){const sp=el2==='草',k=sp?1.25:1.15,eb=5*em/(em+1200),rb=R.sum(sp?'rxSpr':'rxAgg'),add=k*rlv*(1+eb+rb/100),tag=sp?'草激化':'超激化';
+      return {mul:1,add,tag,line:[tag+'の加算',fxN(add),`${k} × 反応固有値 ${fxN(rlv)}（キャラLv${cl}） × (1 ＋ 熟知ボーナス ${fxP(eb*100)} ＋ 反応バフ ${fxP(rb)})。熟知ボーナス＝5 × 元素熟知 ${fxN(em)} ÷ (元素熟知 ＋ 1200)`]}}return null};
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
@@ -2927,8 +2965,8 @@ function aDmg0(){const real=$('aDm');if(!real)return;
     const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=a.r?'reaction':a.ty?a.ty:k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       if(a.shared){
         const [nc,cc]=a.shared;
-        pg.r.push([a.n,1,nc,cc,a.el,'月反応']);
-        return `<div class="admr" data-reaction="${esc(a.n)}"><div class="admn"><b>${esc(a.n)}</b><small>${esc(a.desc)}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
+        pg.r.push([a.n,1,nc,cc,a.el,'月反応',a.fx]);
+        return `<div class="admr" data-reaction="${esc(a.n)}"${fxA(a.fx)}><div class="admn"><b>${esc(a.n)}</b><small>${esc(a.desc)}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
       const arkhe=k==='n'&&x.c==='フリーナ'&&/霊息|迸発/.test(a.n);
       const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&!arkhe&&!a.n.includes('落下期間')?S.hp*.25:0;
@@ -2951,8 +2989,19 @@ function aDmg0(){const real=$('aDm');if(!real)return;
         const base=a.t.reduce((v,[q,m])=>v+S[q]*m/100,0);
         const nc=directDamage(coeff,base,sp,bb,bonus,flat,up,1,res);
         const cc=nc*(1+cd+(sum('会心ダメージ')+extraCD+R.sum('cd'+el2))/100);
-        pg.r.push([r+'・'+a.n,a.h,nc,cc,el2,r]);
-        return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
+        const cdv=cd*100+sum('会心ダメージ')+extraCD+R.sum('cd'+el2);
+        const fxi=fxAdd({t:a.n,sub:`${r}扱い・${el2}${a.h>1?'・1段あたり':''}`,f:'(反応係数 × 参照値 × 特殊乗算 × 基礎ダメージボーナス × 反応ボーナス ＋ 実数加算) × ダメージ向上 × 耐性補正',
+          s:[['反応係数',fxM(coeff),r==='星電導'?'星電導（極星フィールドのカウントで1〜2）':r],
+            ...a.t.map(([q,m])=>[SN[q]+' × 倍率',fxN(S[q]*m/100),`${SN[q]} ${fxN(S[q])} × ${+m.toFixed(4)}%`]),
+            ...(a.t.length>1?[['参照値の合計',fxN(base),'']]:[]),
+            ...(sp!==1?[['特殊乗算',fxM(sp),'']]:[]),
+            ['基礎ダメージボーナス',fxM(bb),`1 ＋ ${fxP(sum('基礎ダメージボーナス'))}`],
+            ['反応ボーナス',fxM(bonus),`1 ＋ 熟知ボーナス ${fxP(directEM(em)*100)} ＋ 反応バフ ${fxP((bonus-1-directEM(em))*100)}。熟知ボーナス＝6 × 元素熟知 ${fxN(em)} ÷ (元素熟知 ＋ 2000)`],
+            ['実数ダメージ加算',fxN(flat),''],
+            ['ダメージ向上',fxM(up),`1 ＋ ${fxP(sum('ダメージ向上'))}`],
+            fxRes(el2,ER[el2],R.sum('rd'+el2))],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(cdv)}`});
+        pg.r.push([r+'・'+a.n,a.h,nc,cc,el2,r,fxi]);
+        return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
       let excluded=ty==='na'&&k==='x'&&x.c==='神里綾人'?R.byId(672):0,excludedBonus=-(a.bonus||0);
       if(ty==='sk'){
@@ -2968,10 +3017,21 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       if(ty==='bu'&&!a.n.includes('氷晶の嵐'))excluded+=R.byId(500);
       if(ty==='bu'&&!a.n.includes('熾炎崩滅'))excluded+=R.byId(349);
       if(ty==='ca'&&!a.n.includes('荒瀧逆袈裟'))excluded+=R.byId(412);
-      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0)+(a.flat||0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
+      const rf=rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100),rateP=R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0),rateV=S.atk*rateP/100;
+      const flatP=[['攻撃種の実数加算',arkhe?0:R.sum('f'+ty)],['対象外のバフ',-excluded],['フリーナの加算',plume],[el2+'の実数加算',R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
-      pg.r.push([a.n,a.h,nc,cc,el2,ty]);
-      return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
+      const fxi=fxAdd({t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
+        s:[...a.t.map(([q,m])=>[SN[q]+' × 倍率',fxN(S[q]*m/100),`${SN[q]} ${fxN(S[q])} × ${+m.toFixed(5)}%`]),
+          ...(R.sum('mul'+ty)?[['天賦倍率アップ',fxM(1+R.sum('mul'+ty)/100),`上の値に × (1 ＋ ${fxP(R.sum('mul'+ty))})`]]:[]),
+          ...(rateV?[['攻撃力による加算',fxN(rateV),`攻撃力 ${fxN(S.atk)} × ${fxP(rateP)}`]]:[]),
+          ...(flatV?[['実数ダメージ加算',fxN(flatV),flatP.map(([n2,v])=>n2+' '+fxN(v)).join('、')]]:[]),
+          ...(rf&&rf.add?[rf.line]:[]),
+          ['基礎ダメージ',fxN(base),'ここまでの合計'],
+          ['ダメージバフ',fxM(bon),`1 ＋ ${el2}ダメージ ${fxP(R.sum('d'+el2))} ＋ ${TYN[ty]}ダメージ ${fxP(R.sum('t'+ty))}${excludedBonus?` − 対象外 ${fxP(excludedBonus)}`:''}`],
+          defLine(ty,bike),fxRes(el2,ER[el2],R.sum('rd'+el2)),...(rf&&rf.mul!==1?[rf.line]:[])],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(critD*100)}`});
+      pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
+      return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「4 キャラのバフ」で元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
@@ -2982,7 +3042,7 @@ function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const f
   if(!fc){d.innerHTML='<p class="anote">オンフィールド（左端のタブ）のキャラを選ぶとダメージを表示します</p>';return}
   if(!ADP||!ADP.length){d.innerHTML='<p class="anote">ダメージはキャラデータの読み込み後に表示されます</p>';return}
   const pg=DKN.map((n,g)=>{const p=ADP.find(y=>y.g===g);
-    return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)}${g===3?'':' Lv.'+p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2])=>`<div class="dkR"><b>${ic(e2,12)}${esc(n2)}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):(g===3?'<p class="anote">凸・固有天賦の追撃はありません</p>':'<p class="anote">ダメージ倍率の行がありません</p>')}</div>`}).join('');
+    return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)}${g===3?'':' Lv.'+p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2,,fx])=>`<div class="dkR"${fxA(fx)}><b>${ic(e2,12)}${esc(n2)}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):(g===3?'<p class="anote">凸・固有天賦の追撃はありません</p>':'<p class="anote">ダメージ倍率の行がありません</p>')}</div>`}).join('');
   d.innerHTML=(AS.i!==0?`<p class="dkWho">オンフィールド：${esc(fc.n)}のダメージ</p>`:'')+`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
   const tr=d.querySelector('.dkTr');tr.scrollLeft=DKP*tr.clientWidth;
   tr.addEventListener('scroll',()=>{const g=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(g!==DKP){DKP=g;d.querySelectorAll('[data-dkp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dkp===g)))}},{passive:true})}
