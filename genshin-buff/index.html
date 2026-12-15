@@ -573,13 +573,12 @@ foot{display:block}
 .atab{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;margin-bottom:-1px;padding:7px 3px 6px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 .atab:hover{color:var(--ink)}
 .atab[aria-selected=true]{background:var(--bg);color:var(--gold2);border-color:var(--line);box-shadow:inset 0 3px 0 var(--gold2)}
-.atab .aic{width:30px!important;height:30px!important;border-radius:8px}
-.atab .atsp{display:block;width:30px;height:30px}
+.atab .aic{width:48px!important;height:48px!important;border-radius:0;background:none!important;box-shadow:none!important;border:0!important}
+.atab .aic img{object-fit:contain}
+.atab .atsp{display:grid;place-items:center;width:48px;height:48px;font-size:11px;font-weight:400}
 .atab:focus-visible{outline:2px solid var(--gold2);outline-offset:-3px}
-.atn{position:absolute;top:4px;left:7px;font-size:11px;color:var(--mute)}
+.atn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.02em;color:var(--mute)}
 .atab[aria-selected=true] .atn{color:var(--gold2)}
-.atl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.atl.am{font-weight:400}
 .aic{display:inline-grid;place-items:center;flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;position:relative}
 .aic img{display:block;width:100%;height:100%;object-fit:cover}
 .aic .dsw{display:block;width:100%!important;height:100%!important}
@@ -1712,7 +1711,7 @@ try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(polarField(o.pola
     if(aNeed(y.st)>aEq(y))y.p.forEach(p=>p.off=false);aTrim(y.st,aEq(y))}})}catch(_){}
 const asv=()=>{try{localStorage.setItem('gauto',JSON.stringify(AS))}catch(_){}if(typeof aBfLock==='function')aBfLock();if(typeof aStat==='function')aStat()};
 function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
-  $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目：${c?esc(c.n):'未選択'}"><span class="atn">${k+1}</span>${c?cIc(c,32)+`<span class="atl">${esc(c.n)}</span>`:'<span class="atsp" aria-hidden="true"></span><span class="atl am">未選択</span>'}</button>`}).join('');
+  $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
   const x=AS.s[AS.i],c=x.c&&cBy(x.c),w=c&&x.w&&wB(x.w);
   const cH=c?`<div class="arow"><button type="button" class="apick" data-p="c" aria-label="キャラを変更：${esc(c.n)}">${cIc(c,52)}<span class="apt"><b>${esc(c.n)}</b><small>${ic(c.el,15)}${eln(c)}・${wic(c.wp,15)}${c.wp}・★${c.rr}</small></span></button><button type="button" class="aclr" data-clr="c" aria-label="キャラを外す">×</button></div>`
