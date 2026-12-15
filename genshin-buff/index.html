@@ -225,7 +225,7 @@ select.ddn{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .dpx-f div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 .dpx-f span{color:var(--mute)}.dpx-f b{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 #s-auto,#s-dmg{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-#s-auto:has(.scoreDock){padding-bottom:calc(260px + env(safe-area-inset-bottom))}
+#s-auto:has(.scoreDock){padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .resultDock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;right:10px;margin:auto;max-width:560px;z-index:17;border:1px solid #83643c;border-radius:15px;color:var(--ink);background:#201c17;box-shadow:0 5px 25px #0009;padding:9px 13px;display:flex;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .resultDock strong{color:#ffd394;font-size:20px}
 .resultDock button{text-decoration:none;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:40px}
@@ -234,17 +234,9 @@ select.ddn{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .resultDock button:not(:only-child){flex-direction:column;font-size:12px}
 body:is(.vdmg,.vauto) .totop{bottom:calc(116px + env(safe-area-inset-bottom))}
 :is(#s-auto,#s-dmg) :is(input,button,select,summary){scroll-margin-bottom:110px}
-.scoreSettings{margin-top:14px;border-top:1px solid var(--line);padding:12px 0;font-size:13px}
-.scoreSettings summary{cursor:pointer;color:var(--gold2)}
-.scoreSettings p{line-height:1.6;color:#c3bdb3}
-.scoreSettings .dseg{display:flex;flex-wrap:wrap;gap:6px}
 .scoreDock{display:block;padding:7px 11px}
-.dkSc{display:grid;grid-template-columns:auto 1fr 1fr;text-align:right;gap:1px 10px;font-size:12px}
-.dkSc span:first-child,.dkSc b{text-align:left}
-.dkSc span{color:#ccc4b7}
-.dkSc strong{font-size:16px}
 /* 下部固定のダメージ（2026-12-15 ユーザー指定）：通常・スキル・爆発の3ページを横スライド */
-.dkDm{margin-top:6px;border-top:1px solid #685339;padding-top:5px}
+.dkDm{margin:0}
 .dkTabs{display:flex;gap:4px;align-items:center;font-size:11.5px}
 .dkTabs button{appearance:none;flex:1;min-height:26px;padding:0 4px;border:1px solid #4d3f2c;border-radius:7px;background:none;color:#ccc4b7;font:inherit;cursor:pointer}
 .dkTabs button[aria-pressed=true]{border-color:var(--gold2);color:#18130b;background:var(--gold2);font-weight:700}
@@ -1694,47 +1686,11 @@ function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
    +(y?`<span class="asrw"><button type="button" class="asb" data-d="-1" aria-label="${k}を1段階下げる" ${rolls(p.rank,p.l)?"":"disabled"}>−</button><input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v,allowed(p,r))}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><button type="button" class="asb" data-d="1" aria-label="${k}を1段階上げる" ${rolls(p.rank,p.l)?"":"disabled"}>+</button></span><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
 const mSh=m=>m?(MSH[m]||m.replace(/元素ダメージ$/,'ダメ')):'未選択';
 function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];return `<button type="button" role="tab" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-selected="${j===APJ}" aria-controls="aPd" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small></button>`}
-// 有効サブオプはキャラ名別に保存。★5の最大値1回分を1点とする。
-const scorePrefs=new Map();
-try{
-  for(const [name,keys] of JSON.parse(localStorage.getItem('gScoreStats')||'[]'))
-    if(typeof name==='string'&&Array.isArray(keys))scorePrefs.set(name,keys.filter(sTy));
-}catch{}
-const scoreKeys=x=>scorePrefs.get(x.c)||['会心率','会心ダメージ','攻撃力%'];
-function scoreText(x,j){
-  const keys=scoreKeys(x);
-  const pair=parts=>{
-    let basic=0,effective=0;
-    for(const p of parts)for(const [k,v] of p.s){
-      if(!k)continue;
-      basic+=Math.round(v*100)*(k==='会心率'?2:['会心ダメージ','攻撃力%'].includes(k)?1:0);
-      if(keys.includes(k))effective+=Math.round(v*100)/sTy(k)[2][4].at(-1);
-    }
-    return `<strong>${(basic/100).toFixed(2)}</strong><strong>${keys.length?effective.toFixed(2):'—'}</strong>`;
-  };
-  return `<span>聖遺物</span><span>一般スコア</span><span>有効スコア</span><b>${ASL[j][1]}</b>${pair([x.p[j]])}<b>5部位合計</b>${pair(x.p)}`;
-}
 function scorePanel(x,j){queueMicrotask(()=>{if($('aPd')?.querySelector('.dkDm:empty'))dockDmg()});
-  return `<details class="scoreSettings"><summary>${esc(x.c)}の有効サブオプ・計算方法</summary>
-    <p>一般スコア ＝ 会心率×2＋会心ダメージ＋攻撃力%</p>
-    <p>有効スコアは、選んだサブオプを★5の最大上昇値で割った合計です。最大値1回分を1点として、レア度を問わず比較できます。</p>
-    <p>有効な項目を選択（キャラ別に保存）</p>
-    <div class="dseg">${SUB.map(([k])=>`<button type="button" data-score="${k}" aria-pressed="${scoreKeys(x).includes(k)}">${k}</button>`).join('')}</div>
-    </details><div class="resultDock scoreDock"><div class="dkSc">${scoreText(x,j)}</div><div class="dkDm"></div></div>`;
+  // 聖遺物スコアの表示と設定は 2026-12-15 ユーザー指定で削除。下部固定はダメージのみ
+  return `<div class="resultDock scoreDock"><div class="dkDm"></div></div>`;
 }
-function refreshScore(){
-  const dock=$('aPd')?.querySelector('.dkSc');
-  if(dock)dock.innerHTML=scoreText(AS.s[AS.i],APJ);
-  if($('aPd')?.querySelector('.dkDm:empty'))dockDmg();
-}
-$('aPan').addEventListener('click',e=>{
-  const b=e.target.closest('[data-score]');if(!b)return;
-  const x=AS.s[AS.i],keys=new Set(scoreKeys(x)),k=b.dataset.score;
-  if(keys.has(k))keys.delete(k);else keys.add(k);
-  scorePrefs.set(x.c,[...keys]);b.setAttribute('aria-pressed',String(keys.has(k)));
-  try{localStorage.setItem('gScoreStats',JSON.stringify([...scorePrefs]))}catch{}
-  refreshScore();
-});
+function refreshScore(){if($('aPd')?.querySelector('.dkDm:empty'))dockDmg()}
 function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   const mH=M.length>1?`<label class="amw"><span>メインオプ</span><select class="amn" data-j="${j}" aria-label="${n}のメインオプ"><option value="">－選択してください－</option>${M.map(m=>`<option value="${m}"${m===p.m?' selected':''}>${m}</option>`).join('')}</select></label>`
     :`<div class="amw"><span>メインオプ</span><b class="amf">${M[0]}（固定）</b></div>`;
