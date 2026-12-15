@@ -1668,6 +1668,12 @@ const replaceable=new Set(['刻晴','神里綾華','楓原万葉','リネット'
 const extraChecks={アルレッキーノ:[1088,'1凸・赤死の宴の係数に100%加算'],フリーナ:[657,'プネウマの追加分（HP上限の25%）'],ノエル:[463,'6凸・防御力の50%を追加']};
 // 常時発動でチェック欄に出さず aCalc で直接反映するもの：678＝珊瑚宮心海の固有天賦・会心率-100%（2026-12-15 ユーザー指定）
 const alwaysIDs=new Set([678]);
+// 常時効果も通常の対象・突破・重複判定を通す。以前の手動選択は参照しない。
+const passiveIDs=new Set([3,4,10,11,74,98,99,109,110,111,133,141,142,149,154,155,165,172,173,174,181,182,205,206,211,221,234,235,253,349,364,370,371,372,373,374,382,383,384,385,407,412,432,433,434,435,448,457,458,459,467,468,474,475,476,477,499,500,548,558,591,593,594,607,608,625,626,654,669,680,692,699,1093,1099]);
+const asc4Passive=new Set([154,155,205,206,382,383,407,412,432,433,434,435]);
+const liyue=new Set('白朮 ヨォーヨ 刻晴 七七 甘雨 申鶴 夜蘭 行秋 胡桃 嘉明 煙緋 辛炎 香菱 閑雲 魈 藍硯 兹白 鍾離 雲菫 凝光 北斗 重雲'.split(' '));
+const natlan=new Set('キィニチ ヴァレサ イアンサ オロルン シトラリ ムアラニ マーヴィカ チャスカ イファ シロネン カチーナ'.split(' '));
+const fontaine=new Set('エミリエ クロリンデ エスコフィエ リオセスリ シャルロット フレミネ シグウィン フリーナ ヌヴィレット リネ シュヴルーズ リネット ナヴィア'.split(' '));
 const managedIDs=new Set([589,592,...Object.values(enhancements).flatMap(v=>v[1]),126,590,...Object.values(extraChecks).map(v=>v[0])]);
 const boostNeedsFront=x=>!fields[x.c]&&enhancements[x.c]?.[1].some(i=>frontOnly.has(i));
 const boosted=x=>!!(x?.inf?.on&&enhancements[x.c]&&(!boostNeedsFront(x)||isFront(x))&&x.cl>=(enhancements[x.c][2]||0));
@@ -2028,7 +2034,7 @@ function weaponEffects(x,base,controls){
   case '惡王丸':case '斬波のひれ長':case '曚雲の月': add('tbu',Math.min(b,pick('チームの元素エネルギー上限合計',500)*a));break;
   case '銜玉の海皇': add('tbu',a);break;
   case '桂木斬長正':case '喜多院十文字槍': add('tsk',a);break;
-  case '千岩古剣':case '千岩長槍': n=pick('璃月出身の人数',4);add('atkP',a*n);add('cr',b*n);break;
+  case '千岩古剣':case '千岩長槍': n=party.filter(y=>liyue.has(y.c)).length;add('atkP',a*n);add('cr',b*n);break;
   case '螭龍の剣': on(front?'出場中の強化':'退場後に残った強化','dAll',a,5);break;
   case '雨裁':case '魔導緒論': on('水・雷付着の敵','dAll',a);break;
   case '鐘の剣': on('シールド状態','dAll',b);break;
@@ -2077,7 +2083,7 @@ function weaponEffects(x,base,controls){
   case '千鈞懸黎': add('em',(same-1)*a);add('atkP',diff*b);break;
   case '虹蛇の雨弦': if(!front)on('待機中に命中','atkP',a);break;
   case '花飾りの羽': on('狙い撃ちの強化','tca',a,6);break;
-  case 'チェーンブレイカー': n=pick('ナタ出身または異元素の人数',4);add('atkP',n*a);if(n>=3)add('em',b);break;
+  case 'チェーンブレイカー': n=party.filter(y=>natlan.has(y.c)||cBy(y.c).el!==el).length;add('atkP',n*a);if(n>=3)add('em',b);break;
   case '築雲': on('元素エネルギー減少','em',a,2);break;
   case '静寂の唄': on('治療を受けた','dAll',a);break;
   case '烈日の後嗣': on('灼心状態の敵','tca',b);break;
@@ -2265,7 +2271,7 @@ function artifactEffects(x,base,controls){
   case '深廊の終曲': n=choose(s,'元素エネルギー0で有効','通常攻撃','元素爆発','両方');if(n&1)add(s,'tna',60);if(n&2)add(s,'tbu',60);break;
   case '天穹の顕現せし夜': if(front&&pick(s,'月反応後（フィールド上）')){n=choose(s,'月兆','初照','満照');add(s,'cr',[0,15,30][n])}break;
   case '月を紡ぐ夜の歌': n=choose(s,'元素ダメージ後・月兆','初照','満照');add(s,'em',[0,60,120][n],all);break;
-  case '暁の星と月の歌': if(!front||pick(s,'登場後3秒未満'))add(s,'月反応',20+40*pick(s,'月兆・満照以上'));break;
+  case '暁の星と月の歌': if(!front||pick(s,'登場後3秒未満'))add(s,'月反応',20+(AS.s.filter(y=>moons.has(y.c)).length>=2?40:0));break;
   case '風立ちの日': if(pick(s,'攻撃命中後')){add(s,'atkP',25);if(witches.has(x.c))on(s,'魔女の課題クリア','cr',20)}break;
   case '天からの贈り物': if(witches.has(x.c)&&pick(s,'魔女の課題クリア・スキル発動後')){
     const magic=AS.s.filter(y=>witches.has(y.c)).length>=2&&pick(s,'魔導秘儀');
@@ -2690,8 +2696,20 @@ function aDmg0(){const real=$('aDm');if(!real)return;
         pg.r.push([r+'・'+a.n,a.h,nc,cc,el2]);
         return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}×${coeff}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
-      const excluded=ty==='sk'?(R.byId(381)+R.byId(388)+R.byId(376)+R.byId(206)):0;
-      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty))/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
+      let excluded=0,excludedBonus=0;
+      if(ty==='sk'){
+        excluded=R.byId(381)+R.byId(388)+R.byId(376)+R.byId(206);
+        if(a.n!=='渡荒の雷')excluded+=R.byId(205);
+        if(!a.n.includes('霜落の嵐'))excluded+=R.byId(499);
+        if(!a.n.includes('飛星'))excluded+=R.byId(558);
+        if(!a.n.includes('光幕'))excludedBonus+=R.byId(133,'tsk');
+        if(!a.n.includes('滅浄三業'))excludedBonus+=R.byId(141);
+        if(a.n.includes('ウーシア'))excludedBonus+=R.byId(654);
+      }
+      if(ty==='bu'&&!a.n.includes('氷晶の嵐'))excluded+=R.byId(500);
+      if(ty==='bu'&&!a.n.includes('熾炎崩滅'))excluded+=R.byId(349);
+      if(ty==='ca'&&!a.n.includes('荒瀧逆袈裟'))excluded+=R.byId(412);
+      const rf=rxF(el2),base=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100)+S.atk*(R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0))/100+(arkhe?0:R.sum('f'+ty))-excluded+plume+R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       pg.r.push([a.n,a.h,nc,cc,el2]);
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
@@ -2765,14 +2783,14 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&(isFront(x)||r[6]!=='self'&&r[7]?.id!==378&&r[7]?.id!==301));
+  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[6]!=='self'&&r[7]?.id!==378&&r[7]?.id!==301));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
-    el.innerHTML=$('enhance').innerHTML?'':`<p class="abfe">${isFront(x)?'このキャラの強調されたバフはありません。':'味方へのバフ・敵へのデバフはありません。'}</p>`;
+    el.innerHTML=$('enhance').innerHTML?'':`<p class="abfe">${isFront(x)?'選択するバフはありません。':'味方へのバフ・敵へのデバフはありません。'}</p>`;
     return
   }
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});
-  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。発動中の効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
+  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
     return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
@@ -2943,6 +2961,7 @@ function bVal(r,g,x,v,get,limited=false){
      val=Math.min(cap,Math.max(0,stat(key)-offset)*(typeof f==='string'?talent(f)/100:f));
      if(i===323)val=Math.min(val,stat('base')*4);
    }else if(bTalent[i])val=talent(bTalent[i]);
+   else if(i===548||i===1093)val=5*AS.s.filter(y=>y.c&&y!==g&&fontaine.has(y.c)===(i===1093)).length;
    else if(bLevels[i])val=bLevels[i][n-1];
    else if(i===1||i===2||i===1074){
      const same=party.filter(e=>'氷風'.includes(e)).length;
@@ -2995,7 +3014,11 @@ function bAct(x,limited=false){
    for(const r of bRows(g)){
      const id=r[7]?.id;
      const linked=enhancements[g.c]?.[1].includes(id)||id===463&&g.inf?.extra;
-     const v=managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
+     if(passiveIDs.has(id)){
+       if(asc4Passive.has(id)&&g.cl<8)continue;
+       if((id===10||id===11)&&!bTeam().some(e=>['炎','水','雷','氷'].includes(e)))continue;
+     }
+     const v=passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
      if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
      const src=(g===x?'':g.c+'・')+r[1]+'（'+r[0]+'）';

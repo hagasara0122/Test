@@ -238,6 +238,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       const src=(name,key)=>g=>(aCalc(g).S[key]||[]).filter(([s])=>s.includes(name)).reduce((v,r)=>v+r[1],0);
       init(x,'胡桃');init(y,'夜蘭',670,671);init(z,'シロネン',394,395,396,397);init(u,'七七');
       AS.i=3;aRender();
+      check('夜蘭・自動',buff(669),[0,30,0,0]);
+      x.w='千岩長槍';check('千岩',src(x.w,'atkP'),[21,0,0,0]);x.w=null;
+      x.st.f='剣闘士のフィナーレ';check('剣闘士',src(x.st.f,'tna'),[35,0,0,0]);x.st.f=null;
+      init(y,'行秋',699);check('旧保存データ',buff(699),[0,20,0,0]);
+      y.cl=7;check('突破前',buff(699),[0,0,0,0]);
+      init(y,'珊瑚宮心海');check('常時治療',buff(1099),[0,25,0,0]);
+      init(y,'夜蘭',670,671);
       check('夜蘭',buff(670),[1,0,0,0]);
       check('岩',buff(394),[0,0,50,0]);
       check('炎',buff(395),[45,0,0,0]);
@@ -257,7 +264,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       init(y,'アイノ',693);check('本人と出場者',buff(693),[80,80,0,0]);
       init(y,'ヴォジャニーツァ',619);check('デュエット',buff(619),[50,0,0,0]);
       init(y,'ヴォジャニーツァ',619,622);check('デュエット6凸',buff(619),[50,50,50,50]);
-      init(y,'リンネア',370);check('非月兆',g=>+(buff(370)(g)>0),[0,1,0,0]);
+      init(y,'リンネア');check('非月兆',g=>+(buff(370)(g)>0),[0,1,0,0]);
       init(x,'アイノ');check('月兆',g=>+(buff(370)(g)>0),[1,0,0,0]);
       init(x,'刻晴');init(y,'ベネット');init(z,'モナ');init(u,'フィッシュル');
       y.w='黒蝕';y.we={'白昼の刃':1,'出場中の味方':4};
