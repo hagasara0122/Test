@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror',lambda e: errors.append(str(e)))
     html = Path('index.html').read_text().replace('function sRowH(','''
-    Object.assign(window,{sliderEnd,sliderValue,sliderPos,fitPart,maxLevel,rolls,cost,spent,allowed});
+    Object.assign(window,{minPos,sliderEnd,sliderValue,sliderPos,fitPart,maxLevel,rolls,cost,spent,allowed});
     function sRowH(''')
     def local(route):
         path = route.request.url.split('?')[0]
@@ -67,45 +67,46 @@ with sync_playwright() as pw:
       if(spent(p)!==7||allowed(p,1)!==3||p.s[1][1]!==10.89||sliderPos('会心率',p,10.88,3)!==-1)
         throw Error('overlap');
       // 4つすべてが0より大きくなるまで、どの行も1回分まで（2026-12-15）。
-      const q={rank:5,l:20,s:[['会心ダメージ',40.42],['攻撃力',0],['防御力',0],['元素チャージ効率',0]]};
+      const q={rank:5,l:20,s:[['会心ダメージ',40.42],['攻撃力',0],['防御力',0],[null,0]]};
       fitPart(q);
-      if(q.s[0][1]!==7.77||allowed(q,0)!==1||allowed(q,1)!==1)throw Error('one roll');
+      if(q.s[0][1]!==7.77||q.s[1][1]!==13.62||allowed(q,0)!==1||allowed(q,3)!==4)throw Error('one roll');
+      // ★5はLv4、★4はLv8、★3はLv12から0を選べない。★2以下は対象外。
+      const mp=(rank,l)=>minPos({rank,l,s:[[null,0],[null,0],[null,0],[null,0]]},0);
+      if([mp(5,3),mp(5,4),mp(4,4),mp(4,8),mp(3,8),mp(3,12),mp(2,4),mp(1,4)].join()!=='0,1,0,1,0,1,0,0')throw Error('need4');
       return count
     }""",json.loads(json.dumps(tables)))
     assert count==610,count
-    saved={'s':[{'c':'胡桃','p':[{'r':5,'l':20,'s':[['会心ダメージ',7.63],['元素熟知',0],['攻撃力%',0],['防御力%',0]]}]}]}
+    saved={'s':[{'c':'胡桃','p':[{'r':5,'l':20,'s':[['会心ダメージ',7.63],['元素熟知',0],['攻撃力%',0],[None,0]]}]}]}
     page.evaluate('s=>localStorage.gauto=s',json.dumps(saved))
     page.reload(wait_until='networkidle')
     page.click('#vt-auto')
-    a,b,c,d=page.locator('.asr').all()
     def value(slider):
         return slider.get_attribute('aria-valuetext')
     warn=lambda: page.locator('.rollWarn').inner_text()
-    assert value(a)=='7.77%'
+    a,b,c=page.locator('.asr').all()
+    # Lv20なので0の行は1回最低値に補正される。
+    assert [value(a),value(b),value(c)]==['7.77%','16.32','4.08%']
     a.press('ArrowRight')
     assert value(a)=='7.77%' and 'すべてのサブオプ' in warn()
     a.press('Home')
-    assert value(a)=='0%'
-    for value1 in ['5.44%', '6.22%', '6.99%', '7.77%']:
-        a.press('ArrowRight')
-        assert value(a)==value1
-    for slider,v in [(b,'16.32'),(c,'4.08%'),(d,'5.1%')]:
-        slider.press('ArrowRight')
-        assert value(slider)==v
+    assert value(a)=='5.44%' and '0にできません' in warn()
+    page.evaluate('''()=>{const s=document.querySelector('.asel[data-r="3"]');s.value='防御力%';s.dispatchEvent(new Event('change',{bubbles:true}))}''')
+    a,b,c,d=page.locator('.asr').all()
+    assert value(d)=='5.1%'
     a.press('ArrowRight')
-    assert value(a)=='10.88%'
+    assert value(a)=='6.22%'
     a.press('End')
     b.press('End')
     assert value(a)=='31.08%' and value(b)=='23.31'
     assert '超えます' in warn()
-    c.press('Home')
-    assert value(c)=='4.08%' and 'すべてのサブオプ' in warn()
     assert page.evaluate("JSON.parse(localStorage.gauto).s[0].p[0].s[1][1]")==23.31
     page.reload(wait_until='networkidle')
     a,b,c,d=page.locator('.asr').all()
     assert value(a)=='31.08%' and value(b)=='23.31'
     page.locator('.alr').press('Home')
     assert value(a)=='7.77%' and value(b)=='23.31'
+    c.press('Home')
+    assert value(c)=='0%'
     assert a.bounding_box()['width']>200
     assert page.evaluate('document.documentElement.scrollWidth')==375
     assert not errors,errors

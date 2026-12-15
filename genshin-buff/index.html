@@ -1493,7 +1493,10 @@ const spent=p=>p.s.reduce((n,z)=>n+cost(z,p),0);
 const othersSet=(p,i)=>p.s.every((z,j)=>j===i||z[0]&&z[1]>0);
 const allowed=(p,i)=>Math.min(othersSet(p,i)?rolls(p.rank,p.l):Math.min(1,rolls(p.rank,p.l)),totalCap(p)-spent(p)+cost(p.s[i],p));
 // ほかの行が2回以上伸びているときは、この行を未設定（0）に戻せない。
-const minPos=(p,i)=>p.s.some((z,j)=>j!==i&&cost(z,p)>1)?1:0;
+// 2026-12-15 ユーザー指定：★5はLv4、★4はLv8、★3はLv12以上で4つとも0を選べない（★2以下は対象外）。
+const need4=p=>p.l>=({5:4,4:8,3:12}[p.rank]??99);
+const minPos=(p,i)=>need4(p)||p.s.some((z,j)=>j!==i&&cost(z,p)>1)?1:0;
+const ZERO_WARN='このLvではサブオプを0にできません。';
 const ONE_WARN='4つすべてのサブオプに数値を入れるまで、1つだけを2回以上伸ばすことはできません。';
 // 数値の大小と必要回数は逆転する場合があるので、残り回数別に並べ直した候補を使う。
 const candidates=(k,p,n=rolls(p.rank,p.l))=>tableFor(k,p).lists[n];
@@ -1507,12 +1510,12 @@ function limitPct(p,i){
 const totalText=p=>`合計 ${spent(p)}/${totalCap(p)}回・残り${totalCap(p)-spent(p)}回`;
 function fitPart(p){
   let left=totalCap(p);
-  const full=p.s.every(z=>z[0]&&z[1]>0);
+  const full=p.s.every(z=>z[0]&&(z[1]>0||need4(p)));
   for(const z of p.s)if(z[0]){
     // 旧版の任意の正値は最も近い有効値に移す。同距離なら小さい方。
     const values=candidates(z[0],p,Math.min(left,full?rolls(p.rank,p.l):Math.min(1,rolls(p.rank,p.l))));
     const target=Math.round(z[1]*100);
-    let best=z[1]>0&&values.length>1?1:0;
+    let best=(z[1]>0||need4(p))&&values.length>1?1:0;
     for(let i=best+1;i<values.length&&Math.abs(values[i]-target)<Math.abs(values[best]-target);i++)best=i;
     z[1]=values[best]/100;
     left-=cost(z,p);
@@ -1773,7 +1776,7 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
     const i=+t.dataset.r,z=p.s[i],n=allowed(p,i),max=sliderEnd(z[0],p,n);
     const lo=minPos(p,i);
     if(+t.value>max)warning=!othersSet(p,i)&&max<sliderEnd(z[0],p,Math.min(rolls(p.rank,p.l),totalCap(p)-spent(p)+cost(z,p)))?ONE_WARN:`合計${totalCap(p)}回を超えます。ほかの項目を減らしてください。`;
-    else if(+t.value<lo)warning=ONE_WARN;
+    else if(+t.value<lo)warning=need4(p)?ZERO_WARN:ONE_WARN;
     z[1]=sliderValue(z[0],p,Math.max(lo,Math.min(+t.value,max)),n);
   }else return;
   d.querySelector('.rollTotal').textContent=totalText(p);
