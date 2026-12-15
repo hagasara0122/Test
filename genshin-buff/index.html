@@ -2660,6 +2660,76 @@ $('aPan').addEventListener('click',e=>{
 $('aPan').addEventListener('change',e=>{
  const t=e.target;if(t.matches('input[data-direct]'))setDirect(t,t.type==='checkbox'?t.checked:t.valueAsNumber);
 });
+const autoReactions={
+ 炎:'燃焼 過負荷 烈開花 炎拡散',水:'感電 開花 月感電 月結晶 水拡散',
+ 氷:'超電導 星拡散 氷拡散',雷:'感電 過負荷 超電導 超開花 月感電 雷拡散',
+ 風:'炎拡散 水拡散 氷拡散 雷拡散 星拡散',岩:'炎結晶 水結晶 氷結晶 雷結晶 月結晶',草:'燃焼 開花'
+};
+function reactionList(x){
+ const els=new Set([x.c==='ドール'?x.inf?.el||'炎':cBy(x.c).el,infused(x,'na')]);
+ const four=['炎','水','雷','氷'];
+ if(['チャスカ','ファルカ'].includes(x.c)){
+   const party=bTeam(),available=four.filter(e=>party.includes(e));
+   for(const e of x.c==='ファルカ'?available.slice(0,1):available)els.add(e);
+ }
+ if(['ウェンティ','楓原万葉','スクロース','早柚','旅人・風','リネット','藍硯','鹿野院平蔵','ヤフォダ','プルーネ'].includes(x.c))four.forEach(e=>els.add(e));
+ return [...new Set([...els].flatMap(e=>autoReactions[e]?.split(' ')||[]))];
+}
+const reactionCoeff={燃焼:.25,過負荷:2.75,烈開花:3,感電:2,開花:2,超電導:1.5,超開花:3,拡散:.6,月感電:1.8,月結晶:.96};
+const reactionType={燃焼:'炎',過負荷:'炎',烈開花:'草',感電:'雷',開花:'草',超電導:'氷',超開花:'草',月感電:'雷',月結晶:'岩'};
+function autoReactionPanel(x,R,ER){
+ const names=reactionList(x),cache=new Map([[x,R]]);
+ const sum=(v,r,k='')=>rxKeys(r,k).reduce((a,b)=>a+v.sum(b),0);
+ const members=r=>AS.s.filter(g=>g===x||g.c&&x.direct?.['join'+r+g.c]);
+ const controls=[],rows=[];
+ function row(n,a,b,desc){
+   rows.push(`<div class="admr" data-reaction="${n}"><div class="admn"><b>${n}</b><small>${desc}</small></div><span class="admv">${a==null?'—':fI(a)}</span><span class="admv">${b==null?'—':fI(b)}</span></div>`);
+ }
+ for(const name of names){
+   const swirl=/^[炎水氷雷]拡散$/.test(name),r=swirl?'拡散':name;
+   if(/^[炎水氷雷]結晶$/.test(name)){
+     // PlayerShieldLevelCo (Genshin Optimizer, reaction.ts)
+     const base={1:91.1791,20:303.82642,40:584.9965,50:786.79193,60:1030.077,70:1314.7529,80:1596.8143,90:1851.0603}[lvN(x.cl)];
+     const em=R.sum('em'),v=base*(1+40/9*em/(1400+em))*(1+R.sum('shield')/100);
+     row(name,base?v:null,null,base?'シールド吸収量（同元素は2.5倍）':'吸収量の基礎値未確認');continue;
+   }
+   const shared=['月感電','月結晶','星拡散'].includes(r);
+   const team=shared?members(r):[x];
+   if(shared){
+     const opts=AS.s.slice(1).filter(g=>g.c).map(g=>`<label class="weCheck"><input type="checkbox" data-join="${esc('join'+r+g.c)}" ${team.includes(g)?'checked':''}>${esc(g.c)}</label>`).join(' ');
+     if(opts)controls.push(`<p class="anote">${r}に参加する味方</p>${opts}`);
+   }
+   const variants=r==='星拡散'?[['風星拡散','風',.45],['氷星拡散 Lv.1','氷',1.2],['氷星拡散 Lv.2','氷',1.8]]:[[name,reactionType[r]||name[0],reactionCoeff[r]]];
+   for(const [label,e,k] of variants){
+     const res=resM((ER[e]-R.sum('rd'+e))/100);
+     const flat=r==='月感電'?0:sum(R,r,'実数ダメージ加算');
+     const values=[];
+     for(const g of team){
+       if(!cache.has(g))cache.set(g,aCalc(g,false,false,true));
+       const v=cache.get(g);if(!v||v==='load')continue;
+       const lv=lvN(g.cl),lm=+RLV[RLL.indexOf(lv)],em=v.sum('em');
+       const bonus=1+(shared?directEM(em):16*em/(em+2000))+sum(v,r)/100;
+       const bb=shared?1+sum(R,r,'基礎ダメージボーナス')/100:1;
+       const up=shared?1+sum(v,r,'ダメージ向上')/100:1;
+       let raw=k*lm*bb*bonus+flat;
+       if(swirl){
+         const amp=({amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}})[x.rx]?.[e];
+         if(amp)raw*=amp*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(x.rx==='amp1'?'rxVap':'rxMelt'))/100);
+         if(e==='雷'&&x.rx==='agg')raw+=1.15*lm*(1+5*em/(em+1200)+R.sum('rxAgg')/100);
+       }
+       const a=raw*up*res,cd=(shared?v.sum('cd'):0)+sum(v,r,'会心ダメージ');
+       values.push([a,a*(1+cd/100)]);
+     }
+     const total=j=>values.map(v=>v[j]).sort((a,b)=>b-a).reduce((s,v,i)=>s+v*[1,.5,1/12,1/12][i],0);
+     row(label,total(0),shared||sum(R,r,'会心率')>0?total(1):null,e+'元素'+(shared?'・'+team.length+'人':''));
+   }
+ }
+ return `<div class="astc adm" id="autoReactions"><div class="admh"><h4>元素反応ダメージ</h4><span>非会心</span><span>会心</span></div>${rows.join('')}<div class="weBox">${controls.join('')}</div><p class="anote">反応1回あたりの試算。拡散には上の蒸発・溶解・激化の選択を反映します。月・星反応は本人と選択した味方の寄与を合算します。</p></div>`;
+}
+$('aPan').addEventListener('change',e=>{
+ const key=e.target.dataset.join;if(!key)return;
+ const x=AS.s[0];(x.direct??={})[key]=e.target.checked;asv();
+});
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
 function aDmg0(){const real=$('aDm');if(!real)return;
   // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
@@ -2739,7 +2809,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       return `<div class="admr"><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${m}%`).join('＋')}・${el2==='物理'?'物理':el2}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${alt?'スキル ':''}Lv.${level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
-  el.innerHTML=direct.html+rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp}
+  el.innerHTML=direct.html+rxH+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+autoReactionPanel(x,R,ER)}
 
 // 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの3ページに。表示中のページは DKP で保持
 function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const fc=AS.s[0].c&&cBy(AS.s[0].c);

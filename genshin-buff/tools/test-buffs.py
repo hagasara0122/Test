@@ -236,6 +236,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       }
       const buff=id=>g=>aCalc(g).byId(id);
       const src=(name,key)=>g=>(aCalc(g).S[key]||[]).filter(([s])=>s.includes(name)).reduce((v,r)=>v+r[1],0);
+      AS.i=0;init(x,'行秋');init(y,'ベネット');init(z,'七七');init(u,'北斗');aRender();
+      const names=()=>Array.from(document.querySelectorAll('[data-reaction]'),b=>b.dataset.reaction);
+      if(names().length!==5||names().includes('過負荷'))throw Error('water '+names());
+      y.inf={on:true};asv();
+      if(!names().includes('過負荷')||names().length!==9)throw Error('field '+names());
+      init(x,'凝光');aRender();
+      if(!names().includes('雷結晶')||names().length!==5||document.querySelector('#autoReactions').innerText.includes('NaN'))throw Error('geo '+names());
+      init(x,'チャスカ');aRender();
+      if(!names().includes('過負荷')||!names().includes('超開花')||names().includes('開花')||new Set(names()).size!==names().length)throw Error('chasca '+names());
+      const moon=()=>document.querySelector('[data-reaction="月感電"] .admv').innerText;
+      const beforeMoon=moon();document.querySelector('[data-join="join月感電北斗"]').click();
+      if(moon()===beforeMoon||document.querySelector('#autoReactions').innerText.includes('NaN'))throw Error('moon');
+      if(document.documentElement.scrollWidth>375)throw Error('reaction width');
       AS.i=0;init(x,'フリンズ');init(y,'アイノ');init(z,'ニィロウ');init(u,'白朮');aRender();
       const selectMoon=n=>document.querySelector('[data-moon="'+n+'"]').click();
       const lunar=g=>aCalc(g).sum('月反応');
