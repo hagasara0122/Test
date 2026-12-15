@@ -790,6 +790,7 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
   <div class="apkh"><h3 id="aPkT"></h3><button type="button" class="apkx" id="aPkX" aria-label="閉じる">×</button></div>
   <input type="search" class="apkq" id="aPkQ" placeholder="名前で絞り込み" autocomplete="off" aria-label="名前で絞り込み">
   <div class="apkf" id="aPkF" role="group" aria-label="元素で絞り込み"></div>
+  <div class="apkf" id="aPkW" role="group" aria-label="武器種で絞り込み"></div>
   <div class="apkg" id="aPkG"></div>
 </div></div>
 <section class="band" id="s-mat">
@@ -1817,7 +1818,7 @@ const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60
 const EO=[...EL,'全'],rk=c=>/^旅人・/.test(c.n)?1:c.n==='アーロイ'?1.5:c.rr===5?0:2;
 function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
   if(PK.t==='c'){const used=new Map();AS.s.forEach((y,k)=>{if(k!==AS.i&&y.c)used.set(pid(y.c),k)});
-    const L=chars.filter(c=>(!PK.el||c.el===PK.el)&&(!q||kata(c.n).includes(q))).sort((a,b)=>EO.indexOf(a.el)-EO.indexOf(b.el)||rk(a)-rk(b)||(REL[b.n]||0)-(REL[a.n]||0)||a.id-b.id);
+    const L=chars.filter(c=>(!PK.el||c.el===PK.el)&&(!PK.wp||c.wp===PK.wp)&&(!q||kata(c.n).includes(q))).sort((a,b)=>EO.indexOf(a.el)-EO.indexOf(b.el)||rk(a)-rk(b)||(REL[b.n]||0)-(REL[a.n]||0)||a.id-b.id);
     h=L.map(c=>{const u=used.get(pid(c.n));return `<button type="button" class="apki" data-n="${esc(c.n)}" aria-pressed="${x.c===c.n}"${u!=null?' disabled':''}>${cIc(c,58)}<span>${esc(c.n)}</span>${u!=null?`<small>${u+1}人目で選択中</small>`:''}</button>`}).join('')}
   else if(PK.t==='a'){const g=PK.g,st=x.st,lst=g==='4'?[st.f]:g==='2'?st.t:st.o,cur=lst[PK.i]||null,oth=lst.filter((_,i)=>i!==PK.i);
     const L=AA.s.filter(a=>a.e[g]&&!oth.includes(a.n)&&(!q||kata(a.n).includes(q))).sort((a,b)=>b.r-a.r);
@@ -1826,10 +1827,12 @@ function pList(){const q=kata($('aPkQ').value.trim()),x=AS.s[AS.i];let h='';
     h=L.map(w=>`<button type="button" class="apki" data-n="${esc(w.n)}" aria-pressed="${x.w===w.n}">${wIc(w,58)}<span>${esc(w.n)}</span><small>★${w.r}</small></button>`).join('')}
   $('aPkG').innerHTML=h||'<p class="apke">見つかりません</p>'}
 let pRet=null;
-function pOpen(t,from){PK={t,el:'',g:from.dataset.g,i:+from.dataset.i||0};pRet=from;const x=AS.s[AS.i];
+function pOpen(t,from){PK={t,el:'',wp:'',g:from.dataset.g,i:+from.dataset.i||0};pRet=from;const x=AS.s[AS.i];
   $('aPkT').textContent=t==='c'?`${AS.i+1}人目のキャラを選択`:t==='a'?`${PK.g}セット効果を選択`:`武器を選択（${cBy(x.c).wp}）`;$('aPkQ').value='';
   $('aPkG').classList.toggle('apkl',t==='a');
   $('aPkF').hidden=t!=='c';if(t==='c')$('aPkF').innerHTML=`<button type="button" class="apf" data-el="" aria-pressed="true">すべて</button>`+EL.map(e=>`<button type="button" class="apf" data-el="${e}" aria-pressed="false">${ic(e,16)}${e}</button>`).join('');
+  // 武器種でも絞り込み（2026-12-15 ユーザー指定）。元素と組み合わせ可
+  $('aPkW').hidden=t!=='c';if(t==='c')$('aPkW').innerHTML=`<button type="button" class="apf" data-wp="" aria-pressed="true">すべて</button>`+WP.map(w=>`<button type="button" class="apf" data-wp="${w}" aria-pressed="false">${wic(w,16)}${w}</button>`).join('');
   $('aPk').hidden=false;document.body.classList.add('apkon');pList();$('aPkG').scrollTop=0;
   const cur=$('aPkG').querySelector('[aria-pressed=true]');if(cur)cur.scrollIntoView({block:'center'});$('aPkX').focus()}
 function pClose(){if(!PK)return;PK=null;$('aPk').hidden=true;document.body.classList.remove('apkon');if(pRet&&document.contains(pRet))pRet.focus();pRet=null}
@@ -1837,6 +1840,7 @@ $('aPkX').addEventListener('click',pClose);
 $('aPk').addEventListener('click',e=>{if(e.target===$('aPk'))pClose()});
 $('aPk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();pClose()}});
 $('aPkQ').addEventListener('input',pList);
+$('aPkW').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)return;PK.wp=b.dataset.wp;$('aPkW').querySelectorAll('.apf').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));pList()});
 $('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)return;PK.el=b.dataset.el;$('aPkF').querySelectorAll('.apf').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));pList()});
 $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');if(!b||b.disabled)return;const x=AS.s[AS.i],n=b.dataset.n;
   if(PK.t==='a'){const g=PK.g,st=x.st;if(g==='4'){st.f=n;st.t=[]}else (g==='2'?st.t:st.o)[PK.i]=n;aTrim(st,aEq(x));syncParts(x);
