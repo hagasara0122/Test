@@ -3037,14 +3037,16 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       if(ty==='bu'&&!a.n.includes('氷晶の嵐'))excluded+=R.byId(500);
       if(ty==='bu'&&!a.n.includes('熾炎崩滅'))excluded+=R.byId(349);
       if(ty==='ca'&&!a.n.includes('荒瀧逆袈裟'))excluded+=R.byId(412);
-      const rf=rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+R.sum('mul'+ty)/100),rateP=R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0),rateV=S.atk*rateP/100;
+      // ローエンの闘争心（482・483）は魂を穿つ痛みだけ
+      const mulP=R.sum('mul'+ty)-(x.c==='ローエン'&&ty==='sk'&&!a.n.includes('魂を穿つ痛み')?R.byId(482)+R.byId(483):0);
+      const rf=rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=R.sum('rate'+ty)-(ty==='bu'?R.byId(589):0),rateV=S.atk*rateP/100;
       const flatP=[['攻撃種の実数加算',arkhe?0:R.sum('f'+ty)],['対象外のバフ',-excluded],['フリーナの加算',plume],[el2+'の実数加算',R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
-      const fxi=fxAdd({t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
+      const fxi=fxAdd({t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 × 特殊乗算 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
         s:[...a.t.map(([q,m])=>[SN[q]+' × 倍率',fxN(S[q]*m/100),`${SN[q]} ${fxN(S[q])} × ${+m.toFixed(5)}%`]),
-          ...(R.sum('mul'+ty)?[['天賦倍率アップ',fxM(1+R.sum('mul'+ty)/100),`上の値に × (1 ＋ ${fxP(R.sum('mul'+ty))})`]]:[]),
-          ...(rateV?[['攻撃力による加算',fxN(rateV),`攻撃力 ${fxN(S.atk)} × ${fxP(rateP)}`]]:[]),
+          ...(mulP?[['特殊乗算',fxM(1+mulP/100),`上の値に × (1 ＋ ${fxP(mulP)})`]]:[]),
+          ...(rateV?[['天賦倍率アップ（攻撃力参照）',fxN(rateV),`攻撃力 ${fxN(S.atk)} × ${fxP(rateP)}`]]:[]),
           ...(flatV?[['実数ダメージ加算',fxN(flatV),flatP.map(([n2,v])=>n2+' '+fxN(v)).join('、')]]:[]),
           ...(rf&&rf.add?[rf.line]:[]),
           ['基礎ダメージ',fxN(base),'ここまでの合計'],
@@ -3339,7 +3341,9 @@ function bVal(r,g,x,v,get,limited=false){
    if(bStacks[i]&&![30,194,210,351,492,525,541,585,586,653,670].includes(i)&&val!=null)val*=n;
    if(i>=682&&i<=686&&!isFront(x))val*=1.6;
    if(i===195||i===197)val=Math.min(val,i===195?1800:2700);
-   out.push([k,Number.isFinite(val)?val:null]);
+   // ローエンの闘争心によるスキル・爆発のダメージアップはダメージバフではなく特殊乗算（2026-12-15 ユーザー指定）
+   const key=[482,483,484,488].includes(i)?{tsk:'mulsk',tbu:'mulbu'}[k]||k:k;
+   out.push([key,Number.isFinite(val)?val:null]);
  }
  return out;
 }
