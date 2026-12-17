@@ -1702,9 +1702,12 @@ function infused(x,ty){
  if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return team;
  return n==='ドール'?x.inf.el||'炎':c.el;
 }
+// 基本ステータス10項目への出力で判定。参照元や攻撃別の会心補正は含めない。
+const basicBuffKeys=new Set(['hpP','hpF','atkP','atkF','baseAtk','defP','defF','em','cr','cd','er','heal','inheal','shield']);
+const buffsBasic=r=>r[7]?.keys?.some(k=>basicBuffKeys.has(k));
 function enhancementPanel(x){
  const el=$('enhance');if(!el)return;
- if(!isFront(x)&&!fields[x.c]){el.innerHTML='';return}
+ if(!isFront(x)&&!fields[x.c]&&!(ABD&&enhancements[x.c]&&bRows(x).some(r=>enhancements[x.c][1].includes(r[7]?.id)&&buffsBasic(r)))){el.innerHTML='';return}
  const def=enhancements[x.c],v=x.inf||{},locked=def&&(!isFront(x)&&boostNeedsFront(x)?'出場中のみ':x.cl<(def[2]||0)?'Lv20突破後に解放':''),opt=extraChecks[x.c];
  const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（'+locked+'）':''}</span></label></div>`;
  const pick=(key,title,list,val)=>`<p class="anote">${title}</p><div class="aseg">${list.map(e=>`<button type="button" data-infsel="${key}" data-el="${e}" aria-pressed="${e===val}">${e}</button>`).join('')}</div>`;
@@ -3130,10 +3133,10 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[6]!=='self'&&r[7]?.id!==378&&r[7]?.id!==301));
+  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
-    el.innerHTML=$('enhance').innerHTML?'':`<p class="abfe">${isFront(x)?'選択するバフはありません。':'味方へのバフ・敵へのデバフはありません。'}</p>`;
+    el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
     return
   }
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});

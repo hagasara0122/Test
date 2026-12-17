@@ -395,10 +395,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         const shown=new Set([...document.querySelectorAll('#aBf [data-bid]')].map(d=>d.dataset.bid));
         for(const r of bRows(x)){
           const id=r[7].id,visible=shown.has(bId(r));
-          if(i&&(r[6]==='self'||id===378)&&visible)throw Error('自己 '+id);
-          if([324,282,288,377].includes(id)&&!visible)throw Error('味方・敵 '+id);
+          if(i&&[325,326,378,283,284,285,287,289,290,292].includes(id)&&visible)throw Error('自己 '+id);
+          if([1081,328,324,282,288,377].includes(id)&&!visible)throw Error('味方・敵 '+id);
         }
-        if(c==='胡桃'&&!!document.querySelector('#enhance [data-inf]')!==(i===0))throw Error('本人強化');
+        if(c==='胡桃'&&document.querySelector('#enhance [data-inf]').disabled!==(i!==0))throw Error('本人強化');
         if(c==='コレイ'&&aCalc(x).byId(1081)!==20)throw Error('保存済み自己バフ');
       }
     }""")
