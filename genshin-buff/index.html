@@ -99,6 +99,27 @@ body.vauto #s-top,body.vauto #s-flt,body.vauto #s-list,body.vauto #buff,body.vau
 body.vauto #s-auto{padding-top:22px}
 @media(max-width:440px){.vtabs{padding-left:2px;padding-right:2px}.vtab{padding:7px 5px 8px;font-size:12px;flex:0 1 auto}.vtab svg{display:none}.vlb{display:flex;flex-direction:column;align-items:center;line-height:1.2}.vsub{font-size:11px}}
 </style>
+<style>
+#sync{margin:6px auto 0;padding:0 max(5vw,16px);max-width:1240px;color:var(--mute);font-size:13px}
+#sync summary{cursor:pointer;text-align:right;color:var(--gold2);list-style:none;padding:6px 0}
+#sync summary::-webkit-details-marker{display:none}
+#sync summary:after{content:' ▾'}
+#sync[open] summary:after{content:' ▴'}
+#sync section{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:520px;margin-left:auto;overflow-wrap:anywhere}
+#sync button{font:inherit;border:1px solid var(--gold);border-radius:9px;background:#29231b;color:var(--gold2);padding:10px 14px;cursor:pointer;margin:8px 6px 0 0}
+#sync button:disabled{opacity:.5}
+#sync p{margin:6px 0}
+#syncStatus{color:var(--ink)}
+</style>
+<details id="sync">
+ <summary>クラウド保存　<span id="syncBadge">端末のみ</span></summary>
+ <section>
+  <strong id="syncUser"></strong>
+  <p id="syncStatus" role="status">ログインすると別の端末でも復元できます。</p>
+  <p>検索・育成素材・ダメージ計算の入力と表示設定をGoogleアカウントごとに保存します。ログアウト後もこの端末に入力内容が残ります。</p>
+  <div id="syncActions"></div>
+ </section>
+</details>
 <div class="vtabs" role="tablist" aria-label="ページ切り替え">
   <button type="button" class="vtab" role="tab" id="vt-main" aria-controls="s-top" aria-selected="true" data-v="main"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>キャラ検索</button>
   <button type="button" class="vtab" role="tab" id="vt-wpn" aria-controls="s-wpn" aria-selected="false" data-v="wpn" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 2.5l2 2-9.5 9.5-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 11.5l4 4M3 17l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>武器検索</button>
@@ -835,6 +856,14 @@ body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto) .totop{bottom:calc(84px
 <div class="pdim" id="pdim" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
 <script>
+const saveKeys=['gbuff','gmat','gwpn','gdmg','gauto','gview'];
+let freshInstall=false;
+try{freshInstall=saveKeys.every(k=>localStorage.getItem(k)===null)}catch(_){}
+function persistInput(key,value){
+ if(localStorage.getItem(key)===value)return;
+ localStorage.setItem(key,value);
+ window.dispatchEvent(new Event('genshin-save'));
+}
 {
 const CSV=`炎元素星5,ドゥリン,ディルック,胡桃,宵宮,クレー
 ,旅人・炎,ディシア,アルレッキーノ,リネ,ニコ
@@ -911,7 +940,7 @@ const st={el:new Set(),wp:new Set(),rr:new Set(),sp:new Set(),sel:null};
 const TY=[{k:'self',n:'自己バフ',c:'#d9ad5c'},{k:'ally',n:'味方バフ',c:'#74c2a8'},{k:'debuff',n:'敵へのデバフ',c:'#e0605a'}];
 st.ty=new Set(TY.map(t=>t.k));
 try{const s=JSON.parse(localStorage.getItem('gbuff')||'{}');['el','wp','rr','sp'].forEach(k=>(s[k]||[]).forEach(v=>st[k].add(v)));if(s.sel!=null)st.sel=s.sel;if(Array.isArray(s.ty)&&s.ty.length)st.ty=new Set(s.ty.filter(k=>TY.some(t=>t.k===k)));if(!st.ty.size)st.ty=new Set(TY.map(t=>t.k))}catch(e){}
-const save=()=>{try{localStorage.setItem('gbuff',JSON.stringify({el:[...st.el],wp:[...st.wp],rr:[...st.rr],sp:[...st.sp],sel:st.sel,ty:[...st.ty],fl:[...st.fl],kh:[...st.kh],lv:st.lv,tv:st.tv,q:[...(st.q||[])]}))}catch(e){}};
+const save=()=>{try{persistInput('gbuff',JSON.stringify({el:[...st.el],wp:[...st.wp],rr:[...st.rr],sp:[...st.sp],sel:st.sel,ty:[...st.ty],fl:[...st.fl],kh:[...st.kh],lv:st.lv,tv:st.tv,q:[...(st.q||[])]}))}catch(e){}};
 ['el','wp','rr'].forEach(k=>{if(st[k].size>1){const f=[...st[k]][0];st[k].clear();st[k].add(f)}});
 const mk=(box,key,vals,lab,col)=>{$(box).innerHTML=vals.map(v=>`<label class="chk" style="${col?'--c:'+col(v):''}"><input type="checkbox" data-k="${key}" value="${v}" ${st[key].has(v)?'checked':''}><span>${key==='rr'?`<b class="stars" style="color:${col(v)}" aria-hidden="true">${'★'.repeat(v)}</b><i class="vh">星${v}</i>`:(key==='el'?ic(v,20):key==='wp'?wic(v,22):col?`<i class="dot" style="background:${col(v)};margin:0"></i>`:'')+esc(lab(v))}</span></label>`).join('')};
 mk('fEl','el',EL,v=>v,v=>EC[v]);mk('fWp','wp',WP,v=>v);mk('fRr','rr',RR,v=>'★'+v,v=>v==5?'#b87d4a':'#8c6ebc');mk('fSp','sp',['旅人','ドール'],v=>v);
@@ -1227,7 +1256,7 @@ function matCalc(){
     '<p class="mgh">そのほか</p>'+mi('週ボス素材',wk)+mi('知恵の冠',cr);
   $('mAr').innerHTML=(b<=a&&!tAny)?'<p class="mnone">レベルか天賦を選ぶと合計が出ます</p>':
     mi('モラ',mo+exm+tm,'','mmora')+'<p class="mgh">雑魚素材（レベルと天賦で同じ種類）</p>'+[1,2,3].map(r=>rsr('雑魚素材',r,cm[r]+tc[r])).join('');
-  try{localStorage.setItem('gmat',JSON.stringify(MST))}catch(_){}}
+  try{persistInput('gmat',JSON.stringify(MST))}catch(_){}}
 function matInit(){
   const o=(L,v)=>L.map((x,i)=>`<option value="${i}"${i===v?' selected':''}>${x}</option>`).join('');
   $('mL0').innerHTML=o(ML,MST.l[0]);$('mL1').innerHTML=o(ML,MST.l[1]);
@@ -1273,7 +1302,7 @@ let WD=null;
 const ws={wp:new Set(),rr:new Set(),f:new Set(),s:new Set(),sel:null,lv:13,ref:1};
 const WSUB=['攻撃力%','HP%','防御力%','会心率','会心ダメージ','元素チャージ効率','元素熟知','物理ダメージ','なし'];
 try{const s=JSON.parse(localStorage.getItem('gwpn')||'{}');(s.wp||[]).forEach(v=>ws.wp.add(v));(s.rr||[]).forEach(v=>ws.rr.add(+v));(s.f||[]).forEach(v=>ws.f.add(+v));(s.s||[]).forEach(v=>ws.s.add(v));if(s.sel)ws.sel=s.sel;if(s.lv>=0)ws.lv=s.lv;if(s.ref>=1&&s.ref<=5)ws.ref=s.ref}catch(_){}
-const wsave=()=>{try{localStorage.setItem('gwpn',JSON.stringify({wp:[...ws.wp],rr:[...ws.rr],f:[...ws.f],s:[...ws.s],sel:ws.sel,lv:ws.lv,ref:ws.ref}))}catch(_){}};
+const wsave=()=>{try{persistInput('gwpn',JSON.stringify({wp:[...ws.wp],rr:[...ws.rr],f:[...ws.f],s:[...ws.s],sel:ws.sel,lv:ws.lv,ref:ws.ref}))}catch(_){}};
 const wByN=n=>WD&&WD.w.find(x=>x.n===n);
 const wLab=w=>w.r<=2?WL10:WL14;
 const subFmt=(s,v)=>v==null?'—':s==='元素熟知'?String(Math.round(v)):v.toFixed(1)+'%';
@@ -1378,7 +1407,7 @@ const directEM=e=>6*e/(e+2000);
   :r==='拡散'?(e=>e==='雷'?['雷元素拡散ダメージ ＝ { 0.6 × ',['キャラLv毎の反応固有値'],' × ( 1 ＋ ',['元素熟知の元素反応ダメージボーナス'],' ＋ ',['装備等の拡散反応ダメージボーナス'],' ) ＋ ',['実数ダメージ加算'],' ＋ ',['超激化ダメージ'],' } × ',['固定値反応会心補正'],' × ',['敵の元素耐性補正'],0,['超激化ダメージ'],' ＝ 1.15 × ',['キャラLv毎の反応固有値'],' × ( 1 ＋ ',['元素熟知の激化反応ダメージボーナス'],' ＋ ',['装備等の超激化反応ダメージボーナス'],' )']
    :[e+'元素拡散ダメージ ＝ ( 0.6 × ',['キャラLv毎の反応固有値'],' × ( 1 ＋ ',['元素熟知の元素反応ダメージボーナス'],' ＋ ',['装備等の拡散反応ダメージボーナス'],' ) ＋ ',['実数ダメージ加算'],' ) × ',['元素反応補正'],' × ',['固定値反応会心補正'],' × ',['敵の元素耐性補正']])(SWE(V()))
   :[r+'反応ダメージ ＝ '+(ADDR.test(r)?'( ':''),RK[r]?RK[r]+' × ':['反応係数'],RK[r]?'':' × ',['キャラLv毎の反応固有値'],' × ',['元素反応補正'],...(ADDR.test(r)?[' ＋ ',['実数ダメージ加算'],' )']:[]),...(TCR.test(r)?[' × ',['固定値反応会心補正']]:[]),' × ',['敵の耐性補正']];
- const sv=()=>{try{localStorage.setItem('gdmg',JSON.stringify(ds))}catch(_){}};
+ const sv=()=>{try{persistInput('gdmg',JSON.stringify(ds))}catch(_){}};
  /* --- 計算 --- */
  const DEF={lv:89,elv:100,st:'atk',sv:2000,mv:100,sp:1,fl:0,db:46.6,cr:50,cd:100,cm:'c',em:0,rb:0,rb2:0,bb:0,up:0,res:10,res2:10,dd:0,di:0,amp:'',tc:'',tcm:'c',adsl:[],ilc:'1',ups:[],ucol:'1',uzb:0,ilv:'10',swe:'炎',swamp:'',swag:'1',rb3:0,ads:[],alv:'10',ssl:'1',polar:'off'};
  const PCK=['lv','em','rb','up','cr','cd','cm','ups','ucol','uzb'],LUN=/^(月感電|月結晶|星拡散)$/,PW=[1,1/2,1/12,1/12];
@@ -1755,7 +1784,7 @@ try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSour
     else if(Array.isArray(x.a)){const m=new Map();x.a.forEach(n=>{if(typeof n==='string')m.set(n,(m.get(n)||0)+1)});[...m].forEach(([n,c])=>{if(/祭りの人$/.test(n))y.st.o.push(n);else if(c>=4)y.st.f=n;else if(c>=2)y.st.t.push(n)});y.st.t=y.st.t.slice(0,2)}
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;if([1,2,3,4,5].includes(q.r))y.p[j].r=q.r;if(q.off===true)y.p[j].off=true;const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.max(+z[1]||0,0)]})});
     if(aNeed(y.st)>aEq(y))y.p.forEach(p=>p.off=false);aTrim(y.st,aEq(y))}})}catch(_){}
-const asv=()=>{if(AS.moonSource&&!moonSources().some(y=>y.c===AS.moonSource))AS.moonSource="";try{localStorage.setItem('gauto',JSON.stringify(AS))}catch(_){}if(typeof aBfLock==='function')aBfLock();if(typeof aStat==='function')aStat()};
+const asv=()=>{if(AS.moonSource&&!moonSources().some(y=>y.c===AS.moonSource))AS.moonSource="";try{persistInput('gauto',JSON.stringify(AS))}catch(_){}if(typeof aBfLock==='function')aBfLock();if(typeof aStat==='function')aStat()};
 function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
@@ -3508,7 +3537,7 @@ function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:
 
 {const T=[...document.querySelectorAll('.vtab')];
  const setV=(v,focus)=>{if(!T.some(b=>b.dataset.v===v))v='main';document.body.classList.toggle('vmat',v==='mat');document.body.classList.toggle('vwpn',v==='wpn');document.body.classList.toggle('vdmg',v==='dmg');document.body.classList.toggle('vauto',v==='auto');T.forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
-   if(typeof closePop==='function')closePop();try{localStorage.setItem('gview',v)}catch(_){}};
+   if(typeof closePop==='function')closePop();try{persistInput('gview',v)}catch(_){}};
  T.forEach(b=>b.addEventListener('click',()=>{const cur=document.body.classList.contains('vmat')?'mat':document.body.classList.contains('vwpn')?'wpn':document.body.classList.contains('vdmg')?'dmg':document.body.classList.contains('vauto')?'auto':'main';if(b.dataset.v!==cur){setV(b.dataset.v);scrollTo({top:0})}}));
  document.querySelector('.vtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=T.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];setV(n.dataset.v,true);scrollTo({top:0})});
  let v0='main';try{v0=localStorage.getItem('gview')||'main'}catch(_){}setV(v0)}
@@ -3533,6 +3562,164 @@ render();
 const FILES=['data-fire.json','data-water.json','data-ice.json','data-electro.json','data-anemo.json','data-geo.json','data-dendro.json','data-traveler.json'];
 Promise.all(FILES.map(f=>fetch(f==='data-ice.json'?f+'?v=ana6':f).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(a=>{a.forEach(o=>Object.assign(DATA,o));loaded=true;render();if(window.aStatR)aStatR()});
 }
+</script>
+<script type="module">
+const box=document.getElementById('sync'),badge=document.getElementById('syncBadge'),
+ statusEl=document.getElementById('syncStatus'),actions=document.getElementById('syncActions'),
+ account=document.getElementById('syncUser');
+const enabled='genshin.sync.enabled',baseKey='genshin.sync.base';
+let auth,login,db,fs,user,ref,remote,base,ready=false,busy=false,timer,epoch=0;
+const snapshot=()=>JSON.stringify(saveKeys.map(k=>localStorage.getItem(k)));
+function status(short,message){
+ badge.textContent=short;statusEl.textContent=message;
+}
+function button(label,handler){
+ const b=document.createElement('button');b.type='button';b.textContent=label;
+ b.onclick=()=>{if(!busy)handler()};actions.append(b);
+}
+function controls(){
+ actions.replaceChildren();
+ if(user)button('ログアウト',async()=>{
+   if(base!==snapshot()&&!confirm('未同期の入力は端末にだけ残ります。ログアウトしますか？'))return;
+   ready=false;clearTimeout(timer);
+   try{await login.signOut(auth);localStorage.removeItem(enabled);localStorage.removeItem(baseKey)}
+   catch(e){fail(e)}
+ });
+}
+function fail(e){
+ ready=false;busy=false;controls();
+ const msg=({'permission-denied':'保存権限を確認できません。Firestoreの設定を確認してください。',
+ 'auth/popup-blocked':'ポップアップを許可して再度お試しください。',
+ 'auth/popup-closed-by-user':'ログインをキャンセルしました。',
+ 'auth/unauthorized-domain':'このサイトはログイン許可の設定待ちです。',
+ 'auth/operation-not-allowed':'Googleログインの設定待ちです。'})[e.code];
+ status('同期停止',msg||'接続できませんでした。端末の入力はそのままです。');
+ button('再試行',()=>user?connect(user):start());
+}
+function unpack(text){
+ const a=JSON.parse(text);
+ if(!Array.isArray(a)||a.length!==saveKeys.length)throw Error('format');
+ a.forEach((v,i)=>{
+   if(v===null)return;
+   if(typeof v!=='string')throw Error('type');
+   if(saveKeys[i]==='gview'){
+     if(!['main','mat','wpn','dmg','auto'].includes(v))throw Error('view');
+   }else if(!JSON.parse(v)||typeof JSON.parse(v)!=='object')throw Error('data');
+ });
+ return a;
+}
+function remember(payload){
+ localStorage.setItem(baseKey,JSON.stringify({uid:user.uid,payload}));base=payload;
+}
+function apply(text){
+ const before=JSON.parse(snapshot()),values=unpack(text);
+ function replace(a){a.forEach((v,i)=>v===null?localStorage.removeItem(saveKeys[i]):localStorage.setItem(saveKeys[i],v))}
+ try{replace(values);remember(text)}catch(e){replace(before);throw e}
+ ready=false;location.reload();
+}
+function synced(payload){
+ remember(payload);ready=true;controls();
+ status('同期済み','入力を自動保存します。別端末の変更はページを開き直すと確認できます。');
+ button('最新の保存を確認',()=>connect(user));
+ schedule();
+}
+function choose(){
+ ready=false;controls();box.open=true;
+ status('要確認',remote?'端末とクラウドの内容が異なります。残す方を選んでください。':'このアカウントに端末の入力を保存しますか？');
+ if(remote)button('クラウドから復元',async()=>{
+   if(!confirm('端末の入力をクラウドの保存内容で置き換えますか？'))return;
+   const id=epoch,local=snapshot();busy=true;
+   try{
+     const latest=await fs.getDoc(ref);
+     if(id!==epoch)return;
+     busy=false;
+     if(local!==snapshot()||latest.data()?.payload!==remote)return connect(user);
+     apply(remote);
+   }catch(e){if(id===epoch)fail(e)}
+ });
+ button(remote?'端末の内容で上書き':'自動保存を開始',()=>{
+   if(!remote||confirm('クラウドの保存内容をこの端末の入力で置き換えますか？'))upload();
+ });
+}
+async function connect(u){
+ const id=++epoch;clearTimeout(timer);ready=false;busy=false;user=u;base=remote=null;
+ account.textContent=u?.email||'';controls();
+ if(!u){
+   status('端末のみ','ログインすると別の端末でも復元できます。');
+   button('Googleでログイン',()=>login.signInWithPopup(auth,new login.GoogleAuthProvider()).catch(fail));
+   return;
+ }
+ try{
+   localStorage.setItem(enabled,'1');
+   ref=fs.doc(db,'saves',u.uid);
+   status('確認中','クラウドの保存内容を確認しています。');
+   const snap=await fs.getDoc(ref);
+   if(id!==epoch)return;
+   const saved=JSON.parse(localStorage.getItem(baseKey)||'null');
+   if(saved?.uid===u.uid)base=saved.payload;
+   if(!snap.exists())return choose();
+   remote=snap.data().payload;unpack(remote);
+   const local=snapshot();
+   if(local===remote||remote===base)return synced(remote);
+   if(local===base||freshInstall&&local===initialSnapshot)return apply(remote);
+   choose();
+ }catch(e){if(id===epoch)fail(e)}
+}
+async function upload(){
+ if(!user||busy)return;
+ const id=epoch,target=ref,expected=remote;
+ busy=true;status('保存中','クラウドに保存しています。');
+ try{
+   const text=snapshot();unpack(text);
+   if(new Blob([text]).size>=900000)throw Error('size');
+   const ok=await fs.runTransaction(db,async tx=>{
+     const doc=await tx.get(target);
+     if(id!==epoch||(doc.exists()?doc.data().payload:null)!==expected)return false;
+     tx.set(target,{payload:text,updated:fs.serverTimestamp()});return true;
+   });
+   if(id!==epoch)return;
+   busy=false;
+   if(!ok)return connect(user);
+   remote=text;synced(text);
+ }catch(e){if(id===epoch)fail(e)}
+}
+function schedule(){
+ if(!ready||busy)return;
+ clearTimeout(timer);
+ if(snapshot()===base){status('同期済み','入力を自動保存します。別端末の変更はページを開き直すと確認できます。');return}
+ status('保存待ち','端末に保存済みです。');timer=setTimeout(upload,1500);
+}
+async function start(){
+ if(auth)return connect(auth.currentUser);
+ status('接続中','ログインの準備中です。');actions.replaceChildren();
+ try{
+   const url='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+   const [app,a,f]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(url+n+'.js')));
+   const project=app.initializeApp({
+     apiKey:'AIzaSyCg3mycDYMOFlOTxM-m4uK4wxnCeAc2w3c',
+     authDomain:'genshin-buff.firebaseapp.com',projectId:'genshin-buff',
+     storageBucket:'genshin-buff.firebasestorage.app',messagingSenderId:'107202457783',
+     appId:'1:107202457783:web:d6175dacb396dd11d25d32'
+   });
+   login=a;fs=f;db=f.getFirestore(project);auth=a.getAuth(project);
+   a.onAuthStateChanged(auth,connect,fail);
+ }catch(e){fail(e)}
+}
+let initialSnapshot;
+try{initialSnapshot=snapshot()}catch(_){status('保存不可','ブラウザのストレージ設定を確認してください。')}
+addEventListener('genshin-save',schedule);
+addEventListener('storage',e=>{
+ if(user&&(!e.key||saveKeys.includes(e.key))){
+   ++epoch;ready=busy=false;clearTimeout(timer);actions.replaceChildren();
+   status('同期停止','ほかのタブで変更されました。再読み込みしてください。');
+   button('再読み込み',()=>location.reload());
+ }
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&ready&&!busy&&snapshot()!==base)upload();
+});
+if(initialSnapshot&&localStorage.getItem(enabled))start();
+else if(initialSnapshot)box.addEventListener('toggle',()=>{if(box.open)start()},{once:true});
 </script>
 </body>
 </html>
