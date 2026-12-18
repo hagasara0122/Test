@@ -1768,7 +1768,7 @@ function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(
     :`<button type="button" class="apick aempty" data-p="w"><span class="aic aem">＋</span><span class="apt"><b>武器を選択</b><small>${wic(c.wp,15)}${c.wp}から選びます</small></span></button>`;
   const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
   const incomplete=c?.n==='アナスターシャ';
-  const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${incomplete?10:LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>${incomplete?'<p class="anote">基礎値はLv.70突破後まで。通常攻撃・狙い撃ち・落下攻撃はLv.1〜11、スキルはLv.1〜13、爆発はLv.1・2・4〜9・11〜13のみ登録済みです。</p>':''}`
+  const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${incomplete?10:LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>${incomplete?'<p class="anote">基礎値はLv.70突破後まで。通常攻撃・狙い撃ち・落下攻撃はLv.1〜11、スキル・爆発はLv.1〜13のみ登録済みです。</p>':''}`
     +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output></span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label>`}).join('')
     // ドールの元素は天賦Lvの下で選ぶ（2026-12-15 ユーザー指定。以前は「4」の元素付与・特殊強化の中）
     +(c.n==='ドール'?`<div class="adoll"><span>ドールの元素</span><div class="aseg" role="group" aria-label="ドールの元素">${[...'炎水氷雷風岩草'].map(e=>`<button type="button" data-infsel="el" data-el="${e}" aria-pressed="${e===(x.inf?.el||'炎')}">${ic(e,14)}${e}</button>`).join('')}</div></div>`:'')
@@ -1854,7 +1854,7 @@ $('aPkF').addEventListener('click',e=>{const b=e.target.closest('.apf');if(!b)re
 $('aPkG').addEventListener('click',e=>{const b=e.target.closest('.apki,.apkr');if(!b||b.disabled)return;const x=AS.s[AS.i],n=b.dataset.n;
   if(PK.t==='a'){const g=PK.g,st=x.st;if(g==='4'){st.f=n;st.t=[]}else (g==='2'?st.t:st.o)[PK.i]=n;aTrim(st,aEq(x));syncParts(x);
     asv();const i=PK.i;pRet=null;pClose();aRender();const f=$('aPan').querySelector(`[data-p="a"][data-g="${g}"][data-i="${i}"]`);if(f)f.focus();return}
-  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.we={};x.cl=n==='アナスターシャ'?10:13;x.tl=[10,10,n==='アナスターシャ'?2:10];x.rx='';x.b={};delete x.inf;delete x.direct;if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.we={};x.wl=99;x.wr=1}
+  if(PK.t==='c'){if(x.c!==n){const o=x.c&&cBy(x.c);x.c=n;x.we={};x.cl=n==='アナスターシャ'?10:13;x.tl=[10,10,10];x.rx='';x.b={};delete x.inf;delete x.direct;if(!o||o.wp!==cBy(n).wp)x.w=null}}else if(x.w!==n){x.w=n;x.we={};x.wl=99;x.wr=1}
   asv();const t=PK.t,fromTab=pRet?.classList.contains('atab');pRet=null;pClose();aRender();const f=fromTab?$('at'+AS.i):$('aPan').querySelector(`[data-p="${t}"]`);if(f)f.focus()});
 $('aPan').addEventListener('click',e=>{const sb=e.target.closest('[data-wr]');if(sb){const x=AS.s[AS.i],k='wr',v=+sb.dataset[k];x[k]=v;$('wePanel').innerHTML=weaponPanel(x,wB(x.w));asv();sb.parentNode.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y===sb)));return}
   const rb=e.target.closest('[data-rar]');if(rb){const st=AS.s[AS.i].st,n=rb.dataset.n,v=+rb.dataset.rar;st.r[n]=v;syncParts(AS.s[AS.i]);asv();ASL.forEach((_,j)=>aTile(j));aPd(APJ);rb.parentNode.querySelectorAll('[data-rar]').forEach(y=>y.setAttribute('aria-pressed',String(+y.dataset.rar===v)));return}
@@ -3531,7 +3531,7 @@ $('totop').addEventListener('click',()=>window.scrollTo({top:0,behavior:smo()}))
 let navT=0;addEventListener('scroll',()=>{if(!navT)navT=requestAnimationFrame(()=>{navT=0;updNav()})},{passive:true});
 render();
 const FILES=['data-fire.json','data-water.json','data-ice.json','data-electro.json','data-anemo.json','data-geo.json','data-dendro.json','data-traveler.json'];
-Promise.all(FILES.map(f=>fetch(f==='data-ice.json'?f+'?v=ana5':f).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(a=>{a.forEach(o=>Object.assign(DATA,o));loaded=true;render();if(window.aStatR)aStatR()});
+Promise.all(FILES.map(f=>fetch(f==='data-ice.json'?f+'?v=ana6':f).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(a=>{a.forEach(o=>Object.assign(DATA,o));loaded=true;render();if(window.aStatR)aStatR()});
 }
 </script>
 </body>

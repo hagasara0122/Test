@@ -439,7 +439,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       const h=hits().filter(a=>a[0].includes('蒼星の聖冠')&&!a[0].includes('追加'));
       if(h.length!==2||h.some(a=>a[1]!==1))throw Error('聖冠の輝映');
       if(aCalc(x).byId(1249)!==15||aCalc(y).byId(1250)!==60||aCalc(y).byId(1249))throw Error('勲功の元素');
-      x.direct['seal胡桃']=true;x.tl[2]=10;
+      for(const [lv,bonus] of [[3,19.5],[10,30]]){
+        x.tl[2]=lv;
+        if(aCalc(x).byId(1246)!==bonus||aCalc(y).byId(1246)!==bonus)throw Error('新世界へ Lv'+lv);
+      }
+      x.direct['seal胡桃']=true;x.tl[2]=14;
       if(aCalc(x).byId(1247)!==24||aCalc(y).byId(1247)||aCalc(x).byId(1246))throw Error('勲功分配・未登録倍率');
     }''')
     assert not errors,errors
