@@ -42,13 +42,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-auto')
     page.wait_for_function("JSON.parse(cloud.payload)[5]==='auto'")
     assert page.evaluate('document.documentElement.scrollWidth')==375
-    page.evaluate("""()=>{const a=JSON.parse(cloud.payload);a[5]='wpn';cloud.payload=JSON.stringify(a)}""")
-    page.click('#vt-dmg')
+    page.evaluate("""()=>{const a=JSON.parse(cloud.payload);a[5]='wpn';a.length=6;cloud.payload=JSON.stringify(a)}""")
+    # 手動・育成のタブは非表示（2026-12-18）。聖遺物保存タブで変更を起こす。クラウド側は gart 追加前の6項目形式で復元を確認
+    page.click('#vt-art')
     page.get_by_text('クラウドから復元').wait_for()
     assert page.evaluate("JSON.parse(cloud.payload)[5]")== 'wpn'
     page.on('dialog',lambda d:d.accept())
     page.get_by_text('クラウドから復元').click()
     page.wait_for_function("localStorage.gview==='wpn'")
+    page.wait_for_function("document.body.classList.contains('vwpn')")
     assert not errors,errors
-    print('OK login, save, conflict, restore, 375px')
+    print('OK login, save, conflict, restore (old 6-key payload), 375px')
     browser.close()

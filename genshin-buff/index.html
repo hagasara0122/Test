@@ -95,6 +95,10 @@ body.vdmg #s-dmg{padding-top:22px}
 @media(max-width:370px){.vtab svg{display:none}}
 body.vwpn #s-top,body.vwpn #s-flt,body.vwpn #s-list,body.vwpn #buff,body.vwpn #s-mat{display:none}
 body:not(.vauto) #s-auto{display:none}
+.vtab[hidden]{display:none!important}
+body:not(.vart) #s-art{display:none}
+body.vart #s-top,body.vart #s-flt,body.vart #s-list,body.vart #buff,body.vart #s-mat{display:none}
+body.vart #s-art{padding-top:22px}
 body.vauto #s-top,body.vauto #s-flt,body.vauto #s-list,body.vauto #buff,body.vauto #s-mat{display:none}
 body.vauto #s-auto{padding-top:22px}
 @media(max-width:440px){.vtabs{padding-left:2px;padding-right:2px}.vtab{padding:7px 5px 8px;font-size:12px;flex:0 1 auto}.vtab svg{display:none}.vlb{display:flex;flex-direction:column;align-items:center;line-height:1.2}.vsub{font-size:11px}}
@@ -116,16 +120,17 @@ body.vauto #s-auto{padding-top:22px}
  <section>
   <strong id="syncUser"></strong>
   <p id="syncStatus" role="status">ログインすると別の端末でも復元できます。</p>
-  <p>検索・育成素材・ダメージ計算の入力と表示設定をGoogleアカウントごとに保存します。ログアウト後もこの端末に入力内容が残ります。</p>
+  <p>検索・育成素材・ダメージ計算の入力、聖遺物保存、表示設定をGoogleアカウントごとに保存します。ログアウト後もこの端末に入力内容が残ります。</p>
   <div id="syncActions"></div>
  </section>
 </details>
 <div class="vtabs" role="tablist" aria-label="ページ切り替え">
   <button type="button" class="vtab" role="tab" id="vt-main" aria-controls="s-top" aria-selected="true" data-v="main"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>キャラ検索</button>
   <button type="button" class="vtab" role="tab" id="vt-wpn" aria-controls="s-wpn" aria-selected="false" data-v="wpn" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 2.5l2 2-9.5 9.5-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 11.5l4 4M3 17l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>武器検索</button>
-  <button type="button" class="vtab" role="tab" id="vt-mat" aria-controls="s-mat" aria-selected="false" data-v="mat" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h6M7 10.5h6M7 14h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>育成計算</button>
-  <button type="button" class="vtab" role="tab" id="vt-dmg" aria-controls="s-dmg" aria-selected="false" data-v="dmg" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5h14M5.5 16.5V11M10 16.5V6M14.5 16.5V3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="vlb">ダメージ計算<span class="vsub">(手動)</span></span></button>
+  <button type="button" class="vtab" role="tab" id="vt-mat" aria-controls="s-mat" aria-selected="false" data-v="mat" tabindex="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h6M7 10.5h6M7 14h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>育成計算</button>
+  <button type="button" class="vtab" role="tab" id="vt-dmg" aria-controls="s-dmg" aria-selected="false" data-v="dmg" tabindex="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5h14M5.5 16.5V11M10 16.5V6M14.5 16.5V3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="vlb">ダメージ計算<span class="vsub">(手動)</span></span></button>
   <button type="button" class="vtab" role="tab" id="vt-auto" aria-controls="s-auto" aria-selected="false" data-v="auto" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="vlb">ダメージ計算<span class="vsub">(自動)</span></span></button>
+  <button type="button" class="vtab" role="tab" id="vt-art" aria-controls="s-art" aria-selected="false" data-v="art" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="vlb">聖遺物<span class="vsub">保存</span></span></button>
 </div>
 <header class="band" id="s-top">
   <div class="top">
@@ -721,6 +726,20 @@ body.apkon{overflow:hidden}
 .asr::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
 .asr::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff1cd;border:2px solid var(--gold)}
 .asr:disabled{opacity:.45}
+.gab{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.gab button,.gaio button,.gaf,.gatx button{appearance:none;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#1f1f25;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center}
+.gab button:disabled{opacity:.45;cursor:default}.gab button[aria-expanded=true]{border-color:var(--gold2);color:var(--gold2)}
+.gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
+.gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}
+.gaio{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gaf input{display:none}.gatx[hidden]{display:none}.gatx textarea{width:100%;box-sizing:border-box;background:#101013;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 monospace;padding:8px}
+.gah{margin:18px 0 8px;font-size:15px;color:var(--gold2)}.gah small{margin-left:8px;font-size:12px;color:var(--mute);font-weight:400}
+.gaflt{flex-wrap:wrap;margin-bottom:8px}
+.gac{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;margin:0 0 8px}
+.gach{display:flex;align-items:center;gap:6px}.gan{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:8px;background:#101013;color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
+.gadel{appearance:none;flex:none;height:34px;padding:0 10px;border:1px solid #6b3a3a;border-radius:8px;background:none;color:#e9a0a0;font:inherit;font-size:12.5px;cursor:pointer}
+.gam{margin:6px 0 0;font-size:13px}.gas{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px}.gas li{display:flex;gap:6px;align-items:flex-start;padding:3px 0;border-top:1px solid rgba(255,255,255,.05)}.gas li>b,.gas li small{display:block}
+.gasx{display:flex;flex-direction:column;min-width:0}
+.gac>small{display:block;color:var(--mute);font-size:11.5px;margin-top:4px}
 .adoll{margin-top:10px}.adoll>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.adoll .aseg{flex-wrap:wrap}.adoll .aseg button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .asrw{display:flex;align-items:center;gap:4px;min-width:0}.asrw .asr{flex:1}.abond{display:block}.abond .asrw{margin-top:4px}.abond .asrw input{flex:1;min-width:0}
 .asb{appearance:none;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer;touch-action:manipulation}
@@ -815,6 +834,10 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
   <div class="apkf" id="aPkW" role="group" aria-label="武器種で絞り込み"></div>
   <div class="apkg" id="aPkG"></div>
 </div></div>
+<section class="band" id="s-art" aria-labelledby="gaT">
+  <h2 class="t" id="gaT">聖遺物保存</h2>
+  <div id="gaPan"></div>
+</section>
 <section class="band" id="s-mat">
   <h2 class="t">育成素材計算</h2>
   <p class="mnote">始めと終わりを選ぶと、必要なモラと素材の数が出ます。素材の種類はキャラによって変わるので、ここでは数だけを表示します。</p>
@@ -839,15 +862,15 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 
 .cbar{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:17;display:none;gap:4px;padding:5px;max-width:560px;margin:0 auto;background:#1a181c;border:1.5px solid #e2b07c;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.6)}
 body.hasbar .cbar{display:flex}
-body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-body.vmat .cbar,body.vwpn .cbar,body.vdmg .cbar,body.vauto .cbar{display:none!important}
+body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto):not(.vart){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.vmat .cbar,body.vwpn .cbar,body.vdmg .cbar,body.vauto .cbar,body.vart .cbar{display:none!important}
 .cbar a{flex:1 1 0;min-width:0;text-align:center;padding:10px 4px;border-radius:12px;color:#f0ece4;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbar a{transition:background .2s,color .2s}
 .cbar a.on{color:#141010;background:#e8b679}
 .cbar a:focus-visible{outline:2px solid #e2b07c;outline-offset:1px}
 .totop{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:18;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,18,16,.82);color:#e8e4da;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
 .totop.show{opacity:1;pointer-events:auto}
-body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto) .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto):not(.vart) .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .totop:hover{color:#f3c48f}
 .totop:focus-visible{outline:2px solid #e2b07c;outline-offset:2px}
 </style>
@@ -856,7 +879,8 @@ body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto) .totop{bottom:calc(84px
 <div class="pdim" id="pdim" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
 <script>
-const saveKeys=['gbuff','gmat','gwpn','gdmg','gauto','gview'];
+// gart（聖遺物ボックス）は2026-12-18に追加。それ以前のクラウド保存（6項目）は読み込み時に末尾を null で補う
+const saveKeys=['gbuff','gmat','gwpn','gdmg','gauto','gview','gart'];
 let freshInstall=false;
 try{freshInstall=saveKeys.every(k=>localStorage.getItem(k)===null)}catch(_){}
 function persistInput(key,value){
@@ -1826,7 +1850,7 @@ function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   const oH=`<label class="weCheck aoffc"><input type="checkbox" class="aoff" data-j="${j}" ${p.off?'checked':''}><span>未装備</span></label><div class="aoffw" role="alert"></div>`;
   if(p.off)return oH+'<p class="anote">この部位は未装備です（メインオプ・サブオプは計算に入りません）。チェックを外すと以前の設定に戻ります。</p>';
   const rH=`<label class="amw"><span>レア度</span><select class="amn partRank" data-j="${j}"><option value="">自動（★${defaultRank(x.st)}）</option>${[5,4,3,2,1].map(r=>`<option value="${r}"${r===p.r?' selected':''}>★${r}</option>`).join('')}</select></label>`;
-  return oH+rH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}${vH}`
+  return oH+gaPartBar(p,j)+rH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}${vH}`
    +`<div class="asubs"><span class="asubt"><span>サブオプ（各上限 <b class="rollCount">${rolls(p.rank,p.l)}</b>回）</span><b class="rollTotal">${totalText(p)}</b></span><div class="rollWarn" role="alert"></div>${p.m?p.s.map((_,r)=>sRowH(p,j,r)).join(''):'<p class="anote">先にメインオプを選択してください</p>'}</div>`}
 const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
 const aWL=w=>w.r<=2?['1','20 突破前','20 突破後','40 突破前','40 突破後','50 突破前','50 突破後','60 突破前','60 突破後','70']:LV.slice(0,14).map(x=>x[1]);
@@ -1849,7 +1873,7 @@ function aArt(c,x){
   const eff=[st.f&&[st.f,'4'],...st.t.map(n=>[n,'2']),...st.o.map(n=>[n,'1'])].filter(Boolean).map(([n,g])=>{const a=aB(n);return a?`<li><b>${esc(n)}</b>${setText(a,g).replace(/\n/g,'<br>')}</li>`:''}).join('');
   return `<div class="asets"><div class="ascol"><h4>4セット<small>${st.t.length&&!st.f?'0':'1つ'}</small></h4>${c4}</div><div class="ascol"><h4>2セット<small>${st.f?'0':'2つ'}</small></h4>${c2}</div><div class="ascol"><h4>1セット<small>${cap}枠</small></h4>${c1}</div></div>`
    +(eff?`<ul class="aseff">${eff}</ul>`:'<p class="anote">セットは未装備です（選ばなくても計算できます）。</p>')
-   +`<div class="agrp" id="aePanel">${artifactPanel(x)}</div><div class="agrp"><h4>部位<small>メインオプ→サブオプの順に設定</small><button type="button" class="aoffall">${eq<5?`一括装備（${5-eq}）`:'一括未装備'}</button></h4><p class="aoffw aoffallw" aria-live="polite"></p><div class="apts" aria-label="聖遺物の部位">${ASL.map((_,j)=>tileH(x,j)).join('')}</div></div>`
+   +`<div class="agrp" id="aePanel">${artifactPanel(x)}</div><div class="agrp"><h4>部位<small>メインオプ→サブオプの順に設定</small><button type="button" class="aoffall">${eq<5?`一括装備（${5-eq}）`:'一括未装備'}</button></h4><p class="aoffw aoffallw" aria-live="polite"></p><div class="apts" aria-label="聖遺物の部位">${ASL.map((_,j)=>tileH(x,j)).join('')}</div>${gaKitBar()}</div>`
    +`<div class="apk apdm" id="aPdM" ${APO?'':'hidden'}><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="aPdT"><div class="apkh"><h3 id="aPdT">${ASL[APJ][1]}</h3><button type="button" class="apkx" id="aPdX" aria-label="閉じる">×</button></div><div class="apd" id="aPd">${pdH(x,APJ)}</div></div></div>`
    }
 const kata=s=>s.replace(/[ぁ-ゖ]/g,h=>String.fromCharCode(h.charCodeAt(0)+0x60));
@@ -3133,7 +3157,7 @@ $('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenb');if(b)aE
 $('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;AS.s[AS.i].tl[+t.dataset.g]=+t.value;asv()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
-fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat()}).catch(()=>{AM=null});
+fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat();if(document.body.classList.contains('vart'))gaRender()}).catch(()=>{AM=null});
 /* ===== キャラ固有のバフ（自動） ===== */
 // buffs.json は tools/buff-scopes.json（ChatGPT作成）のキャラ分を配信用に書き出したもの。
 // 行：[区分, 名前, 位置, 種類, 計算式区分, 文, 対象, 分類情報]。選択は x.b[id] に保存。
@@ -3532,13 +3556,90 @@ fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d
 fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
   const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r;syncParts(x)});aRender()}).catch(()=>{AA={s:[],err:1};AS.s.forEach(syncParts);aRender()});
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
+// ===== 聖遺物保存（2026-12-18 ユーザー指定。2026-12-15 に相談した案①ボックス＋②書き出し・読み込み） =====
+// localStorage の gart＝{v:1,p:[部位],k:[装備一式]}。部位＝{id,n:名前,j:部位番号,r:レア度,l:Lv,m:メインオプ,s:[[サブオプ,合計値]×4]}
+// 一式＝{id,n,c:保存したキャラ,st:セット選択,p:[5部位（未装備は {j,off:true}）]}。ダメージ計算(自動)の部位ポップアップ・部位欄から保存／呼び出し
+var GA=null,GAF=-1,GAO='';
+function gaOkPiece(q,j=q&&q.j){
+  return q&&Number.isInteger(j)&&j>=0&&j<5&&(q.off===true||[1,2,3,4,5].includes(q.r)&&Number.isFinite(q.l)&&q.l>=0&&q.l<=maxLevel(q.r)&&(q.m===null||MAIN[j].includes(q.m))
+    &&Array.isArray(q.s)&&q.s.length===4&&q.s.every(z=>Array.isArray(z)&&(z[0]===null||!!sTy(z[0]))&&Number.isFinite(z[1])&&z[1]>=0));
+}
+const gaOkKit=k=>k&&typeof k.n==='string'&&k.st&&typeof k.st==='object'&&Array.isArray(k.st.t)&&Array.isArray(k.st.o)&&Array.isArray(k.p)&&k.p.length===5&&k.p.every((q,j)=>gaOkPiece(q,j)&&q.j===j);
+function gaLoad(){if(GA)return GA;let d=null;try{d=JSON.parse(localStorage.getItem('gart')||'null')}catch(_){}
+  GA={v:1,p:Array.isArray(d?.p)?d.p.filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'&&q.id):[],k:Array.isArray(d?.k)?d.k.filter(k=>gaOkKit(k)&&k.id):[]};return GA}
+const gaSave=()=>{try{persistInput('gart',JSON.stringify(GA))}catch(_){}};
+const gaId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const gaCopy=(p,j)=>p.off?{j,off:true}:{j,r:p.rank,l:p.l,m:p.m,s:p.s.map(([k,v])=>[k,v])};
+const gaView=q=>({rank:q.r,l:q.l,m:q.m});
+const gaName=(base,list)=>{let n=base,i=2;while(list.some(y=>y.n===n))n=base+' '+(i++);return n};
+const gaSubs=q=>q.s.filter(z=>z[0]&&z[1]>0).map(([k,v])=>`${esc(k)} ${sFmt(k,v)}`).join('・')||'サブオプなし';
+function gaPartBar(p,j){const L=gaLoad().p.filter(q=>q.j===j);
+  return `<div class="gab"><button type="button" class="gabs" data-j="${j}" ${p.m?'':'disabled'}>ボックスに保存</button><button type="button" class="gabl" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'}>ボックスから呼び出す（${L.length}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
+function gaKitBar(){const n=gaLoad().k.length;
+  return `<div class="gab gakb"><button type="button" class="gaks">装備一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>一式を呼び出す（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
+const gaPieceLine=q=>`<b>★${q.r} +${q.l} ${esc(q.m||'メイン未選択')}${q.m&&mainV(gaView(q))?' '+mainV(gaView(q)):''}</b><small>${gaSubs(q)}</small>`;
+function gaKitLine(k){const st=k.st,sets=[st.f&&'4セット：'+st.f,...st.t.map(n=>'2セット：'+n),...st.o.map(n=>'1セット：'+n)].filter(Boolean).join('／')||'セットなし';
+  return `<b>${esc(k.n)}</b><small>${esc(sets)}</small><small>${k.p.map((q,j)=>ASL[j][0]+' '+(q.off?'未装備':esc(q.m||'－'))).join('／')}</small>`}
+function gaPutPiece(x,j,q){Object.assign(x.p[j],{r:q.r,rank:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v]),off:false});fitPart(x.p[j])}
+$('aPan').addEventListener('click',e=>{
+  const b=e.target.closest('.gabs,.gabl,.gaks,.gakl,[data-gapick],[data-gakit]');if(!b||b.disabled)return;
+  const x=AS.s[AS.i],G=gaLoad(),wrap=b.closest('.gab')?.parentNode||b.closest('.gall').parentNode,msg=wrap.querySelector('.gamsg'),list=wrap.querySelector('.gall');
+  if(b.classList.contains('gabs')){const j=+b.dataset.j,p=x.p[j],c=gaCopy(p,j),dup=G.p.find(y=>JSON.stringify([y.j,y.r,y.l,y.m,y.s])===JSON.stringify([c.j,c.r,c.l,c.m,c.s]));
+    if(dup){msg.textContent=`同じ聖遺物が「${dup.n}」として保存済みです。`;return}
+    const q={id:gaId(),n:gaName(ASL[j][1]+'・'+p.m,G.p),...gaCopy(p,j)};G.p.push(q);gaSave();
+    msg.textContent=`「${q.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`ボックスから呼び出す（${G.p.filter(y=>y.j===j).length}）`;return}
+  if(b.classList.contains('gaks')){const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};G.k.push(k);gaSave();
+    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`一式を呼び出す（${G.k.length}）`;return}
+  if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
+    list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}"><span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
+      :G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join('');return}
+  if(b.dataset.gapick){const q=G.p.find(y=>y.id===b.dataset.gapick);if(!q)return;gaPutPiece(x,q.j,q);asv();aRender();return}
+  if(b.dataset.gakit){const k=G.k.find(y=>y.id===b.dataset.gakit);if(!k)return;
+    const ok=(n,g)=>{const a=n&&aB(n);return a&&a.e[g]};const st=JSON.parse(JSON.stringify(k.st));
+    x.st={f:ok(st.f,'4')?st.f:null,t:st.t.filter(n=>ok(n,'2')).slice(0,2),o:st.o.filter(n=>ok(n,'1')),r:st.r&&typeof st.r==='object'?st.r:{}};
+    k.p.forEach((q,j)=>{if(q.off)x.p[j].off=true;else gaPutPiece(x,j,q)});aTrim(x.st,aEq(x));syncParts(x);asv();aRender();
+    const m=$('aPan').querySelector('.gakb+.gamsg');if(m)m.textContent=`「${k.n}」を装備しました。`}
+});
+function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
+  const pieces=G.p.filter(q=>GAF<0||q.j===GAF);
+  el.innerHTML=`<p class="anote">ダメージ計算(自動)の聖遺物の部位（ポップアップの「ボックスに保存」）や「装備一式を保存」で保存した聖遺物です。どのキャラ・部位にも呼び出せます。保存先はこの端末（ログイン中はクラウド保存にも含まれます）。</p>
+  <div class="gaio"><button type="button" data-gaio="out">ファイルに書き出す</button><label class="gaf">ファイルから読み込む<input type="file" accept="application/json,.json,.txt" data-gaio="file"></label><button type="button" data-gaio="text" aria-expanded="${GAO==='text'}">テキストで書き出し・読み込み</button></div>
+  <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">別の端末ではこのテキストを貼り付けて「読み込む」を押してください（同じ聖遺物は重複しません）。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
+  <p class="anote gaiom" role="status"></p>
+  <h3 class="gah">装備一式<small>${G.k.length}件</small></h3>
+  ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li><span class="ask">${ASL[j][0]}</span><span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}
+  <h3 class="gah">部位ごと<small>${G.p.length}件</small></h3>
+  <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button type="button" data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
+  ${pieces.length?pieces.map(q=>`<div class="gac"><div class="gach"><span class="ask">${ASL[q.j][0]}</span><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button type="button" class="gadel" data-gadp="${esc(q.id)}">削除</button></div><p class="gam">${gaPieceLine(q)}</p></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
+function gaImport(text){const m=document.querySelector('#gaPan .gaiom');let d;
+  try{d=JSON.parse(text)}catch(_){m.textContent='読み込めませんでした（形式が違います）。';return}
+  const G=gaLoad(),P=(Array.isArray(d?.p)?d.p:[]).filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'),K=(Array.isArray(d?.k)?d.k:[]).filter(gaOkKit);
+  const same=(a,b)=>JSON.stringify([a.j,a.r,a.l,a.m,a.s])===JSON.stringify([b.j,b.r,b.l,b.m,b.s]);
+  let np=0,nk=0;
+  for(const q of P)if(!G.p.some(y=>y.id===q.id||same(y,q))){G.p.push({id:gaId(),n:q.n.slice(0,40),j:q.j,r:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v])});np++}
+  for(const k of K)if(!G.k.some(y=>y.id===k.id||JSON.stringify([y.st,y.p])===JSON.stringify([k.st,k.p]))){G.k.push({id:gaId(),n:k.n.slice(0,40),c:typeof k.c==='string'?k.c:null,st:k.st,p:k.p});nk++}
+  if(!P.length&&!K.length){m.textContent='聖遺物が見つかりませんでした。';return}
+  gaSave();GAO='';gaRender();document.querySelector('#gaPan .gaiom').textContent=`部位${np}件・一式${nk}件を追加しました（重複は除外）。`}
+$('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const G=gaLoad();
+  if(b.dataset.gaf!=null){GAF=+b.dataset.gaf;gaRender();$('gaPan').querySelector(`[data-gaf="${GAF}"]`)?.focus();return}
+  if(b.dataset.gadp||b.dataset.gadk){const L=b.dataset.gadp?G.p:G.k,i=L.findIndex(y=>y.id===(b.dataset.gadp||b.dataset.gadk));if(i<0||!confirm(`「${L[i].n}」を削除しますか？`))return;L.splice(i,1);gaSave();gaRender();return}
+  const io=b.dataset.gaio;
+  if(io==='out'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G,null,1)],{type:'application/json'}));a.download='genshin-artifacts.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+  if(io==='text'){GAO=GAO==='text'?'':'text';gaRender();if(GAO){const t=$('gaTx');t.focus();t.select()}return}
+  if(io==='in')gaImport($('gaTx').value)});
+$('gaPan').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.gaio==='file'&&t.files[0]){t.files[0].text().then(gaImport);return}
+  const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);
+  if(y&&n){y.n=n;gaSave()}else t.value=y?y.n:''});
+window.gaRender=gaRender;
 }
 function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:0}
 
-{const T=[...document.querySelectorAll('.vtab')];
- const setV=(v,focus)=>{if(!T.some(b=>b.dataset.v===v))v='main';document.body.classList.toggle('vmat',v==='mat');document.body.classList.toggle('vwpn',v==='wpn');document.body.classList.toggle('vdmg',v==='dmg');document.body.classList.toggle('vauto',v==='auto');T.forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
+// 2026-12-18 ユーザー指定：ダメージ計算(手動)・育成計算のタブは非表示（hidden。中身と保存データは残す）。聖遺物保存タブを追加
+{const T=[...document.querySelectorAll('.vtab')].filter(b=>!b.hidden);
+ const setV=(v,focus)=>{if(!T.some(b=>b.dataset.v===v))v='main';document.body.classList.toggle('vmat',v==='mat');document.body.classList.toggle('vwpn',v==='wpn');document.body.classList.toggle('vdmg',v==='dmg');document.body.classList.toggle('vauto',v==='auto');document.body.classList.toggle('vart',v==='art');if(v==='art'&&window.gaRender)window.gaRender();T.forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
    if(typeof closePop==='function')closePop();try{persistInput('gview',v)}catch(_){}};
- T.forEach(b=>b.addEventListener('click',()=>{const cur=document.body.classList.contains('vmat')?'mat':document.body.classList.contains('vwpn')?'wpn':document.body.classList.contains('vdmg')?'dmg':document.body.classList.contains('vauto')?'auto':'main';if(b.dataset.v!==cur){setV(b.dataset.v);scrollTo({top:0})}}));
+ T.forEach(b=>b.addEventListener('click',()=>{const cur=document.body.classList.contains('vmat')?'mat':document.body.classList.contains('vwpn')?'wpn':document.body.classList.contains('vdmg')?'dmg':document.body.classList.contains('vauto')?'auto':document.body.classList.contains('vart')?'art':'main';if(b.dataset.v!==cur){setV(b.dataset.v);scrollTo({top:0})}}));
  document.querySelector('.vtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=T.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];setV(n.dataset.v,true);scrollTo({top:0})});
  let v0='main';try{v0=localStorage.getItem('gview')||'main'}catch(_){}setV(v0)}
 let navS=[];
@@ -3570,6 +3671,7 @@ const box=document.getElementById('sync'),badge=document.getElementById('syncBad
 const enabled='genshin.sync.enabled',baseKey='genshin.sync.base';
 let auth,login,db,fs,user,ref,remote,base,ready=false,busy=false,timer,epoch=0;
 const snapshot=()=>JSON.stringify(saveKeys.map(k=>localStorage.getItem(k)));
+const norm=t=>t==null?t:JSON.stringify(unpack(t));
 function status(short,message){
  badge.textContent=short;statusEl.textContent=message;
 }
@@ -3597,13 +3699,14 @@ function fail(e){
  button('再試行',()=>user?connect(user):start());
 }
 function unpack(text){
- const a=JSON.parse(text);
+ let a=JSON.parse(text);
+ if(Array.isArray(a)&&a.length===6)a=[...a,null];
  if(!Array.isArray(a)||a.length!==saveKeys.length)throw Error('format');
  a.forEach((v,i)=>{
    if(v===null)return;
    if(typeof v!=='string')throw Error('type');
    if(saveKeys[i]==='gview'){
-     if(!['main','mat','wpn','dmg','auto'].includes(v))throw Error('view');
+     if(!['main','mat','wpn','dmg','auto','art'].includes(v))throw Error('view');
    }else if(!JSON.parse(v)||typeof JSON.parse(v)!=='object')throw Error('data');
  });
  return a;
@@ -3633,7 +3736,7 @@ function choose(){
      const latest=await fs.getDoc(ref);
      if(id!==epoch)return;
      busy=false;
-     if(local!==snapshot()||latest.data()?.payload!==remote)return connect(user);
+     if(local!==snapshot()||norm(latest.data()?.payload)!==remote)return connect(user);
      apply(remote);
    }catch(e){if(id===epoch)fail(e)}
  });
@@ -3656,9 +3759,9 @@ async function connect(u){
    const snap=await fs.getDoc(ref);
    if(id!==epoch)return;
    const saved=JSON.parse(localStorage.getItem(baseKey)||'null');
-   if(saved?.uid===u.uid)base=saved.payload;
+   if(saved?.uid===u.uid)try{base=norm(saved.payload)}catch(_){base=null}
    if(!snap.exists())return choose();
-   remote=snap.data().payload;unpack(remote);
+   remote=norm(snap.data().payload);
    const local=snapshot();
    if(local===remote||remote===base)return synced(remote);
    if(local===base||freshInstall&&local===initialSnapshot)return apply(remote);
@@ -3674,7 +3777,7 @@ async function upload(){
    if(new Blob([text]).size>=900000)throw Error('size');
    const ok=await fs.runTransaction(db,async tx=>{
      const doc=await tx.get(target);
-     if(id!==epoch||(doc.exists()?doc.data().payload:null)!==expected)return false;
+     if(id!==epoch||(doc.exists()?norm(doc.data().payload):null)!==expected)return false;
      tx.set(target,{payload:text,updated:fs.serverTimestamp()});return true;
    });
    if(id!==epoch)return;

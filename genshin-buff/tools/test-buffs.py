@@ -251,7 +251,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       y.c=null;
     }""")
     page.set_default_timeout(3000)
-    page.click('#vt-dmg')
+    # 手動タブは2026-12-18から非表示（中身は残る）。表示用のクラスを直接切り替えて検証する
+    page.evaluate("()=>{document.body.classList.remove('vauto');document.body.classList.add('vdmg')}")
     def radio(name,value):
         page.locator(f'input[name="{name}"][value="{value}"]').tap()
     radio('dk','l')
