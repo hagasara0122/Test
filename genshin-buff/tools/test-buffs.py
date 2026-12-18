@@ -90,7 +90,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[730,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[739,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});
@@ -429,6 +429,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(!p?.querySelector('.admr')||p.textContent.includes('NaN')||document.documentElement.scrollWidth>375)throw Error('追撃表示 '+c);
       }
     }""",roster)
+    page.evaluate('''()=>{
+      const [x,y,z,u]=AS.s;
+      Object.assign(x,{c:'アナスターシャ',cl:10,tl:[10,10,2],b:{},w:null,direct:{mode:'星拡散'}});
+      Object.assign(y,{c:'胡桃',b:{}});
+      z.c=u.c=null;AS.i=0;
+      for(const r of bRows(x))if([1246,1247,1249,1250].includes(r[7].id))x.b[bId(r)]=bDefault(r);
+      aRender();
+      const h=hits().filter(a=>a[0].includes('蒼星の聖冠')&&!a[0].includes('追加'));
+      if(h.length!==2||h.some(a=>a[1]!==1))throw Error('聖冠の輝映');
+      if(aCalc(x).byId(1249)!==15||aCalc(y).byId(1250)!==60||aCalc(y).byId(1249))throw Error('勲功の元素');
+      x.direct['seal胡桃']=true;x.tl[2]=10;
+      if(aCalc(x).byId(1247)!==24||aCalc(y).byId(1247)||aCalc(x).byId(1246))throw Error('勲功分配・未登録倍率');
+    }''')
     assert not errors,errors
     print('OK',result)
     browser.close()

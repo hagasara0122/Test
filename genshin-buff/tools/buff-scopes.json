@@ -1243,5 +1243,14 @@
 {"file": "artifacts.json", "owner": "学者", "section": "2セット", "name": "セット効果", "position": 1, "kind": "er", "formula": "n", "text": "元素チャージ効率＋20％", "scope": "self"},
 {"file": "artifacts.json", "owner": "冒険者", "section": "2セット", "name": "セット効果", "position": 1, "kind": "hp", "formula": "n", "text": "HP上限+1000", "scope": "self"},
 {"file": "artifacts.json", "owner": "幸運", "section": "2セット", "name": "セット効果", "position": 1, "kind": "def", "formula": "n", "text": "防御+100", "scope": "self"},
-{"file": "artifacts.json", "owner": "医者", "section": "2セット", "name": "セット効果", "position": 1, "kind": "inheal", "formula": "n", "text": "受ける治療効果+20%", "scope": "self"}
+{"file": "artifacts.json", "owner": "医者", "section": "2セット", "name": "セット効果", "position": 1, "kind": "inheal", "formula": "n", "text": "受ける治療効果+20%", "scope": "self"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "元素爆発", "name": "新世界へ", "position": 1, "kind": "react", "formula": "l", "text": "チーム内の付近にいるキャラクターが与える星反応ダメージがアップする", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "固有天賦（突破1）", "name": "煌夜の威厳", "position": 1, "kind": "crit", "formula": "n", "text": "会心ダメージ+12%", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "固有天賦", "name": "星光の祝福・無垢なる再臨", "position": 1, "kind": "mult", "formula": "l", "text": "攻撃力100につき、上記反応の基礎ダメージ+0.7%。この方法でアップできるダメージは最大14%まで", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第1重", "name": "往年へ いまだ消えざる心へ", "position": 1, "kind": "atk", "formula": "n", "text": "氷元素のキャラクターの攻撃力がさらに+15%", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第1重", "name": "往年へ いまだ消えざる心へ", "position": 2, "kind": "em", "formula": "n", "text": "その他元素タイプのキャラクターの元素熟知がさらに+60", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第2重", "name": "厳冬へ 共に苦寒を味わう者へ", "position": 1, "kind": "crit", "formula": "l", "text": "「慈愛」：チーム内の付近にいるキャラクターが与える星反応ダメージの会心ダメージ+50%", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第2重", "name": "厳冬へ 共に苦寒を味わう者へ", "position": 2, "kind": "up", "formula": "l", "text": "チーム内の付近にいるキャラクターの与える星反応ダメージが5%向上する", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第6重", "name": "仰ぎ見よ 無垢なる黎明の時が来た", "position": 1, "kind": "up", "formula": "l", "text": "チーム内の付近にいるキャラクターの与える星反応ダメージが10%向上する", "scope": "ally"},
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第6重", "name": "仰ぎ見よ 無垢なる黎明の時が来た", "position": 2, "kind": "up", "formula": "l", "text": "アナスターシャが与える星反応ダメージが20%向上する", "scope": "self"}
 ]
