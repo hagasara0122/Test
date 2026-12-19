@@ -59,7 +59,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           v[2].choice=bChoices[i]?.map(z=>z[1])||[];
           x.b[bId(r)]=v;
           const values=bVal(r,x,x,v,bRefs());
-          if(!values.length||values.some(z=>!Number.isFinite(z[1])))throw Error(name+' '+i);
+          // シロネンのスキル（390・391）は炎水氷雷が2種類未満の編成では発動しない（2026-12-19 ユーザー指定）
+          if(!values.length&&!(name==='シロネン'&&(i===390||i===391))||values.some(z=>!Number.isFinite(z[1])))throw Error(name+' '+i);
           total++;
         }
         const R=aCalc(x);
@@ -364,7 +365,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       selectMoon('白朮');check('満照・上書き',lunar,Array(4).fill(Math.min(36,aCalc(u).sum('em')*.0225)));
       if(document.documentElement.scrollWidth>375)throw Error('moon width');
       init(y,'行秋');asv();check('初照',lunar,[0,0,0,0]);
-      init(x,'胡桃');init(y,'夜蘭',670,671);init(z,'シロネン',394,395,396,397);init(u,'七七');
+      init(x,'胡桃');init(y,'夜蘭',670,671);init(z,'シロネン',390,394,395,396,397);init(u,'七七');
       AS.i=3;aRender();
       check('夜蘭・自動',buff(669),[0,30,0,0]);
       x.w='千岩長槍';check('千岩',src(x.w,'atkP'),[21,0,0,0]);x.w=null;

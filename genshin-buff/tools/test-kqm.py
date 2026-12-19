@@ -129,29 +129,39 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-auto')
     check=page.locator('#aBf [data-bc*="ヨワル・スクラッチ"]')
     assert check.count()==1 and check.is_checked()
-    check.uncheck()
-    assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('ヨワル・スクラッチ'))")
+    # 2026-12-19 ユーザー指定：スキルは炎水氷雷2種類以上で発動。未満でも2凸なら岩の耐性ダウンと岩へのバフだけ。岩の常時発動はなし
     c2=page.locator('#aBf [data-bc*="燎原リミックス"]')
     assert c2.count()==1 and c2.is_checked()
-    assert '岩元素（常時発動）' in page.locator('#aBf').inner_text()
+    assert '常時発動' not in page.locator('#aBf').inner_text()
     def geo_res():
-        return page.evaluate("""()=>{
-          const effects=bAct(AS.s[0]).filter(r=>r[3]===390);
-          return effects.map(r=>r.slice(0,2))
-        }""")
-    assert geo_res()==[['rd岩',36]]
-    c2.uncheck()
-    assert geo_res()==[]
-    assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('燎原リミックス'))")
-    c2.check()
-    assert page.evaluate("""()=>{
-      ['胡桃','行秋','甘雨'].forEach((c,i)=>AS.s[i+1].c=c);
-      return AS.s.map(x=>bAct(x).filter(r=>r[3]>=394&&r[3]<=397).map(r=>r.slice(0,2)));
-    }""")==[[['dAll',50]],[['atkP',45]],[['hpP',45]],[['cd',60]]]
-    assert geo_res()==[['rd岩',36]]
+        return page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===390).map(r=>r.slice(0,2))")
+    def c2_buffs():
+        return page.evaluate("()=>AS.s.map(x=>bAct(x).filter(r=>r[3]>=394&&r[3]<=397).map(r=>r.slice(0,2)))")
+    def team(*names):
+        page.evaluate("n=>{AS.s.slice(1).forEach((x,i)=>{x.c=n[i]||null})}",list(names))
+    assert geo_res()==[['rd岩',36]] and c2_buffs()[0]==[['dAll',50]]
+    assert '2種類未満' in page.locator('#aBf').inner_text()
+    check.uncheck()
+    assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('ヨワル・スクラッチ'))")
+    assert geo_res()==[] and c2_buffs()[0]==[]
     check.check()
-    assert geo_res()==[['rd炎',36],['rd水',36],['rd氷',36],['rd岩',36]]
     c2.uncheck()
-    assert geo_res()==[['rd炎',36],['rd水',36],['rd氷',36]]
+    assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('燎原リミックス'))")
+    assert geo_res()==[]
+    c2.check()
+    team('胡桃','行秋','甘雨')
+    assert c2_buffs()==[[['dAll',50]],[['atkP',45]],[['hpP',45]],[['cd',60]]]
+    assert geo_res()==[['rd炎',36],['rd水',36],['rd氷',36],['rd岩',36]]
+    team('胡桃','行秋')
+    assert geo_res()==[['rd炎',36],['rd水',36],['rd岩',36]]
+    team('胡桃')
+    assert geo_res()==[['rd岩',36]] and c2_buffs()[:2]==[[['dAll',50]],[]]
+    c2.uncheck()
+    assert geo_res()==[] and c2_buffs()[:2]==[[],[]]
+    team('胡桃','行秋','甘雨')
+    assert geo_res()==[['rd炎',36],['rd水',36],['rd氷',36]] and c2_buffs()==[[],[],[],[]]
+    c2.check()
+    check.uncheck()
+    assert geo_res()==[] and c2_buffs()==[[],[],[],[]]
     assert not errors,errors
     print(result)
