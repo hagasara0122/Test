@@ -555,3 +555,6 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 
 ## 2026-12-19 / ChatGPT
 - UID取得先を指定のWorkerに変更。ルート正常、実UIDのAPIは502。Workerのリダイレクト処理・エラー表示を修正。修正版は未デプロイ。模擬応答の375pxテスト通過。
+
+## 2026-12-19 / ChatGPT
+- UID検索をタブ上部に常設。取得ボタン・Enterキー対応。375pxのtest-artbox.pyとtest-cloud.py通過。390pxで既存57件の一覧と表示確認。

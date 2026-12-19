@@ -733,14 +733,17 @@ body.apkon{overflow:hidden}
 .gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}
 .gaio{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gaf input{display:none}.gatx[hidden]{display:none}.gatx textarea{width:100%;box-sizing:border-box;background:#101013;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 monospace;padding:8px}
 .gah{margin:18px 0 8px;font-size:15px;color:var(--gold2)}.gah small{margin-left:8px;font-size:12px;color:var(--mute);font-weight:400}
+#gaSearch label[for]{color:var(--gold2);font-weight:700}#gaSearch small{color:var(--mute);font-size:12px;margin-left:6px}
+#gaUid{font-size:16px;height:44px;box-sizing:border-box}#gaFetch{background:var(--gold2);color:#19140f;font-weight:700;min-height:44px}#gaFetch:disabled{opacity:.6}
+#gaSearch summary{font-size:13px}#gaErr:empty{display:none}
 .gaFields,.gaGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:7px;margin-bottom:10px}
 .gaFields>*{min-width:0}.gaFields .gan{height:44px;font-size:16px;box-sizing:border-box;width:100%}.gaWide,#gaDetail{grid-column:1/-1}
 .gaGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gaGrid button[data-card]{cursor:pointer;color:var(--ink);font:inherit;font-size:12px;background:linear-gradient(145deg,#372c20,#19191e 70%);border:1px solid #715536;border-radius:12px;padding:8px 5px;line-height:1.7}
 .gaGrid button[aria-pressed=true]{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
 .gaGrid span,.gaGrid strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gaGrid b,.gaGrid strong,#gaEntry summary,#gaLink a{color:var(--gold2)}
-#gaEntry summary{padding:8px 0;cursor:pointer}#gaResults label{display:block;margin-top:10px}
+.gaGrid b,.gaGrid strong,#gaSearch summary,#gaLink a{color:var(--gold2)}
+#gaSearch summary{padding:8px 0;cursor:pointer}#gaResults label{display:block;margin-top:10px}
 .gaflt{flex-wrap:wrap;margin-bottom:8px}
 .gac{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;margin:0 0 8px}
 .gach{display:flex;align-items:center;gap:6px}.gan{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:8px;background:#101013;color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
@@ -844,6 +847,7 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 </div></div>
 <section class="band" id="s-art" aria-labelledby="gaT">
   <h2 class="t" id="gaT">聖遺物保存</h2>
+  <div id="gaSearch"></div>
   <div id="gaPan"></div>
 </section>
 <section class="band" id="s-mat">
@@ -3727,13 +3731,14 @@ function gaForm(){
 const gaApi='https://genshin-enka.kadohiroto6.workers.dev/api/uid/';
 let gaCache=null;
 function gaFetchForm(){
- const host=$('gaEntry');host.onchange=host.oninput=null;
- host.innerHTML=`<div class="gac"><p class="anote">Enka.Network から、プロフィールで詳細を公開中のキャラの装備を取得します。</p>
- <div class="gaio"><input class="gan" id="gaUid" inputmode="numeric" placeholder="UID（9〜10桁）" maxlength="10"><button id="gaFetch">取得</button></div>
+ const host=$('gaSearch');if(host.children.length)return;
+ host.innerHTML=`<div class="gac"><label for="gaUid">UID検索 <small>Enka.Network</small></label>
+ <form class="gaio" id="gaLookup"><input class="gan" id="gaUid" inputmode="numeric" enterkeyhint="search" autocomplete="off" placeholder="UIDを入力（9〜10桁）"><button id="gaFetch" type="submit">聖遺物を取得</button></form>
+ <p class="anote">詳細を公開中のキャラから選んで保存できます。</p>
  <details id="gaAlt"><summary>EnkaのJSONから読み込む</summary><p class="anote" id="gaLink"></p><div class="gatx"><textarea rows="3" id="gaJson" placeholder="APIの応答を貼り付け"></textarea></div><div class="gaio"><button id="gaRead">読み込む</button></div></details>
  <p id="gaErr" class="anote" role="status"></p><div id="gaResults"></div></div>`;
  const err=$('gaErr'),out=$('gaResults'),uid=$('gaUid'),link=$('gaLink'),alt=$('gaAlt'),raw=$('gaJson');
- uid.oninput=()=>{out.innerHTML='';link.innerHTML=/^\d{9,10}$/.test(uid.value)?`<a target="_blank" rel="noopener" href="https://enka.network/api/uid/${uid.value}/">EnkaでJSONを開く</a> → 全文をコピーして貼り付け`:'UIDを入力すると取得先を表示します。'};
+ uid.oninput=()=>{uid.value=uid.value.normalize('NFKC').trim();err.textContent='';out.innerHTML='';link.innerHTML=/^\d{9,10}$/.test(uid.value)?`<a target="_blank" rel="noopener" href="https://enka.network/api/uid/${uid.value}/">EnkaでJSONを開く</a> → 全文をコピーして貼り付け`:'UIDを入力すると取得先を表示します。'};
  async function read(paste){
    out.innerHTML='';err.textContent='取得中…';const id=uid.value;
    const controls=[uid,$('gaFetch'),$('gaRead')];controls.forEach(b=>b.disabled=true);
@@ -3764,14 +3769,14 @@ function gaFetchForm(){
      out.innerHTML=groups.map(({owner,items})=>`<label><input type="checkbox" checked> ${esc(owner)}（${items.length}件）</label><details><summary>装備の詳細</summary>${items.map(q=>`<div class="gam">${esc(q.n)} ${gaPieceLine(q)}${gaInfo(q)}</div>`).join('')}</details>`).join('')+'<div class="gaio"><button>選択した装備を保存</button></div>';
      out.querySelector('button').onclick=()=>{
        const checks=out.querySelectorAll('input'),items=groups.flatMap((g,i)=>checks[i].checked?g.items:[]);
-       if(items.length)gaAppend(items);else err.textContent='キャラを選択してください。'
+       if(items.length){out.replaceChildren();err.textContent='';alt.open=false;raw.value='';gaAppend(items);$('gaNotice').scrollIntoView({block:'center'})}else err.textContent='キャラを選択してください。'
      }
    }catch(e){
      err.textContent=e instanceof SyntaxError?'JSONの内容を確認してください。':e instanceof TypeError||e.name==='TimeoutError'?'通信できません。JSONからの読み込みも利用できます。':e.message;
      if(!paste&&link.children.length)alt.open=true
    }finally{controls.forEach(b=>b.disabled=false)}
  }
- $('gaFetch').onclick=()=>read(false);$('gaRead').onclick=()=>read(true)
+ $('gaLookup').onsubmit=e=>{e.preventDefault();if(!uid.disabled)read(false)};$('gaRead').onclick=()=>read(true)
 }
 function gaInfo(q){
  return `<small>${esc([q.set,q.owner].filter(Boolean).join(' ／ '))}</small><small>${q.s.filter(([k,v])=>k&&v).map(([k,v])=>{
@@ -3802,7 +3807,7 @@ function gaGrid(G){
  <div id="gaDetail"></div>`
 }
 function gaBind(){
- $('gaManual').onclick=gaForm;$('gaEnka').onclick=gaFetchForm;
+ $('gaManual').onclick=gaForm;gaFetchForm();
  $('gaOrder').onchange=e=>{gaOrder=e.target.value;gaRender()};
  $('gaFilter').onchange=e=>{gaFilter=e.target.value;gaRender()};
  const grid=document.querySelector('.gaGrid');
@@ -3819,7 +3824,7 @@ function gaBind(){
 
 function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
   if(!G.p.some(q=>q.set===gaFilter))gaFilter='';
-  el.innerHTML=`<div class="gaio"><button id="gaManual">＋ 手入力</button><button id="gaEnka">Enka.Network から取得</button></div>
+  el.innerHTML=`<div class="gaio"><button id="gaManual">＋ 手入力</button></div>
   <div id="gaEntry"></div><p id="gaNotice" class="anote" role="status"></p>
   ${gaGrid(G)}
   <p class="anote">ダメージ計算(自動)の部位から呼び出せます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>

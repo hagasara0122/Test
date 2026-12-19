@@ -38,9 +38,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return page.evaluate("JSON.parse(localStorage.gart).p")
     assert saved()[0]['s'][0]==['会心率',3.89]
     for _ in range(2):
-        page.click('#gaEnka')
+        assert page.is_visible('#gaUid')
         page.fill('#gaUid','800000000')
-        page.click('#gaFetch')
+        if _: page.press('#gaUid','Enter')
+        else: page.click('#gaFetch')
         page.click('#gaResults button')
     assert len(saved())==2 and saved()[1]['meta']['会心率']==[2,False]
     assert saved()[1]['s'][2]==['攻撃力',13.62]

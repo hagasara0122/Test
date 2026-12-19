@@ -269,3 +269,4 @@
 - gaRestoreはappendPropIdListの段階をSUBで合算。履歴なしは表示丸めとLv上限から候補を列挙し、複数なら推定。伸び順は初期付与を除く。セットごとの絞り込みと有効サブ複数選択に対応。ダメ計へは既存の部位呼び出しを使用し、セット効果は別途指定。
 - enka.jsonはEnkaNetwork/API-docsのstore/characters.json・loc.jsonから抽出した日本語名。未登録セットはID表示。GitHub PagesからAPIを直接読めない場合はtools/enka-worker.mjsをCloudflare Workersに配置し、index.htmlのgaApiを公開先の https://ホスト/api/uid/ に変更する。Workerは指定Origin・数字UIDだけ許可し、上流TTLに合わせてキャッシュ。公開前にレート制限を設定する。未配置でもJSON貼り付け可。
 - 2026-12-19 gaApiを https://genshin-enka.kadohiroto6.workers.dev/api/uid/ に設定。Workerは別途Cloudflare上で更新が必要。
+- 聖遺物保存タブ上部にUID検索を常設。取得後にキャラを選択し、保存ボタンで追加する。
