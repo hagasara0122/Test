@@ -56,6 +56,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.inner_text('#gaDetail').strip()=='' and page.locator('[data-card]').first.get_attribute('aria-pressed')=='false'
     page.locator('[data-card]').first.click()
     assert '＋1回' in page.inner_text('#gaDetail')
+    # 詳細でセットを変更すると保存・カード表示に反映（2026-12-19 ユーザー指定）
+    card=page.locator('[data-card]').first.get_attribute('data-card')
+    select('gaSetEdit','剣闘士のフィナーレ')
+    assert saved()[int(card)]['set']=='剣闘士のフィナーレ'
+    assert '剣闘士のフィナーレ' in page.locator('[data-card="'+card+'"]').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth')==375
     select("gaOrder","有効サブの合計伸び順")
     assert "1回" in page.locator("[data-card]").first.inner_text()
