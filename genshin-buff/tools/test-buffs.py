@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,artifactPanel,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -279,6 +279,46 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(Math.abs(d-expected)>1e-6)throw Error(n+' '+d+' '+expected);
       });
     }""")
+    # Old saved switches and optimizer defaults must obey the same eligibility rules.
+    page.evaluate("""()=>{
+      const old=AS.s;
+      try{
+        AS.s=structuredClone(old);
+        const [x,y,z,u]=AS.s;
+        Object.assign(x,{c:'ディルック',wr:1,st:{f:null,t:['黒曜の秘典'],o:[],r:{}},ae:{},we:{},inf:{}});
+        y.c='シロネン';z.c=null;u.c=null;
+        const val=(key,fn=artifactEffects)=>fn(x).filter(r=>r[0]===key).reduce((v,r)=>v+r[1],0);
+        const eq=(a,b,label)=>{if(Math.abs(a-b)>.001||!Number.isFinite(a))throw Error(label+' '+a+' / '+b)};
+        const max=()=>{x.ae={};optMax(x,{element:'炎'})};
+        const set=f=>{x.st.t=[];x.st.f=f;max()};
+        max();eq(val('dAll'),0,'黒曜2・夜魂の味方だけ');
+        x.c='旅人・炎';max();eq(val('dAll'),15,'黒曜2・旅人');
+        set('黒曜の秘典');eq(val('cr'),40,'黒曜4');
+        x.c='ディルック';eq(val('dAll')+val('cr'),0,'黒曜・旧設定');
+        if(artifactPanel(x))throw Error('黒曜の設定欄');
+        set('灰燼の都に立つ英雄の絵巻');eq(val('d炎'),12,'灰燼・通常');
+        x.c='マーヴィカ';max();eq(val('d炎'),40,'灰燼・夜魂');
+        x.w='千烈の日輪';x.we={'焚光':1,'夜魂の加護':1};
+        eq(val('atkP',weaponEffects),49,'焚光・夜魂');
+        x.c='ディルック';eq(val('atkP',weaponEffects),28,'焚光・通常');
+        if(weaponPanel(x,weapons().find(w=>w.n===x.w)).includes('data-we="夜魂の加護"'))throw Error('夜魂のチェック欄');
+        x.w='狼の武勲詩';x.we={'四風の詩':4,'魔導秘儀':1};
+        eq(val('cd',weaponEffects),0,'魔導秘儀なし');
+        y.c='モナ';z.c='フィッシュル';eq(val('cd',weaponEffects),30,'魔導秘儀あり');
+        set('諧律奇想の断章');eq(val('dAll'),0,'契約なし');
+        x.c='行秋';x.w='海淵のフィナーレ';max();eq(val('dAll'),54,'契約武器');
+        x.w='静謐の笛';x.we={'元素反応後':1,'月兆・満照':1};
+        set('月を紡ぐ夜の歌');eq(val('em'),0,'月兆なし');
+        y.c='フリンズ';max();eq(val('em'),60,'初照');eq(val('hpP',weaponEffects),16,'武器・初照');
+        z.c='アイノ';max();eq(val('em'),120,'満照');eq(val('hpP',weaponEffects),32,'武器・満照');
+        set('天穹の顕現せし夜');eq(val('cr'),30,'天穹');
+        y.c='イルーガ';max();eq(val('cr'),0,'月反応未解放');
+        set('翠緑の影');eq(val('rd炎'),0,'拡散不可');
+        x.c='ウェンティ';max();eq(val('rd炎'),40,'拡散可能');
+        set('紅血の証');eq(val('cr'),0,'星拡散未解放');
+        y.c='ヴェスナ';max();eq(val('cr'),16,'星拡散解放');
+      }finally{AS.s=old}
+    }""")
     # 固定の出場枠、待機者、元素・装備条件と閲覧タブの独立性
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
@@ -352,18 +392,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       z.w='龍殺しの英傑譚';z.we={'次に登場するキャラ':4};
       check('龍殺し',src(z.w,'atkP'),[24,0,0,0]);
       z.w='塵と光の七つの誓約';z.we={'導きの光の対象':1,'魔導秘儀':1};
+      check('モナはシールド生成不可',src(z.w,'d雷'),[0,0,0,0]);
+      z.c='ニコ';
       const light=src(z.w,'d雷'),v=light(x);
       if(!(v>0))throw Error('導きの光');
       check('魔導待機',light,[v,0,v/2,v/2]);
       for(const g of AS.s){g.st.f=null;g.ae={}}
       x.st.f='創始の遺物';
+      x.ae={'創始の遺物|星火あり・対象':2};
+      if(artifactPanel(x)||src(x.st.f,'cr')(x))throw Error('刻晴に氷限定効果');
+      x.c='旅人・氷';
       check('創始2',src(x.st.f,'atkP'),[18,0,0,0]);
       for(const n of [0,1,2,0]){
         x.ae['創始の遺物|星火あり・対象']=n;
-        check('星火'+n,src(x.st.f,'cr'),[20*n,0,0,0]);
+        check('星火'+n,src(x.st.f,'cr氷'),[n?20:0,0,0,0]);
+        check('星火・星反応'+n,src(x.st.f,'cr氷星'),[n===2?20:0,0,0,0]);
       }
       if((artifactPanel(x).match(/class="setMark"/g)||[]).length!==2)throw Error('創始の強調');
-      x.st.f='遥天奉翠華引';
+      x.c='刻晴';x.st.f='遥天奉翠華引';
       const panel=document.createElement('div');panel.innerHTML=artifactPanel(x);
       const toggle=panel.querySelector('input[data-ae]');
       if(!toggle?.checked||!panel.querySelector('.setMark'))throw Error('遥天の表示');
@@ -376,15 +422,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       for(const g of AS.s){g.st.f='黄金の劇団';g.ae={'黄金の劇団|待機中':1}}
       check('黄金',src('黄金の劇団','tsk'),[45,70,70,70]);
       for(const g of AS.s){g.st.f='黒曜の秘典';g.ae={'黒曜の秘典|夜魂値消費後':1}}
-      check('黒曜',src('黒曜の秘典','cr'),[40,0,0,0]);
+      check('黒曜・刻晴',src('黒曜の秘典','cr'),[0,0,0,0]);
+      x.c='シロネン';
+      check('黒曜・シロネン',src('黒曜の秘典','cr'),[40,0,0,0]);
+      x.c='刻晴';
       for(const g of AS.s)g.st.f='剣闘士のフィナーレ';
       check('武器制限',src('剣闘士','tna'),[35,35,0,0]);
       for(const g of AS.s)g.st.f='大地を流浪する楽団';
       check('弓・法器',src('大地を流浪する楽団','tca'),[0,0,35,35]);
       init(y,'ヤフォダ',66);init(u,'フリンズ');check('月兆限定',buff(66),[0,5,0,5]);
       init(y,'クレー');init(z,'モナ',689);check('魔導限定',buff(689),[0,15,15,0]);
+      init(y,'ベネット');init(u,'フィッシュル');init(z,'ニコ');
       z.w='塵と光の七つの誓約';z.we={'導きの光の対象':1,'魔導秘儀':1};
-      init(y,'ベネット');init(u,'フィッシュル');
       AS.i=2;aRender();asv();
     }""")
     page.reload(wait_until='networkidle')

@@ -1371,6 +1371,10 @@ matInit();
  document.addEventListener('pointerdown',e=>{if(cur&&!L.contains(e.target)&&e.target!==cur.b)close()});
  addEventListener('scroll',()=>close(),{passive:true});addEventListener('resize',()=>close());
  refresh()}
+// 月・星反応を解放する固有天賦。手動の基礎ボーナスと自動の装備条件で共有。
+const BBL=[['フリンズ','固有天賦','月感電',14],['イネファ','固有天賦','月感電',14],['コロンビーナ','固有天賦','月感電|月開花|月結晶',7],
+  ['ネフェル','固有天賦','月開花',14],['ラウマ','固有天賦','月開花',14],['リンネア','固有天賦','月結晶',14],['兹白','固有天賦','月結晶',14],
+  ['ヴェスナ','固有天賦','星拡散',14],['ミティヤ','固有天賦','星電導',14],['アナスターシャ','固有天賦','星電導|星拡散',14],['オデット','固有天賦','星電導|星拡散',14],['サンドローネ','固有天賦','星電導|星拡散',14],['旅人・氷','固有天賦','星電導|星拡散',7]];
 /* ===== 武器検索 ===== */
 {
 const WRC={5:'#b87d4a',4:'#8c6ebc',3:'#5b9bd5',2:'#6fae6a',1:'#a3a3a3'};
@@ -1531,9 +1535,6 @@ const directEM=e=>6*e/(e+2000);
      ln.push(o.n.slice(o.n.indexOf('・')+1)+'：'+o.st+'の'+fmt(m,1)+'%'+(o.il?'（元素爆発'+fmt(ILB[il-1],1)+'%＋固有天賦'+(ILM[v.ilc]||48)+'%）':'')+(o.nt?'（'+o.nt+'）':''));val+=m/100*sv}});
    ln.forEach(t=>f.push(['note',t]));f.push(F_('asv_'+w,w+'の'+g.st+'を入力'))});
   row(op||'＋','実数ダメージ加算',val,f);return val};
- const BBL=[['フリンズ','固有天賦','月感電',14],['イネファ','固有天賦','月感電',14],['コロンビーナ','固有天賦','月感電|月開花|月結晶',7],
-  ['ネフェル','固有天賦','月開花',14],['ラウマ','固有天賦','月開花',14],['リンネア','固有天賦','月結晶',14],['兹白','固有天賦','月結晶',14],
-  ['ヴェスナ','固有天賦','星拡散',14],['ミティヤ','固有天賦','星電導',14],['アナスターシャ','固有天賦','星電導|星拡散',14],['オデット','固有天賦','星電導|星拡散',14],['サンドローネ','固有天賦','星電導|星拡散',14],['旅人・氷','固有天賦','星電導|星拡散',7]];
  const bbOn=(r,v)=>BBL.filter(x=>x[2].split('|').includes(r)&&(v.bbs||[]).includes(x[0]));
  const bbF=(r,v)=>1+(N(v.bb)+bbOn(r,v).reduce((s,x)=>s+x[3],0))/100;
  const COLU=[1.5,8.5,10,11.5,13,20];
@@ -2075,6 +2076,22 @@ const SETRX=[[/^(.)元素ダメージ\+([\d.]+)%$/,m=>[['d'+m[1],+m[2]]]],[/^物
 const setParse=t=>{const s=String(t||'').replace(/＋/g,'+').replace(/％/g,'%').replace(/[。\s]+$/,'');for(const [r,f] of SETRX){const m=s.match(r);if(m)return f(m)}return null};
 // 武器効果。選択値は条件名で保存し、倍率は精錬ごとに武器本文から取得。
 const rankSeries=/(?:\d+(?:\.\d+)?\/){4}\d+(?:\.\d+)?/g;
+// 発動可否は入力欄の生成と数値計算の両方で判定。古い保存値も条件外なら使わない。
+const hasNightsoul=x=>natlan.has(x.c)||x.c==='旅人・炎';
+const hasBond=x=>['クロリンデ','シグウィン','アルレッキーノ'].includes(x.c)||['海淵のフィナーレ','赤月のシルエット','純水流華'].includes(x.w);
+const hasMagic=()=>AS.s.filter(y=>witches.has(y.c)).length>=2;
+// 自分でシールド生成・治療を行える装備者（該当武器の長柄・法器。凸で解放されるものを含む）。
+const shieldOwners=new Set('ニコ 煙緋 白朮 シトラリ 藍硯 トーマ イネファ 鍾離'.split(' '));
+const healOwners=new Set('ヨォーヨ 胡桃 アルレッキーノ シュヴルーズ ミカ エスコフィエ イアンサ アリョーシャ 鍾離 白朮 ラウマ バーバラ 珊瑚宮心海 ヌヴィレット コロンビーナ ヴォジャニーツァ シャルロット リオセスリ 閑雲 夢見月瑞希 イファ'.split(' '));
+const canDeal=(x,types)=>[...reactionEls(x)].some(el=>types.includes(el));
+const blessings=new Map(BBL.map(([name,,types])=>[name,types.split('|')]));
+const partyReaction=type=>AS.s.some(g=>blessings.get(g.c)?.includes(type));
+const partyLunar=()=>['月感電','月開花','月結晶'].some(partyReaction);
+const partyGeo=()=>AS.s.some(g=>g.c&&cBy(g.c)?.el==='岩');
+const reactionTypes={星電導:'雷氷',星拡散:'風氷',月感電:'水雷',月結晶:'水岩',月開花:'水草'};
+const canReact=(x,type)=>partyReaction(type)&&canDeal(x,reactionTypes[type]);
+const canStar=x=>canReact(x,'星電導')||canReact(x,'星拡散');
+const canLunar=x=>canReact(x,'月感電')||canReact(x,'月結晶')||canReact(x,'月開花');
 function weaponEffects(x,base,controls){
  const w=x.w&&wB(x.w),out=[];
  if(!w||!x.c)return out;
@@ -2095,6 +2112,9 @@ function weaponEffects(x,base,controls){
    for(const k of keys.split(' '))out.push([k,value,target]);
  };
  function pick(label,max=1,choices=null){
+   if(label===magic&&!hasMagic()||label===full&&moonLevel()<2)return 0;
+   if((label==='星反応後'||label===star)&&!canStar(x))return 0;
+   if(label==='拡散反応後'&&!canDeal(x,'風'))return 0;
    const fixed={'導きの光の対象':'導きの光','夜を照らす鏡の対象':'夜を照らす鏡','次に登場するキャラ':'交代後の攻撃力アップ','唯識の葉を拾ったキャラ':'唯識の葉を取得','蘇生の葉を拾ったキャラ':'蘇生の葉を取得'}[label];
    const v=fixed?Number(!!x.we?.[label]):x.we?.[label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;
    if(controls)controls.push({label,max,choices,n,fixed});
@@ -2118,12 +2138,12 @@ function weaponEffects(x,base,controls){
   case '黒蝕': add('cdbu',a);n=pick('白昼の刃')*(1+.75*pick(magic));add('atkP',b*n);add('atkP',c*n,front?null:active);break;
   case '蒼耀': n=pick(skill);m=n*pick('元素エネルギーが0');add('atkP',a*n+b*m);add('cd',c*m);break;
   case '岩峰を巡る歌': n=pick('栄華の歌',2);add('defP',a*n);add('element',b*n);if(n===2||pick('2層到達後の全員強化'))add('element',Math.min(d,stat('def')*c/1000),all);break;
-  case '赦罪': add('cd',a);on('命の契約が増加','dAll',b,3);break;
-  case '有楽御簾切': n=1+pick('味方が岩元素ダメージを与えた');add('tna',n*a);add('tsk',n*b);add('defP',c);break;
-  case '静水流転の輝き': on('自身のHP増減','tsk',a,3);on('他の味方のHP増減','hpP',b,2);break;
+  case '赦罪': add('cd',a);if(hasBond(x))on('命の契約が増加','dAll',b,3);break;
+  case '有楽御簾切': n=1+(partyGeo()?pick('味方が岩元素ダメージを与えた'):0);add('tna',n*a);add('tsk',n*b);add('defP',c);break;
+  case '静水流転の輝き': on('自身のHP増減','tsk',a,3);if(party.length>1)on('他の味方のHP増減','hpP',b,2);break;
   case '萃光の裁葉': add('cr',a);on('裁葉','fna fsk',stat('em')*b/100);break;
   case '聖顕の鍵': add('hpP',a);n=pick('壮大な詩篇',3);add('em',stat('hp')*b*n/100);if(n===3||pick('3層到達後の全員強化'))add('em',stat('hp')*c/100,all);break;
-  case '波乱月白経津': add('element',a);on('消費した波穂','tna',b,2);break;
+  case '波乱月白経津': add('element',a);if(party.length>1)on('消費した波穂','tna',b,2);break;
   case '霧切の廻光': add('element',a);tier('霧切の巴紋',own,8,16,28);break;
   case '蒼古なる自由への誓い': add('dAll',a);if(pick('奮起の欠片を2枚消費')){add('tna tca tpl',b,all);add('atkP',c,all)};break;
   case '磐岩結緑': add('hpP',a);add('atkF',stat('hp')*b/100);break;
@@ -2162,9 +2182,9 @@ function weaponEffects(x,base,controls){
   case '暗鉄剣': on('対象の雷元素反応後','atkP',[20,25,30][Math.min(rank,2)]);break;
   case '冷刃': on('水・氷付着の敵','dAll',a);break;
   case '狼の武勲詩': n=pick('四風の詩',4);add('dAll',a*n);add('cd',b*n*pick(magic));break;
-  case '千烈の日輪': n=pick('焚光')*(1+.75*pick('夜魂の加護'));add('cd',a*n);add('atkP',b*n);break;
+  case '千烈の日輪': n=pick('焚光')*(1+(hasNightsoul(x)?0.75*pick('夜魂の加護'):0));add('cd',a*n);add('atkP',b*n);break;
   case '山の王の長牙': on('懸木の祝福','tsk tbu',a,6);break;
-  case '裁断': add('atkP',a);on('契印','tsk',b,2);break;
+  case '裁断': add('atkP',a);if(partyGeo()||partyReaction('月結晶'))on('契印','tsk',b,2);break;
   case '葦海の標': on('スキル命中後','atkP',a);on('被ダメージ後','atkP',b);on('シールドなし','hpP',c);break;
   case '赤角石塵滅砕': add('defP',a);add('fna fca',stat('def')*b/100);break;
   case '松韻の響く頃': add('atkP',a);on('囁きの欠片を4枚消費','atkP',c,1,all);break;
@@ -2190,10 +2210,10 @@ function weaponEffects(x,base,controls){
   case '飛天大御剣': on('通常攻撃・重撃命中','atkP',a,4);break;
   case '鉄影段平': on('HP'+a+'%以下','tca',b);break;
   case '災憾': n=1+.75*pick(magic);on('無赦','tna tca',a*n);on('無癒','tsk tbu',b*n);break;
-  case '血染めの荒れ地': on(burst,'月感電',a);on('荒涼たる挽歌','cd',b);break;
-  case '砕け散る光輪': on('スキル・爆発発動後','atkP',a);on('流電の聖勅','月感電',b,1,all);break;
-  case '香りのシンフォニスト': add('atkP',a);if(!front)add('atkP',b);t=recipient('甘美なメロディーの治療対象');if(t){add('atkP',c);if(t!==x)add('atkP',c,t)};break;
-  case 'ルミドゥースの挽歌': add('atkP',a);on('燃焼による強化','dAll',b,2);break;
+  case '血染めの荒れ地': on(burst,'月感電',a);if(canReact(x,'月感電'))on('荒涼たる挽歌','cd',b);break;
+  case '砕け散る光輪': on('スキル・爆発発動後','atkP',a);if(shieldOwners.has(x.c))on('流電の聖勅','月感電',b,1,all);break;
+  case '香りのシンフォニスト': add('atkP',a);if(!front)add('atkP',b);if(!healOwners.has(x.c))break;t=recipient('甘美なメロディーの治療対象');if(t){add('atkP',c);if(t!==x)add('atkP',c,t)};break;
+  case 'ルミドゥースの挽歌': add('atkP',a);if(canDeal(x,'炎草'))on('燃焼による強化','dAll',b,2);break;
   case '赤月のシルエット': n=choose('命の契約','30%未満','30%以上');add('dAll',[0,a,a+b][n]);break;
   case '赤砂の杖': add('atkF',stat('em')*(a+b*pick('赤砂の夢',3))/100);break;
   case '息災': add('element',a);n=pick('円頓',6);add('atkP',b*n*(front?1:2));break;
@@ -2205,7 +2225,7 @@ function weaponEffects(x,base,controls){
   case '聖祭者の輝杖': n=pick('スキル命中',3);add('atkP',a*n);add('er',b*n);break;
   case '金掘りのシャベル': add('感電',a);add('月感電',b+pick(full)*c);break;
   case '玉響停の御噺': on(skill,'atkP',a);break;
-  case '鎮山の釘': add('tsk',a);on('味方のスキル発動後','tsk',b);break;
+  case '鎮山の釘': add('tsk',a);if(party.length>1)on('味方のスキル発動後','tsk',b);break;
   case 'プロスペクタードリル':case 'レンジゲージ': n=pick('消費した団結マーク',3);add('atkP',a*n);add('element',b*n);break;
   case 'フィヨルドの歌': if(new Set(elems).size>=3)add('em',a);break;
   case 'ムーンピアサー': add('atkP',a,pick('蘇生の葉を拾ったキャラ')?active:null);break;
@@ -2215,7 +2235,7 @@ function weaponEffects(x,base,controls){
   case '匣中滅龍':case '鴉羽の弓': on('水・炎付着の敵','dAll',a);break;
   case '黒纓槍': on('スライム','dAll',a);break;
   case '白纓槍': add('tna',a);break;
-  case '霜契の金枝': add('defP',a);if(pick('霜の精の恩返し')){add('d岩',b);add('月結晶',c);if(pick('近くに月籠が存在')){add('d岩',d,others);add('月結晶',e,others)}};break;
+  case '霜契の金枝': add('defP',a);if(pick('霜の精の恩返し')){add('d岩',b);add('月結晶',c);if(partyReaction('月結晶')&&pick('近くに月籠が存在')){add('d岩',d,others);add('月結晶',e,others)}};break;
   case '暁を告げる歴史': on('通常攻撃の強化段階','tna',b,6);on('スキルの強化段階','tsk',b,6);on('爆発の強化段階','tbu',b,6);break;
   case '星鷲の紅き羽': on('拡散反応後','atkP',a);add('tca',[0,20,48][Math.min(diff,2)]*(1+rank/4));break;
   case '白雨心弦': n=pick('療護',3);add('hpP',[0,12,24,40][n]*(1+rank/4));if(n===3||pick('3層解除後4秒以内'))add('crbu',a);break;
@@ -2239,7 +2259,7 @@ function weaponEffects(x,base,controls){
   case 'トキの嘴': on('重撃命中','em',a,2);break;
   case '王の近侍': on('森の教え','em',a);break;
   case '落霞': add('dAll',[0,6,10,14][choose('強化効果','夕暮','流霞','朝日')]*(1+rank/4));break;
-  case 'プレデター': on('PSN・氷ダメージ後','tna tca',10,2);if(x.c==='アーロイ')on('PSN','atkF',66);break;
+  case 'プレデター': if(canDeal(x,'氷'))on('PSN・氷ダメージ後','tna tca',10,2);if(x.c==='アーロイ')on('PSN','atkF',66);break;
   case '破魔の弓': n=1+pick('元素エネルギー満タン');add('tna',a*n);add('tca',b*n);break;
   case '幽夜のワルツ': on('通常攻撃命中後','tsk',a);on('スキル命中後','tna',b);break;
   case '風花の頌歌': on(skill,'atkP',a);break;
@@ -2251,19 +2271,19 @@ function weaponEffects(x,base,controls){
   case '弾弓': add('tna tca',[0,a,-10][choose('命中までの時間','0.3秒以内','遅れて命中')]);break;
   case 'シャープシューターの誓い': on('弱点に命中','dAll',a);break;
   case '秘星の聖典': add('cd',a);if(pick('晶質調合')){n=pick('炉中の法則',3);add('em',b+c*n);on('輝映・星電導','星電導会心',d*n)};break;
-  case '旋流の讃美歌': add('heal',a);n=pick('真実を告げる蜜酒',3)*(1+.75*pick('凍結・星拡散後'));add('hpP',n*b);add('atkP',n*Math.min(d,Math.max(0,stat('hp')-40000)*c/1000),active);break;
-  case '塵と光の七つの誓約': add('atkP',a);if(pick('導きの光の対象')){
+  case '旋流の讃美歌': add('heal',a);if(!healOwners.has(x.c))break;n=pick('真実を告げる蜜酒',3)*(1+.75*pick('凍結・星拡散後'));add('hpP',n*b);add('atkP',n*Math.min(d,Math.max(0,stat('hp')-40000)*c/1000),active);break;
+  case '塵と光の七つの誓約': add('atkP',a);if(shieldOwners.has(x.c)&&pick('導きの光の対象')){
      const bonus=Math.min(c,stat('atk')*b/1000);
      add('dAll',bonus,active);
-     if(party.filter(y=>witches.has(y.c)).length>=2&&pick(magic))
+     if(pick(magic))
        for(const y of party)if(y!==active&&witches.has(y.c))add('dAll',bonus/2,y);
    }break;
-  case '帳の夜曲': add('hpP',a);if(pick('豊饒の海の神酒')){add('hpP',c);add('月反応会心',d)};break;
-  case '真言の匣': add('cr',a);n=pick('嘘の秘密');m=pick('真実の月');add('em',b*n*(1+.5*m));add('cd',c*m*(1+.5*n));break;
-  case '夜を紡ぐ天鏡': n=pick('北の果ての聖言');m=pick('朔月の詩');add('em',a*n+b*m);if(n&&m){add('開花',c,all);add('超開花 烈開花',d,all);add('月開花',e,all)};break;
+  case '帳の夜曲': add('hpP',a);if(canLunar(x)&&pick('豊饒の海の神酒')){add('hpP',c);add('月反応会心',d)};break;
+  case '真言の匣': add('cr',a);n=pick('嘘の秘密');m=canReact(x,'月開花')?pick('真実の月'):0;add('em',b*n*(1+.5*m));add('cd',c*m*(1+.5*n));break;
+  case '夜を紡ぐ天鏡': n=canDeal(x,'水草')?pick('北の果ての聖言'):0;m=partyReaction('月開花')?pick('朔月の詩'):0;add('em',a*n+b*m);if(n&&m){add('開花',c,all);add('超開花 烈開花',d,all);add('月開花',e,all)};break;
   case 'ヴィヴィッド・ハート': add('atkP',a);on('初霞の彩り','cdpl',b);on('薄暮の輝き','cdpl',c);break;
   case '寝正月の初晴': on('拡散反応後','em',a);on('スキル命中後','em',b);on('爆発命中後','em',c);break;
-  case '祭星者の眺め': add('em',a);add('dAll',b,pick('夜を照らす鏡の対象')?active:null);break;
+  case '祭星者の眺め': add('em',a);if(shieldOwners.has(x.c))add('dAll',b,pick('夜を照らす鏡の対象')?active:null);break;
   case 'サーフィンタイム': add('hpP',a);on('盛夏','tna',b,4);break;
   case '鶴鳴の余韻': on('落下攻撃命中後','tpl',a,1,all);break;
   case '凛流の監視者': add('atkP',a);n=pick('HP増減',3);add('tna',b*n);add('tca',c*n);add('星電導',d*n);break;
@@ -2352,7 +2372,7 @@ function updateWeapon(t){
 $('aPan').addEventListener('click',e=>{const t=e.target.closest('button[data-we]');if(t&&!t.disabled)updateWeapon(t)});
 $('aPan').addEventListener('change',e=>{if(e.target.matches('input[data-we],select[data-we]'))updateWeapon(e.target)});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.matches('input[type=range][data-we]')){t.closest('label').querySelector('output').textContent=t.value+' / '+t.max;(AS.s[AS.i].we??={})[t.dataset.we]=+t.value;asv()}});
-const weaponLabels={element:'全元素ダメージ'};
+const weaponLabels={element:'全元素ダメージ',cr氷:'氷元素会心率',cr氷星:'氷元素の星反応会心率'};
 for(const [ty,name] of Object.entries({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発'})){
  weaponLabels['cr'+ty]=name+'会心率';weaponLabels['cd'+ty]=name+'会心ダメージ';weaponLabels['f'+ty]=name+'実数加算';
 }
@@ -2381,7 +2401,8 @@ function artifactEffects(x,base,controls){
  const choose=(set,label,...o)=>pick(set,label,o.length,['なし',...o]);
  const on=(set,label,k,v,t=x)=>{const n=pick(set,label);add(set,k,v*n,t);return n};
  // 条件付きの2セット効果
- if(front&&two.includes('黒曜の秘典'))on('黒曜の秘典','夜魂の加護中・フィールド上','dAll',15);
+ if(front&&hasNightsoul(x)&&two.includes('黒曜の秘典'))on('黒曜の秘典','夜魂の加護中・フィールド上','dAll',15);
+ const moonChoice=(label)=>choose(four,label,...['初照','満照'].slice(0,moonLevel()));
  const s=four;let n,m;
  switch(s){
   case '氷風を彷徨う勇士': n=choose(s,'敵の状態','氷元素の影響','凍結');add(s,'cr',[0,20,40][n]);break;
@@ -2389,20 +2410,29 @@ function artifactEffects(x,base,controls){
   case '烈火を渡る賢者': on(s,'炎元素の影響を受けた敵','dAll',35);break;
   case '愛される少女': on(s,'スキル・爆発発動後','inheal',20,all);break;
   case '剣闘士のフィナーレ': if(AE_MELEE.includes(c.wp))add(s,'tna',35);break;
-  case '翠緑の影': add(s,'拡散',60);add(s,'星拡散',20);
-   for(const e of ['炎','水','氷','雷'])if(pick(s,'拡散：'+e))add(s,'rd'+e,40,all);
-   if(pick(s,'星拡散後')&&!x.ae?.[s+'|拡散：氷'])add(s,'rd氷',40,all);break;
+  case '翠緑の影':
+   if(own==='風')add(s,'拡散',60);
+   if(canReact(x,'星拡散'))add(s,'星拡散',20);
+   if(own==='風')for(const e of ['炎','水','氷','雷'])if(pick(s,'拡散：'+e))add(s,'rd'+e,40,all);
+   if(canReact(x,'星拡散')&&pick(s,'星拡散後')&&(own!=='風'||!x.ae?.[s+'|拡散：氷']))add(s,'rd氷',40,all);break;
   case '大地を流浪する楽団': if(['法器','弓'].includes(c.wp))add(s,'tca',35);break;
   case '雷のような怒り': add(s,'過負荷 感電 超電導 超開花',40);add(s,'rxAgg',20);add(s,'月感電 星電導',20);break;
   case '燃え盛る炎の魔女': add(s,'過負荷 燃焼 烈開花',40);add(s,'rxAmp',15);add(s,'d炎',7.5*pick(s,'元素スキル発動後（層）',3));break;
   case '旧貴族のしつけ': on(s,'元素爆発発動後','atkP',20,all);break;
   case '血染めの騎士道': on(s,'敵を倒した後','tca',50);break;
-  case '悠久の磐岩': n=choose(s,'結晶の欠片・月結晶で強化する元素','炎','水','氷','雷','岩');if(n)add(s,'d'+['','炎','水','氷','雷','岩'][n],35,all);break;
+  case '悠久の磐岩': {
+   if(!partyGeo())break;
+   const types=['炎','水','氷','雷'];
+   if(canReact(x,'月結晶'))types.push('岩');
+   n=choose(s,'結晶の欠片・月結晶で強化する元素',...types);
+   if(n)add(s,'d'+types[n-1],35,all);
+   break
+  }
   case '逆飛びの流星': on(s,'シールド状態','tna tca',40);break;
   case '沈淪の心': on(s,'元素スキル発動後','tna tca',30);break;
   case '千岩牢固': if(pick(s,'元素スキル命中後')){add(s,'atkP',20,all);add(s,'shield',30,all)}break;
   case '蒼白の炎': n=pick(s,'元素スキル命中（層）',2);add(s,'atkP',9*n);if(n===2)add(s,'d物理',25);break;
-  case '追憶のしめ縄': on(s,'元素エネルギー15消費後','tna tca tpl',50);break;
+  case '追憶のしめ縄': if(!['スカーク','マーヴィカ'].includes(x.c))on(s,'元素エネルギー15消費後','tna tca tpl',50);break;
   case '絶縁の旗印': add(s,'tbu',Math.min(75,stat('er')*.25));break;
   case '華館夢醒形骸記': n=pick(s,'問答（層）',4);add(s,'defP d岩',6*n);break;
   case '辰砂往生録': if(front&&pick(s,'潜光（元素爆発後）'))add(s,'atkP',8+10*pick(s,'HP損失（回）',4));break;
@@ -2415,27 +2445,32 @@ function artifactEffects(x,base,controls){
   case '花海甘露の光': add(s,'tsk tbu',10*(1+.8*pick(s,'ダメージを受けた後（層）',5)));break;
   case 'ファントムハンター': add(s,'cr',12*pick(s,'HP増減後（層）',3));break;
   case '黄金の劇団': add(s,'tsk',25);if(!front||pick(s,'登場後2秒未満'))add(s,'tsk',25);break;
-  case '残響の森で囁かれる夜話': if(pick(s,'元素スキル発動後'))add(s,'d岩',20*(1+1.5*pick(s,'結晶シールド・月籠あり')));break;
-  case '諧律奇想の断章': add(s,'dAll',18*pick(s,'命の契約増減後（層）',3));break;
+  case '残響の森で囁かれる夜話': if(canDeal(x,'岩')&&pick(s,'元素スキル発動後'))add(s,'d岩',20*(1+1.5*pick(s,'結晶シールド・月籠あり')));break;
+  case '諧律奇想の断章': if(hasBond(x))add(s,'dAll',18*pick(s,'命の契約増減後（層）',3));break;
   case '遂げられなかった想い': on(s,'戦闘外3秒後・燃焼の敵あり','dAll',50);break;
-  case '灰燼の都に立つ英雄の絵巻': if(pick(s,'自身の元素の反応後')){const others=AEL.filter(e=>e!==own);m=choose(s,'反応相手の元素',...others);const v=12+28*pick(s,'夜魂の加護中');add(s,'d'+own,v,all);if(m)add(s,'d'+others[m-1],v,all)}break;
-  case '黒曜の秘典': if(front)on(s,'夜魂値消費後','cr',40);break;
+  case '灰燼の都に立つ英雄の絵巻': if(pick(s,'自身の元素の反応後')){const others=AEL.filter(e=>e!==own);m=choose(s,'反応相手の元素',...others);const v=12+(hasNightsoul(x)?28*pick(s,'夜魂の加護中'):0);add(s,'d'+own,v,all);if(m)add(s,'d'+others[m-1],v,all)}break;
+  case '黒曜の秘典': if(front&&hasNightsoul(x))on(s,'夜魂値消費後','cr',40);break;
   case '長き夜の誓い': add(s,'tpl',15*pick(s,'永遠に輝く流光（層）',5));break;
   case '深廊の終曲': n=choose(s,'元素エネルギー0で有効','通常攻撃','元素爆発','両方');if(n&1)add(s,'tna',60);if(n&2)add(s,'tbu',60);break;
-  case '天穹の顕現せし夜': if(front&&pick(s,'月反応後（フィールド上）')){n=choose(s,'月兆','初照','満照');add(s,'cr',[0,15,30][n])}break;
-  case '月を紡ぐ夜の歌': n=choose(s,'元素ダメージ後・月兆','初照','満照');add(s,'em',[0,60,120][n],all);break;
-  case '暁の星と月の歌': if(!front||pick(s,'登場後3秒未満'))add(s,'月反応',20+(moonLevel()===2?40:0));break;
+  case '天穹の顕現せし夜': if(front&&partyLunar()&&pick(s,'月反応後（フィールド上）')){n=moonChoice('月兆');add(s,'cr',[0,15,30][n])}break;
+  case '月を紡ぐ夜の歌': if(!moonLevel())break;n=moonChoice('元素ダメージ後・月兆');add(s,'em',[0,60,120][n],all);break;
+  case '暁の星と月の歌': if(canLunar(x)&&(!front||pick(s,'登場後3秒未満')))add(s,'月反応',20+(moonLevel()===2?40:0));break;
   case '風立ちの日': if(pick(s,'攻撃命中後')){add(s,'atkP',25);if(witches.has(x.c))on(s,'魔女の課題クリア','cr',20)}break;
   case '天からの贈り物': if(witches.has(x.c)&&pick(s,'魔女の課題クリア・スキル発動後')){
-    const magic=AS.s.filter(y=>witches.has(y.c)).length>=2&&pick(s,'魔導秘儀');
+    const magic=hasMagic()&&pick(s,'魔導秘儀');
     const elements=new Set([own]);
     if(magic&&AS.s[0].c)elements.add(cBy(AS.s[0].c).el);
     for(const e of elements)if(AEL.includes(e))add(s,'d'+e,magic?40:20,all);
   }break;
   case '影に沈む幻': add(s,'超電導',80);add(s,'星電導',40);on(s,'超電導・星電導の影響を受けた敵','cr',16);break;
-  case '紅血の証': if(pick(s,'星拡散後')){add(s,'cr',16);add(s,'星拡散',40)}break;
-  case '炉炎溶錬の心': if(pick(s,'星反応後')){add(s,'atkP',12);add(s,'星反応',50,all)}break;
-  case '創始の遺物': n=pick(s,'星火あり・対象',2,['オフ','氷元素ダメージ','氷元素の星反応ダメージ']);add(s,'cr',[0,20,40][n]);break;
+  case '紅血の証': if(canReact(x,'星拡散')&&pick(s,'星拡散後')){add(s,'cr',16);add(s,'星拡散',40)}break;
+  case '炉炎溶錬の心': if(canStar(x)&&pick(s,'星反応後')){add(s,'atkP',12);add(s,'星反応',50,all)}break;
+  case '創始の遺物':
+   if(!canDeal(x,'氷'))break;
+   n=canStar(x)?choose(s,'星火あり・対象','氷元素ダメージ','氷元素の星反応ダメージ'):choose(s,'星火あり・対象','氷元素ダメージ');
+   if(n)add(s,'cr氷',20);
+   if(n===2)add(s,'cr氷星',20);
+   break;
   case '遥天奉翠華引': if(pick(s,'元素スキル・元素爆発ダメージ+25%',1,null,1))add(s,'tsk tbu',25);break;
   case '旅人の心': add(s,'crca',30);break;
   case '狂戦士': on(s,'HP70%以下','cr',24);break;
@@ -2446,7 +2481,7 @@ function artifactEffects(x,base,controls){
  return out;
 }
 // 月輝明光（天穹・月を紡ぐ）：チームに1種類あるごとに月反応+10%（重ね掛け不可）
-function aeLunar(){const T=new Set();for(const y of AS.s)if(y.c&&['天穹の顕現せし夜','月を紡ぐ夜の歌'].includes(y.st?.f))T.add(y.st.f);return T.size*10}
+function aeLunar(){if(!partyLunar())return 0;const T=new Set();for(const y of AS.s)if(y.c&&['天穹の顕現せし夜','月を紡ぐ夜の歌'].includes(y.st?.f))T.add(y.st.f);return T.size*10}
 function applyArtifacts(x,add,preliminary){
  const ex={};
  for(const y of AS.s){if(!y.c)continue;
@@ -2466,7 +2501,7 @@ function artifactPanel(x){
  const sets=passive?[x.st.f]:[...new Set(controls.map(c=>c.set))];
  return sets.map(set=>{const a=aB(set),g=set===x.st.f?'4':'2',t=!a?'':set==='黒曜の秘典'&&g==='4'?'2セット：'+setText(a,'2')+'　4セット：'+setText(a,'4'):setText(a,g);
   const rows=controls.filter(c=>c.set===set).map(({label,max,choices,n})=>{const key=`data-ae="${esc(set+'|'+label)}"`;
-   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
+   if(max===1&&!choices)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}">${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`}).join('');
   return `<div class="weBox"><div class="weHead"><b>${g}セット効果 ・ ${esc(set)}</b></div><p class="weTxt">${t}</p>${rows}</div>`}).join('')
@@ -3171,7 +3206,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         const base=a.t.reduce((v,[q,m])=>v+S[q]*m/100,0);
         const nc=directDamage(coeff,base,sp,bb,bonus,flat,up,1,res);
         const cc=nc*(1+cd+(sum('会心ダメージ')+extraCD+R.sum('cd'+el2))/100);
-        if(probe){probe.result=optHit(a,el2,ty,nc,cc,R.sum('cr')+R.sum('cr'+el2)+sum('会心率'),r);return ''}
+        if(probe){probe.result=optHit(a,el2,ty,nc,cc,R.sum('cr')+R.sum('cr'+el2)+sum('会心率')+(el2==='氷'&&r.startsWith('星')?R.sum('cr氷星'):0),r);return ''}
         const cdv=cd*100+sum('会心ダメージ')+extraCD+R.sum('cd'+el2);
         const fxi=fxAdd({t:a.n,sub:`${r}扱い・${el2}${a.h>1?'・1段あたり':''}`,f:'(反応係数 × 参照値 × 特殊乗算 × 基礎ダメージボーナス × 反応ボーナス ＋ 実数加算) × ダメージ向上 × 耐性補正',
           s:[['反応係数',fxM(coeff),r==='星電導'?'星電導（極星フィールドのカウントで1〜2）':r],
@@ -3278,7 +3313,7 @@ $('aPan').addEventListener('change',e=>{
  const x=AS.s[AS.i],v=x.inf??={};
  v[key]=key==='bond'?+t.value:t.checked;
  if(key==='on'&&v.on&&fields[x.c])AS.field=fields[x.c];
- asv();enhancementPanel(x);
+ asv();enhancementPanel(x);if(key==='on')refreshGearControls(x);
  $('enhance').querySelector('[data-inf="'+key+'"]')?.focus({preventScroll:true});
 });
 $('aPan').addEventListener('click',e=>{
@@ -3291,8 +3326,13 @@ $('aPan').addEventListener('input',e=>{
 });
 $('aPan').addEventListener('click',e=>{
  const b=e.target.closest('[data-infsel="el"]');if(!b)return;
- const x=AS.s[AS.i];(x.inf??={}).el=b.dataset.el;b.parentNode.querySelectorAll('[data-infsel]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));asv();enhancementPanel(x);
+ const x=AS.s[AS.i];(x.inf??={}).el=b.dataset.el;b.parentNode.querySelectorAll('[data-infsel]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));asv();enhancementPanel(x);refreshGearControls(x);
 });
+function refreshGearControls(x){
+ const ae=$('aePanel'),we=$('wePanel');
+ if(ae)ae.innerHTML=artifactPanel(x);
+ if(we&&x.w){we.innerHTML=weaponPanel(x,wB(x.w));weaponSummary(x)}
+}
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
@@ -3839,7 +3879,7 @@ function optMax(x,hit){
    for(const {set,label,max,choices,n} of list){
      let v=max;
      if(choices?.some(e=>AEL.includes(e)))v=Math.max(0,choices.indexOf(hit.element));
-     if(set==='創始の遺物')v=hit.element!=='氷'?0:hit.reaction?.startsWith('星')?2:1;
+     if(set==='創始の遺物')v=hit.element!=='氷'?0:hit.reaction?.startsWith('星')?max:1;
      x.ae[set+'|'+label]=v;
      if(v!==n)changed=true
    }
@@ -3952,9 +3992,10 @@ function optResults(host,top,current){
  const out=host.querySelector('.optOut');
  out.innerHTML=top.map(({p,st,row,v},i)=>{
    const sets=[st.f&&st.f+'×4',...st.t.map(n=>n+'×2'),...st.o.map(n=>n+'×1')].filter(Boolean).join(' ／ ');
+   const noNight=[st.f,...st.t].includes('黒曜の秘典')&&!hasNightsoul(AS.s[0]);
    const diff=current>0?(v/current-1)*100:null;
    return `<details class="optRank" ${i?'':'open'}><summary>${i+1}位　<b>${fI(v)}</b>　${diff==null?'':(diff>=0?'+':'')+diff.toFixed(1)+'%'}</summary>
-    <p class="anote">${esc(sets||'セット効果なし')}</p>
+    <p class="anote">${esc(sets||'セット効果なし')}${noNight?'（黒曜の秘典は効果なし）':''}</p>
     ${row.map(({q},j)=>`<div class="optPiece">${aImg(q.set,j,38)||ASL[j][0]}<div>${esc(q.set||'セット未指定')} ・ ${ASL[j][0]} ★${q.r} +${q.l}<br><b>${esc(q.m)} ${mainV(p[j])}</b><small>${gaSubs(q)}</small></div></div>`).join('')}
     <button type="button" data-opt-apply="${i}">この5部位を計算に反映</button></details>`
  }).join('');
@@ -3981,7 +4022,7 @@ function optRefresh(){
  <fieldset><div class="optLabel">対象の攻撃</div>${gaSelect('optHit','対象の攻撃',choices,selected)}
  <div class="optLabel">比較するダメージ</div>${gaSelect('optMode','比較するダメージ',[['crit','会心時'],['normal','非会心時'],['expected','期待値（会心率上限100%）']],mode)}
  <div class="optLabel">探索方法</div>${gaSelect('optSpeed','探索方法',[['fast','高速 ・ 各部位の上位4個＋4セット候補'],['all','対象内の全組み合わせ']],speed)}
- <p class="anote">候補のセット効果は最大発動、現在値は設定どおりで比較します。高速では最適な組み合わせを逃すことがあります。</p>
+ <p class="anote">候補は発動可能なセット効果を最大にし、現在値は設定どおりで比較します。高速では最適な組み合わせを逃すことがあります。</p>
  <div class="optInfo"></div><button type="button" class="optStart">上位3件を探す</button></fieldset>
  <progress hidden></progress><div class="optStatus" role="status"></div><button type="button" class="optStop" hidden>中断して途中結果を見る</button><div class="optOut"></div>`;
  const info=host.querySelector('.optInfo'),start=host.querySelector('.optStart');
