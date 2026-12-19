@@ -3755,7 +3755,7 @@ const gaSubs=q=>q.s.filter(z=>z[0]&&z[1]>0).map(([k,v])=>`${esc(k)} ${sFmt(k,v)}
 function gaPartBar(p,j){const L=gaLoad().p.filter(q=>q.j===j);
   return `<div class="gab"><button type="button" class="gabs" data-j="${j}" ${p.m?'':'disabled'}>聖遺物を保存</button><button type="button" class="gabl" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'}>保存済み聖遺物を選択（${L.length}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 function gaKitBar(){const n=gaLoad().k.length;
-  return `<div class="gab gakb"><button type="button" class="gaks">聖遺物一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>保存済み聖遺物一式を選択（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
+  return `<div class="gab gakb"><button type="button" class="gaks">聖遺物一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>プリセットを選択（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 const gaPieceLine=q=>`<small class="gast">${esc(q.set||'セット未指定')}</small><b>★${q.r} +${q.l} ${esc(q.m||'メイン未選択')}${q.m&&mainV(gaView(q))?' '+mainV(gaView(q)):''}</b><small>${gaSubs(q)}</small>`;
 function gaKitLine(k){const st=k.st,sets=[st.f&&'4セット：'+st.f,...st.t.map(n=>'2セット：'+n),...st.o.map(n=>'1セット：'+n)].filter(Boolean).join('／')||'セットなし';
   return `<b>${esc(k.n)}</b><small>${esc(sets)}</small><small>${k.p.map((q,j)=>ASL[j][0]+' '+(q.off?'未装備':esc(q.m||'－'))).join('／')}</small>`}
@@ -3777,7 +3777,7 @@ $('aPan').addEventListener('click',e=>{
     const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};
     if(!confirm(`「${k.n}」として聖遺物一式を保存しますか？`)){msg.textContent='保存をやめました。';return}
     G.k.push(k);gaSave();
-    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`保存済み聖遺物一式を選択（${G.k.length}）`;return}
+    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.k.length}）`;return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
     list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}">${aImg(q.set,q.j,44,'gaiimg')}<span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
       :G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join('');return}
