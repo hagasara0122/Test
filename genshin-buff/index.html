@@ -770,6 +770,11 @@ body.apkon{overflow:hidden}
 /* 手入力ボタンはUID検索の見出しと同じ色・大きさ（2026-12-19 ユーザー指定） */
 .gaio #gaManual{color:var(--gold2);font-weight:700;font-size:16px;min-height:40px;padding:0 14px}#gaSearch small{color:var(--mute);font-size:12px;margin-left:6px}
 #gaUid{font-size:16px;height:44px;box-sizing:border-box}#gaFetch{background:var(--gold2);color:#19140f;font-weight:700;min-height:44px}#gaFetch:disabled{opacity:.6}
+#gaGood summary{color:var(--gold2);cursor:pointer;font-weight:700;line-height:1.6}
+#gaGoodStatus{font-size:14px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+#gaGood .gaf{position:relative;min-height:42px;font-size:14px}
+#gaGood .gaf input{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#gaGood .gaf:focus-within{outline:2px solid var(--gold2)}
 #gaSearch summary{font-size:13px}#gaErr:empty{display:none}
 .gaOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
 .gaOpts button,#gaClear{background:#1f1f25;color:var(--ink);font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;min-height:38px;cursor:pointer}
@@ -892,6 +897,12 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 <section class="band" id="s-art" aria-labelledby="gaT">
   <h2 class="t" id="gaT">聖遺物保存</h2>
   <div id="gaSearch"></div>
+  <details class="gac" id="gaGood">
+    <summary>Genshin Optimizer から読み込む</summary>
+    <p class="anote">GOOD形式のJSONから聖遺物だけを追加します。保存済みのデータは残り、同じ聖遺物は重複しません。</p>
+    <div class="gaio"><label class="gaf" for="gaGoodFile">GOODファイルを選択<input type="file" id="gaGoodFile" accept=".json,application/json,.txt"></label></div>
+    <div id="gaGoodStatus" role="status"></div>
+  </details>
   <div id="gaPan"></div>
 </section>
 <section class="band" id="s-mat">
@@ -3705,7 +3716,7 @@ function gaResolve(q){
  if(id&&gaDict.avatars[id])q.owner=gaDict.avatars[id];
  return q
 }
-const gaNames=fetch('enka.json?v=20261219b').then(r=>r.json()).then(d=>{
+const gaNames=fetch('enka.json?v=20261219good').then(r=>r.json()).then(d=>{
  gaDict=d;
  if(GA){
    GA.p.forEach(gaResolve);
@@ -3771,7 +3782,7 @@ function gaStat(id){
  const key=String(id).replace(/^FIGHT_PROP_/,'');
  return SUB[gaProps.indexOf(key)]?.[0]||({FIRE_ADD_HURT:'炎元素ダメージ',WATER_ADD_HURT:'水元素ダメージ',ELEC_ADD_HURT:'雷元素ダメージ',ICE_ADD_HURT:'氷元素ダメージ',WIND_ADD_HURT:'風元素ダメージ',ROCK_ADD_HURT:'岩元素ダメージ',GRASS_ADD_HURT:'草元素ダメージ',PHYSICAL_ADD_HURT:'物理ダメージ',HEAL_ADD:'与える治療効果'})[key]
 }
-function gaRestore(q,rows,ids=[]){
+function gaRestore(q,rows,ids=[],good=null){
  if(!MAIN[q.j]?.includes(q.m)||!Number.isInteger(q.r)||!maxLevel(q.r)||!Number.isInteger(q.l)||q.l<0||q.l>maxLevel(q.r)||rows.length>4)throw Error('部位・レベル・メインを確認してください。');
  const p=gaView(q),cap=totalCap(p),full=rows.length===4,limit=full?rolls(q.r,q.l):1;
  const seen=new Set([q.m]);
@@ -3783,7 +3794,8 @@ function gaRestore(q,rows,ids=[]){
    const hits=ids.filter(id=>Number.isInteger(id)&&id>base&&id<=base+steps.length);
    const sum=hits.reduce((a,id)=>a+steps[id-base-1],0);
    const unit=t[1]?10:100,target=Math.round(v*100);
-   const match=x=>x===target||Math.round(x/unit)*unit===target;
+   // GOODの表示値は丸め境界で1単位ずれることがある。境界の候補だけを補う。
+   const match=x=>x===target||Math.round(x/unit)*unit===target||good&&target%unit===0&&Math.abs(x-target)===unit/2;
    if(hits.length&&hits.length<=limit&&match(sum))return [[sum,hits.length]];
    const opts=[];
    let prev=new Set([0]);
@@ -3796,6 +3808,16 @@ function gaRestore(q,rows,ids=[]){
    if(!opts.length)throw Error(k+' の値が★'+q.r+'・Lv'+q.l+'の範囲に合いません。');
    return opts.sort((a,b)=>Math.abs(a[0]-target)-Math.abs(b[0]-target))
  });
+ // GOODに合計ロール数があれば、全サブステの回数が合う組だけを使う。
+ if(good?.totalRolls>0&&Number.isInteger(good.totalRolls)&&good.totalRolls<=cap){
+   const possible=options.map(()=>new Set());
+   function visit(i,left,path){
+     if(i===options.length){if(!left)path.forEach((v,j)=>possible[j].add(v));return}
+     for(const v of options[i])if(v[1]<=left)visit(i+1,left-v[1],[...path,v])
+   }
+   visit(0,good.totalRolls,[]);
+   if(possible[0]?.size)possible.forEach((set,i)=>options[i]=[...set])
+ }
  // 各行の最小回数を確保し、残り枠に収まる候補だけを残す。
  const minima=options.map(o=>Math.min(...o.map(x=>x[1])));
  let left=cap-minima.reduce((a,b)=>a+b,0);
@@ -3829,7 +3851,7 @@ function gaExtra(q){
  for(const [k,v] of q.s)if(k&&v&&q.meta?.[k]){
    const [n,est]=gaMeta(q,k,v);meta[k]=[n+1,est]
  }
- return {set:typeof q.set==='string'?q.set.slice(0,60):'',owner:typeof q.owner==='string'?q.owner.slice(0,40):'',meta}
+ return {...(q.lock===true?{lock:true}:{}),set:typeof q.set==='string'?q.set.slice(0,60):'',owner:typeof q.owner==='string'?q.owner.slice(0,40):'',meta}
 }
 const gaKey=q=>JSON.stringify([q.set||'',q.j,q.r,q.l,q.m,q.s.filter(z=>z[0]).map(([k,v])=>[k,v]).sort()]);
 function gaAppend(items){
@@ -4314,13 +4336,119 @@ function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
   ${GAT==='preset'?gaPresetH(G):`${gaGrid(G)}
   <p class="anote">ダメージ計算(自動)の部位から呼び出せます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>
   <div class="gaio"><button type="button" data-gaio="out">ファイルに書き出す</button><label class="gaf">ファイルから読み込む<input type="file" accept="application/json,.json,.txt" data-gaio="file"></label><button type="button" data-gaio="text" aria-expanded="${GAO==='text'}">テキストで書き出し・読み込み</button></div>
-  <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">別の端末ではこのテキストを貼り付けて「読み込む」を押してください（同じ聖遺物は重複しません）。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
+  <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">このサイトの保存データまたはGOOD形式のJSONを貼り付けてください。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
   <p class="anote gaiom" role="status"></p>
   <h3 class="gah">装備一式<small>${G.k.length}件</small></h3>
   ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li>${!q.off&&aImg(q.set,j,36,'gasimg')||`<span class="ask">${ASL[j][0]}</span>`}<span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
 `;gaBind()}
-function gaImport(text){const m=document.querySelector('#gaPan .gaiom');let d;
-  try{d=JSON.parse(text)}catch(_){m.textContent='読み込めませんでした（形式が違います）。';return}
+// GOOD v1〜3 の聖遺物だけを読む。セット・キャラの英語キーは enka.json のゲーム内IDで解決する。
+const goodSlots=['flower','plume','sands','goblet','circlet'];
+const goodStats=new Map(Object.entries({
+ hp:'HP',atk:'攻撃力',def:'防御力',hp_:'HP%',atk_:'攻撃力%',def_:'防御力%',
+ eleMas:'元素熟知',enerRech_:'元素チャージ効率',critRate_:'会心率',critDMG_:'会心ダメージ',
+ physical_dmg_:'物理ダメージ',heal_:'与える治療効果',pyro_dmg_:'炎元素ダメージ',
+ hydro_dmg_:'水元素ダメージ',electro_dmg_:'雷元素ダメージ',cryo_dmg_:'氷元素ダメージ',
+ anemo_dmg_:'風元素ダメージ',geo_dmg_:'岩元素ダメージ',dendro_dmg_:'草元素ダメージ'
+}));
+function gaGoodPiece(a,dict){
+ if(!a||typeof a.setKey!=='string'||!a.setKey.trim()||a.setKey.length>60||!Array.isArray(a.substats))throw Error('セット名かサブステータスがありません。');
+ const j=goodSlots.indexOf(a.slotKey),r=a.rarity,l=a.level,m=goodStats.get(a.mainStatKey);
+ const set=dict.setIds[dict.goodSets[a.setKey]]||a.setKey;
+ const owner=typeof a.location==='string'?(dict.avatars[dict.goodAvatars[a.location]]||a.location.slice(0,40)):'';
+ const rows=[];
+ for(const z of a.substats){
+   if(z==null||z.key===''&&(!('value' in z)||z.value===0))continue;
+   if(!sTy(goodStats.get(z.key))||!Number.isFinite(z.value)||z.value<=0)throw Error('不明なサブステータスか数値です。');
+   rows.push([goodStats.get(z.key),z.value])
+ }
+ const q=gaRestore({j,r,l,m,set,owner},rows,[],a);
+ const problem=gaSubRule({...gaView(q),s:q.s});
+ if(problem)throw Error(problem);
+ if(a.lock===true)q.lock=true;
+ return q
+}
+// 一括追加中に既存の名前やIDを変更しない。同名の連番は先頭から毎回探し直さない。
+function gaNewPieces(items){
+ const G=gaLoad(),keys=new Set(G.p.map(gaKey)),names=new Set(G.p.map(q=>q.n)),next=new Map(),added=[];
+ for(const q of items){
+   const key=gaKey(q);
+   if(keys.has(key))continue;
+   keys.add(key);
+   let n=q.n,i=next.get(n)||2;
+   while(names.has(n))n=q.n+' '+i++;
+   names.add(n);next.set(q.n,i);
+   added.push({...q,id:gaId(),n})
+ }
+ return added
+}
+let gaReadSeq=0;
+function gaGoodStatus(message){
+ const panel=$('gaGood'),out=$('gaGoodStatus');
+ panel.open=true;out.textContent=message;
+ panel.scrollIntoView({block:'center'});
+ return out
+}
+async function gaGoodPreview(d,seq){
+ if(d.format!=null&&d.format!=='GOOD'||d.version!=null&&![1,2,3].includes(d.version)){
+   gaGoodStatus('GOOD形式のバージョン1〜3に対応しています。');return
+ }
+ if(!Array.isArray(d.artifacts)||!d.artifacts.length){gaGoodStatus('ファイルに聖遺物がありません。');return}
+ const dict=await gaNames;
+ if(seq!==gaReadSeq)return;
+ if(!dict?.goodSets||!dict.goodAvatars){gaGoodStatus('セット対応表を読み込めませんでした。ページを再読み込みしてください。');return}
+ const items=[],errors=[],unknown=new Set();
+ d.artifacts.forEach((a,i)=>{
+   try{
+     const q=gaGoodPiece(a,dict);items.push(q);
+     if(!dict.setIds[dict.goodSets[a.setKey]])unknown.add(q.set)
+   }catch(e){errors.push((i+1)+'件目　'+e.message)}
+ });
+ const added=gaNewPieces(items),n=added.length;
+ const lines=[`聖遺物 ${d.artifacts.length}件　追加 ${n}件 ／ 重複 ${items.length-n}件 ／ 読み込み不可 ${errors.length}件`];
+ if(unknown.size)lines.push('未登録のセットは元の名前で保存します。詳細画面でセットを変更できます。'+[...unknown].slice(0,3).join('、'));
+ if(errors.length)lines.push(...errors.slice(0,3),...(errors.length>3?['ほか'+(errors.length-3)+'件']:[]));
+ const G=gaLoad(),before=JSON.stringify(G);
+ const value=JSON.stringify({...G,p:G.p.concat(added)});
+ try{
+   const snapshot=saveKeys.map(k=>k==='gart'?value:localStorage.getItem(k));
+   if(n&&new Blob([JSON.stringify(snapshot)]).size>=900000)lines.push('追加後はクラウド保存の容量上限を超えます。端末のみに保存されます。')
+ }catch{}
+ const out=gaGoodStatus(lines.join('\n'));
+ if(!n)return;
+ const actions=document.createElement('div');actions.className='gaio';
+ const save=document.createElement('button'),cancel=document.createElement('button');
+ save.type=cancel.type='button';save.className='gaPrBig';save.id='gaGoodSave';
+ save.textContent=n+'件を追加';cancel.textContent='キャンセル';
+ actions.append(save,cancel);out.append(actions);
+ cancel.onclick=()=>{out.replaceChildren();$('gaGood').open=false};
+ save.onclick=()=>{
+   if(seq!==gaReadSeq)return;
+   if(gaLoad()!==G||JSON.stringify(G)!==before){gaGoodStatus('保存内容が変わりました。もう一度ファイルを選択してください。');return}
+   try{persistInput('gart',value)}catch{gaGoodStatus('端末に保存できませんでした。空き容量とブラウザの設定を確認してください。');return}
+   G.p.push(...added);
+   out.replaceChildren();$('gaGood').open=false;GAO='';GAT='list';GAF=-1;gaFilter='';gaMainF='';gaRender();
+   $('gaNotice').textContent=`GOODから${n}件を追加しました。重複 ${items.length-n}件、読み込み不可 ${errors.length}件。`;
+   $('gaNotice').scrollIntoView({block:'center'})
+ }
+}
+async function gaReadFile(input){
+ const file=input.files[0];if(!file)return;
+ input.value='';
+ const seq=++gaReadSeq;
+ $('gaGoodStatus').replaceChildren();
+ try{
+   const text=await file.text();
+   if(seq===gaReadSeq)await gaImport(text,seq)
+ }catch{if(seq===gaReadSeq)gaGoodStatus('ファイルを読み込めませんでした。JSONファイルを確認してください。')}
+}
+$('gaGoodFile').onchange=e=>gaReadFile(e.target);
+function gaImport(text,seq=++gaReadSeq){
+  const m=document.querySelector('#gaPan .gaiom');
+  $('gaGoodStatus').replaceChildren();
+  let d;
+  try{d=JSON.parse(text.trim())}catch{gaGoodStatus('JSONの形式を確認してください。');return}
+  if(d?.format==='GOOD'||Array.isArray(d?.artifacts))return gaGoodPreview(d,seq);
+  if(!m||!Array.isArray(d?.p)&&!Array.isArray(d?.k)){gaGoodStatus('聖遺物が見つかりませんでした。GOOD形式またはこのサイトのファイルを選択してください。');return}
   const G=gaLoad(),P=(Array.isArray(d?.p)?d.p:[]).filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string').map(gaResolve),K=(Array.isArray(d?.k)?d.k:[]).filter(gaOkKit);
   const same=(a,b)=>gaKey(a)===gaKey(b);
   let np=0,nk=0,npr=0;const idMap=new Map();
@@ -4344,7 +4472,7 @@ $('gaPan').addEventListener('change',e=>{const t=e.target;
   if(t.id==='gaSetEdit'){const b=document.querySelector('.gaGrid [aria-pressed=true]'),q=b&&gaLoad().p[+b.dataset.card];if(!q)return;q.set=t.value;gaSave();
     b.querySelector('span').textContent=q.set||'セット未指定';$('gaDetail').innerHTML=gaCardH(q);$('gaSetEdit')?.focus();return}
 
-  if(t.dataset.gaio==='file'&&t.files[0]){t.files[0].text().then(gaImport);return}
+  if(t.dataset.gaio==='file'){gaReadFile(t);return}
   const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);
   if(y&&n){y.n=n;gaSave()}else t.value=y?y.n:''});
 document.addEventListener('click',e=>{if(GAPO&&!e.target.closest('.gapri')){gaTogglePriority(false)}});
