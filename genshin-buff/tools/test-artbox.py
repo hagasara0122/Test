@@ -148,6 +148,34 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('[data-card]').first.tap()
     page.wait_for_timeout(800)
     assert page.evaluate('new Set(positions).size')>2,page.evaluate('positions')
+    # プリセット（2026-12-19 ユーザー指定）：タブ→新規作成→詳細から追加（残り枠が減る）→キャラ複数選択→作成→一覧に表示
+    page.click('[data-gat="preset"]')
+    assert page.is_visible('#gaPrNew') and not page.locator('[data-card]').count()
+    page.click('#gaPrNew')
+    assert page.is_disabled('#gaPrMake') and '残り 5 枠' in page.inner_text('.gaPrC')
+    assert page.is_visible('#gaPriB') and page.locator('[data-card]').count()==4
+    page.locator('[data-card]').first.click()
+    assert '残り 5 枠' in page.inner_text('.gaPrAdd')
+    page.click('.gaPrAdd')
+    assert '残り 4 枠' in page.inner_text('.gaPrC') and '残り 4 枠' in page.inner_text('.gaPrAdd') and not page.is_disabled('#gaPrMake')
+    page.locator('[data-card]').nth(1).click()
+    assert '入れ替え' in page.inner_text('.gaPrAdd')
+    page.click('#gaPrCB')
+    for n in ['フィッシュル','ベネット']:
+        page.locator('.gaPrCL [data-gapc="'+n+'"]').click()
+    assert page.inner_text('#gaPrCB')=='装備キャラ：フィッシュル・ベネット'
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.click('.gaPrC .gach b')
+    page.click('#gaPrMake')
+    pr=page.evaluate("JSON.parse(localStorage.gart).pr")
+    assert len(pr)==1 and pr[0]['c']==['フィッシュル','ベネット'] and sum(1 for v in pr[0]['p'] if v)==1 and pr[0]['n']=='プリセット'
+    assert '作成済みプリセット1件' in page.inner_text('#gaPan').replace('\n','') and 'フィッシュル・ベネット' in page.inner_text('#gaPan')
+    # 装備なしでも作成できる
+    page.click('#gaPrNew')
+    page.locator('[data-card]').first.click()
+    page.click('.gaPrAdd')
+    page.click('#gaPrMake')
+    assert page.evaluate("JSON.parse(localStorage.gart).pr[1].c")==[]
     assert not errors,errors
     print('artifact box OK')
     browser.close()
