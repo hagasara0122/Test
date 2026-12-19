@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+        'Object.assign(window,{optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -83,6 +83,26 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       check(!run('ディシア').some(r=>r.n.includes('カット')),'軽減');
       check(run('ニィロウ').filter(r=>r.n.includes('ステップ')).length===4,'舞');
       check(run('セトス').filter(r=>r.n.includes('貫影の矢')).length===1,'貫影');
+      function chasca(team,rx=''){
+        run('チャスカ');
+        team.forEach((c,i)=>AS.s[i+1].c=c);
+        AS.s[0].rx=rx;
+        aDmg();
+        return hits().find(p=>p.g===2).r;
+      }
+      const bullets=team=>chasca(team).map(r=>r[4]+r[1]).join(',');
+      check(bullets(['鍾離','ナヒーダ'])==='風1,風6','変換なし');
+      check(bullets(['胡桃','ベネット','甘雨'])==='風1,炎4,氷2','同元素');
+      const party=['行秋','刻晴'];
+      check(bullets(party)==='風1,風2,水2,雷2','光溢');
+      const base=chasca(party),vap=chasca(party,'amp1');
+      check(vap[2][2]>base[2][2]&&vap[3][2]===base[3][2]&&vap[2][5]==='bu','光溢の蒸発');
+      const plan=optPlan({g:2,index:2},'crit');
+      check(plan.hit.element==='水'&&plan.hit.crit===vap[2][3]&&plan.mains.has('水元素ダメージ'),'光溢の最適化');
+      AS.s[0].p[3].m='水元素ダメージ';AS.s[0].p[3].off=false;AS.s[0].p[3].l=20;AS.s[0].p[3].rank=5;
+      aDmg();
+      const goblet=hits().find(p=>p.g===2).r;
+      check(goblet[2][2]>vap[2][2]&&goblet[3][2]===vap[3][2],'光溢の水杯');
       const a=run('胡桃')[0],b=run('胡桃',0,'','タルタリヤ')[0];
       check(a.lv===10&&b.lv===11&&b.v>a.v,'天賦Lv');
       aRender();

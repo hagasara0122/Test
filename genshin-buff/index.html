@@ -3258,6 +3258,13 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
           const def=parseFloat(source.rows[idx+1][1][level-1]);
           for(const a of parsed)if(Number.isFinite(def))A.push({...a,n:lbl.split('・攻撃力')[0],t:[...a.t,['def',def]]});
         }
+      }else if(x.c==='チャスカ'&&k==='b'&&(idx===1||idx===2)){
+        // 裂風の後の6発。対象の味方1人につき2発を変換し、同元素はまとめて1発分を表示。
+        const party=bTeam().filter(e=>['炎','水','雷','氷'].includes(e));
+        for(const el of idx===1?['風']:['炎','水','雷','氷']){
+          const h=el==='風'?6-2*party.length:2*party.filter(e=>e===el).length;
+          if(h>0)for(const a of parsed)A.push({...a,n:el==='風'?a.n:a.n+'・'+el,el,h});
+        }
       }else if(x.c==='チャスカ'&&k==='s'&&(idx===2||idx===3)){
         const elements=idx===2?['風']:['炎','水','雷','氷'].filter(e=>bTeam().includes(e));
         for(const e of elements)for(const a of parsed)A.push({...a,n:a.n+'・'+e,ty:'ca',el:e,bonus:idx===3?R.byId(28):0});
