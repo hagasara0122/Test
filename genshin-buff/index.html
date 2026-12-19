@@ -102,6 +102,8 @@ body.vart #s-art{padding-top:22px}
 body.vauto #s-top,body.vauto #s-flt,body.vauto #s-list,body.vauto #buff,body.vauto #s-mat{display:none}
 body.vauto #s-auto{padding-top:22px}
 @media(max-width:440px){.vtabs{padding-left:2px;padding-right:2px}.vtab{padding:7px 5px 8px;font-size:12px;flex:0 1 auto}.vtab svg{display:none}.vlb{display:flex;flex-direction:column;align-items:center;line-height:1.2}.vsub{font-size:11px}}
+/* 上部タブは幅いっぱいに均等に広げる（2026-12-19 ユーザー指定） */
+.vtab{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
 </style>
 <style>
 #sync{margin:6px auto 0;padding:0 max(5vw,16px);max-width:1240px;color:var(--mute);font-size:13px}
