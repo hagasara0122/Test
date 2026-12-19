@@ -3729,10 +3729,10 @@ function gaAppend(items){
    keys.add(gaKey(q));G.p.push({...q,id:gaId(),n:gaName(q.n,G.p)});n++
  }
  if(n)gaSave();
- GAF=-1;gaFilter='';gaOrder='new';gaRender();
+ GAF=-1;gaFilter='';gaMainF='';gaOrder='new';gaRender();
  $('gaNotice').textContent=n+'件を追加しました。重複 '+(items.length-n)+'件を除外。'
 }
-let gaOrder='new',gaFilter='',gaEffective=['会心率','会心ダメージ'];
+let gaOrder='new',gaFilter='',gaMainF='',gaEffective=['会心率','会心ダメージ'];
 const gaKeys=SUB.map(t=>t[0]);
 const gaSelect=(id,label,list,val)=>`<select id="${id}" aria-label="${label}">${list.map(o=>{const [k,n]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${k===val?'selected':''}>${esc(n)}</option>`}).join('')}</select>`;
 function gaForm(){
@@ -3892,12 +3892,15 @@ function gaMetric(q){
 }
 function gaGrid(G){
  const indices=new Map(G.p.map((q,i)=>[q,i]));
- const pieces=G.p.filter(q=>(GAF<0||q.j===GAF)&&(!gaFilter||q.set===gaFilter)).reverse();
+ const pieces=G.p.filter(q=>(GAF<0||q.j===GAF)&&(!gaFilter||q.set===gaFilter)&&(!gaMainF||q.m===gaMainF)).reverse();
  if(gaOrder!=='new')pieces.sort(gaCompare);
  const sets=[...new Set(G.p.map(q=>q.set).filter(Boolean))];
+ // メインオプションで絞り込み（2026-12-19 ユーザー指定）。部位を選んでいればその部位のメイン、すべてなら保存品にあるメイン
+ const mains=GAF<0?[...new Set(MAIN.flat())].filter(m=>G.p.some(q=>q.m===m)):MAIN[GAF];
  return `<h3 class="gah">聖遺物ボックス<small>${pieces.length} / ${G.p.length}件</small></h3>
  <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
  <div class="gaFields">${gaSelect('gaFilter','セット絞り込み',[['','全セット'],...sets],gaFilter)}
+ ${gaSelect('gaMainF','メインオプション絞り込み',[['','全メイン'],...mains],gaMainF)}
  ${gaSelect('gaOrder','並べ替え',[['new','登録順'],['priority','優先順位順'],['weighted','補正合計順'],['score','会心スコア順'],['effective','有効サブの合計伸び順'],['level','強化レベル順'],...gaKeys.map(k=>['+'+k,k+'の伸び順']),...gaKeys.map(k=>['='+k,k+'の数値順'])],gaOrder)}</div>
  ${gaSortPanel()}
  <div class="gaGrid">${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false"><b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}</div>
@@ -3918,6 +3921,7 @@ function gaBind(){
  $('gaManual').onclick=gaForm;gaFetchForm();
  $('gaOrder').onchange=e=>{gaOrder=e.target.value;gaRender()};
  $('gaFilter').onchange=e=>{gaFilter=e.target.value;gaRender()};
+ $('gaMainF').onchange=e=>{gaMainF=e.target.value;gaRender()};
  const grid=document.querySelector('.gaGrid');
  grid.onclick=e=>{
    const b=e.target.closest('[data-card]');if(!b)return;
@@ -3934,6 +3938,7 @@ function gaBind(){
 
 function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
   if(!G.p.some(q=>q.set===gaFilter))gaFilter='';
+  if(gaMainF&&!(GAF<0?G.p.some(q=>q.m===gaMainF):MAIN[GAF].includes(gaMainF)))gaMainF='';
   el.innerHTML=`<div class="gaio"><button id="gaManual">＋ 手入力</button></div>
   <div id="gaEntry"></div><p id="gaNotice" class="anote" role="status"></p>
   ${gaGrid(G)}

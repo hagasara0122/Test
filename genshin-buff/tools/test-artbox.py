@@ -69,6 +69,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.reload(wait_until="networkidle")
     page.click("#vt-art")
     assert page.locator("[data-card]").count()==2
+    # メインオプションで絞り込み（2026-12-19 ユーザー指定）
+    select('gaMainF','HP')
+    assert page.locator("[data-card]").count()==2
+    page.click('[data-gaf="2"]')
+    assert page.locator("[data-card]").count()==0 and page.input_value('#gaMainF')==''
+    page.click('[data-gaf="-1"]')
     # 旧形式の自動名（メインステ名入り）は読み込み時に外す。手で付けた名前は維持
     page.evaluate("const g=JSON.parse(localStorage.gart);g.p[0].n=(g.p[0].set?g.p[0].set+'・':'')+'生の花・HP 2';g.p[1].n='お気に入り';localStorage.gart=JSON.stringify(g)")
     page.reload(wait_until="networkidle")
