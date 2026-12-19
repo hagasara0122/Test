@@ -741,6 +741,10 @@ body.apkon{overflow:hidden}
 #gaSearch label[for]{color:var(--gold2);font-weight:700}#gaSearch small{color:var(--mute);font-size:12px;margin-left:6px}
 #gaUid{font-size:16px;height:44px;box-sizing:border-box}#gaFetch{background:var(--gold2);color:#19140f;font-weight:700;min-height:44px}#gaFetch:disabled{opacity:.6}
 #gaSearch summary{font-size:13px}#gaErr:empty{display:none}
+.gaOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
+.gaOpts button,#gaClear{background:#1f1f25;color:var(--ink);font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;min-height:38px;cursor:pointer}
+.gaOpts button[aria-pressed=true]{background:var(--gold2);color:#19140f;font-weight:bold}
+.gaOpts button:disabled{opacity:.45;cursor:default}#gaClear{margin-left:auto;padding:0 8px}
 .gaFields,.gaGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:7px;margin-bottom:10px}
 .gaFields>*{min-width:0}.gaFields .gan{height:44px;font-size:16px;box-sizing:border-box;width:100%}.gaWide,#gaDetail{grid-column:1/-1}
 .gaGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3835,7 +3839,50 @@ function gaInfo(q){
  const [n,est]=gaMeta(q,k,v);return esc(k)+' ＋'+n+'回'+(est?'（推定）':'')
  }).join('・')}</small>`
 }
+const gaMulti=()=>['priority','weighted','effective'].includes(gaOrder);
+const gaValue=(q,k)=>q.s.find(z=>z[0]===k)?.[1]||0;
+function gaBase(k){
+ const main=AM.values[5];
+ if(k==='防御力')return main['攻撃力'][20]*sTy(k)[2][4][3]/sTy('攻撃力')[2][4][3];
+ return main[k][20]*(sTy(k)[1]?100:1)
+}
+function gaCompare(a,b){
+ if(gaMulti()){
+   const count=q=>gaEffective.filter(k=>gaValue(q,k)>0).length;
+   const diff=count(b)-count(a);
+   if(diff)return diff;
+   if(gaOrder==='priority'){
+     for(const k of gaEffective){
+       const d=gaValue(b,k)-gaValue(a,k);
+       if(d)return d
+     }
+     return 0
+   }
+ }
+ return gaMetric(b)-gaMetric(a)
+}
+function gaSortPanel(){
+ if(!gaMulti())return '<p class="anote">伸び回数は初期付与を除きます。会心スコア＝会心率×2＋会心ダメージ</p>';
+ const info=gaOrder==='priority'?'選んだ順に数値を比較し、同じなら次の項目で決めます。':gaOrder==='weighted'?'各サブの数値を★5・Lv20のメイン値で割り、会心ダメージ換算で合計します。':'初期付与を除く伸び回数の合計で比較します。';
+ return `<div class="gac"><div class="gach"><b>サブステータス　${gaEffective.length}/4</b><button id="gaClear" type="button">選択解除</button></div>
+ <p class="anote">選択したサブが多く揃う順です。同数の場合、${info}</p>
+ <div class="gaOpts">${gaKeys.map(k=>{
+   const i=gaEffective.indexOf(k);
+   return `<button type="button" data-effective="${k}" aria-pressed="${i>=0}" ${i<0&&gaEffective.length===4?'disabled':''}>${i<0?'＋':i+1} ${k}</button>`
+ }).join('')}</div>
+ ${gaOrder==='weighted'?'<small>例：会心率×2＋会心ダメージ。防御力実数は攻撃力実数とサブ最大伸び幅の比から換算。</small>':''}
+ ${!gaEffective.length?'<small>サブを選択してください。</small>':gaOrder==='weighted'&&!AM?'<small>メイン値を読み込めない場合は再読み込みしてください。</small>':''}</div>`
+}
+function gaSortLabel(q){
+ if(gaOrder==='priority')return gaEffective.map((k,i)=>`<span>${i+1}　${gaValue(q,k)?sFmt(k,gaValue(q,k)):'－'}</span>`).join('');
+ if(gaOrder==='weighted'&&!AM)return '－';
+ const v=gaMetric(q);
+ return v<0?'－':+v.toFixed(2)+(gaOrder.startsWith('+')||gaOrder==='effective'?'回':gaOrder.startsWith('=')&&sTy(gaOrder.slice(1))[1]?'%':'')
+}
+
 function gaMetric(q){
+ if(gaMulti()&&!gaEffective.length)return 0;
+ if(gaOrder==='weighted')return AM?gaEffective.reduce((sum,k)=>sum+gaValue(q,k)/gaBase(k),0)*gaBase('会心ダメージ'):0;
  const value=k=>q.s.find(z=>z[0]===k)?.[1]||0;
  if(gaOrder==='score')return value('会心率')*2+value('会心ダメージ');
  if(gaOrder==='level')return q.l;
@@ -3846,19 +3893,28 @@ function gaMetric(q){
 function gaGrid(G){
  const indices=new Map(G.p.map((q,i)=>[q,i]));
  const pieces=G.p.filter(q=>(GAF<0||q.j===GAF)&&(!gaFilter||q.set===gaFilter)).reverse();
- if(gaOrder!=='new')pieces.sort((a,b)=>gaMetric(b)-gaMetric(a));
+ if(gaOrder!=='new')pieces.sort(gaCompare);
  const sets=[...new Set(G.p.map(q=>q.set).filter(Boolean))];
  return `<h3 class="gah">聖遺物ボックス<small>${pieces.length} / ${G.p.length}件</small></h3>
  <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
  <div class="gaFields">${gaSelect('gaFilter','セット絞り込み',[['','全セット'],...sets],gaFilter)}
- ${gaSelect('gaOrder','並べ替え',[['new','登録順'],['score','会心スコア順'],['effective','有効サブの合計伸び順'],['level','強化レベル順'],...gaKeys.map(k=>['+'+k,k+'の伸び順']),...gaKeys.map(k=>['='+k,k+'の数値順'])],gaOrder)}</div>
- ${gaOrder==='effective'?`<details open><summary>有効サブを選択</summary><div class="gaio">${gaKeys.map(k=>`<label><input type="checkbox" data-effective="${k}" ${gaEffective.includes(k)?'checked':''}>${k}</label>`).join('')}</div></details>`:''}
- <p class="anote">伸び回数は初期付与を除きます。会心スコア＝会心率×2＋会心ダメージ</p>
- <div class="gaGrid">${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false"><b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaMetric(q)<0?'－':+gaMetric(q).toFixed(2)+(gaOrder.startsWith('+')||gaOrder==='effective'?'回':gaOrder.startsWith('=')&&sTy(gaOrder.slice(1))[1]?'%':'')}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}</div>
+ ${gaSelect('gaOrder','並べ替え',[['new','登録順'],['priority','優先順位順'],['weighted','補正合計順'],['score','会心スコア順'],['effective','有効サブの合計伸び順'],['level','強化レベル順'],...gaKeys.map(k=>['+'+k,k+'の伸び順']),...gaKeys.map(k=>['='+k,k+'の数値順'])],gaOrder)}</div>
+ ${gaSortPanel()}
+ <div class="gaGrid">${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false"><b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}</div>
  ${pieces.length?'':'<p class="anote">該当する聖遺物はありません。</p>'}
  <div id="gaDetail"></div>`
 }
 function gaBind(){
+ if(gaMulti()){
+   $('gaClear').onclick=()=>{gaEffective=[];gaRender()};
+   document.querySelectorAll('button[data-effective]').forEach(b=>b.onclick=()=>{
+     const k=b.dataset.effective;
+     if(gaEffective.includes(k))gaEffective=gaEffective.filter(x=>x!==k);
+     else if(gaEffective.length<4)gaEffective.push(k);
+     gaRender();
+     document.querySelector('[data-effective="'+k+'"]')?.focus({preventScroll:true})
+   })
+ }
  $('gaManual').onclick=gaForm;gaFetchForm();
  $('gaOrder').onchange=e=>{gaOrder=e.target.value;gaRender()};
  $('gaFilter').onchange=e=>{gaFilter=e.target.value;gaRender()};
@@ -3907,7 +3963,7 @@ $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('gaPan').addEventListener('change',e=>{const t=e.target;
   if(t.id==='gaSetEdit'){const b=document.querySelector('.gaGrid [aria-pressed=true]'),q=b&&gaLoad().p[+b.dataset.card];if(!q)return;q.set=t.value;gaSave();
     b.querySelector('span').textContent=q.set||'セット未指定';$('gaDetail').innerHTML=gaCardH(q);$('gaSetEdit')?.focus();return}
-  if(t.dataset.effective){gaEffective=Array.from(document.querySelectorAll('[data-effective]:checked'),x=>x.dataset.effective);gaRender();return}
+
   if(t.dataset.gaio==='file'&&t.files[0]){t.files[0].text().then(gaImport);return}
   const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);
   if(y&&n){y.n=n;gaSave()}else t.value=y?y.n:''});

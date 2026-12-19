@@ -276,3 +276,4 @@
 - 2026-12-19 gaApiを https://genshin-enka.kadohiroto6.workers.dev/api/uid/ に設定。Workerは別途Cloudflare上で更新が必要。
 - 聖遺物保存タブ上部にUID検索を常設。取得後にキャラを選択し、保存ボタンで追加する。
 - 2026-12-19 enka.jsonのsetIdsはtheBowja/genshin-dbのsrc/data/Japanese/artifactsとサイトの63セットを照合。新規はflat.setId優先、setsに旧保存の名前ハッシュも保持。gaResolveは保存データの読み込み時に未解決の名前を補完（自動名以外は維持、補完だけでクラウドへ書き込まない）。avatarsは同Japanese/charactersで補完、10000149は氷弓・基礎値からアナスターシャと推定。
+- 2026-12-19 聖遺物保存の優先順位順・補正合計順・有効サブの合計伸び順は選択順に最大4項目、所持項目数の多いものを優先。同数なら優先順の数値比較または★5Lv20メイン値比の会心ダメージ換算合計または合計伸び。防御実数のみ攻撃実数のメイン値×サブ最大伸び比を代用。

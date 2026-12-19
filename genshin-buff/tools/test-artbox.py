@@ -91,6 +91,28 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.fill('#gaDetail .gan','自分の花2')
     page.dispatch_event('#gaDetail .gan','change')
     assert saved()[0]['owner']=='ニコ' and saved()[0]['n']=='自分の花2'
+    page.evaluate("""()=>{const g=JSON.parse(localStorage.gart);
+      g.p=[[20,0],[7,7],[5,20],[7,8]].map(([r,d],i)=>({...g.p[0],id:'s'+i,
+        s:[['会心率',r],['会心ダメージ',d],[null,0],[null,0]],meta:{}}));
+      localStorage.gart=JSON.stringify(g)}""")
+    page.reload(wait_until="networkidle")
+    page.click('#vt-art')
+    def order():
+        return page.locator('[data-card]').evaluate_all('cards=>cards.map(c=>+c.dataset.card)')
+    select('gaOrder','優先順位順')
+    assert order()==[3,1,2,0],order()
+    page.click('[data-effective="会心率"]')
+    page.click('[data-effective="会心率"]')
+    assert order()==[2,3,1,0]
+    select('gaOrder','補正合計順')
+    assert order()==[2,3,1,0]
+    assert page.locator('[data-card] strong').first.inner_text()=='30'
+    for k in ['攻撃力%','防御力']:
+        page.click('[data-effective="'+k+'"]')
+    assert page.locator('[data-effective]:disabled').count()==6
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.click('#gaClear')
+    assert order()==[3,2,1,0]
     assert not errors,errors
     print('artifact box OK')
     browser.close()
