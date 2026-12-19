@@ -2416,6 +2416,8 @@ function artifactEffects(x,base,controls){
   case '影に沈む幻': add(s,'超電導',80);add(s,'星電導',40);on(s,'超電導・星電導の影響を受けた敵','cr',16);break;
   case '紅血の証': if(pick(s,'星拡散後')){add(s,'cr',16);add(s,'星拡散',40)}break;
   case '炉炎溶錬の心': if(pick(s,'星反応後')){add(s,'atkP',12);add(s,'星反応',50,all)}break;
+  case '創始の遺物': n=choose(s,'星火あり・対象','氷元素ダメージ','氷元素の星反応ダメージ');add(s,'cr',[0,20,40][n]);break;
+  case '遥天奉翠華引': add(s,'tsk tbu',25);break;
   case '旅人の心': add(s,'crca',30);break;
   case '狂戦士': on(s,'HP70%以下','cr',24);break;
   case '教官': on(s,'元素反応後','em',120,all);break;
