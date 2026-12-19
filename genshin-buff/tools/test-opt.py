@@ -47,6 +47,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
             return [name,[...mains].slice(2,-1)];
           }))
         }
+        AS.s=structuredClone(original);
+        AS.s[0].c='シロネン';
+        Object.assign(AS.s[1],{c:'重雲',inf:{on:true}});
+        aDmg();
+        result.infused=hits().find(p=>p.g===0).r.map(([name,h,nc,cc,el,ty])=>[name,el,ty]);
+        AS.s=structuredClone(original);
         AS.s[0].rx='amp1';
         result.vape=[...optPlan({g:1,index:0},'crit').mains];
         AS.s[0].rx='';
@@ -62,7 +68,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return result
       }finally{AS.s=original;aDmg()}
     }""")
-    assert all('防御力%' in stats and '攻撃力%' not in stats for name,stats in checks['シロネン'] if '落下' in name)
+    blade=[stats for name,stats in checks['シロネン'] if name.startswith('ブレードハント')]
+    assert blade==[['岩元素ダメージ','防御力%']]*7
+    assert [stats for name,stats in checks['シロネン'] if '落下' in name and 'ブレードハント' not in name]==[['物理ダメージ','防御力%']]*3
+    assert [(el,ty) for name,el,ty in checks['infused'] if name.startswith('ブレードハント')]==[('岩','na')]*4+[('岩','pl')]*3
+    assert all(el=='氷' for name,el,ty in checks['infused'] if 'ブレードハント' not in name)
     assert any('衡平' in name and stats==['水元素ダメージ','HP%'] for name,stats in checks['ヌヴィレット'])
     assert any('星電導' in name and '元素熟知' in stats for name,stats in checks['ミティヤ'])
     assert 'HP%' in checks['胡桃'][0][1]

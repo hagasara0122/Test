@@ -3135,6 +3135,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         for(const e of elements)for(const a of parsed)A.push({...a,n:a.n+'・'+e,ty:'ca',el:e,bonus:idx===3?R.byId(28):0});
       }else A.push(...parsed)
     });
+    if(k==='n'&&x.c==='シロネン'){
+      // ブレードハントの落下は通常時と同倍率。通常4段とともに味方の元素付与より岩を優先する。
+      for(const a of A)if(a.n.startsWith('ブレードハント'))a.el='岩';
+      const plunges=A.filter(a=>a.n.includes('落下')&&!a.n.startsWith('ブレードハント'));
+      A.push(...plunges.map(a=>({...a,n:'ブレードハント・'+a.n,el:'岩'})))
+    }
     if(alt&&x.c==='兹白')for(const [lbl,v] of t.rows)if(lbl.includes('落下'))A.push(...tParse(lbl,v[lv-1]));
     if(k==='x')A.unshift(...direct.rows.x);else A.push(...direct.rows[k]);
     const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};if(!probe)ADP.push(pg);
