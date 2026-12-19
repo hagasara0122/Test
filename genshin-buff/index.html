@@ -952,7 +952,7 @@ body.hasbar:not(.vmat):not(.vwpn):not(.vdmg):not(.vauto):not(.vart) .totop{botto
 <div class="pdim" id="pdim" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
 <script>
-// gart（聖遺物ボックス）は2026-12-18に追加。それ以前のクラウド保存（6項目）は読み込み時に末尾を null で補う
+// gart（保存済み聖遺物）は2026-12-18に追加。それ以前のクラウド保存（6項目）は読み込み時に末尾を null で補う
 const saveKeys=['gbuff','gmat','gwpn','gdmg','gauto','gview','gart'];
 let freshInstall=false;
 try{freshInstall=saveKeys.every(k=>localStorage.getItem(k)===null)}catch(_){}
@@ -3755,7 +3755,7 @@ const gaSubs=q=>q.s.filter(z=>z[0]&&z[1]>0).map(([k,v])=>`${esc(k)} ${sFmt(k,v)}
 function gaPartBar(p,j){const L=gaLoad().p.filter(q=>q.j===j);
   return `<div class="gab"><button type="button" class="gabs" data-j="${j}" ${p.m?'':'disabled'}>聖遺物を保存</button><button type="button" class="gabl" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'}>保存済み聖遺物を選択（${L.length}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 function gaKitBar(){const n=gaLoad().k.length;
-  return `<div class="gab gakb"><button type="button" class="gaks">装備一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>一式を呼び出す（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
+  return `<div class="gab gakb"><button type="button" class="gaks">聖遺物一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>保存済み聖遺物一式を選択（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 const gaPieceLine=q=>`<small class="gast">${esc(q.set||'セット未指定')}</small><b>★${q.r} +${q.l} ${esc(q.m||'メイン未選択')}${q.m&&mainV(gaView(q))?' '+mainV(gaView(q)):''}</b><small>${gaSubs(q)}</small>`;
 function gaKitLine(k){const st=k.st,sets=[st.f&&'4セット：'+st.f,...st.t.map(n=>'2セット：'+n),...st.o.map(n=>'1セット：'+n)].filter(Boolean).join('／')||'セットなし';
   return `<b>${esc(k.n)}</b><small>${esc(sets)}</small><small>${k.p.map((q,j)=>ASL[j][0]+' '+(q.off?'未装備':esc(q.m||'－'))).join('／')}</small>`}
@@ -3769,15 +3769,15 @@ $('aPan').addEventListener('click',e=>{
     // サブステ数の確認と保存前の確認（2026-12-19 ユーザー指定）
     const bad=gaSubRule(p);if(bad){msg.textContent=bad;return}
     const q={id:gaId(),n:gaName([c.set,ASL[j][1]].filter(Boolean).join('・'),G.p),...c};
-    if(!confirm(`「${q.n}」（★${c.r} +${c.l} ${c.m}）をボックスに保存しますか？`)){msg.textContent='保存をやめました。';return}
+    if(!confirm(`「${q.n}」（★${c.r} +${c.l} ${c.m}）を保存しますか？`)){msg.textContent='保存をやめました。';return}
     G.p.push(q);gaSave();
-    msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`ボックスから呼び出す（${G.p.filter(y=>y.j===j).length}）`;return}
+    msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`保存済み聖遺物を選択（${G.p.filter(y=>y.j===j).length}）`;return}
   if(b.classList.contains('gaks')){const bad=x.p.map((p,j)=>!p.off&&p.m&&gaSubRule(p)?ASL[j][1]:'').filter(Boolean);
     if(bad.length){msg.textContent=`${bad.join('・')}のサブステータスの数がレベルに合わないため保存できません。`;return}
     const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};
-    if(!confirm(`「${k.n}」として装備一式をボックスに保存しますか？`)){msg.textContent='保存をやめました。';return}
+    if(!confirm(`「${k.n}」として聖遺物一式を保存しますか？`)){msg.textContent='保存をやめました。';return}
     G.k.push(k);gaSave();
-    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`一式を呼び出す（${G.k.length}）`;return}
+    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`保存済み聖遺物一式を選択（${G.k.length}）`;return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
     list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}">${aImg(q.set,q.j,44,'gaiimg')}<span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
       :G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join('');return}
@@ -3890,7 +3890,7 @@ function gaConfirmPresets(groups,save){
  const d=document.createElement('dialog');
  d.id='gaConfirmPr';d.setAttribute('aria-labelledby','gaConfirmTitle');
  d.innerHTML=`<b id="gaConfirmTitle">プリセットにも登録しますか？</b>
- <p class="anote">チェックしたキャラごとに、取得した装備をキャラ名で登録します。未取得の部位は空欄になります。</p>
+ <p class="anote">チェックしたキャラごとに、取得した聖遺物をキャラ名で登録します。未取得の部位は空欄になります。</p>
  <div class="gaConfirmList">${groups.map(g=>`<label><input type="checkbox" checked> ${esc(g.owner)}（${g.items.length}部位）</label>`).join('')}</div>
  <div class="gaio"><button class="gaPrBig" type="button" id="gaWithPr">選択したプリセットと一緒に保存</button></div>
  <div class="gaio"><button type="button" id="gaOnlyPieces">聖遺物のみ保存</button><button type="button" id="gaBack">戻る</button></div>`;
@@ -4099,7 +4099,7 @@ function optRefresh(){
      info.innerHTML=`<b>現在　${fI(hit[mode])}</b>　${esc(hit.element)}${hit.reaction?' ・ '+esc(hit.reaction):''}
        <p class="anote">砂・杯・冠のメイン候補<br>${[...mains].slice(2).map(m=>'<span>'+mSh(m)+'</span>').join(' ／ ')}</p>
        <div class="optCounts">${pools.map((a,j)=>`<span>${ASL[j][0]} <b>${a.length}</b></span>`).join('')}</div>
-       ${missing.length?`<p>「${missing.join('・')}」の候補がありません。聖遺物保存で該当する装備を登録してください。</p>`:`<p>絞り込み後　${fI(count)} 通り${$('optSpeed').value==='all'&&count>10000?'（長時間かかります）':''}</p>`}`;
+       ${missing.length?`<p>「${missing.join('・')}」の候補がありません。聖遺物保存で該当する聖遺物を保存してください。</p>`:`<p>絞り込み後　${fI(count)} 通り${$('optSpeed').value==='all'&&count>10000?'（長時間かかります）':''}</p>`}`;
      start.disabled=!!missing.length
    }catch(e){info.textContent=e.message;console.error(e)}
  }
@@ -4119,7 +4119,7 @@ function gaPdOpen(){
   let m=$('gaPdM');
   if(!m){document.body.insertAdjacentHTML('beforeend',`<div class="apk apdm" id="gaPdM" hidden><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="gaPdT"><div class="apkh"><h3 id="gaPdT">聖遺物を手入力</h3><button type="button" class="apkx" id="gaPdX" aria-label="閉じる">×</button></div>
     <div class="aseg gaflt gaPdJ" role="group" aria-label="部位">${ASL.map(([k,n],j)=>`<button type="button" data-gpj="${j}" aria-label="${n}" aria-pressed="false">${k}</button>`).join('')}</div>
-    <div class="apd" id="gaPd"></div><p class="gaPdW" id="gaPdW" role="alert"></p><div class="gaio"><button type="button" id="gaPdSave">ボックスに保存</button></div></div></div>`);
+    <div class="apd" id="gaPd"></div><p class="gaPdW" id="gaPdW" role="alert"></p><div class="gaio"><button type="button" id="gaPdSave">聖遺物を保存</button></div></div></div>`);
     m=$('gaPdM');
     m.addEventListener('input',pdInput);m.addEventListener('change',pdChange);
     m.addEventListener('click',e=>{pdAsb(e);const b=e.target.closest('[data-gpj]');
@@ -4168,9 +4168,9 @@ function gaFetchForm(){
        }
        if(items.length)groups.push({owner,items})
      }
-     err.textContent=groups.length+'人の装備を取得。'+(skipped?skipped+'件は復元できず除外しました。':'');
+     err.textContent=groups.length+'人の聖遺物を取得。'+(skipped?skipped+'件は復元できず除外しました。':'');
      if(!groups.length)return;
-     out.innerHTML=groups.map(({owner,items})=>`<label><input type="checkbox" checked> ${esc(owner)}（${items.length}件）</label><details><summary>装備の詳細</summary>${items.map(q=>`<div class="gam">${esc(q.n)} ${gaPieceLine(q)}${gaInfo(q)}</div>`).join('')}</details>`).join('')+'<div class="gaio"><button>選択した装備を保存</button></div>';
+     out.innerHTML=groups.map(({owner,items})=>`<label><input type="checkbox" checked> ${esc(owner)}（${items.length}件）</label><details><summary>装備の詳細</summary>${items.map(q=>`<div class="gam">${esc(q.n)} ${gaPieceLine(q)}${gaInfo(q)}</div>`).join('')}</details>`).join('')+'<div class="gaio"><button>選択した聖遺物を保存</button></div>';
      out.querySelector('button').onclick=()=>{
        const checks=out.querySelectorAll('input'),selected=groups.filter((g,i)=>checks[i].checked);
        if(!selected.length){err.textContent='キャラを選択してください。';return}
@@ -4271,7 +4271,7 @@ function gaGrid(G){
  const sets=[...new Set(G.p.map(q=>q.set).filter(Boolean))];
  // メインオプションで絞り込み（2026-12-19 ユーザー指定）。部位を選んでいればその部位のメイン、すべてなら保存品にあるメイン
  const mains=GAF<0?[...new Set(MAIN.flat())].filter(m=>G.p.some(q=>q.m===m)):MAIN[GAF];
- return `<h3 class="gah">聖遺物ボックス<small>${pieces.length} / ${G.p.length}件</small></h3>
+ return `<h3 class="gah">保存済み聖遺物<small>${pieces.length} / ${G.p.length}件</small></h3>
  <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
  <div class="gaFields">${gaSelect('gaFilter','セット絞り込み',[['','セット選択'],...sets],gaFilter)}
  ${gaSelect('gaMainF','メインオプション絞り込み',[['','メインステ選択'],...mains],gaMainF)}
@@ -4377,12 +4377,12 @@ function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
   <div id="gaEntry"></div><p id="gaNotice" class="anote" role="status"></p>
   <div class="aseg gaTabs" role="group" aria-label="表示の切り替え"><button type="button" data-gat="list" aria-pressed="${GAT==='list'}">聖遺物一覧</button><button type="button" data-gat="preset" aria-pressed="${GAT==='preset'}">プリセット</button></div>
   ${GAT==='preset'?gaPresetH(G):`${gaGrid(G)}
-  <p class="anote">ダメージ計算(自動)の部位から呼び出せます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>
+  <p class="anote">ダメージ計算(自動)の各部位で保存済みの聖遺物を選択できます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>
   <div class="gaio"><button type="button" data-gaio="out">ファイルに書き出す</button><label class="gaf">ファイルから読み込む<input type="file" accept="application/json,.json,.txt" data-gaio="file"></label><button type="button" data-gaio="text" aria-expanded="${GAO==='text'}">テキストで書き出し・読み込み</button></div>
   <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">このサイトの保存データまたはGOOD形式のJSONを貼り付けてください。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
   <p class="anote gaiom" role="status"></p>
-  <h3 class="gah">装備一式<small>${G.k.length}件</small></h3>
-  ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li>${!q.off&&aImg(q.set,j,36,'gasimg')||`<span class="ask">${ASL[j][0]}</span>`}<span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
+  <h3 class="gah">保存済み聖遺物一式<small>${G.k.length}件</small></h3>
+  ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="聖遺物一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li>${!q.off&&aImg(q.set,j,36,'gasimg')||`<span class="ask">${ASL[j][0]}</span>`}<span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
 `;gaBind()}
 // GOOD v1〜3 の聖遺物だけを読む。セット・キャラの英語キーは enka.json のゲーム内IDで解決する。
 const goodSlots=['flower','plume','sands','goblet','circlet'];
