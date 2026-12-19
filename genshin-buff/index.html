@@ -3738,7 +3738,6 @@ function gaForm(){
  ${gaSelect('gaRank','レア度',[5,4,3,2,1].map(r=>[r,'★'+r]))}
  <div id="gaSetBox" class="gaWide"></div>
  <div id="gaMainBox"></div><input id="gaLevel" class="gan" type="number" aria-label="強化レベル" min="0" max="20" value="20">
- <input class="gan gaWide" id="gaOwner" placeholder="装備キャラ（任意）" maxlength="40">
  <p class="anote gaWide">サブはゲームの表示値を入力（％記号不要）。内部値の候補が複数ある場合は推定と表示します。</p>
  ${[0,1,2,3].map(i=>gaSelect('gaSub'+i,'サブ'+(i+1),[['','未選択'],...gaKeys])+`<input class="gan" id="gaVal${i}" aria-label="数値${i+1}" inputmode="decimal" placeholder="数値">`).join('')}
  <div class="gaWide gam" id="gaCheck" role="status"></div>
@@ -3757,7 +3756,7 @@ function gaForm(){
        const k=$('gaSub'+i).value,v=$('gaVal'+i).value.trim();
        if(k||v)rows.push([k,Number(v.normalize('NFKC').replace(/%$/,''))])
      }
-     const q=gaRestore({j:+$('gaSlot').value,r:+$('gaRank').value,l:$('gaLevel').valueAsNumber,m:$('gaMain').value,set:$('gaSet').value,owner:$('gaOwner').value.trim()},rows);
+     const q=gaRestore({j:+$('gaSlot').value,r:+$('gaRank').value,l:$('gaLevel').valueAsNumber,m:$('gaMain').value,set:$('gaSet').value},rows);
      $('gaCheck').innerHTML=gaPieceLine(q)+gaInfo(q);return q
    }catch(e){$('gaCheck').textContent=e.message}
  }
@@ -3828,12 +3827,11 @@ function gaCardH(q){const a=q.set&&aB(q.set),mv=mainV(gaView(q)),subs=q.s.filter
    return `<li><span>・${esc(k.replace(/%$/,''))}+${gaDisp(k,v)}</span><span class="gadd" aria-label="伸び${n}回${e?'（推定）':''}">${'●'.repeat(n)}${e?'<i>?</i>':''}</span></li>`}).join('')||'<li><span>サブオプなし</span></li>'}</ul>
  ${est?'<p class="anote">?：伸びた回数は推定です。</p>':''}
  <div class="gade"><b>${esc(q.set||'セット未指定')}</b>${a?['1','2','4'].filter(g=>a.e[g]).map(g=>`<p>${g}セット：${esc(a.e[g]).replace(/\n/g,'<br>')}</p>`).join(''):''}</div>
- ${q.owner?`<p class="anote">装備：${esc(q.owner)}</p>`:''}
  <div class="gach gadc"><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button class="gadel" data-gadp="${esc(q.id)}">削除</button></div>
  <label class="amw gasetw"><span>セット</span>${gaSelect('gaSetEdit','セット',[['','未指定'],...new Set([...(q.set?[q.set]:[]),...(AA?.s||[]).filter(a=>a.rs.includes(q.r)).map(a=>a.n)])],q.set||'')}</label>
  </div>`}
 function gaInfo(q){
- return `${q.owner?`<small>装備：${esc(q.owner)}</small>`:''}<small>${q.s.filter(([k,v])=>k&&v).map(([k,v])=>{
+ return `<small>${q.s.filter(([k,v])=>k&&v).map(([k,v])=>{
  const [n,est]=gaMeta(q,k,v);return esc(k)+' ＋'+n+'回'+(est?'（推定）':'')
  }).join('・')}</small>`
 }
