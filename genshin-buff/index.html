@@ -3587,8 +3587,31 @@ function gaOkPiece(q,j=q&&q.j){
     &&Array.isArray(q.s)&&q.s.length===4&&q.s.every(z=>Array.isArray(z)&&(z[0]===null||!!sTy(z[0]))&&Number.isFinite(z[1])&&z[1]>=0));
 }
 const gaOkKit=k=>k&&typeof k.n==='string'&&k.st&&typeof k.st==='object'&&Array.isArray(k.st.t)&&Array.isArray(k.st.o)&&Array.isArray(k.p)&&k.p.length===5&&k.p.every((q,j)=>gaOkPiece(q,j)&&q.j===j);
+// 旧版の「セットID」はセット名のハッシュ。端末・クラウド・ファイル読込時に表示名を補完。
+let gaDict=null;
+function gaResolve(q){
+ if(!gaDict)return q;
+ const hash=/^セットID (\d+)$/.exec(q.set)?.[1];
+ const name=hash&&(gaDict.sets[hash]||gaDict.setIds[hash]);
+ if(name){
+   const base=[q.set,ASL[q.j][1],q.m].join('・');
+   if(q.n===base||q.n.startsWith(base+' ')&&/^ [0-9]+$/.test(q.n.slice(base.length)))q.n=name+q.n.slice(q.set.length);
+   q.set=name
+ }
+ const id=/^キャラ (\d+)$/.exec(q.owner)?.[1];
+ if(id&&gaDict.avatars[id])q.owner=gaDict.avatars[id];
+ return q
+}
+const gaNames=fetch('enka.json?v=20261219b').then(r=>r.json()).then(d=>{
+ gaDict=d;
+ if(GA){
+   GA.p.forEach(gaResolve);
+   if(document.body.classList.contains('vart')&&!$('gaEntry')?.children.length)gaRender()
+ }
+ return d
+}).catch(()=>null);
 function gaLoad(){if(GA)return GA;let d=null;try{d=JSON.parse(localStorage.getItem('gart')||'null')}catch(_){}
-  GA={v:1,p:Array.isArray(d?.p)?d.p.filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'&&q.id):[],k:Array.isArray(d?.k)?d.k.filter(k=>gaOkKit(k)&&k.id):[]};return GA}
+  GA={v:1,p:Array.isArray(d?.p)?d.p.filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'&&q.id).map(gaResolve):[],k:Array.isArray(d?.k)?d.k.filter(k=>gaOkKit(k)&&k.id):[]};return GA}
 const gaSave=()=>{try{persistInput('gart',JSON.stringify(GA))}catch(_){}};
 const gaId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const gaCopy=(p,j)=>p.off?{j,off:true}:{j,set:p.set||'',r:p.rank,l:p.l,m:p.m,s:p.s.map(([k,v])=>[k,v])};
@@ -3674,7 +3697,7 @@ function gaRestore(q,rows,ids=[]){
 function gaEnka(item,owner,dict){
  const f=item.flat,r=item.reliquary;
  const j=['BRACER','NECKLACE','SHOES','RING','DRESS'].indexOf(String(f.equipType).replace('EQUIP_',''));
- const set=dict.sets[f.setNameTextMapHash]||'セットID '+String(f.setNameTextMapHash||item.itemId);
+ const set=dict.setIds?.[Number(f.setId)]||dict.sets[Number(f.setNameTextMapHash)]||'セットID '+String(f.setNameTextMapHash||item.itemId);
  return gaRestore({j,set,owner,r:f.rankLevel,l:r.level-1,m:gaStat(f.reliquaryMainstat.mainPropId)},
  (f.reliquarySubstats||[]).map(z=>[gaStat(z.appendPropId),z.statValue]),r.appendPropIdList||[])
 }
@@ -3766,9 +3789,10 @@ function gaFetchForm(){
        }
      }
      if(!Array.isArray(data?.avatarInfoList)||!data.avatarInfoList.length)throw Error('公開キャラがありません。プロフィールの詳細公開設定を確認してください。');
-     const dict=await fetch('enka.json').then(r=>r.json()),groups=[];let skipped=0;
+     const dict=await gaNames,groups=[];let skipped=0;
+     if(!dict)throw Error('名称データの取得に失敗しました。ページを再読み込みしてください。');
      for(const a of data.avatarInfoList){
-       const owner=dict.avatars[a.avatarId]||'キャラ '+String(a.avatarId),items=[];
+       const owner=dict.avatars[Number(a.avatarId)]||'キャラ '+String(a.avatarId),items=[];
        for(const item of a.equipList||[])if(item?.reliquary){
          try{items.push(gaEnka(item,owner,dict))}catch{skipped++}
        }
@@ -3863,7 +3887,7 @@ function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
 `;gaBind()}
 function gaImport(text){const m=document.querySelector('#gaPan .gaiom');let d;
   try{d=JSON.parse(text)}catch(_){m.textContent='読み込めませんでした（形式が違います）。';return}
-  const G=gaLoad(),P=(Array.isArray(d?.p)?d.p:[]).filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'),K=(Array.isArray(d?.k)?d.k:[]).filter(gaOkKit);
+  const G=gaLoad(),P=(Array.isArray(d?.p)?d.p:[]).filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string').map(gaResolve),K=(Array.isArray(d?.k)?d.k:[]).filter(gaOkKit);
   const same=(a,b)=>gaKey(a)===gaKey(b);
   let np=0,nk=0;
   for(const q of P)if(!G.p.some(y=>y.id===q.id||same(y,q))){G.p.push({...gaExtra(q),id:gaId(),n:q.n.slice(0,40),j:q.j,r:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v])});np++}

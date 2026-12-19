@@ -273,3 +273,4 @@
 - enka.jsonはEnkaNetwork/API-docsのstore/characters.json・loc.jsonから抽出した日本語名。未登録セットはID表示。GitHub PagesからAPIを直接読めない場合はtools/enka-worker.mjsをCloudflare Workersに配置し、index.htmlのgaApiを公開先の https://ホスト/api/uid/ に変更する。Workerは指定Origin・数字UIDだけ許可し、上流TTLに合わせてキャッシュ。公開前にレート制限を設定する。未配置でもJSON貼り付け可。
 - 2026-12-19 gaApiを https://genshin-enka.kadohiroto6.workers.dev/api/uid/ に設定。Workerは別途Cloudflare上で更新が必要。
 - 聖遺物保存タブ上部にUID検索を常設。取得後にキャラを選択し、保存ボタンで追加する。
+- 2026-12-19 enka.jsonのsetIdsはtheBowja/genshin-dbのsrc/data/Japanese/artifactsとサイトの63セットを照合。新規はflat.setId優先、setsに旧保存の名前ハッシュも保持。gaResolveは保存データの読み込み時に未解決の名前を補完（自動名以外は維持、補完だけでクラウドへ書き込まない）。avatarsは同Japanese/charactersで補完、10000149は氷弓・基礎値からアナスターシャと推定。

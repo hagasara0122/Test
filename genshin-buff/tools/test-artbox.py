@@ -67,6 +67,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.reload(wait_until="networkidle")
     page.click("#vt-art")
     assert page.locator("[data-card]").count()==2
+    # 旧保存のハッシュ・キャラ番号を補完し、変更済みの名前を維持
+    page.evaluate("""()=>{const d=JSON.parse(localStorage.gart);
+        Object.assign(d.p[0],{set:'セットID 3890291955',owner:'キャラ 10000131',n:'自分の花'});
+        localStorage.gart=JSON.stringify(d)}""")
+    page.reload(wait_until="networkidle")
+    page.click('#vt-art')
+    page.click('[data-card="0"]')
+    assert '教官' in page.inner_text('#gaDetail') and 'ニコ' in page.inner_text('#gaDetail')
+    assert page.input_value('#gaDetail .gan')=='自分の花'
     assert not errors,errors
     print('artifact box OK')
     browser.close()
