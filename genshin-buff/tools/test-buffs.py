@@ -305,7 +305,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         x.w='狼の武勲詩';x.we={'四風の詩':4,'魔導秘儀':1};
         eq(val('cd',weaponEffects),0,'魔導秘儀なし');
         y.c='モナ';z.c='フィッシュル';eq(val('cd',weaponEffects),30,'魔導秘儀あり');
-        set('諧律奇想の断章');eq(val('dAll'),0,'契約なし');
+        set('諧律奇想の断章');eq(val('dAll'),54,'断章・外部付与で最大発動');
+        x.ae={};
+        const key='諧律奇想の断章|命の契約増減後（層）';
+        const panel=document.createElement('div');panel.innerHTML=artifactPanel(x);
+        const slider=panel.querySelector('input[data-ae="'+key+'"]');
+        if(!slider||slider.type!=='range'||slider.max!=='3'||slider.value!=='0')throw Error('断章の層数選択');
+        for(const n of [1,2,3,0]){
+          x.ae[key]=n;eq(val('dAll'),18*n,'断章・外部付与'+n);
+        }
         x.c='行秋';x.w='海淵のフィナーレ';max();eq(val('dAll'),54,'契約武器');
         x.w='静謐の笛';x.we={'元素反応後':1,'月兆・満照':1};
         set('月を紡ぐ夜の歌');eq(val('em'),0,'月兆なし');

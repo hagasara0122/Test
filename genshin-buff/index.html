@@ -2446,7 +2446,7 @@ function artifactEffects(x,base,controls){
   case 'ファントムハンター': add(s,'cr',12*pick(s,'HP増減後（層）',3));break;
   case '黄金の劇団': add(s,'tsk',25);if(!front||pick(s,'登場後2秒未満'))add(s,'tsk',25);break;
   case '残響の森で囁かれる夜話': if(canDeal(x,'岩')&&pick(s,'元素スキル発動後'))add(s,'d岩',20*(1+1.5*pick(s,'結晶シールド・月籠あり')));break;
-  case '諧律奇想の断章': if(hasBond(x))add(s,'dAll',18*pick(s,'命の契約増減後（層）',3));break;
+  case '諧律奇想の断章': add(s,'dAll',18*pick(s,'命の契約増減後（層）',3));break;
   case '遂げられなかった想い': on(s,'戦闘外3秒後・燃焼の敵あり','dAll',50);break;
   case '灰燼の都に立つ英雄の絵巻': if(pick(s,'自身の元素の反応後')){const others=AEL.filter(e=>e!==own);m=choose(s,'反応相手の元素',...others);const v=12+(hasNightsoul(x)?28*pick(s,'夜魂の加護中'):0);add(s,'d'+own,v,all);if(m)add(s,'d'+others[m-1],v,all)}break;
   case '黒曜の秘典': if(front&&hasNightsoul(x))on(s,'夜魂値消費後','cr',40);break;
