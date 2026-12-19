@@ -2724,7 +2724,7 @@ function talentLevel(x,i){
 function classifyAttack(name,k,a){
  const n=a.n;
  if(a.r||a.shared)return;
- if(/霊息の棘|迸発の刃|ミステリウムの影/.test(n))a.noAura=true;
+ if(/落下期間|霊息の棘|迸発の刃|ミステリウムの影/.test(n))a.noAura=true;
  if(k==='x')return;
  if(k==='n'){
    if(name==='リネ'&&/プロップアロー|クラッカーバレット|霊息の棘/.test(n)){

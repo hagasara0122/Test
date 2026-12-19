@@ -83,6 +83,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       check(!run('ディシア').some(r=>r.n.includes('カット')),'軽減');
       check(run('ニィロウ').filter(r=>r.n.includes('ステップ')).length===4,'舞');
       check(run('セトス').filter(r=>r.n.includes('貫影の矢')).length===1,'貫影');
+      for(const [name,rx] of [['クレー','amp1'],['クレー','amp2'],['リサ','agg']]){
+        const base=run(name),test=run(name,0,rx);
+        const i=base.findIndex(r=>r.n.includes('落下期間'));
+        check(i>=0&&test[i].v===base[i].v&&test[i].cc===base[i].cc,name+rx+'落下期間');
+        const land=base.map((r,j)=>r.n.includes('低空/高空')?j:-1).filter(j=>j>=0);
+        check(land.length===2&&land.every(j=>test[j].v>base[j].v&&test[j].cc>base[j].cc),name+rx+'着地');
+        check(!optPlan({g:0,index:i},'crit').hit.reaction,name+rx+'落下期間の最適化');
+      }
       function chasca(team,rx=''){
         run('チャスカ');
         team.forEach((c,i)=>AS.s[i+1].c=c);
