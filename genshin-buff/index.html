@@ -733,7 +733,7 @@ body.apkon{overflow:hidden}
 .gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
 .gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
 .gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}
-.aimg{display:block;object-fit:contain;flex:none}.atimg{width:30px;height:30px}.apsimg{display:inline-block;vertical-align:middle;margin-right:6px}
+.aimg{display:block;flex:none;background-repeat:no-repeat}.atimg{width:30px;height:30px}.apsimg{display:inline-block;vertical-align:middle;margin-right:6px}
 .gai{position:relative}.gaiimg{float:left;margin:0 8px 2px 0}.gacimg{margin:0 auto 2px;width:48px;height:48px}.gasimg{width:36px;height:36px}
 .gad{position:relative}.gadimg{position:absolute;top:8px;right:8px;width:92px;height:92px;pointer-events:none}.gad:has(.gadimg) .gadh,.gad:has(.gadimg) .gadm{margin-right:96px}
 .gaTabs{margin:6px 0 10px}.gaTabs button{height:42px;font-size:15px;font-weight:700}.gaTabs button[aria-pressed=true]{color:var(--gold2);border-color:var(--gold2);background:#1f1a14}
@@ -1831,7 +1831,7 @@ const bRecipients={346:'炎雷',377:'水岩',394:'岩',395:'炎',396:'水',397:'
 const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 // 聖遺物の画像（2026-12-19 ユーザー提供）：artifacts.json の im があるセットだけ。icons/a/{im}{部位0〜4}.webp（花・羽・砂・杯・冠）
-const aImg=(set,j,size,cls='')=>{const a=set&&aB(set);return a&&a.im?`<img class="aimg ${cls}" src="icons/a/${a.im}${j}.webp" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`:''};
+const aImg=(set,j,size,cls='')=>{const a=set&&aB(set);return a&&a.im?`<span class="aimg ${cls}" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url(icons/a/${a.im}.webp);background-size:${size*5}px ${size}px;background-position:-${size*j}px 0"></span>`:''};
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
 const wB=n=>AW&&AW.w.find(x=>x.n===n);
