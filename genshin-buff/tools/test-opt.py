@@ -1,0 +1,95 @@
+"""Run in genshin-buff with Python Playwright and Chromium. Never changes saved browser data."""
+from pathlib import Path
+import http.server
+import json
+import shutil
+import threading
+from playwright.sync_api import sync_playwright
+
+
+class Site(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+
+with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as pw:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
+    page=browser.new_page(has_touch=True,viewport={'width':375,'height':812})
+    errors=[]
+    page.on('pageerror',lambda exc:errors.append(str(exc)))
+    page.set_default_timeout(5000)
+    html=Path('index.html').read_text().replace('function bAct(x,',
+        'Object.assign(window,{AS,optPlan,optRead,optSet,optMax,aCalc,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+    page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
+    pieces=[]
+    for i in range(2):
+        for j,m in enumerate(['HP','攻撃力','攻撃力%','攻撃力%','会心ダメージ']):
+            pieces.append(dict(id=str(i*5+j),n=str(j),j=j,r=5,l=20,m=m,
+                set=['剣闘士のフィナーレ','絶縁の旗印'][i],
+                s=[['会心率',3.89 if i else 2.72]]+[[None,0]]*3))
+    page.add_init_script('localStorage.gart=JSON.stringify('+json.dumps(dict(v=1,p=pieces,k=[]))+')')
+    page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
+    page.click('#vt-auto')
+    page.click('.apick[data-p="c"]')
+    page.locator('#aPkG .apki[data-n="ドゥリン"]').click()
+    # Compare the optimizer against the unmodified display path for every supported row.
+    checks=page.evaluate("""()=>{
+      const original=AS.s,result={};
+      try {
+        for(const c of ['シロネン','ヌヴィレット','ミティヤ','胡桃','モナ','雷電将軍','アナスターシャ','ドゥリン']){
+          AS.s=structuredClone(original);
+          const x=AS.s[0];x.c=c;x.w=c==='胡桃'?'護摩の杖':null;
+          aDmg();
+          result[c]=hits().filter(p=>p.g<3).flatMap(p=>p.r.map(([name,h,nc,cc],index)=>{
+            const {hit,mains}=optPlan({g:p.g,index},'crit');
+            if(hit.normal!==nc||hit.crit!==cc||mains.has('会心率'))throw Error(c+name);
+            return [name,[...mains].slice(2,-1)];
+          }))
+        }
+        AS.s[0].rx='amp1';
+        result.vape=[...optPlan({g:1,index:0},'crit').mains];
+        AS.s[0].rx='';
+        const plan=optPlan({g:0,index:0},'expected'),x=AS.s[0],scores=[];
+        // Each of the 32 possible outfits has four gladiator pieces, two pairs or four emblem pieces, etc.
+        for(let mask=0;mask<32;mask++){
+          x.p=plan.pools.map((pool,j)=>pool[(mask>>j)&1].p);
+          x.st=optSet(x.p);x.ae={};aDmg();
+          const [,,nc,cc]=hits()[0].r[0],rate=aCalc(x).sum('cr')/100;
+          scores.push(Math.round(nc+(cc-nc)*rate))
+        }
+        result.best=scores.sort((a,b)=>b-a).slice(0,3);
+        return result
+      }finally{AS.s=original;aDmg()}
+    }""")
+    assert all('防御力%' in stats and '攻撃力%' not in stats for name,stats in checks['シロネン'] if '落下' in name)
+    assert any('衡平' in name and stats==['水元素ダメージ','HP%'] for name,stats in checks['ヌヴィレット'])
+    assert any('星電導' in name and '元素熟知' in stats for name,stats in checks['ミティヤ'])
+    assert 'HP%' in checks['胡桃'][0][1]
+    assert all('元素チャージ効率' in checks[c][0][1] for c in ['モナ','雷電将軍'])
+    assert checks['ドゥリン'][0][1]==['物理ダメージ','攻撃力%']
+    assert '元素熟知' in checks['vape'] and '炎元素ダメージ' in checks['vape']
+    saved=page.evaluate('localStorage.gart')
+    page.click('#optBox summary')
+    page.wait_for_selector('#optMode + .ddb')
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.click('#optMode + .ddb')
+    page.locator('.ddl:not([hidden]) button').get_by_text('期待値',exact=False).click()
+    page.click('#optSpeed + .ddb')
+    page.locator('.ddl:not([hidden]) button').get_by_text('対象内の全組み合わせ').click()
+    before=page.evaluate('JSON.stringify(AS)')
+    page.click('.optStart')
+    page.wait_for_selector('.optRank')
+    assert '32 / 32' in page.inner_text('.optStatus')
+    assert checks['best']==[int(n.replace(',','')) for n in page.locator('.optRank summary b').all_inner_texts()]
+    assert before==page.evaluate('JSON.stringify(AS)')
+    assert page.locator('.optRank').count()==3
+    result=page.locator('.optRank summary b').first.inner_text()
+    page.on('dialog',lambda d:d.accept())
+    page.locator('[data-opt-apply="0"]').click()
+    page.wait_for_timeout(200)
+    assert page.evaluate('Math.round(optPlan({g:0,index:0},"expected").hit.expected)')==int(result.replace(',',''))
+    assert page.evaluate('localStorage.gart')==saved
+    assert not errors,errors
+    print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
+    browser.close()

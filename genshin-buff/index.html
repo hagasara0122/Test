@@ -666,6 +666,25 @@ body.apkon{overflow:hidden}
 .arar button{appearance:none;height:30px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#101013;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
 .arar button[aria-pressed=true]{border-color:var(--gold2);color:var(--ink);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
 .agrp#aePanel:empty{display:none}
+#optBox{border:1px solid #806538;border-radius:13px;background:#19171a;padding:12px;font-size:14px}
+#optBox summary{cursor:pointer;font-weight:bold;color:var(--gold2);line-height:1.8}
+#optBox summary small{float:right;color:var(--mute)}
+#optBox fieldset{min-width:0;border:0;padding:0;margin:0}
+#optBox .ddb{min-width:0;text-align:left;font-size:14px;height:auto;min-height:44px;line-height:1.45;white-space:normal;padding-block:8px}
+.optLabel{margin:10px 0 4px;color:var(--mute);font-size:13px}
+.optInfo{margin-top:12px}.optInfo b,.optRank b{color:var(--gold2)}
+.optInfo .anote span{white-space:nowrap}
+.optCounts{display:flex;justify-content:space-between;gap:3px}
+.optCounts span{flex:1;text-align:center;background:#29252a;border-radius:8px;padding:8px 0}
+#optBox button:not(.ddb){width:100%;font:inherit;min-height:42px;border:1px solid var(--gold2);color:var(--gold2);background:transparent;border-radius:10px;cursor:pointer}
+#optBox button.optStart{background:var(--gold2);color:#181512;font-weight:bold}
+#optBox button:disabled{opacity:.5}
+#optBox progress{width:100%;accent-color:var(--gold2);margin-top:10px}
+.optStatus:not(:empty){padding:8px 0;color:var(--mute)}
+.optRank{border-top:1px solid var(--line);padding:10px 0}
+.optPiece{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.optPiece small{display:block;color:var(--mute);line-height:1.6}
+
 /* セット：3列の横並び（2026-12-15） */
 .asets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px;max-width:560px}
 .ascol{min-width:0;display:flex;flex-direction:column;gap:5px}
@@ -1869,7 +1888,7 @@ function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
     +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
   $('aPan').innerHTML=`<div class="dstep"><h3><b>1</b>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3><b>2</b>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`
-    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}</div>`+`<div class="dstep"><h3><b>4</b>キャラのバフ</h3><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div><div class="dstep"><h3><b>5</b>敵</h3><div id="aEn"></div></div><div class="dstep"><h3><b>6</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div><div class="dstep"><h3><b>7</b>ダメージ</h3><div class="ast" id="aDm"></div></div>`+`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`;aBf();queueMicrotask(()=>aEn());aStat()}
+    +`<div class="dstep"><h3><b>3</b>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`+`<div class="dstep"><h3><b>4</b>キャラのバフ</h3><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div><div class="dstep"><h3><b>5</b>敵</h3><div id="aEn"></div></div><div class="dstep"><h3><b>6</b>ステータス一覧</h3><div class="ast" id="aSt"></div></div><div class="dstep"><h3><b>7</b>ダメージ</h3><div class="ast" id="aDm"></div></div>`+`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`;aBf();queueMicrotask(()=>aEn());aStat()}
 // eq：装備中の部位数（未装備を除く。2026-12-15）
 function aEq(x){return x.p.filter(p=>!p.off).length}
 function aNeed(st){return (st.f?4:0)+2*st.t.length+st.o.length}
@@ -3061,15 +3080,17 @@ function fxClose(){const m=$('aFxM');if(!m||m.hidden)return;m.hidden=true;if(!AP
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fxClose()});
 $('aPan').addEventListener('click',e=>{const r=e.target.closest('[data-fx]');if(r&&!e.target.closest('button,input,label,a'))fxOpen(+r.dataset.fx)});
 $('aPan').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-fx]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fxOpen(+r.dataset.fx)}});
-function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}}
-function aDmg0(){const real=$('aDm');if(!real)return;
+function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh()}
+// 探索時は指定した1ヒットだけを同じ式で計算。表示用の内訳・ページは更新しない。
+function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
   // 計算結果は下部固定のダメージ表示（ADP）にだけ使う（同日ユーザー指定：他キャラのタブでも下部固定を表示）
-  const off=AS.i!==0,el=off?document.createElement('div'):real;
+  const off=!probe&&AS.i!==0,el=off?document.createElement('div'):real;
   if(off)real.innerHTML='<p class="astn">待機中（オフフィールド）のキャラはダメージを表示しません。画面下にはオンフィールド（1人目）のキャラのダメージを表示しています。</p>';
-  const x=AS.s[0],c=x.c&&cBy(x.c),D=c&&DATA[c.n];ADP=[];AFX=[];
+  const x=AS.s[0],c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(probe&&(!c||!D))return;
+  if(!probe){ADP=[];AFX=[]}
   if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
-  const R=aCalc(x);if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
+  const R=aCalc(x);if(probe&&(!R||R==='load'))return;if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
   const cd=R.sum('cd')/100,cl=lvN(x.cl),elv=AS.e.lv,ER=enR(AS.e);
   // マーヴィカの双駆輪（バイク）の攻撃と元素爆発：2凸の防御ダウン（焚曜の輪のとき）は掛からない。6凸ならバイクでも防御ダウン（301）が掛かる（2026-12-15 ユーザー指定）
@@ -3087,10 +3108,10 @@ function aDmg0(){const real=$('aDm');if(!real)return;
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
-  const XH=[...extraHits(x,R,direct),...nicoHits(x,c)];
-  const reactionHTML=autoReactionPanel(x,R,ER,XH);
+  const XH=probe?[]:[...extraHits(x,R,direct),...nicoHits(x,c)];
+  const reactionHTML=probe?"":autoReactionPanel(x,R,ER,XH);
   const XT=XH.length||direct.rows.x.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
-  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(x.tl[gi],t.max),A=k==='x'?[...XH]:[];const sl=off?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
+  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(x.tl[gi],t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=lv;sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+lv}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
       if(!alt&&direct.skip.has(k+idx))return;
@@ -3116,8 +3137,8 @@ function aDmg0(){const real=$('aDm');if(!real)return;
     });
     if(alt&&x.c==='兹白')for(const [lbl,v] of t.rows)if(lbl.includes('落下'))A.push(...tParse(lbl,v[lv-1]));
     if(k==='x')A.unshift(...direct.rows.x);else A.push(...direct.rows[k]);
-    const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};ADP.push(pg);
-    const rows=A.map(a=>{const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=a.r?'reaction':a.ty?a.ty:k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
+    const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};if(!probe)ADP.push(pg);
+    const rows=A.map((a,index)=>{if(probe&&probe.index!==index)return '';const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=a.r?'reaction':a.ty?a.ty:k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       if(a.shared){
         const [nc,cc]=a.shared;
         pg.r.push([a.n,1,nc,cc,a.el,'月反応',a.fx]);
@@ -3144,6 +3165,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
         const base=a.t.reduce((v,[q,m])=>v+S[q]*m/100,0);
         const nc=directDamage(coeff,base,sp,bb,bonus,flat,up,1,res);
         const cc=nc*(1+cd+(sum('会心ダメージ')+extraCD+R.sum('cd'+el2))/100);
+        if(probe){probe.result=optHit(a,el2,ty,nc,cc,R.sum('cr')+R.sum('cr'+el2)+sum('会心率'),r);return ''}
         const cdv=cd*100+sum('会心ダメージ')+extraCD+R.sum('cd'+el2);
         const fxi=fxAdd({t:a.n,sub:`${r}扱い・${el2}${a.h>1?'・1段あたり':''}`,f:'(反応係数 × 参照値 × 特殊乗算 × 基礎ダメージボーナス × 反応ボーナス ＋ 実数加算) × ダメージ向上 × 耐性補正',
           s:[['反応係数',fxM(coeff),r==='星電導'?'星電導（極星フィールドのカウントで1〜2）':r],
@@ -3178,6 +3200,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       const flatP=[['攻撃種の実数加算',arkhe?0:R.sum('f'+ty)],['対象外のバフ',-excluded],['フリーナの加算',plume],[el2+'の実数加算',R.sum('flat'+el2)-(el2==='氷'?R.byId(592):0)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(R.sum('d'+el2)+R.sum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-R.sum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(R.sum('cd'+ty)+R.sum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
+      if(probe){probe.result=optHit(a,el2,ty,nc,cc,R.sum('cr')+R.sum('cr'+ty)+R.sum('cr'+el2),rf?.tag);return ''}
       const fxi=fxAdd({t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 × 特殊乗算 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
         s:[...a.t.map(([q,m])=>[SN[q]+' × 倍率',fxN(S[q]*m/100),`${SN[q]} ${fxN(S[q])} × ${+m.toFixed(5)}%`]),
           ...(mulP?[['特殊乗算',fxM(1+mulP/100),`上の値に × (1 ＋ ${fxP(mulP)})`]]:[]),
@@ -3190,6 +3213,7 @@ function aDmg0(){const real=$('aDm');if(!real)return;
       pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
       return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
+  if(probe)return probe.result;
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「4 キャラのバフ」で元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
   el.innerHTML=direct.html+rxH+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
@@ -3665,7 +3689,8 @@ function gaKitBar(){const n=gaLoad().k.length;
 const gaPieceLine=q=>`<small class="gast">${esc(q.set||'セット未指定')}</small><b>★${q.r} +${q.l} ${esc(q.m||'メイン未選択')}${q.m&&mainV(gaView(q))?' '+mainV(gaView(q)):''}</b><small>${gaSubs(q)}</small>`;
 function gaKitLine(k){const st=k.st,sets=[st.f&&'4セット：'+st.f,...st.t.map(n=>'2セット：'+n),...st.o.map(n=>'1セット：'+n)].filter(Boolean).join('／')||'セットなし';
   return `<b>${esc(k.n)}</b><small>${esc(sets)}</small><small>${k.p.map((q,j)=>ASL[j][0]+' '+(q.off?'未装備':esc(q.m||'－'))).join('／')}</small>`}
-function gaPutPiece(x,j,q){Object.assign(x.p[j],{set:typeof q.set==='string'?q.set:'',r:q.r,rank:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v]),off:false});fitPart(x.p[j])}
+function gaPieceStats(q){const p={set:typeof q.set==='string'?q.set:'',r:q.r,rank:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v]),off:false};fitPart(p);return p}
+function gaPutPiece(x,j,q){Object.assign(x.p[j],gaPieceStats(q))}
 $('aPan').addEventListener('click',e=>{
   const b=e.target.closest('.gabs,.gabl,.gaks,.gakl,[data-gapick],[data-gakit]');if(!b||b.disabled)return;
   const x=AS.s[AS.i],G=gaLoad(),wrap=b.closest('.gab')?.parentNode||b.closest('.gall').parentNode,msg=wrap.querySelector('.gamsg'),list=wrap.querySelector('.gall');
@@ -3780,6 +3805,203 @@ let GX=null;
 // サブステの数はレア度・Lvで決まる（初期 ★5:3〜4 ★4:2〜3 ★3:1〜2 ★2:0〜1 ★1:0、4Lvごとに1つ増え最大4）。範囲外は保存できない
 function gaSubRule(p){const a=[0,0,0,1,2,3][p.rank],n=Math.floor(p.l/4),lo=Math.min(4,a+n),hi=Math.min(4,a+(p.rank>1?1:0)+n),c=p.s.filter(z=>z[0]&&z[1]>0).length;
   return c>=lo&&c<=hi?'':`★${p.rank}・+${p.l}のサブステータスは${lo===hi?lo:lo+'〜'+hi}個です（現在${c}個）。${c<lo?'足りない':'多すぎる'}ため保存できません。`}
+// 聖遺物探索。対象は先頭キャラの通常・スキル・爆発の各行（1ヒット）。
+function optHit(a,element,type,normal,crit,rate,reaction){
+ const chance=Math.max(0,Math.min(100,rate))/100;
+ return {element,type,normal,crit,expected:normal+(crit-normal)*chance,chance,reaction,refs:a.t.map(t=>t[0])}
+}
+function optSet(p){
+ const counts=new Map(),st=nST();
+ for(const q of p){
+   if(q.off||!q.set||!aB(q.set))continue;
+   counts.set(q.set,(counts.get(q.set)||0)+1);
+   st.r[q.set]=Math.max(st.r[q.set]||0,q.rank)
+ }
+ for(const [name,n] of counts){
+   const e=aB(name).e;
+   if(n>=4&&e[4])st.f=name;
+   else if(n>=2&&e[2])st.t.push(name);
+   else if(e[1])st.o.push(name)
+ }
+ return st
+}
+function optMax(x,hit){
+ // 条件がオンになると次の選択肢が現れるセットもある。
+ for(let pass=0;pass<3;pass++){
+   const list=[];artifactEffects(x,null,list);
+   let changed=false;
+   for(const {set,label,max,choices,n} of list){
+     let v=max;
+     if(choices?.some(e=>AEL.includes(e)))v=Math.max(0,choices.indexOf(hit.element));
+     if(set==='創始の遺物')v=hit.element!=='氷'?0:hit.reaction?.startsWith('星')?2:1;
+     x.ae[set+'|'+label]=v;
+     if(v!==n)changed=true
+   }
+   if(!changed)break
+ }
+}
+// AS.sを参照する武器・チームバフも同じ仮装備で計算。同期処理内だけ差し替える。
+function optRead(team,target,parts,hit){
+ const prev=AS.s,cache=TEC,mav=MAV;
+ try{
+   AS.s=team;
+   const x=team[0];
+   if(parts){
+     x.p=parts;x.st=optSet(parts);x.ae={};
+     if(hit)optMax(x,hit)
+   }
+   const result=aDmg0({...target});
+   if(!result||!Number.isFinite(result.expected))throw Error('この攻撃の倍率を取得できません。');
+   return result
+ }finally{AS.s=prev;TEC=cache;MAV=mav}
+}
+function optPlan(target,mode){
+ const team=structuredClone(AS.s),x=team[0],hit=optRead(team,target);
+ const blank=nP().map(p=>({...p,rank:5,off:true}));
+ const base=optRead(team,target,blank)[mode],keys=new Set(hit.refs);
+ // 実際の設定で個別の数値を変え、バフ・武器による変換と追加ダメージも検出。
+ for(const [stat,key,v] of [['攻撃力','atk',300],['HP','hp',5000],['防御力','def',300],['元素熟知','em',187]]){
+   if(keys.has(key))continue;
+   const test=blank.slice();
+   test[0]={...test[0],off:false,m:null,s:[[stat,v]]};
+   if(optRead(team,target,test)[mode]>base+1e-8)keys.add(key)
+ }
+ if(hit.reaction)keys.add('em');
+ const mains=new Set(['HP','攻撃力',hit.element==='物理'?'物理ダメージ':hit.element+'元素ダメージ']);
+ for(const [key,n] of Object.entries({atk:'攻撃力%',hp:'HP%',def:'防御力%',em:'元素熟知'}))if(keys.has(key))mains.add(n);
+ if(['モナ','雷電将軍'].includes(x.c)||(keys.has('atk')&&x.w==='草薙の稲光'))mains.add('元素チャージ効率');
+ if(mode==='expected')mains.add('会心率');
+ if(mode!=='normal')mains.add('会心ダメージ');
+ const pools=ASL.map(()=>[]);
+ for(const q of gaLoad().p){
+   if(!mains.has(q.m))continue;
+   pools[q.j].push({q,p:gaPieceStats(q)})
+ }
+ return {team,target,mode,hit,blank,mains,pools}
+}
+function optSearch(plan,fast,host){
+ const {team,target,mode,hit,blank,pools}=plan;
+ const score=parts=>optRead(team,target,parts,hit)[mode];
+ const job={stop:false,top:[],done:0,total:0};
+ function* run(){
+   const lists=pools.map(pool=>pool.slice());
+   if(fast&&lists.some(pool=>pool.length>4)){
+     for(const [j,pool] of lists.entries()){
+       for(const item of pool){
+         const p=blank.slice();p[j]=item.p;item.value=score(p);yield
+       }
+       pool.sort((a,b)=>b.value-a.value)
+     }
+   }
+   // 高速でも、単品評価で落ちた4セットの候補を一度ずつ比較する。
+   const extra=[];
+   if(fast){
+     const names=new Set(lists.flat().map(t=>t.q.set).filter(n=>n&&aB(n)?.e[4]));
+     for(const name of names){
+       const pick=lists.map(pool=>pool.find(t=>t.q.set===name));
+       if(pick.filter(Boolean).length<4)continue;
+       for(let i=0;i<5;i++){
+         const row=pick.slice();row[i]=lists[i][0];
+         if(row.every(Boolean)&&row.some((t,j)=>lists[j].indexOf(t)>=4)&&!extra.some(old=>old.every((t,j)=>row[j]===t)))extra.push(row)
+       }
+     }
+     lists.forEach(pool=>pool.splice(4))
+   }
+   const count=lists.reduce((n,p)=>n*p.length,1);
+   job.total=count+extra.length;
+   for(let i=0;i<job.total;i++){
+     let pos=i;
+     const row=i<count?lists.map(pool=>{const t=pool[pos%pool.length];pos=Math.floor(pos/pool.length);return t}):extra[i-count];
+     const p=row.map(t=>t.p),v=score(p);
+     if(job.top.length<3||v>job.top[2].v){
+       const {st,ae}=team[0];
+       job.top.push({p,st,ae,v,row});
+       job.top.sort((a,b)=>b.v-a.v);job.top.length=Math.min(3,job.top.length)
+     }
+     job.done++;yield
+   }
+ }
+ const work=run(),msg=host.querySelector('.optStatus'),bar=host.querySelector('progress');
+ function step(){
+   if(host.optJob!==job||!host.isConnected)return;
+   try{
+     const end=performance.now()+12;
+     let complete=false;
+     while(!job.stop&&performance.now()<end){
+       if(work.next().done){complete=true;break}
+     }
+     bar.max=job.total||1;bar.value=job.done;
+     msg.textContent=job.total?`${job.stop?'中断':complete?'完了':'探索中'}　${fI(job.done)} / ${fI(job.total)} 通り`:'候補を評価中…';
+     if(!job.stop&&!complete){setTimeout(step,4);return}
+     if(job.stop&&!job.total)msg.textContent='候補の評価を中断しました。';
+     optResults(host,job.top,hit[mode])
+   }catch(e){msg.textContent='探索を停止しました。'+e.message;console.error(e)}
+   host.optJob=null;host.querySelector('fieldset').disabled=false;host.querySelector('.optStop').hidden=true
+ }
+ host.optJob=job;host.querySelector('fieldset').disabled=true;host.querySelector('.optStop').hidden=false;
+ bar.hidden=false;bar.removeAttribute('value');msg.textContent='候補を評価中…';
+ setTimeout(step,0)
+}
+function optResults(host,top,current){
+ const out=host.querySelector('.optOut');
+ out.innerHTML=top.map(({p,st,row,v},i)=>{
+   const sets=[st.f&&st.f+'×4',...st.t.map(n=>n+'×2'),...st.o.map(n=>n+'×1')].filter(Boolean).join(' ／ ');
+   const diff=current>0?(v/current-1)*100:null;
+   return `<details class="optRank" ${i?'':'open'}><summary>${i+1}位　<b>${fI(v)}</b>　${diff==null?'':(diff>=0?'+':'')+diff.toFixed(1)+'%'}</summary>
+    <p class="anote">${esc(sets||'セット効果なし')}</p>
+    ${row.map(({q},j)=>`<div class="optPiece">${aImg(q.set,j,38)||ASL[j][0]}<div>${esc(q.set||'セット未指定')} ・ ${ASL[j][0]} ★${q.r} +${q.l}<br><b>${esc(q.m)} ${mainV(p[j])}</b><small>${gaSubs(q)}</small></div></div>`).join('')}
+    <button type="button" data-opt-apply="${i}">この5部位を計算に反映</button></details>`
+ }).join('');
+ out.querySelectorAll('[data-opt-apply]').forEach(b=>b.onclick=()=>{
+   if(!confirm('現在の5部位とセット効果の設定を置き換えますか？'))return;
+   const {p,st,ae}=top[+b.dataset.optApply],x=AS.s[0];
+   Object.assign(x,structuredClone({p,st,ae:{...x.ae,...ae}}));
+   asv();aRender();$('aPan').querySelector('.apts')?.scrollIntoView({block:'center'})
+ })
+}
+function optRefresh(){
+ const box=$('optBox'),host=$('optBody');if(!host)return;
+ host.optJob=null;
+ if(!box.open)return;
+ const choices=[];
+ for(const group of ADP||[])if(group.g<3)group.r.forEach(([name,,,,element],i)=>{
+   choices.push([group.g+'-'+i,DKN[group.g]+' ・ '+name+'（'+element+'）'])
+ });
+ if(!AM||!AA?.s||!ABD||!AW){host.textContent='計算データの読み込み後に開いてください。';return}
+ if(!choices.length){host.textContent='現在の設定では対象となる攻撃がありません。';return}
+ const old=id=>$(id)?.value;
+ const selected=old('optHit'),mode=old('optMode')||'crit',speed=old('optSpeed')||'fast';
+ host.innerHTML=`<p class="anote">オンフィールドの${esc(AS.s[0].c)} ・ 1ヒット分。武器、天賦、バフ、敵、元素反応は現在の設定を使用します。</p>
+ <fieldset><div class="optLabel">対象の攻撃</div>${gaSelect('optHit','対象の攻撃',choices,selected)}
+ <div class="optLabel">比較するダメージ</div>${gaSelect('optMode','比較するダメージ',[['crit','会心時'],['normal','非会心時'],['expected','期待値（会心率上限100%）']],mode)}
+ <div class="optLabel">探索方法</div>${gaSelect('optSpeed','探索方法',[['fast','高速 ・ 各部位の上位4個＋4セット候補'],['all','対象内の全組み合わせ']],speed)}
+ <p class="anote">候補のセット効果は最大発動、現在値は設定どおりで比較します。高速では最適な組み合わせを逃すことがあります。</p>
+ <div class="optInfo"></div><button type="button" class="optStart">上位3件を探す</button></fieldset>
+ <progress hidden></progress><div class="optStatus" role="status"></div><button type="button" class="optStop" hidden>中断して途中結果を見る</button><div class="optOut"></div>`;
+ const info=host.querySelector('.optInfo'),start=host.querySelector('.optStart');
+ let plan;
+ function prepare(){
+   host.querySelector('.optOut').replaceChildren();host.querySelector('.optStatus').textContent='';
+   host.querySelector('progress').hidden=true;start.disabled=true;
+   try{
+     const [g,index]=$('optHit').value.split('-').map(Number);
+     plan=optPlan({g,index},$('optMode').value);
+     const {pools,hit,mode,mains}=plan,missing=ASL.filter((a,j)=>!pools[j].length).map(a=>a[0]);
+     const count=pools.reduce((n,p)=>n*p.length,1);
+     info.innerHTML=`<b>現在　${fI(hit[mode])}</b>　${esc(hit.element)}${hit.reaction?' ・ '+esc(hit.reaction):''}
+       <p class="anote">砂・杯・冠のメイン候補<br>${[...mains].slice(2).map(m=>'<span>'+mSh(m)+'</span>').join(' ／ ')}</p>
+       <div class="optCounts">${pools.map((a,j)=>`<span>${ASL[j][0]} <b>${a.length}</b></span>`).join('')}</div>
+       ${missing.length?`<p>「${missing.join('・')}」の候補がありません。聖遺物保存で該当する装備を登録してください。</p>`:`<p>絞り込み後　${fI(count)} 通り${$('optSpeed').value==='all'&&count>10000?'（長時間かかります）':''}</p>`}`;
+     start.disabled=!!missing.length
+   }catch(e){info.textContent=e.message;console.error(e)}
+ }
+ host.onchange=prepare;
+ start.onclick=()=>{prepare();if(!start.disabled)optSearch(plan,$('optSpeed').value==='fast',host)};
+ host.querySelector('.optStop').onclick=()=>{if(host.optJob)host.optJob.stop=true};
+ prepare()
+}
+$('aPan').addEventListener('toggle',e=>{if(e.target.id==='optBox')optRefresh()},true);
+
 function gaPdCheck(){const p=GX.p[GX.j],w=!p.m?'メインステータスを選択してください。':gaSubRule(p);$('gaPdW').textContent=w;$('gaPdSave').disabled=!!w}
 function gaPdDraw(sel){const d=$('gaPd');d.innerHTML=pdH(GX,GX.j,true);if(window.ddScan)ddScan(d);
   $('gaPdM').querySelectorAll('[data-gpj]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.gpj===GX.j)));gaPdCheck();if(sel)d.querySelector(sel)?.focus()}
