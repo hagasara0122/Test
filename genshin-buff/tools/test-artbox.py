@@ -202,6 +202,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('.gaPrAdd')
     page.click('#gaPrMake')
     assert page.evaluate("JSON.parse(localStorage.gart).pr[1].c")==[]
+    # ダメ計の「プリセットを選択」でプリセットを装備（2026-12-19 ユーザー指定）
+    page.evaluate("localStorage.gauto=JSON.stringify({s:[{c:'フィッシュル',p:[{l:20,m:'HP'},{l:20,m:'攻撃力'},{l:20,m:null},{l:20,m:null},{l:20,m:null}]}]})")
+    page.reload(wait_until='networkidle')
+    page.click('#vt-auto')
+    assert page.inner_text('.gakl')=='プリセットを選択（2）'
+    page.click('.gakl')
+    assert page.locator('[data-gapr]').count()==2 and 'フィッシュル' in page.locator('[data-gapr]').first.inner_text()
+    pr=page.evaluate("JSON.parse(localStorage.gart)")
+    r=pr['pr'][0];j=next(i for i,v in enumerate(r['p']) if v);q=next(y for y in pr['p'] if y['id']==r['p'][j])
+    page.locator('[data-gapr="%s"]'%r['id']).click()
+    x=page.evaluate("JSON.parse(localStorage.gauto).s[0]")
+    assert x['p'][j]['m']==q['m'] and [z[0] for z in x['p'][j]['s']]==[z[0] for z in q['s']],x['p'][j]
+    assert 'を装備しました' in page.inner_text('.gakb+.gamsg')
+    assert page.evaluate('document.documentElement.scrollWidth')==375
     assert not errors,errors
     print('artifact box OK')
     browser.close()

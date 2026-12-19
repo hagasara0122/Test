@@ -751,7 +751,7 @@ body.apkon{overflow:hidden}
 .gab button:disabled{opacity:.45;cursor:default}.gab button[aria-expanded=true]{border-color:var(--gold2);color:var(--gold2)}
 .gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
 .gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
-.gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}
+.gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}.gapimgs{display:flex;gap:4px;margin-top:4px}.gapimg{width:32px;height:32px;display:flex;align-items:center;justify-content:center}.gapkh{margin:10px 0 4px;font-size:12px;opacity:.7}
 .aimg{display:block;flex:none;background-repeat:no-repeat}.atimg{width:30px;height:30px}.apsimg{display:inline-block;vertical-align:middle;margin-right:6px}
 .gai{position:relative}.gaiimg{float:left;margin:0 8px 2px 0}.gacimg{margin:0 auto 2px;width:48px;height:48px}.gasimg{width:36px;height:36px}
 .gad{position:relative}.gadimg{position:absolute;top:8px;right:8px;width:92px;height:92px;pointer-events:none}.gad:has(.gadimg) .gadh,.gad:has(.gadimg) .gadm{margin-right:96px}
@@ -3754,15 +3754,19 @@ const gaName=(base,list)=>{let n=base,i=2;while(list.some(y=>y.n===n))n=base+' '
 const gaSubs=q=>q.s.filter(z=>z[0]&&z[1]>0).map(([k,v])=>`${esc(k)} ${sFmt(k,v)}`).join('・')||'サブオプなし';
 function gaPartBar(p,j){const L=gaLoad().p.filter(q=>q.j===j);
   return `<div class="gab"><button type="button" class="gabs" data-j="${j}" ${p.m?'':'disabled'}>聖遺物を保存</button><button type="button" class="gabl" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'}>保存済み聖遺物を選択（${L.length}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
-function gaKitBar(){const n=gaLoad().k.length;
+function gaKitBar(){const G=gaLoad(),n=G.pr.length+G.k.length;
   return `<div class="gab gakb"><button type="button" class="gaks">聖遺物一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>プリセットを選択（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 const gaPieceLine=q=>`<small class="gast">${esc(q.set||'セット未指定')}</small><b>★${q.r} +${q.l} ${esc(q.m||'メイン未選択')}${q.m&&mainV(gaView(q))?' '+mainV(gaView(q)):''}</b><small>${gaSubs(q)}</small>`;
 function gaKitLine(k){const st=k.st,sets=[st.f&&'4セット：'+st.f,...st.t.map(n=>'2セット：'+n),...st.o.map(n=>'1セット：'+n)].filter(Boolean).join('／')||'セットなし';
   return `<b>${esc(k.n)}</b><small>${esc(sets)}</small><small>${k.p.map((q,j)=>ASL[j][0]+' '+(q.off?'未装備':esc(q.m||'－'))).join('／')}</small>`}
+// ダメ計の「プリセットを選択」一覧。今のキャラが装備キャラのものを先に
+function gaPrPick(G,x){const byId=id=>id&&G.p.find(y=>y.id===id);
+  const L=[...G.pr].sort((a,b)=>(b.c.includes(x.c)?1:0)-(a.c.includes(x.c)?1:0));
+  return L.map(r=>`<button type="button" class="gai gapri" data-gapr="${esc(r.id)}"><b>${esc(r.n)}</b><small>装備キャラ：${r.c.length?r.c.map(esc).join('・'):'なし'}</small><span class="gapimgs">${r.p.map((id,j)=>{const q=byId(id);return q&&aImg(q.set,j,32,'gapimg')||`<span class="ask gapimg">${ASL[j][0]}</span>`}).join('')}</span></button>`).join('')}
 function gaPieceStats(q){const p={set:typeof q.set==='string'?q.set:'',r:q.r,rank:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v]),off:false};fitPart(p);return p}
 function gaPutPiece(x,j,q){Object.assign(x.p[j],gaPieceStats(q))}
 $('aPan').addEventListener('click',e=>{
-  const b=e.target.closest('.gabs,.gabl,.gaks,.gakl,[data-gapick],[data-gakit]');if(!b||b.disabled)return;
+  const b=e.target.closest('.gabs,.gabl,.gaks,.gakl,[data-gapick],[data-gakit],[data-gapr]');if(!b||b.disabled)return;
   const x=AS.s[AS.i],G=gaLoad(),wrap=b.closest('.gab')?.parentNode||b.closest('.gall').parentNode,msg=wrap.querySelector('.gamsg'),list=wrap.querySelector('.gall');
   if(b.classList.contains('gabs')){const j=+b.dataset.j,p=x.p[j],c=gaCopy(p,j),dup=G.p.find(y=>gaKey(y)===gaKey(c));
     if(dup){msg.textContent=`同じ聖遺物が「${dup.n}」として保存済みです。`;return}
@@ -3777,10 +3781,19 @@ $('aPan').addEventListener('click',e=>{
     const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};
     if(!confirm(`「${k.n}」として聖遺物一式を保存しますか？`)){msg.textContent='保存をやめました。';return}
     G.k.push(k);gaSave();
-    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.k.length}）`;return}
+    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.pr.length+G.k.length}）`;return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
     list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}">${aImg(q.set,q.j,44,'gaiimg')}<span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
-      :G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join('');return}
+      :gaPrPick(G,x)+(G.k.length?`<p class="gapkh">保存した聖遺物一式</p>`+G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join(''):'');return}
+  // 聖遺物保存タブのプリセットを装備（2026-12-19 ユーザー指定）。空き枠は今の装備のまま、セットは部位のセットから決め直す
+  if(b.dataset.gapr){const r=G.pr.find(y=>y.id===b.dataset.gapr);if(!r)return;
+    const byId=id=>id&&G.p.find(y=>y.id===id);let n=0;
+    r.p.forEach((id,j)=>{const q=byId(id);if(q&&q.j===j){x.p[j].off=false;gaPutPiece(x,j,q);n++}});
+    const cnt={};x.p.forEach(p=>{if(!p.off&&p.set&&aB(p.set))cnt[p.set]=(cnt[p.set]||0)+1});
+    const four=Object.keys(cnt).find(k=>cnt[k]>=4&&aB(k).e['4'])||null;
+    x.st={f:four,t:four?[]:Object.keys(cnt).filter(k=>cnt[k]>=2&&aB(k).e['2']).slice(0,2),o:[],r:x.st&&x.st.r&&typeof x.st.r==='object'?x.st.r:{}};
+    aTrim(x.st,aEq(x));syncParts(x);asv();aRender();
+    const m=$('aPan').querySelector('.gakb+.gamsg');if(m)m.textContent=n?`プリセット「${r.n}」を装備しました。`:`プリセット「${r.n}」の聖遺物が見つかりません。`;return}
   if(b.dataset.gapick){const q=G.p.find(y=>y.id===b.dataset.gapick);if(!q)return;gaPutPiece(x,q.j,q);asv();aRender();return}
   if(b.dataset.gakit){const k=G.k.find(y=>y.id===b.dataset.gakit);if(!k)return;
     const ok=(n,g)=>{const a=n&&aB(n);return a&&a.e[g]};const st=JSON.parse(JSON.stringify(k.st));
