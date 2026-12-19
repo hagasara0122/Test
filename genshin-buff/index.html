@@ -3813,6 +3813,8 @@ function gaBind(){
  const grid=document.querySelector('.gaGrid');
  grid.onclick=e=>{
    const b=e.target.closest('[data-card]');if(!b)return;
+   // 開いているカードをもう一度タップすると詳細を閉じる（2026-12-19 ユーザー指定）
+   if(b.getAttribute('aria-pressed')==='true'){b.setAttribute('aria-pressed','false');$('gaDetail').innerHTML='';return}
    const q=gaLoad().p[+b.dataset.card];
    grid.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));
    const el=$('gaDetail'),cards=Array.from(grid.querySelectorAll('[data-card]'));

@@ -51,6 +51,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     select('gaOrder','会心率の伸び順')
     page.locator('[data-card]').first.click()
     assert '＋1回' in page.inner_text('#gaDetail')
+    # 同じカードをもう一度タップすると閉じる（2026-12-19 ユーザー指定）
+    page.locator('[data-card]').first.click()
+    assert page.inner_text('#gaDetail').strip()=='' and page.locator('[data-card]').first.get_attribute('aria-pressed')=='false'
+    page.locator('[data-card]').first.click()
+    assert '＋1回' in page.inner_text('#gaDetail')
     assert page.evaluate('document.documentElement.scrollWidth')==375
     select("gaOrder","有効サブの合計伸び順")
     assert "1回" in page.locator("[data-card]").first.inner_text()
