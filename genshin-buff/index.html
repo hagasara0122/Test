@@ -3838,7 +3838,7 @@ function gaFetchForm(){
  $('gaLookup').onsubmit=e=>{e.preventDefault();if(!uid.disabled)read(false)};$('gaRead').onclick=()=>read(true)
 }
 // 詳細はゲーム内の聖遺物表示に近い並び（2026-12-19 ユーザー指定。色は合わせない）。サブの右のドット＝初期付与を除く伸びた回数
-const gaDisp=(k,v)=>sTy(k)[1]?(Math.round(v*10)/10).toFixed(1)+'%':String(Math.round(v));
+const gaDisp=(k,v)=>v.toFixed(2)+(sTy(k)[1]?'%':'');
 function gaCardH(q){const a=q.set&&aB(q.set),mv=mainV(gaView(q)),subs=q.s.filter(([k,v])=>k&&v);let est=false;
  return `<div class="gac gad">
  <div class="gadh"><b class="gadt">${esc(q.n)}</b><small>${ASL[q.j][1]}</small></div>
@@ -3846,7 +3846,7 @@ function gaCardH(q){const a=q.set&&aB(q.set),mv=mainV(gaView(q)),subs=q.s.filter
  <div class="gadr" aria-label="★${q.r}">${'★'.repeat(q.r)}</div><span class="gadl">+${q.l}</span>
  <ul class="gads">${subs.map(([k,v])=>{const [n,e]=gaMeta(q,k,v);est=est||e;
    return `<li><span>・${esc(k.replace(/%$/,''))}+${gaDisp(k,v)}</span><span class="gadd" aria-label="伸び${n}回${e?'（推定）':''}">${'●'.repeat(n)}${e?'<i>?</i>':''}</span></li>`}).join('')||'<li><span>サブオプなし</span></li>'}</ul>
- ${est?'<p class="anote">?：伸びた回数は推定です。</p>':''}
+ ${est?'<p class="anote">?：数値または伸びた回数は推定です。</p>':''}
  <div class="gade"><b>${esc(q.set||'セット未指定')}</b>${a?['1','2','4'].filter(g=>a.e[g]).map(g=>`<p>${g}セット：${esc(a.e[g]).replace(/\n/g,'<br>')}</p>`).join(''):''}</div>
  <div class="gach gadc"><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button class="gadel" data-gadp="${esc(q.id)}">削除</button></div>
  <label class="amw gasetw"><span>セット</span>${gaSelect('gaSetEdit','セット',[['','未指定'],...new Set([...(q.set?[q.set]:[]),...(AA?.s||[]).filter(a=>a.rs.includes(q.r)).map(a=>a.n)])],q.set||'')}</label>

@@ -61,6 +61,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('[data-gaf="0"]')
     page.locator('[data-card]').first.click()
     assert '●' in page.inner_text('#gaDetail .gads')
+    detail=page.inner_text('#gaDetail .gads')
+    assert all(v in detail for v in ['7.00%','7.77%','13.62','23.31']),detail
     # 同じカードをもう一度タップすると閉じる（2026-12-19 ユーザー指定）
     page.locator('[data-card]').first.click()
     assert page.inner_text('#gaDetail').strip()=='' and page.locator('[data-card]').first.get_attribute('aria-pressed')=='false'
