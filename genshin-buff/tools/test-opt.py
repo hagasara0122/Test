@@ -95,10 +95,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert before==page.evaluate('JSON.stringify(AS)')
     assert page.locator('.optRank').count()==3
     result=page.locator('.optRank summary b').first.inner_text()
-    page.on('dialog',lambda d:d.accept())
+    page.once('dialog',lambda d:d.accept())
     page.locator('[data-opt-apply="0"]').click()
     page.wait_for_timeout(200)
     assert page.evaluate('Math.round(optPlan({g:0,index:0},"expected").hit.expected)')==int(result.replace(',',''))
+    assert page.evaluate('localStorage.gart')==saved
+    equipped=page.evaluate('JSON.stringify(AS.s[0])')
+    page.once('dialog',lambda d:d.dismiss())
+    page.click('.aoffall')
+    assert page.evaluate('JSON.stringify(AS.s[0])')==equipped
+    page.once('dialog',lambda d:d.accept())
+    page.click('.aoffall')
+    assert page.evaluate('AS.s[0].p.every(p=>p.off)&&!AS.s[0].st.f&&!AS.s[0].st.t.length&&!AS.s[0].st.o.length')
+    page.click('[data-equip]')
+    assert page.evaluate('AS.s[0].p')==json.loads(equipped)['p']
+    page.evaluate('AS.s[0].p[0].off=true;aRender()')
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.once('dialog',lambda d:d.accept())
+    page.click('.aoffall:not([data-equip])')
+    assert page.evaluate('AS.s[0].p.every(p=>p.off)')
     assert page.evaluate('localStorage.gart')==saved
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
