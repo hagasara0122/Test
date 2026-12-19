@@ -30,7 +30,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#gaManual')
     def select(id,label):
         page.click('#'+id+' + .ddb')
-        page.locator('.ddl button').get_by_text(label,exact=True).click()
+        page.locator('.ddl:not(.gaPriL):not([hidden]) button').get_by_text(label,exact=True).click()
     select('gaSub0','会心率')
     page.fill('#gaVal0','3.9')
     page.click('#gaAdd')
@@ -50,7 +50,6 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('[data-gaf="1"]')
     assert not page.locator('[data-card]').count()
     page.click('[data-gaf="0"]')
-    select('gaOrder','会心率の伸び順')
     page.locator('[data-card]').first.click()
     assert '●' in page.inner_text('#gaDetail .gads')
     # 同じカードをもう一度タップすると閉じる（2026-12-19 ユーザー指定）
@@ -64,8 +63,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert saved()[int(card)]['set']=='剣闘士のフィナーレ'
     assert '剣闘士のフィナーレ' in page.locator('[data-card="'+card+'"]').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth')==375
-    select("gaOrder","有効サブの合計伸び順")
-    assert "1回" in page.locator("[data-card]").first.inner_text()
+    # 絞り込みの表示名（2026-12-19 ユーザー指定）
+    assert page.inner_text('#gaFilter + .ddb')=='セット選択' and page.inner_text('#gaMainF + .ddb')=='メインステ選択'
+    assert page.inner_text('#gaPriB')=='サブステの優先度'
     page.reload(wait_until="networkidle")
     page.click("#vt-art")
     assert page.locator("[data-card]").count()==2
@@ -105,20 +105,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-art')
     def order():
         return page.locator('[data-card]').evaluate_all('cards=>cards.map(c=>+c.dataset.card)')
-    select('gaOrder','優先順位順')
-    assert order()==[3,1,2,0],order()
+    # サブステの優先度：プルダウン内で4つまで選択、選んだ順で並べ替え。未選択は登録順（2026-12-19 ユーザー指定）
+    assert order()==[3,2,1,0]
+    page.click('#gaPriB')
+    page.click('[data-effective="会心率"]')
+    page.click('[data-effective="会心ダメージ"]')
+    assert page.is_visible('.gaPriL') and order()==[3,1,2,0],order()
     page.click('[data-effective="会心率"]')
     page.click('[data-effective="会心率"]')
     assert order()==[2,3,1,0]
-    select('gaOrder','補正合計順')
-    assert order()==[2,3,1,0]
-    assert page.locator('[data-card] strong').first.inner_text()=='30'
     for k in ['攻撃力%','防御力']:
         page.click('[data-effective="'+k+'"]')
     assert page.locator('[data-effective]:disabled').count()==6
+    assert page.inner_text('#gaPriB').startswith('1 会心ダメ　2 会心率')
     assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.click('.gah')
+    assert not page.is_visible('.gaPriL')
+    page.click('#gaPriB')
     page.click('#gaClear')
-    assert order()==[3,2,1,0]
+    assert order()==[3,2,1,0] and page.inner_text('#gaPriB')=='サブステの優先度'
     assert not errors,errors
     print('artifact box OK')
     browser.close()

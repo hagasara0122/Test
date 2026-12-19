@@ -744,6 +744,9 @@ body.apkon{overflow:hidden}
 .gaOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
 .gaOpts button,#gaClear{background:#1f1f25;color:var(--ink);font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;min-height:38px;cursor:pointer}
 .gaOpts button[aria-pressed=true]{background:var(--gold2);color:#19140f;font-weight:bold}
+.gapri{grid-column:1/-1;position:relative}.gapri .ddb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gapri .ddl{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:min(60vh,460px)}
+.gaPriL .anote{margin:4px 8px 6px}.gaPriL button{display:flex;align-items:center;gap:8px}.gapn{display:inline-block;min-width:18px;height:18px;border-radius:9px;text-align:center;font-size:12px;line-height:18px;font-weight:700}.gaPriL [aria-selected=true] .gapn{background:var(--gold2);color:#1a181c}
+.gaPriL #gaClear{justify-content:center;margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;color:var(--mute)}
 .gaOpts button:disabled{opacity:.45;cursor:default}#gaClear{margin-left:auto;padding:0 8px}
 .gaFields,.gaGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:7px;margin-bottom:10px}
 .gaFields>*{min-width:0}.gaFields .gan{height:44px;font-size:16px;box-sizing:border-box;width:100%}.gaWide,#gaDetail{grid-column:1/-1}
@@ -3732,7 +3735,8 @@ function gaAppend(items){
  GAF=-1;gaFilter='';gaMainF='';gaOrder='new';gaRender();
  $('gaNotice').textContent=n+'件を追加しました。重複 '+(items.length-n)+'件を除外。'
 }
-let gaOrder='new',gaFilter='',gaMainF='',gaEffective=['会心率','会心ダメージ'];
+// 2026-12-19 ユーザー指定：並べ替えは「サブステの優先度」（プルダウン内で4つまで選択、選んだ順が優先度）だけ。未選択なら登録順
+let gaOrder='new',gaFilter='',gaMainF='',gaEffective=[],GAPO=false;
 const gaKeys=SUB.map(t=>t[0]);
 const gaSelect=(id,label,list,val)=>`<select id="${id}" aria-label="${label}">${list.map(o=>{const [k,n]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${k===val?'selected':''}>${esc(n)}</option>`}).join('')}</select>`;
 function gaForm(){
@@ -3893,23 +3897,26 @@ function gaMetric(q){
 function gaGrid(G){
  const indices=new Map(G.p.map((q,i)=>[q,i]));
  const pieces=G.p.filter(q=>(GAF<0||q.j===GAF)&&(!gaFilter||q.set===gaFilter)&&(!gaMainF||q.m===gaMainF)).reverse();
+ gaOrder=gaEffective.length?'priority':'new';
  if(gaOrder!=='new')pieces.sort(gaCompare);
  const sets=[...new Set(G.p.map(q=>q.set).filter(Boolean))];
  // メインオプションで絞り込み（2026-12-19 ユーザー指定）。部位を選んでいればその部位のメイン、すべてなら保存品にあるメイン
  const mains=GAF<0?[...new Set(MAIN.flat())].filter(m=>G.p.some(q=>q.m===m)):MAIN[GAF];
  return `<h3 class="gah">聖遺物ボックス<small>${pieces.length} / ${G.p.length}件</small></h3>
  <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
- <div class="gaFields">${gaSelect('gaFilter','セット絞り込み',[['','全セット'],...sets],gaFilter)}
- ${gaSelect('gaMainF','メインオプション絞り込み',[['','全メイン'],...mains],gaMainF)}
- ${gaSelect('gaOrder','並べ替え',[['new','登録順'],['priority','優先順位順'],['weighted','補正合計順'],['score','会心スコア順'],['effective','有効サブの合計伸び順'],['level','強化レベル順'],...gaKeys.map(k=>['+'+k,k+'の伸び順']),...gaKeys.map(k=>['='+k,k+'の数値順'])],gaOrder)}</div>
- ${gaSortPanel()}
+ <div class="gaFields">${gaSelect('gaFilter','セット絞り込み',[['','セット選択'],...sets],gaFilter)}
+ ${gaSelect('gaMainF','メインオプション絞り込み',[['','メインステ選択'],...mains],gaMainF)}
+ <div class="gapri"><button type="button" class="ddb" id="gaPriB" aria-haspopup="listbox" aria-expanded="${GAPO}">${gaEffective.length?gaEffective.map((k,i)=>(i+1)+' '+esc(mSh(k))).join('　'):'サブステの優先度'}</button>
+ <div class="ddl gaPriL" role="listbox" aria-multiselectable="true" aria-label="サブステの優先度"${GAPO?'':' hidden'}><p class="anote">4つまで選択。選んだ順が優先度（${gaEffective.length}/4）</p>${gaKeys.map(k=>{const i=gaEffective.indexOf(k);
+   return `<button type="button" role="option" data-effective="${k}" aria-selected="${i>=0}" ${i<0&&gaEffective.length===4?'disabled':''}><span class="gapn">${i<0?'':i+1}</span>${k}</button>`}).join('')}<button type="button" id="gaClear">選択解除</button></div></div></div>
  <div class="gaGrid">${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false"><b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}</div>
  ${pieces.length?'':'<p class="anote">該当する聖遺物はありません。</p>'}
  <div id="gaDetail"></div>`
 }
 function gaBind(){
- if(gaMulti()){
-   $('gaClear').onclick=()=>{gaEffective=[];gaRender()};
+ $('gaPriB').onclick=()=>{GAPO=!GAPO;gaRender();$('gaPriB').focus({preventScroll:true})};
+ {
+   $('gaClear').onclick=()=>{gaEffective=[];gaRender();$('gaPriB').focus({preventScroll:true})};
    document.querySelectorAll('button[data-effective]').forEach(b=>b.onclick=()=>{
      const k=b.dataset.effective;
      if(gaEffective.includes(k))gaEffective=gaEffective.filter(x=>x!==k);
@@ -3919,7 +3926,6 @@ function gaBind(){
    })
  }
  $('gaManual').onclick=gaForm;gaFetchForm();
- $('gaOrder').onchange=e=>{gaOrder=e.target.value;gaRender()};
  $('gaFilter').onchange=e=>{gaFilter=e.target.value;gaRender()};
  $('gaMainF').onchange=e=>{gaMainF=e.target.value;gaRender()};
  const grid=document.querySelector('.gaGrid');
@@ -3972,6 +3978,8 @@ $('gaPan').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.gaio==='file'&&t.files[0]){t.files[0].text().then(gaImport);return}
   const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);
   if(y&&n){y.n=n;gaSave()}else t.value=y?y.n:''});
+document.addEventListener('click',e=>{if(GAPO&&!e.target.closest('.gapri')){GAPO=false;gaRender()}});
+document.addEventListener('keydown',e=>{if(GAPO&&e.key==='Escape'){GAPO=false;gaRender();$('gaPriB')?.focus()}});
 window.gaRender=gaRender;
 }
 function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:0}
