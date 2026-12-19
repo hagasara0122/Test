@@ -683,7 +683,7 @@ body.apkon{overflow:hidden}
 .aoffall{appearance:none;margin-left:auto;min-height:30px;padding:0 10px;border:1px solid var(--gold2);border-radius:999px;background:color-mix(in srgb,var(--gold2) 14%,#101013);color:#ffe7b5;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 /* 部位設定のポップアップ（2026-12-15） */
 .apdm .apkb{max-width:560px}
-.apdm #aPd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;border:0;padding:2px 2px 8px;background:none}
+.apdm #aPd,.apdm #gaPd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;border:0;padding:2px 2px 8px;background:none}
 .apdm .aoffc{margin:0 0 4px}
 .aeff{font-size:12.5px;line-height:1.55;color:var(--ink)}
 .apts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 8px}
@@ -732,7 +732,7 @@ body.apkon{overflow:hidden}
 .gab button:disabled{opacity:.45;cursor:default}.gab button[aria-expanded=true]{border-color:var(--gold2);color:var(--gold2)}
 .gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
 .gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
-.gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}
+.gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}.gaPdJ{margin:0 0 8px}.gaPdW{min-height:1.2em;margin:6px 2px;color:#f0a08a;font-size:13px}#gaPdSave{width:100%}#gaPdSave:disabled{opacity:.45}
 .gad{padding:12px}.gadh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.gadt{font-size:17px;color:var(--ink)}.gadh small{color:var(--mute);font-size:12px}
 .gadm{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 6px;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.06)}.gadm span{font-size:14px}.gadm b{font-size:20px;color:var(--ink)}
 .gadr{color:var(--gold2);letter-spacing:2px;font-size:16px}.gadl{display:inline-block;margin:4px 0;padding:0 6px;border-radius:5px;background:#2a2a30;font-size:13px;font-weight:700}
@@ -1869,18 +1869,18 @@ function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
 const mSh=m=>m?(MSH[m]||m.replace(/元素ダメージ$/,'ダメ')):'未選択';
 function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];if(p.off)return `<button type="button" class="apt5 anm aoff" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：未装備"><span class="ask" aria-hidden="true">${k}</span><b>未装備</b><small>－</small></button>`;return `<button type="button" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small>${mainV(p)?`<small class="amtv">${mainV(p)}</small>`:''}</button>`}
 function refreshScore(){if($('aPan').querySelector('.dkDm:empty'))dockDmg()}
-function pdH(x,j){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
+function pdH(x,j,box){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   const mH=M.length>1?`<label class="amw"><span>メインオプ</span><select class="amn" data-j="${j}" aria-label="${n}のメインオプ"><option value="">－選択してください－</option>${M.map(m=>`<option value="${m}"${m===p.m?' selected':''}>${m}</option>`).join('')}</select></label>`
     :`<div class="amw"><span>メインオプ</span><b class="amf">${M[0]}（固定）</b></div>`;
   const vH=`<div class="amw amvw"${p.m?'':' hidden'}><span>数値</span><b class="amval">${mainV(p)?`${esc(p.m||'')} ${mainV(p)}`:'－'}</b></div>`;
   const oH=`<label class="weCheck aoffc"><input type="checkbox" class="aoff" data-j="${j}" ${p.off?'checked':''}><span>未装備</span></label><div class="aoffw" role="alert"></div>`;
-  if(p.off)return oH+'<p class="anote">この部位は未装備です（メインオプ・サブオプは計算に入りません）。チェックを外すと以前の設定に戻ります。</p>';
-  const rH=`<label class="amw"><span>レア度</span><select class="amn partRank" data-j="${j}"><option value="">自動（★${defaultRank(x.st)}）</option>${[5,4,3,2,1].map(r=>`<option value="${r}"${r===p.r?' selected':''}>★${r}</option>`).join('')}</select></label>`;
+  if(p.off&&!box)return oH+'<p class="anote">この部位は未装備です（メインオプ・サブオプは計算に入りません）。チェックを外すと以前の設定に戻ります。</p>';
+  const rH=`<label class="amw"><span>レア度</span><select class="amn partRank" data-j="${j}">${box?'':`<option value="">自動（★${defaultRank(x.st)}）</option>`}${[5,4,3,2,1].map(r=>`<option value="${r}"${r===p.r?' selected':''}>★${r}</option>`).join('')}</select></label>`;
   // 部位ごとのセット（2026-12-19 ユーザー指定。聖遺物保存にセットを記録するため。計算のセット効果は上の4/2/1セットで指定）
   const ch=[x.st.f,...x.st.t,...x.st.o].filter(Boolean),all=(AA?.s||[]).filter(a=>a.rs.includes(p.rank)&&!ch.includes(a.n)).map(a=>a.n);
   if(p.set&&!ch.includes(p.set)&&!all.includes(p.set))all.unshift(p.set);
   const sH=`<label class="amw"><span>セット</span><select class="amn partSet" data-j="${j}" aria-label="${n}のセット"><option value="">未指定</option>${[...ch,...all].map(m=>`<option value="${esc(m)}"${m===p.set?' selected':''}>${esc(m)}</option>`).join('')}</select></label>`;
-  return oH+gaPartBar(p,j)+rH+sH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}${vH}`
+  return (box?'':oH+gaPartBar(p,j))+rH+sH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}${vH}`
    +`<div class="asubs"><span class="asubt"><span>サブオプ（各上限 <b class="rollCount">${rolls(p.rank,p.l)}</b>回）</span><b class="rollTotal">${totalText(p)}</b></span><div class="rollWarn" role="alert"></div>${p.m?p.s.map((_,r)=>sRowH(p,j,r)).join(''):'<p class="anote">先にメインオプを選択してください</p>'}</div>`}
 const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
 const aWL=w=>w.r<=2?['1','20 突破前','20 突破後','40 突破前','40 突破後','50 突破前','50 突破後','60 突破前','60 突破後','70']:LV.slice(0,14).map(x=>x[1]);
@@ -1971,7 +1971,13 @@ $('aPan').addEventListener('keydown',e=>{const b=e.target.closest('.apt5');if(!b
 $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('aclv')){x.cl=+t.value;enhancementPanel(x);$('aClO').textContent=aLvT(LV[x.cl][1]);asv();return}
   if(t.classList.contains('awlv')){x.wl=+t.value;$('aWlO').textContent=aLvT(aWL(wB(x.w))[x.wl]);asv();return}
-  if(!t.dataset||t.dataset.j==null)return;const j=+t.dataset.j,p=x.p[j],d=$('aPd');
+  pdInput(e)});
+// 部位設定ポップアップの処理は、ダメ計（#aPd）と聖遺物保存の手入力（#gaPd、2026-12-19 ユーザー指定で同じUI）で共通
+const pdCtx=t=>t.closest&&t.closest('#gaPd')?{x:GX,d:$('gaPd'),box:true}:{x:AS.s[AS.i],d:$('aPd')};
+const pdDone=(C,j)=>{if(C.box)gaPdCheck();else{aTile(j);refreshScore();asv()}};
+const aPdR=(j,sel)=>aPd(j,sel);
+function pdInput(e){const t=e.target,C=pdCtx(t),x=C.x;
+  if(!t.dataset||t.dataset.j==null)return;const j=+t.dataset.j,p=x.p[j],d=C.d;
   let warning='';
   if(t.classList.contains('alr')){
     p.l=+t.value;fitPart(p);
@@ -1993,10 +1999,11 @@ $('aPan').addEventListener('input',e=>{const t=e.target,x=AS.s[AS.i];
     r.parentNode.querySelectorAll('.asb').forEach(b=>b.disabled=!m);
     r.closest('.asub').querySelector('.aso').innerHTML=`${sFmt(...z)}<small>${cost(z,p)} / ${allowed(p,i)}回</small>`;
   });
-  aTile(j);refreshScore();asv()});
+  pdDone(C,j)}
 // サブオプの－／＋：スライダーを1段階動かし、スライダー操作と同じ補正（上限・0不可など）を通す
-$('aPan').addEventListener('click',e=>{const b=e.target.closest('.asb');if(!b||b.disabled)return;const r=b.parentNode.querySelector('.asr');if(!r||r.disabled)return;
-  const v=Math.max(+r.min,Math.min(+r.max,+r.value+(+b.dataset.d)));if(v===+r.value)return;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))});
+const pdAsb=e=>{const b=e.target.closest('.asb');if(!b||b.disabled)return;const r=b.parentNode.querySelector('.asr');if(!r||r.disabled)return;
+  const v=Math.max(+r.min,Math.min(+r.max,+r.value+(+b.dataset.d)));if(v===+r.value)return;r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))};
+$('aPan').addEventListener('click',pdAsb);
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.classList.contains('aoff')){const j=+t.dataset.j,p=x.p[j];
     // 未装備にするとセット効果に必要な部位数を下回る場合は警告して戻す
@@ -2005,14 +2012,16 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     // 未装備にしたらそのまま詳細（ポップアップ）を閉じる（2026-12-15 ユーザー指定）。外したときは開いたまま設定を表示
     if(t.checked){aPdClose();return}
     aPdOpen(j);$('aPd').querySelector('.aoff')?.focus();return}
-  if(t.classList.contains('partSet')){x.p[+t.dataset.j].set=t.value;asv();return}
-  if(t.classList.contains('partRank')){const j=+t.dataset.j;x.p[j].r=+t.value||null;syncParts(x);asv();aPd(j,'.partRank');return}
-  if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);fitPart(p);asv();aPd(j,'.amn');return}
+  pdChange(e)});
+function pdChange(e){const t=e.target,C=pdCtx(t),x=C.x,sv=()=>{if(C.box)gaPdCheck();else asv()},aPd=(j,sel)=>C.box?gaPdDraw(sel):aPdR(j,sel);
+  if(t.classList.contains('partSet')){x.p[+t.dataset.j].set=t.value;sv();return}
+  if(t.classList.contains('partRank')){const j=+t.dataset.j;x.p[j].r=+t.value||null;syncParts(x);sv();aPd(j,'.partRank');return}
+  if(t.classList.contains('amn')){const j=+t.dataset.j,p=x.p[j];p.m=t.value||null;p.s=p.s.map(z=>z[0]&&z[0]===p.m?[null,0]:z);fitPart(p);sv();aPd(j,'.amn');return}
   if(!t.classList.contains('asel'))return;const j=+t.dataset.j,r=+t.dataset.r,p=x.p[j];
   p.s[r]=[t.value||null,0];
   // ほかの行が2回以上伸びていれば、新しい種類は1回最低値から始める。種類を外したら他の行を1回分に戻す。
   if(t.value&&minPos(p,r))p.s[r][1]=candidates(t.value,p,1)[1]/100;else if(!t.value)fitPart(p);
-  asv();aPd(j,`.asel[data-r="${r}"]`)});
+  sv();aPd(j,`.asel[data-r="${r}"]`)}
 /* ===== ステータス一覧（自動） ===== */
 // 含めるもの：キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果。
 // 4セット効果・条件付き2セット効果は artifactEffects（チェックしたもの）。武器の参照値は変換前のステータスで計算。
@@ -3645,9 +3654,17 @@ $('aPan').addEventListener('click',e=>{
   const x=AS.s[AS.i],G=gaLoad(),wrap=b.closest('.gab')?.parentNode||b.closest('.gall').parentNode,msg=wrap.querySelector('.gamsg'),list=wrap.querySelector('.gall');
   if(b.classList.contains('gabs')){const j=+b.dataset.j,p=x.p[j],c=gaCopy(p,j),dup=G.p.find(y=>gaKey(y)===gaKey(c));
     if(dup){msg.textContent=`同じ聖遺物が「${dup.n}」として保存済みです。`;return}
-    const q={id:gaId(),n:gaName([c.set,ASL[j][1]].filter(Boolean).join('・'),G.p),...c};G.p.push(q);gaSave();
+    // サブステ数の確認と保存前の確認（2026-12-19 ユーザー指定）
+    const bad=gaSubRule(p);if(bad){msg.textContent=bad;return}
+    const q={id:gaId(),n:gaName([c.set,ASL[j][1]].filter(Boolean).join('・'),G.p),...c};
+    if(!confirm(`「${q.n}」（★${c.r} +${c.l} ${c.m}）をボックスに保存しますか？`)){msg.textContent='保存をやめました。';return}
+    G.p.push(q);gaSave();
     msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`ボックスから呼び出す（${G.p.filter(y=>y.j===j).length}）`;return}
-  if(b.classList.contains('gaks')){const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};G.k.push(k);gaSave();
+  if(b.classList.contains('gaks')){const bad=x.p.map((p,j)=>!p.off&&p.m&&gaSubRule(p)?ASL[j][1]:'').filter(Boolean);
+    if(bad.length){msg.textContent=`${bad.join('・')}のサブステータスの数がレベルに合わないため保存できません。`;return}
+    const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};
+    if(!confirm(`「${k.n}」として装備一式をボックスに保存しますか？`)){msg.textContent='保存をやめました。';return}
+    G.k.push(k);gaSave();
     msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`一式を呼び出す（${G.k.length}）`;return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
     list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}"><span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
@@ -3741,39 +3758,31 @@ function gaAppend(items){
 let gaOrder='new',gaFilter='',gaMainF='',gaEffective=[],GAPO=false;
 const gaKeys=SUB.map(t=>t[0]);
 const gaSelect=(id,label,list,val)=>`<select id="${id}" aria-label="${label}">${list.map(o=>{const [k,n]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${k===val?'selected':''}>${esc(n)}</option>`}).join('')}</select>`;
-function gaForm(){
- const host=$('gaEntry');
- host.innerHTML=`<div class="gac gaFields">
- ${gaSelect('gaSlot','部位',ASL.map((a,j)=>[j,a[1]]),Math.max(0,GAF))}
- ${gaSelect('gaRank','レア度',[5,4,3,2,1].map(r=>[r,'★'+r]))}
- <div id="gaSetBox" class="gaWide"></div>
- <div id="gaMainBox"></div><input id="gaLevel" class="gan" type="number" aria-label="強化レベル" min="0" max="20" value="20">
- <p class="anote gaWide">サブはゲームの表示値を入力（％記号不要）。内部値の候補が複数ある場合は推定と表示します。</p>
- ${[0,1,2,3].map(i=>gaSelect('gaSub'+i,'サブ'+(i+1),[['','未選択'],...gaKeys])+`<input class="gan" id="gaVal${i}" aria-label="数値${i+1}" inputmode="decimal" placeholder="数値">`).join('')}
- <div class="gaWide gam" id="gaCheck" role="status"></div>
- <div class="gaio gaWide"><button id="gaAdd">ボックスに保存</button></div></div>`;
- function update(){
-   const r=+$('gaRank').value,j=+$('gaSlot').value;
-   $('gaLevel').max=maxLevel(r);$('gaLevel').value=Math.min(maxLevel(r),+$('gaLevel').value);
-   $('gaMainBox').innerHTML=gaSelect('gaMain','メイン',MAIN[j],$('gaMain')?.value);
-   $('gaSetBox').innerHTML=gaSelect('gaSet','セット',[['','セット未指定'],...(AA?.s||[]).filter(a=>a.rs.includes(r)).map(a=>a.n)],$('gaSet')?.value)
- }
- update();
- function preview(){
-   try{
-     const rows=[];
-     for(let i=0;i<4;i++){
-       const k=$('gaSub'+i).value,v=$('gaVal'+i).value.trim();
-       if(k||v)rows.push([k,Number(v.normalize('NFKC').replace(/%$/,''))])
-     }
-     const q=gaRestore({j:+$('gaSlot').value,r:+$('gaRank').value,l:$('gaLevel').valueAsNumber,m:$('gaMain').value,set:$('gaSet').value},rows);
-     $('gaCheck').innerHTML=gaPieceLine(q)+gaInfo(q);return q
-   }catch(e){$('gaCheck').textContent=e.message}
- }
- host.onchange=e=>{if(['gaRank','gaSlot'].includes(e.target.id))update();preview()};
- host.oninput=preview;
- $('gaAdd').onclick=()=>{const q=preview();if(q)gaAppend([q])};preview()
-}
+// 手入力（2026-12-19 ユーザー指定）：ダメ計の部位ポップアップと同じUI（pdH の box モード）。GX は入力中の仮の枠（5部位ぶん保持）
+let GX=null;
+// サブステの数はレア度・Lvで決まる（初期 ★5:3〜4 ★4:2〜3 ★3:1〜2 ★2:0〜1 ★1:0、4Lvごとに1つ増え最大4）。範囲外は保存できない
+function gaSubRule(p){const a=[0,0,0,1,2,3][p.rank],n=Math.floor(p.l/4),lo=Math.min(4,a+n),hi=Math.min(4,a+(p.rank>1?1:0)+n),c=p.s.filter(z=>z[0]&&z[1]>0).length;
+  return c>=lo&&c<=hi?'':`★${p.rank}・+${p.l}のサブステータスは${lo===hi?lo:lo+'〜'+hi}個です（現在${c}個）。${c<lo?'足りない':'多すぎる'}ため保存できません。`}
+function gaPdCheck(){const p=GX.p[GX.j],w=!p.m?'メインステータスを選択してください。':gaSubRule(p);$('gaPdW').textContent=w;$('gaPdSave').disabled=!!w}
+function gaPdDraw(sel){const d=$('gaPd');d.innerHTML=pdH(GX,GX.j,true);if(window.ddScan)ddScan(d);
+  $('gaPdM').querySelectorAll('[data-gpj]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.gpj===GX.j)));gaPdCheck();if(sel)d.querySelector(sel)?.focus()}
+function gaPdClose(){const m=$('gaPdM');if(!m||m.hidden)return;m.hidden=true;document.body.classList.remove('apkon');$('gaManual')?.focus()}
+function gaPdOpen(){
+  GX={st:nST(),p:nP(),j:Math.max(0,GAF)};GX.p.forEach(p=>{p.r=5;p.set=''});syncParts(GX);
+  let m=$('gaPdM');
+  if(!m){document.body.insertAdjacentHTML('beforeend',`<div class="apk apdm" id="gaPdM" hidden><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="gaPdT"><div class="apkh"><h3 id="gaPdT">聖遺物を手入力</h3><button type="button" class="apkx" id="gaPdX" aria-label="閉じる">×</button></div>
+    <div class="aseg gaflt gaPdJ" role="group" aria-label="部位">${ASL.map(([k,n],j)=>`<button type="button" data-gpj="${j}" aria-label="${n}" aria-pressed="false">${k}</button>`).join('')}</div>
+    <div class="apd" id="gaPd"></div><p class="gaPdW" id="gaPdW" role="alert"></p><div class="gaio"><button type="button" id="gaPdSave">ボックスに保存</button></div></div></div>`);
+    m=$('gaPdM');
+    m.addEventListener('input',pdInput);m.addEventListener('change',pdChange);
+    m.addEventListener('click',e=>{pdAsb(e);const b=e.target.closest('[data-gpj]');
+      if(b){GX.j=+b.dataset.gpj;gaPdDraw();b.focus();return}
+      if(e.target.closest('#gaPdX')||e.target===m){gaPdClose();return}
+      if(e.target.closest('#gaPdSave')){const p=GX.p[GX.j];if(!p.m||gaSubRule(p)){gaPdCheck();return}
+        const q={set:p.set||'',j:GX.j,r:p.rank,l:p.l,m:p.m,s:p.s.map(([k,v])=>[k,v])};q.n=[q.set,ASL[q.j][1]].filter(Boolean).join('・');
+        gaPdClose();gaAppend([q])}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden&&!document.querySelector('.ddl:not([hidden])'))gaPdClose()})}
+  m.hidden=false;document.body.classList.add('apkon');gaPdDraw();$('gaPdX').focus()}
 // tools/enka-worker.mjs の公開先。
 const gaApi='https://genshin-enka.kadohiroto6.workers.dev/api/uid/';
 let gaCache=null;
@@ -3927,7 +3936,7 @@ function gaBind(){
      document.querySelector('[data-effective="'+k+'"]')?.focus({preventScroll:true})
    })
  }
- $('gaManual').onclick=gaForm;gaFetchForm();
+ $('gaManual').onclick=gaPdOpen;gaFetchForm();
  $('gaFilter').onchange=e=>{gaFilter=e.target.value;gaRender()};
  $('gaMainF').onchange=e=>{gaMainF=e.target.value;gaRender()};
  const grid=document.querySelector('.gaGrid');

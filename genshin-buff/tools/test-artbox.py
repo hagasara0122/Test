@@ -31,12 +31,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     def select(id,label):
         page.click('#'+id+' + .ddb')
         page.locator('.ddl:not(.gaPriL):not([hidden]) button').get_by_text(label,exact=True).click()
-    select('gaSub0','会心率')
-    page.fill('#gaVal0','3.9')
-    page.click('#gaAdd')
+    # 手入力はダメ計の部位ポップアップと同じUI。サブステ数がレア度・Lvに合わないと保存できない（2026-12-19 ユーザー指定）
+    assert page.is_visible('#gaPdM') and page.is_disabled('#gaPdSave')
+    for r,k in enumerate(['会心率','会心ダメージ','攻撃力%']):
+        page.click('#gaPd .asel[data-r="%d"] + .ddb'%r)
+        page.locator('.ddl:not(.gaPriL):not([hidden]) button').get_by_text(k,exact=True).click()
+    assert '現在3個' in page.inner_text('#gaPdW') and page.is_disabled('#gaPdSave')
+    page.click('#gaPd .asel[data-r="3"] + .ddb')
+    page.locator('.ddl:not(.gaPriL):not([hidden]) button').get_by_text('元素熟知',exact=True).click()
+    assert page.inner_text('#gaPdW')=='' and not page.is_disabled('#gaPdSave')
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.click('#gaPdSave')
+    assert not page.is_visible('#gaPdM')
     def saved():
         return page.evaluate("JSON.parse(localStorage.gart).p")
-    assert saved()[0]['s'][0]==['会心率',3.89]
+    assert [z[0] for z in saved()[0]['s']]==['会心率','会心ダメージ','攻撃力%','元素熟知'] and all(z[1]>0 for z in saved()[0]['s'])
     for _ in range(2):
         assert page.is_visible('#gaUid')
         page.fill('#gaUid','800000000')
