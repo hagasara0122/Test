@@ -887,6 +887,27 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 .abfc input::-webkit-outer-spin-button,.abfc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .abfc .ddb{height:38px;border-radius:9px;font-size:13.5px}
 .abfe{margin:0;font-size:12.5px;color:var(--mute)}
+/* ダメージ計算の大項目と、各天賦・セット効果の区切り */
+:is(#aPan,#s-dmg)>.dstep{margin-bottom:26px}
+:is(#aPan,#s-dmg)>.dstep>h3{
+  max-width:640px;margin:0 0 14px;padding:9px 10px;
+  border:1px solid #665334;border-left:4px solid var(--gold2);border-radius:8px;
+  background:linear-gradient(105deg,#302719,#19181b);color:var(--ink);font-size:16px
+}
+#aPan .abfw,#aPan .ast{gap:16px}
+#aPan #enhance:not(:empty){margin-bottom:14px}
+#aPan :is(.abfg,.astc,#wePanel .weBox,#aePanel .weBox){border:1px solid #48454a}
+#aPan .abfg>h4{
+  align-items:center;margin:-6px -10px 2px;padding:9px 12px;border-radius:11px 11px 0 0;
+  background:#26252b;border-bottom:1px solid #48454a;font-size:14px
+}
+#aPan .abfg>h4 small{color:#ccc8bf;text-align:right;font-size:12px}
+#aPan .abf{border-color:#39383f;padding-block:10px}
+#aPan .ascol+.ascol{border-left:1px solid #48454a;padding-left:6px}
+#aPan #aePanel+.agrp{margin-top:14px}
+#aPan .agrp>h4{border-top:1px solid #555057;padding-top:12px;margin-bottom:10px;flex-wrap:wrap;color:var(--gold2)}
+#aPan #aePanel .weBox+.weBox{margin-top:14px}
+#aPan .astc>h4:first-child,#aPan .weHead{border-bottom:1px solid #48454a;padding-bottom:7px;margin-bottom:7px}
 </style>
 <section class="band" id="s-auto" aria-labelledby="auT">
   <h2 class="t" id="auT">ダメージ計算(自動)</h2>
