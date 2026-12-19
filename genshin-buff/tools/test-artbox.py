@@ -44,6 +44,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         else: page.click('#gaFetch')
         page.click('#gaResults button')
     assert len(saved())==2 and saved()[1]['meta']['会心率']==[2,False]
+    # 自動の名前は「セット・部位」でメインステ名を含めない（2026-12-19 ユーザー指定）
+    assert all(q['n'].split(' ')[0].endswith('生の花') for q in saved()),[q['n'] for q in saved()]
     assert saved()[1]['s'][2]==['攻撃力',13.62]
     page.click('[data-gaf="1"]')
     assert not page.locator('[data-card]').count()
@@ -67,6 +69,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.reload(wait_until="networkidle")
     page.click("#vt-art")
     assert page.locator("[data-card]").count()==2
+    # 旧形式の自動名（メインステ名入り）は読み込み時に外す。手で付けた名前は維持
+    page.evaluate("const g=JSON.parse(localStorage.gart);g.p[0].n=(g.p[0].set?g.p[0].set+'・':'')+'生の花・HP 2';g.p[1].n='お気に入り';localStorage.gart=JSON.stringify(g)")
+    page.reload(wait_until="networkidle")
+    page.click("#vt-art")
+    titles=[]
+    for k in range(2):
+        page.locator('[data-card]').nth(k).click()
+        titles.append(page.inner_text('#gaDetail .gadt'))
+    assert 'お気に入り' in titles and not any('・HP' in t for t in titles),titles
     # 旧保存のハッシュ・キャラ番号を補完し、変更済みの名前を維持
     page.evaluate("""()=>{const d=JSON.parse(localStorage.gart);
         Object.assign(d.p[0],{set:'セットID 3890291955',owner:'キャラ 10000131',n:'自分の花'});

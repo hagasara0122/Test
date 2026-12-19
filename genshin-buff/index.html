@@ -3594,8 +3594,8 @@ function gaResolve(q){
  const hash=/^セットID (\d+)$/.exec(q.set)?.[1];
  const name=hash&&(gaDict.sets[hash]||gaDict.setIds[hash]);
  if(name){
-   const base=[q.set,ASL[q.j][1],q.m].join('・');
-   if(q.n===base||q.n.startsWith(base+' ')&&/^ [0-9]+$/.test(q.n.slice(base.length)))q.n=name+q.n.slice(q.set.length);
+   for(const base of [[q.set,ASL[q.j][1],q.m].join('・'),[q.set,ASL[q.j][1]].join('・')])
+     if(q.n===base||q.n.startsWith(base+' ')&&/^ [0-9]+$/.test(q.n.slice(base.length))){q.n=name+q.n.slice(q.set.length);break}
    q.set=name
  }
  const id=/^キャラ (\d+)$/.exec(q.owner)?.[1];
@@ -3611,7 +3611,12 @@ const gaNames=fetch('enka.json?v=20261219b').then(r=>r.json()).then(d=>{
  return d
 }).catch(()=>null);
 function gaLoad(){if(GA)return GA;let d=null;try{d=JSON.parse(localStorage.getItem('gart')||'null')}catch(_){}
-  GA={v:1,p:Array.isArray(d?.p)?d.p.filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'&&q.id).map(gaResolve):[],k:Array.isArray(d?.k)?d.k.filter(k=>gaOkKit(k)&&k.id):[]};return GA}
+  GA={v:1,p:Array.isArray(d?.p)?d.p.filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'&&q.id).map(gaResolve):[],k:Array.isArray(d?.k)?d.k.filter(k=>gaOkKit(k)&&k.id):[]};
+  // 自動の名前からメインステ名を外す（2026-12-19 ユーザー指定：名前は「セット・部位」）。手で付けた名前は変えない
+  GA.p.forEach(q=>{const to=[q.set,ASL[q.j][1]].filter(Boolean).join('・');
+    for(const base of [[q.set,ASL[q.j][1],q.m],[ASL[q.j][1],q.m]].map(a=>a.filter(Boolean).join('・')))
+      if(q.m&&(q.n===base||q.n.startsWith(base+' ')&&/^ [0-9]+$/.test(q.n.slice(base.length)))){q.n=gaName(to,GA.p.filter(y=>y!==q));break}});
+  return GA}
 const gaSave=()=>{try{persistInput('gart',JSON.stringify(GA))}catch(_){}};
 const gaId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const gaCopy=(p,j)=>p.off?{j,off:true}:{j,set:p.set||'',r:p.rank,l:p.l,m:p.m,s:p.s.map(([k,v])=>[k,v])};
@@ -3631,7 +3636,7 @@ $('aPan').addEventListener('click',e=>{
   const x=AS.s[AS.i],G=gaLoad(),wrap=b.closest('.gab')?.parentNode||b.closest('.gall').parentNode,msg=wrap.querySelector('.gamsg'),list=wrap.querySelector('.gall');
   if(b.classList.contains('gabs')){const j=+b.dataset.j,p=x.p[j],c=gaCopy(p,j),dup=G.p.find(y=>gaKey(y)===gaKey(c));
     if(dup){msg.textContent=`同じ聖遺物が「${dup.n}」として保存済みです。`;return}
-    const q={id:gaId(),n:gaName([c.set,ASL[j][1],p.m].filter(Boolean).join('・'),G.p),...c};G.p.push(q);gaSave();
+    const q={id:gaId(),n:gaName([c.set,ASL[j][1]].filter(Boolean).join('・'),G.p),...c};G.p.push(q);gaSave();
     msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`ボックスから呼び出す（${G.p.filter(y=>y.j===j).length}）`;return}
   if(b.classList.contains('gaks')){const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};G.k.push(k);gaSave();
     msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`一式を呼び出す（${G.k.length}）`;return}
@@ -3691,7 +3696,7 @@ function gaRestore(q,rows,ids=[]){
    return [k,x/100]
  });
  while(q.s.length<4)q.s.push([null,0]);
- q.n=[q.set,ASL[q.j][1],q.m].filter(Boolean).join('・');
+ q.n=[q.set,ASL[q.j][1]].filter(Boolean).join('・');
  return q
 }
 function gaEnka(item,owner,dict){
