@@ -3443,11 +3443,18 @@ function refreshGearControls(x){
  if(ae)ae.innerHTML=artifactPanel(x);
  if(we&&x.w){we.innerHTML=weaponPanel(x,wB(x.w));weaponSummary(x)}
 }
+const xilonenC2Rows=x=>bRows(x).filter(r=>[394,395,396,397].includes(r[7]?.id));
+function setXilonenC2(x,on){
+  for(const r of xilonenC2Rows(x)){
+    if(on)x.b[bId(r)]=bDefault(r);
+    else delete x.b[bId(r)];
+  }
+}
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>r[7]?.id!==391&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>![391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3458,6 +3465,10 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   ].map(([k,n])=>`<label class="weCheck"><input type="checkbox" data-direct="${esc(k)}" ${x.direct?.[k]?'checked':''}>${esc(n)}</label>`).join('')+'</div>':'';
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});
   el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
+    if(r[7]?.id===394){
+      const effects=xilonenC2Rows(x).map(row=>esc(row[7].context)).join('<br>');
+      return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span></span></label></div>`;
+    }
     return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
@@ -3758,7 +3769,9 @@ $('aPan').addEventListener('input',e=>{
 });
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.six!=null){x.b[t.dataset.six][2].six=t.checked;aBf();asv();return}
-  if(t.dataset.bc!=null){const id=t.dataset.bc;if(t.checked){const r=bRows(x).find(r=>bId(r)===id);x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
+  if(t.dataset.bc!=null){const id=t.dataset.bc;const r=bRows(x).find(r=>bId(r)===id);
+    if(r?.[7]?.id===394)setXilonenC2(x,t.checked);
+    else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
@@ -3766,6 +3779,7 @@ fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d
   for(const g of AS.s){
     // シロネンの同一効果は先頭のチェックに統合。旧2件目だけがオンの保存も引き継ぐ。
     if(g.c==='シロネン'){
+      if(xilonenC2Rows(g).some(r=>g.b[bId(r)]))setXilonenC2(g,true);
       const rows=bRows(g),first=rows.find(r=>r[7]?.id===390),second=rows.find(r=>r[7]?.id===391);
       if(first&&second&&g.b[bId(second)]){
         g.b[bId(first)] ||= g.b[bId(second)];

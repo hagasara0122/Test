@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+        'Object.assign(window,{bAct,optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -120,7 +120,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("""()=>{
       const x=AS.s[0];x.c='シロネン';x.b={};
       const r=bRows(x).find(r=>r[7].id===391);
-      x.b[bId(r)]=bDefault(r);localStorage.gauto=JSON.stringify(AS);
+      x.b[bId(r)]=bDefault(r);
+      const old=bRows(x).find(r=>r[7].id===396);
+      x.b[bId(old)]=bDefault(old);
+      localStorage.gauto=JSON.stringify(AS);
     }""")
     page.reload(wait_until='networkidle')
     page.click('#vt-auto')
@@ -128,5 +131,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert check.count()==1 and check.is_checked()
     check.uncheck()
     assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('ヨワル・スクラッチ'))")
+    c2=page.locator('#aBf [data-bc*="燎原リミックス"]')
+    assert c2.count()==1 and c2.is_checked()
+    c2.uncheck()
+    assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('燎原リミックス'))")
+    c2.check()
+    assert page.evaluate("""()=>{
+      ['胡桃','行秋','甘雨'].forEach((c,i)=>AS.s[i+1].c=c);
+      return AS.s.map(x=>bAct(x).filter(r=>r[3]>=394&&r[3]<=397).map(r=>r.slice(0,2)));
+    }""")==[[['dAll',50]],[['atkP',45]],[['hpP',45]],[['cd',60]]]
     assert not errors,errors
     print(result)
