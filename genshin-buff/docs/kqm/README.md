@@ -1,5 +1,7 @@
 # 原神の付着・バフ実装用ノート
 
+[自動計算の検証記録・全件CSV](audit/README.md)
+
 サイト登録131件（旅人は元素別）。[KQM攻略記事](https://keqingmains.com/) と [Theorycrafting Library](https://library.keqingmains.com/) を調べ、キャラ別に出典をまとめた。攻略記事は125件に対応。TCLの[付着量一覧](https://library.keqingmains.com/resources/compendiums/elemental-gauges)は84件、個別の攻撃表を含めると85件に表データがある。残る46件では記事本文から拾えた条件のみを使い、未確認の数値を補完しない。ドールは英語名との対応未確認。
 
 ## 付着しない攻撃の例
