@@ -3723,8 +3723,8 @@ function gaForm(){
  host.oninput=preview;
  $('gaAdd').onclick=()=>{const q=preview();if(q)gaAppend([q])};preview()
 }
-// GitHub PagesでCORS制限がある場合はtools/enka-worker.mjsの公開先に変更。
-const gaApi='https://enka.network/api/uid/';
+// tools/enka-worker.mjs の公開先。
+const gaApi='https://genshin-enka.kadohiroto6.workers.dev/api/uid/';
 let gaCache=null;
 function gaFetchForm(){
  const host=$('gaEntry');host.onchange=host.oninput=null;
@@ -3745,6 +3745,7 @@ function gaFetchForm(){
        if(gaCache?.id===id&&gaCache.until>Date.now())data=gaCache.data;
        else{
          const res=await fetch(gaApi+id+'/',{signal:AbortSignal.timeout(15000)});
+         if(res.status===502){const info=await res.json().catch(()=>null);throw Error('中継エラー（502 '+(info?.stage||'')+'）。下のリンクからJSONを読み込めます。')}
          if(!res.ok)throw Error(res.status===429?'取得制限中です。時間をおいてください。':'取得できませんでした（'+res.status+'）。');
          data=await res.json();gaCache={id,data,until:Date.now()+1000*Math.max(1,Number(data.ttl)||60)}
        }

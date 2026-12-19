@@ -23,7 +23,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       'reliquarySubstats':[{'appendPropId':'FIGHT_PROP_'+k,'statValue':v} for k,v in [
       ('CRITICAL',7.0),('CRITICAL_HURT',7.8),('ATTACK',14),('ELEMENT_MASTERY',23)]]},
       'reliquary':{'level':5,'appendPropIdList':[501202,501204,501224,501051,501244]}}
-    page.route('https://enka.network/**',lambda r:r.fulfill(headers={'Access-Control-Allow-Origin':'*'},
+    page.route('https://genshin-enka.kadohiroto6.workers.dev/api/uid/**',lambda r:r.fulfill(headers={'Access-Control-Allow-Origin':'*'},
         json={'avatarInfoList':[{'avatarId':10000002,'equipList':[item]}]}))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-art')
