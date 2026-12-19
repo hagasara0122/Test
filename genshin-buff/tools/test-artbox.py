@@ -85,8 +85,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.reload(wait_until="networkidle")
     page.click('#vt-art')
     page.click('[data-card="0"]')
-    assert '教官' in page.inner_text('#gaDetail') and 'ニコ' in page.inner_text('#gaDetail')
+    # 装備者は表示しない（2026-12-19 ユーザー指定）。キャラ番号の補完はデータ側で確認
+    assert '教官' in page.inner_text('#gaDetail') and 'ニコ' not in page.inner_text('#gaDetail')
     assert page.input_value('#gaDetail .gan')=='自分の花'
+    page.fill('#gaDetail .gan','自分の花2')
+    page.dispatch_event('#gaDetail .gan','change')
+    assert saved()[0]['owner']=='ニコ' and saved()[0]['n']=='自分の花2'
     assert not errors,errors
     print('artifact box OK')
     browser.close()
