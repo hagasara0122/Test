@@ -1,0 +1,93 @@
+"""Run in genshin-buff with Python Playwright and Chromium. Never changes saved browser data."""
+from pathlib import Path
+import http.server
+import shutil
+import threading
+from playwright.sync_api import sync_playwright
+
+
+class Site(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+
+with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as pw:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
+    page=browser.new_page(has_touch=True,viewport={'width':375,'height':812})
+    errors=[]
+    page.on('pageerror',lambda exc:errors.append(str(exc)))
+    page.set_default_timeout(5000)
+    html=Path('index.html').read_text().replace('function bAct(x,',
+        'Object.assign(window,{bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+    page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
+    page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
+    page.click('#vt-auto')
+    page.click('.apick[data-p="c"]')
+    page.locator('#aPkG .apki[data-n="ドゥリン"]').click()
+    result=page.evaluate("""()=>{
+      const initial=structuredClone(AS.s);
+      function run(name,id=0,rx='',support=null){
+        AS.s=structuredClone(initial);
+        const x=AS.s[0];
+        Object.assign(x,{c:name,w:null,b:{},cl:13,tl:[10,10,10],rx,inf:{},direct:{}});
+        AS.s[1].c=support;
+        if(id){
+          const r=bRows(x).find(r=>r[7].id===id);
+          x.b[bId(r)]=bDefault(r);
+        }
+        aDmg();
+        return hits().flatMap(p=>p.r.map(([n,h,v,cc,e,t])=>({g:p.g,n,v,cc,e,t,lv:p.lv})));
+      }
+      function check(ok,msg){if(!ok)throw Error(msg)}
+      for(const [name,n,el,ty] of [
+        ['閑雲','閑雲衝撃波','風','pl'],['嘉明','踏雲献瑞','炎','pl'],
+        ['荒瀧一斗','荒瀧逆袈裟','物理','ca'],['エウルア','光臨の剣基礎','物理','bu'],
+        ['リネ','プロップアロー','炎','ca'],['リネ','クラッカーバレットの','炎','ca'],
+        ['タルタリヤ','断流・破','水','na'],['ムアラニ','サメサメバイト','水','na'],
+        ['シグウィン','思いやりバブル','水','ca'],['イアンサ','ライトニング','雷','ca'],
+        ['フレミネ','ランク4','物理','sk'],['セトス','貫影の矢','雷','ca']]){
+        const a=run(name).find(r=>r.n.includes(n));
+        check(a&&a.e===el&&a.t===ty,name+n);
+      }
+      for(const name of ['旅人・水','ニコ','シュヴルーズ','エウルア','フレミネ','リネ','フリーナ','クロリンデ']){
+        const base=run(name);
+        for(const rx of ['amp1','amp2','agg']){
+          const test=run(name,0,rx);
+          base.forEach((r,i)=>{
+            if(/霊息の棘|迸発の刃|ミステリウムの影|光臨の剣|ランク4|・物理/.test(r.n))
+              check(r.v===test[i].v,name+r.n+rx);
+          });
+        }
+      }
+      for(const [name,id,count,pattern] of [
+        ['マーヴィカ',299,8,/双駆輪|スキルダメージ/],['荒瀧一斗',415,3,/荒瀧逆袈裟|左一文字/],
+        ['神里綾人',672,3,/瞬水剣/],['閑雲',35,3,/閑雲衝撃波/],
+        ['ニィロウ',663,1,/（水月）/],['ディシア',314,1,/領域/],
+        ['キィニチ',119,1,/廻狩貫鱗砲/],['旅人・水',585,1,/飛散する激流/],
+        ['旅人・水',1095,1,/露雫/],['旅人・雷',600,1,/威光の落雷/],
+        ['アルベド',430,1,/^生滅の花/],['セトス',248,3,/瞑弦の矢/],
+        ['ムアラニ',639,1,/サメサメバイト/],['ナヴィア',403,1,/ロースラ晶弾/]]){
+        const a=run(name),b=run(name,id);
+        const changed=b.filter((r,i)=>Math.abs(a[i].cc-r.cc)>1e-6);
+        check(changed.length===count&&changed.every(r=>pattern.test(r.n)),name+id+JSON.stringify(changed));
+      }
+      for(const [name,group,el] of [['セノ',2,'雷'],['ローエン',1,'氷'],['スカーク',1,'氷'],['タルタリヤ',1,'水']]){
+        const a=run(name).filter(r=>r.g===group);
+        check(a.some(r=>r.t==='na'&&r.e===el)&&a.some(r=>r.t==='ca'&&r.e===el),name);
+      }
+      for(const name of ['ダリア','ヤフォダ','プルーネ','イルーガ','七七']){
+        const a=run(name);
+        check([0,1,2].every(g=>a.some(r=>r.g===g&&r.v>0)),name+'倍率');
+      }
+      check(!run('ディシア').some(r=>r.n.includes('カット')),'軽減');
+      check(run('ニィロウ').filter(r=>r.n.includes('ステップ')).length===4,'舞');
+      check(run('セトス').filter(r=>r.n.includes('貫影の矢')).length===1,'貫影');
+      const a=run('胡桃')[0],b=run('胡桃',0,'','タルタリヤ')[0];
+      check(a.lv===10&&b.lv===11&&b.v>a.v,'天賦Lv');
+      aRender();
+      check(document.documentElement.scrollWidth<=375,'幅');
+      return 'OK';
+    }""")
+    assert not errors,errors
+    print(result)
