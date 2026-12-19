@@ -733,6 +733,9 @@ body.apkon{overflow:hidden}
 .gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
 .gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
 .gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}
+.aimg{display:block;object-fit:contain;flex:none}.atimg{width:30px;height:30px}.apsimg{display:inline-block;vertical-align:middle;margin-right:6px}
+.gai{position:relative}.gaiimg{float:left;margin:0 8px 2px 0}.gacimg{margin:0 auto 2px;width:48px;height:48px}.gasimg{width:36px;height:36px}
+.gad{position:relative}.gadimg{position:absolute;top:8px;right:8px;width:92px;height:92px;pointer-events:none}.gad:has(.gadimg) .gadh,.gad:has(.gadimg) .gadm{margin-right:96px}
 .gaTabs{margin:6px 0 10px}.gaTabs button{height:42px;font-size:15px;font-weight:700}.gaTabs button[aria-pressed=true]{color:var(--gold2);border-color:var(--gold2);background:#1f1a14}
 .gaio .gaPrBig,.gaPrBig{flex:1;min-height:44px;font-size:16px;font-weight:700;color:#1a181c;background:var(--gold2);border-color:var(--gold2)}.gaPrBig:disabled{opacity:.4;cursor:default}
 .gaPrAdd{display:flex;flex-direction:column;align-items:center;width:100%;margin:0 0 8px;padding:10px;border:0;border-radius:12px;background:var(--gold2);color:#1a181c;font:inherit;font-size:17px;font-weight:700;cursor:pointer}.gaPrAdd small{font-size:12px;font-weight:400}.gaPrAdd.on{background:#3a2f22;color:var(--gold2);border:1px solid var(--gold2)}
@@ -1827,6 +1830,8 @@ const excludeOwner=new Set([21,58,59,61,84,90,91,135,162,223,242,276,286,319,320
 const bRecipients={346:'炎雷',377:'水岩',394:'岩',395:'炎',396:'水',397:'氷'};
 const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
+// 聖遺物の画像（2026-12-19 ユーザー提供）：artifacts.json の im があるセットだけ。icons/a/{im}{部位0〜4}.webp（花・羽・砂・杯・冠）
+const aImg=(set,j,size,cls='')=>{const a=set&&aB(set);return a&&a.im?`<img class="aimg ${cls}" src="icons/a/${a.im}${j}.webp" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`:''};
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
 const wB=n=>AW&&AW.w.find(x=>x.n===n);
@@ -1875,7 +1880,7 @@ function sRowH(p,j,r){const [k,v]=p.s[r],used=p.s.map(y=>y[0]),y=k&&sTy(k);
   return `<div class="asub" data-j="${j}" data-r="${r}"><select class="asel" data-j="${j}" data-r="${r}" aria-label="${ASL[j][1]}のサブオプ${r+1}の種類"><option value="">－なし－</option>${SUB.map(([n])=>`<option value="${n}"${n===k?' selected':''}${n!==k&&(used.includes(n)||n===p.m)?' disabled':''}>${n}</option>`).join('')}</select>`
    +(y?`<span class="asrw"><button type="button" class="asb" data-d="-1" aria-label="${k}を1段階下げる" ${rolls(p.rank,p.l)?"":"disabled"}>−</button><input type="range" class="asr" style="--limit:${limitPct(p,r)}" data-j="${j}" data-r="${r}" min="0" max="${sliderEnd(k,p)}" step="1" ${rolls(p.rank,p.l)?"":"disabled"} value="${sliderPos(k,p,v,allowed(p,r))}" aria-valuetext="${sFmt(k,v)}" aria-label="${ASL[j][1]}の${k}"><button type="button" class="asb" data-d="1" aria-label="${k}を1段階上げる" ${rolls(p.rank,p.l)?"":"disabled"}>+</button></span><output class="aso">${sFmt(k,v)}<small>${cost(p.s[r],p)} / ${allowed(p,r)}回</small></output>`:'<span class="asr0"></span><output class="aso"></output>')+'</div>'}
 const mSh=m=>m?(MSH[m]||m.replace(/元素ダメージ$/,'ダメ')):'未選択';
-function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];if(p.off)return `<button type="button" class="apt5 anm aoff" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：未装備"><span class="ask" aria-hidden="true">${k}</span><b>未装備</b><small>－</small></button>`;return `<button type="button" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}"><span class="ask" aria-hidden="true">${k}</span><b>${mSh(p.m)}</b><small>+${p.l}</small>${mainV(p)?`<small class="amtv">${mainV(p)}</small>`:''}</button>`}
+function tileH(x,j){const p=x.p[j],[k,n]=ASL[j];if(p.off)return `<button type="button" class="apt5 anm aoff" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：未装備"><span class="ask" aria-hidden="true">${k}</span><b>未装備</b><small>－</small></button>`;return `<button type="button" class="apt5${p.m?'':' anm'}" data-pj="${j}" aria-haspopup="dialog" aria-label="${n}：${p.m?esc(p.m):'メインオプ未選択'}・+${p.l}">${aImg(p.set,j,30,'atimg')||`<span class="ask" aria-hidden="true">${k}</span>`}<b>${mSh(p.m)}</b><small>+${p.l}</small>${mainV(p)?`<small class="amtv">${mainV(p)}</small>`:''}</button>`}
 function refreshScore(){if($('aPan').querySelector('.dkDm:empty'))dockDmg()}
 function pdH(x,j,box){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   const mH=M.length>1?`<label class="amw"><span>メインオプ</span><select class="amn" data-j="${j}" aria-label="${n}のメインオプ"><option value="">－選択してください－</option>${M.map(m=>`<option value="${m}"${m===p.m?' selected':''}>${m}</option>`).join('')}</select></label>`
@@ -1887,7 +1892,7 @@ function pdH(x,j,box){const p=x.p[j],n=ASL[j][1],M=MAIN[j];
   // 部位ごとのセット（2026-12-19 ユーザー指定。聖遺物保存にセットを記録するため。計算のセット効果は上の4/2/1セットで指定）
   const ch=[x.st.f,...x.st.t,...x.st.o].filter(Boolean),all=(AA?.s||[]).filter(a=>a.rs.includes(p.rank)&&!ch.includes(a.n)).map(a=>a.n);
   if(p.set&&!ch.includes(p.set)&&!all.includes(p.set))all.unshift(p.set);
-  const sH=`<label class="amw"><span>セット</span><select class="amn partSet" data-j="${j}" aria-label="${n}のセット"><option value="">未指定</option>${[...ch,...all].map(m=>`<option value="${esc(m)}"${m===p.set?' selected':''}>${esc(m)}</option>`).join('')}</select></label>`;
+  const sH=`<label class="amw"><span>セット</span>${aImg(p.set,j,40,'apsimg')}<select class="amn partSet" data-j="${j}" aria-label="${n}のセット"><option value="">未指定</option>${[...ch,...all].map(m=>`<option value="${esc(m)}"${m===p.set?' selected':''}>${esc(m)}</option>`).join('')}</select></label>`;
   return (box?'':oH+gaPartBar(p,j))+rH+sH+`<label class="alv"><span>聖遺物Lv <output class="alvo">+${p.l}</output></span><input type="range" class="alr" data-j="${j}" min="0" max="${maxLevel(p.rank)}" step="1" value="${p.l}" aria-label="${n}のレベル"></label>${mH}${vH}`
    +`<div class="asubs"><span class="asubt"><span>サブオプ（各上限 <b class="rollCount">${rolls(p.rank,p.l)}</b>回）</span><b class="rollTotal">${totalText(p)}</b></span><div class="rollWarn" role="alert"></div>${p.m?p.s.map((_,r)=>sRowH(p,j,r)).join(''):'<p class="anote">先にメインオプを選択してください</p>'}</div>`}
 const aR=(st,a)=>a.rs.includes(st.r[a.n])?st.r[a.n]:a.rs[0];
@@ -3677,7 +3682,7 @@ $('aPan').addEventListener('click',e=>{
     G.k.push(k);gaSave();
     msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`一式を呼び出す（${G.k.length}）`;return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
-    list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}"><span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
+    list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}">${aImg(q.set,q.j,44,'gaiimg')}<span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
       :G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join('');return}
   if(b.dataset.gapick){const q=G.p.find(y=>y.id===b.dataset.gapick);if(!q)return;gaPutPiece(x,q.j,q);asv();aRender();return}
   if(b.dataset.gakit){const k=G.k.find(y=>y.id===b.dataset.gakit);if(!k)return;
@@ -3848,7 +3853,7 @@ function gaFetchForm(){
 // 詳細はゲーム内の聖遺物表示に近い並び（2026-12-19 ユーザー指定。色は合わせない）。サブの右のドット＝初期付与を除く伸びた回数
 const gaDisp=(k,v)=>v.toFixed(2)+(sTy(k)[1]?'%':'');
 function gaCardH(q){const a=q.set&&aB(q.set),mv=mainV(gaView(q)),subs=q.s.filter(([k,v])=>k&&v);let est=false;
- return `<div class="gac gad">
+ return `<div class="gac gad">${aImg(q.set,q.j,92,'gadimg')}
  <div class="gadh"><b class="gadt">${esc(q.n)}</b><small>${ASL[q.j][1]}</small></div>
  <div class="gadm"><span>${esc((q.m||'メイン未選択').replace(/%$/,''))}</span><b>${mv||'－'}</b></div>
  <div class="gadr" aria-label="★${q.r}">${'★'.repeat(q.r)}</div><span class="gadl">+${q.l}</span>
@@ -3923,7 +3928,7 @@ function gaPieces(G){
 }
 function gaCards(G,pieces){
  const indices=new Map(G.p.map((q,i)=>[q,i]));
- return `${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false"><b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}`
+ return `${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false">${aImg(q.set,q.j,48,'gacimg')}<b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}`
 }
 function gaGrid(G){
  const pieces=gaPieces(G);
@@ -3999,7 +4004,7 @@ function gaPrCharH(){const names=chars.map(c=>c.n).sort((a,b)=>a.localeCompare(b
 function gaPrPanelH(G){const n=5-gaPrLeft(),byId=id=>G.p.find(q=>q.id===id);
   return `<div class="gac gaPrC"><div class="gach"><b>新規プリセット</b><span class="gaPrLeft">残り ${5-n} 枠</span></div>
   <input class="gan" id="gaPrName" placeholder="プリセット名（任意）" maxlength="40" value="${esc(GPC.n)}" aria-label="プリセット名">
-  <ul class="gas">${ASL.map(([k],j)=>{const q=GPC.p[j]&&byId(GPC.p[j]);return `<li><span class="ask">${k}</span><span class="gasx">${q?gaPieceLine(q):'<small>未選択</small>'}</span>${q?`<button type="button" class="gadel" data-gaprx="${j}">外す</button>`:''}</li>`}).join('')}</ul>
+  <ul class="gas">${ASL.map(([k],j)=>{const q=GPC.p[j]&&byId(GPC.p[j]);return `<li>${q&&aImg(q.set,j,36,'gasimg')||`<span class="ask">${k}</span>`}<span class="gasx">${q?gaPieceLine(q):'<small>未選択</small>'}</span>${q?`<button type="button" class="gadel" data-gaprx="${j}">外す</button>`:''}</li>`}).join('')}</ul>
   ${gaPrCharH()}
   <div class="gaio"><button type="button" id="gaPrMake" class="gaPrBig" ${n?'':'disabled'}>プリセットを作成</button><button type="button" id="gaPrCancel">キャンセル</button></div>
   <p class="anote">下の一覧で聖遺物をタップし、詳細の「プリセットに追加」で選びます（部位ごとに1つ、1〜5つ）。</p></div>`}
@@ -4007,7 +4012,7 @@ function gaPresetH(G){const byId=id=>G.p.find(q=>q.id===id);
   return (GPC?gaPrPanelH(G)+gaGrid(G):`<div class="gaio"><button type="button" id="gaPrNew" class="gaPrBig">＋ 新規プリセットを作成</button></div>`)
   +`<h3 class="gah">作成済みプリセット<small>${G.pr.length}件</small></h3>`
   +(G.pr.length?G.pr.map(x=>`<div class="gac"><div class="gach"><input class="gan" data-gapn="${esc(x.id)}" value="${esc(x.n)}" aria-label="プリセットの名前" maxlength="40"><button type="button" class="gadel" data-gadpr="${esc(x.id)}">削除</button></div>
-    <p class="anote">装備キャラ：${x.c.length?x.c.map(esc).join('・'):'なし'}</p><ul class="gas">${x.p.map((id,j)=>{const q=id&&byId(id);return `<li><span class="ask">${ASL[j][0]}</span><span class="gasx">${q?gaPieceLine(q):`<small>${id?'削除済み':'なし'}</small>`}</span></li>`}).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>')}
+    <p class="anote">装備キャラ：${x.c.length?x.c.map(esc).join('・'):'なし'}</p><ul class="gas">${x.p.map((id,j)=>{const q=id&&byId(id);return `<li>${q&&aImg(q.set,j,36,'gasimg')||`<span class="ask">${ASL[j][0]}</span>`}<span class="gasx">${q?gaPieceLine(q):`<small>${id?'削除済み':'なし'}</small>`}</span></li>`}).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>')}
 function gaPrRefresh(){const el=document.querySelector('.gaPrC');if(el)el.outerHTML=gaPrPanelH(gaLoad());
   const b=$('gaDetail')?.querySelector('.gaPrAdd');if(b){const q=gaLoad().p.find(y=>y.id===b.dataset.gapra);if(q)b.outerHTML=gaPrAddH(q)}}
 $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');
@@ -4041,7 +4046,7 @@ function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
   <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">別の端末ではこのテキストを貼り付けて「読み込む」を押してください（同じ聖遺物は重複しません）。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
   <p class="anote gaiom" role="status"></p>
   <h3 class="gah">装備一式<small>${G.k.length}件</small></h3>
-  ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li><span class="ask">${ASL[j][0]}</span><span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
+  ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li>${!q.off&&aImg(q.set,j,36,'gasimg')||`<span class="ask">${ASL[j][0]}</span>`}<span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
 `;gaBind()}
 function gaImport(text){const m=document.querySelector('#gaPan .gaiom');let d;
   try{d=JSON.parse(text)}catch(_){m.textContent='読み込めませんでした（形式が違います）。';return}
