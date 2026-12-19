@@ -2358,7 +2358,7 @@ function artifactEffects(x,base,controls){
  const front=isFront(x),c=cBy(x.c),own=c.el,st=x.st,four=st.f,two=[st.f,...st.t].filter(Boolean),all='全員';
  let cached;const stat=k=>{if(!base)return 0;if(cached===undefined){cached=base();if(cached==='load')cached=null}if(!cached)return 0;return cached[k]?cached[k].base+cached[k].add:cached.sum(k)};
  const add=(set,keys,v,target=x)=>{if(!v||!Number.isFinite(v))return;for(const k of keys.split(' '))out.push([k,v,target,set])};
- const pick=(set,label,max=1,choices=null)=>{const v=x.ae?.[set+'|'+label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;if(controls)controls.push({set,label,max,choices,n});return n};
+ const pick=(set,label,max=1,choices=null,initial=0)=>{const v=x.ae?.[set+'|'+label]??initial,n=Number.isInteger(v)&&v>=0&&v<=max?v:0;if(controls)controls.push({set,label,max,choices,n});return n};
  const choose=(set,label,...o)=>pick(set,label,o.length,['なし',...o]);
  const on=(set,label,k,v,t=x)=>{const n=pick(set,label);add(set,k,v*n,t);return n};
  // 条件付きの2セット効果
@@ -2416,8 +2416,8 @@ function artifactEffects(x,base,controls){
   case '影に沈む幻': add(s,'超電導',80);add(s,'星電導',40);on(s,'超電導・星電導の影響を受けた敵','cr',16);break;
   case '紅血の証': if(pick(s,'星拡散後')){add(s,'cr',16);add(s,'星拡散',40)}break;
   case '炉炎溶錬の心': if(pick(s,'星反応後')){add(s,'atkP',12);add(s,'星反応',50,all)}break;
-  case '創始の遺物': n=choose(s,'星火あり・対象','氷元素ダメージ','氷元素の星反応ダメージ');add(s,'cr',[0,20,40][n]);break;
-  case '遥天奉翠華引': add(s,'tsk tbu',25);break;
+  case '創始の遺物': n=pick(s,'星火あり・対象',2,['オフ','氷元素ダメージ','氷元素の星反応ダメージ']);add(s,'cr',[0,20,40][n]);break;
+  case '遥天奉翠華引': if(pick(s,'元素スキル・元素爆発ダメージ+25%',1,null,1))add(s,'tsk tbu',25);break;
   case '旅人の心': add(s,'crca',30);break;
   case '狂戦士': on(s,'HP70%以下','cr',24);break;
   case '教官': on(s,'元素反応後','em',120,all);break;
@@ -2445,12 +2445,12 @@ function artifactPanel(x){
  const passive=x.st.f==='黄金の劇団'&&!isFront(x);
  if(!controls.length&&!passive)return '';
  const sets=passive?[x.st.f]:[...new Set(controls.map(c=>c.set))];
- return sets.map(set=>{const a=aB(set),g=set===x.st.f?'4':'2',t=!a?'':set==='黒曜の秘典'&&g==='4'?'2セット：'+a.e['2']+'　4セット：'+a.e['4']:a.e[g];
+ return sets.map(set=>{const a=aB(set),g=set===x.st.f?'4':'2',t=!a?'':set==='黒曜の秘典'&&g==='4'?'2セット：'+setText(a,'2')+'　4セット：'+setText(a,'4'):setText(a,g);
   const rows=controls.filter(c=>c.set===set).map(({label,max,choices,n})=>{const key=`data-ae="${esc(set+'|'+label)}"`;
    if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}">${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`}).join('');
-  return `<div class="weBox"><div class="weHead"><b>${g}セット効果 ・ ${esc(set)}</b></div><p class="weTxt">${esc(t||'')}</p>${rows}</div>`}).join('')
+  return `<div class="weBox"><div class="weHead"><b>${g}セット効果 ・ ${esc(set)}</b></div><p class="weTxt">${t}</p>${rows}</div>`}).join('')
   +`<div class="anote" id="aeResult">${aeSummary(x)}</div>`;
 }
 function aeSummary(x){
@@ -3862,7 +3862,7 @@ function gaCardH(q){const a=q.set&&aB(q.set),mv=mainV(gaView(q)),subs=q.s.filter
  <ul class="gads">${subs.map(([k,v])=>{const [n,e]=gaMeta(q,k,v);est=est||e;
    return `<li><span>・${esc(k.replace(/%$/,''))}+${gaDisp(k,v)}</span><span class="gadd" aria-label="伸び${n}回${e?'（推定）':''}">${'●'.repeat(n)}${e?'<i>?</i>':''}</span></li>`}).join('')||'<li><span>サブオプなし</span></li>'}</ul>
  ${est?'<p class="anote">?：数値または伸びた回数は推定です。</p>':''}
- <div class="gade"><b>${esc(q.set||'セット未指定')}</b>${a?['1','2','4'].filter(g=>a.e[g]).map(g=>`<p>${g}セット：${esc(a.e[g]).replace(/\n/g,'<br>')}</p>`).join(''):''}</div>
+ <div class="gade"><b>${esc(q.set||'セット未指定')}</b>${a?['1','2','4'].filter(g=>a.e[g]).map(g=>`<p>${g}セット：${setText(a,g).replace(/\n/g,'<br>')}</p>`).join(''):''}</div>
  <div class="gach gadc"><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button class="gadel" data-gadp="${esc(q.id)}">削除</button></div>
  <label class="amw gasetw"><span>セット</span>${gaSelect('gaSetEdit','セット',[['','未指定'],...new Set([...(q.set?[q.set]:[]),...(AA?.s||[]).filter(a=>a.rs.includes(q.r)).map(a=>a.n)])],q.set||'')}</label>
  </div>`}

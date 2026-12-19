@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,artifactPanel,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -355,6 +355,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       const light=src(z.w,'d雷'),v=light(x);
       if(!(v>0))throw Error('導きの光');
       check('魔導待機',light,[v,0,v/2,v/2]);
+      for(const g of AS.s){g.st.f=null;g.ae={}}
+      x.st.f='創始の遺物';
+      check('創始2',src(x.st.f,'atkP'),[18,0,0,0]);
+      for(const n of [0,1,2,0]){
+        x.ae['創始の遺物|星火あり・対象']=n;
+        check('星火'+n,src(x.st.f,'cr'),[20*n,0,0,0]);
+      }
+      if((artifactPanel(x).match(/class="setMark"/g)||[]).length!==2)throw Error('創始の強調');
+      x.st.f='遥天奉翠華引';
+      const panel=document.createElement('div');panel.innerHTML=artifactPanel(x);
+      const toggle=panel.querySelector('input[data-ae]');
+      if(!toggle?.checked||!panel.querySelector('.setMark'))throw Error('遥天の表示');
+      for(const n of [1,0,1]){
+        x.ae[toggle.dataset.ae]=n;
+        for(const key of ['tsk','tbu'])check('遥天'+key,src(x.st.f,key),[25*n,0,0,0]);
+        check('遥天2',src(x.st.f,'er'),[20,0,0,0]);
+        check('遥天通常',src(x.st.f,'tna'),[0,0,0,0]);
+      }
       for(const g of AS.s){g.st.f='黄金の劇団';g.ae={'黄金の劇団|待機中':1}}
       check('黄金',src('黄金の劇団','tsk'),[45,70,70,70]);
       for(const g of AS.s){g.st.f='黒曜の秘典';g.ae={'黒曜の秘典|夜魂値消費後':1}}

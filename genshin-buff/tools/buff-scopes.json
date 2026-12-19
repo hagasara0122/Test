@@ -1252,5 +1252,10 @@
 {"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第2重", "name": "厳冬へ 共に苦寒を味わう者へ", "position": 1, "kind": "crit", "formula": "l", "text": "「慈愛」：チーム内の付近にいるキャラクターが与える星反応ダメージの会心ダメージ+50%", "scope": "ally"},
 {"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第2重", "name": "厳冬へ 共に苦寒を味わう者へ", "position": 2, "kind": "up", "formula": "l", "text": "チーム内の付近にいるキャラクターの与える星反応ダメージが5%向上する", "scope": "ally"},
 {"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第6重", "name": "仰ぎ見よ 無垢なる黎明の時が来た", "position": 1, "kind": "up", "formula": "l", "text": "チーム内の付近にいるキャラクターの与える星反応ダメージが10%向上する", "scope": "ally"},
-{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第6重", "name": "仰ぎ見よ 無垢なる黎明の時が来た", "position": 2, "kind": "up", "formula": "l", "text": "アナスターシャが与える星反応ダメージが20%向上する", "scope": "self"}
+{"file": "data-ice.json", "owner": "アナスターシャ", "section": "命ノ星座 第6重", "name": "仰ぎ見よ 無垢なる黎明の時が来た", "position": 2, "kind": "up", "formula": "l", "text": "アナスターシャが与える星反応ダメージが20%向上する", "scope": "self"},
+{"file": "artifacts.json", "owner": "創始の遺物", "section": "2セット", "name": "セット効果", "position": 1, "kind": "atk", "formula": "n", "text": "攻撃力+18%", "scope": "self"},
+{"file": "artifacts.json", "owner": "創始の遺物", "section": "4セット", "name": "セット効果", "position": 1, "kind": "crit", "formula": "n", "text": "装備者の与える氷元素ダメージの会心率+20%", "scope": "self"},
+{"file": "artifacts.json", "owner": "創始の遺物", "section": "4セット", "name": "セット効果", "position": 2, "kind": "crit", "formula": "n", "text": "会心率がさらに+20%", "scope": "self"},
+{"file": "artifacts.json", "owner": "遥天奉翠華引", "section": "2セット", "name": "セット効果", "position": 1, "kind": "er", "formula": "n", "text": "元素チャージ効率+20%", "scope": "self"},
+{"file": "artifacts.json", "owner": "遥天奉翠華引", "section": "4セット", "name": "セット効果", "position": 1, "kind": "dmg", "formula": "n", "text": "装備者の元素スキルと元素爆発のダメージ+25%", "scope": "self"}
 ]
