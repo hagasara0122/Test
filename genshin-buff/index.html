@@ -3444,6 +3444,7 @@ function refreshGearControls(x){
  if(we&&x.w){we.innerHTML=weaponPanel(x,wB(x.w));weaponSummary(x)}
 }
 const xilonenC2Rows=x=>bRows(x).filter(r=>[394,395,396,397].includes(r[7]?.id));
+const xilonenGeoActive=x=>x.c==='シロネン'&&bRows(x).some(r=>r[7]?.id===394&&x.b[bId(r)]);
 function setXilonenC2(x,on){
   for(const r of xilonenC2Rows(x)){
     if(on)x.b[bId(r)]=bDefault(r);
@@ -3466,7 +3467,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});
   el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
     if(r[7]?.id===394){
-      const effects=xilonenC2Rows(x).map(row=>esc(row[7].context)).join('<br>');
+      const effects=xilonenC2Rows(x).map(row=>row[7].id===394?'・岩元素（常時発動）<br>与えるダメージ+50%・岩元素耐性ダウン':esc(row[7].context)).join('<br>');
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span></span></label></div>`;
     }
     return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
@@ -3594,7 +3595,7 @@ function bVal(r,g,x,v,get,limited=false){
    if(has(281))party.filter(e=>AEL.includes(e)).forEach(e=>elements.add(e));
    else{elements.add('炎');const f=AS.s[0].c&&cBy(AS.s[0].c);if(has(276)&&f&&AEL.includes(f.el))elements.add(f.el)}}
  if(i===390||i===391){
-   const samples=party.filter(e=>'炎水氷雷'.includes(e));if(samples.length<3)samples.push('岩');
+   const samples=party.filter(e=>'炎水氷雷'.includes(e));if(samples.length<3||xilonenGeoActive(g))samples.push('岩');
    samples.forEach(e=>elements.add(e));
  }
  const n=opt.n,scale=bScale[i],out=[];
@@ -3708,13 +3709,16 @@ function bAct(x,limited=false){
        if(asc4Passive.has(id)&&g.cl<8)continue;
        if((id===10||id===11)&&!bTeam().some(e=>['炎','水','雷','氷'].includes(e)))continue;
      }
-     const v=passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
+     // 2凸の岩音源はスキルのオン・オフに関係なく有効。オフ時は岩だけを計算する。
+     const geoOnly=id===390&&xilonenGeoActive(g)&&!g.b[bId(r)];
+     const v=passiveIDs.has(id)||geoOnly?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
      if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
      const src=(g===x?'':g.c+'・')+r[1]+'（'+r[0]+'）';
      if(v[0]!=='auto'){if(BTK[v[0]]&&v[0]&&v[1])out.push([v[0],v[1],src]);continue}
      const i=r[7].id;
      for(const [key,value] of bVal(r,g,x,v,get,limited)){
+       if(geoOnly&&key!=='rd岩')continue;
        if(!value)continue;
        const group=(bGroup[i]||i)+'|'+key;
        if(!used.has(group)||used.get(group)[1]<value)used.set(group,[key,value,src,i]);

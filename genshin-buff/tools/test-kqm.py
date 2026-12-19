@@ -133,12 +133,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('ヨワル・スクラッチ'))")
     c2=page.locator('#aBf [data-bc*="燎原リミックス"]')
     assert c2.count()==1 and c2.is_checked()
+    assert '岩元素（常時発動）' in page.locator('#aBf').inner_text()
+    def geo_res():
+        return page.evaluate("""()=>{
+          const effects=bAct(AS.s[0]).filter(r=>r[3]===390);
+          return effects.map(r=>r.slice(0,2))
+        }""")
+    assert geo_res()==[['rd岩',36]]
     c2.uncheck()
+    assert geo_res()==[]
     assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('燎原リミックス'))")
     c2.check()
     assert page.evaluate("""()=>{
       ['胡桃','行秋','甘雨'].forEach((c,i)=>AS.s[i+1].c=c);
       return AS.s.map(x=>bAct(x).filter(r=>r[3]>=394&&r[3]<=397).map(r=>r.slice(0,2)));
     }""")==[[['dAll',50]],[['atkP',45]],[['hpP',45]],[['cd',60]]]
+    assert geo_res()==[['rd岩',36]]
+    check.check()
+    assert geo_res()==[['rd炎',36],['rd水',36],['rd氷',36],['rd岩',36]]
+    c2.uncheck()
+    assert geo_res()==[['rd炎',36],['rd水',36],['rd氷',36]]
     assert not errors,errors
     print(result)
