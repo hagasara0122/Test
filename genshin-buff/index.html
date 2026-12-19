@@ -3447,7 +3447,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>r[7]?.id!==391&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3764,6 +3764,14 @@ $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)re
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
+    // シロネンの同一効果は先頭のチェックに統合。旧2件目だけがオンの保存も引き継ぐ。
+    if(g.c==='シロネン'){
+      const rows=bRows(g),first=rows.find(r=>r[7]?.id===390),second=rows.find(r=>r[7]?.id===391);
+      if(first&&second&&g.b[bId(second)]){
+        g.b[bId(first)] ||= g.b[bId(second)];
+        delete g.b[bId(second)];
+      }
+    }
     const old=bRows(g).filter(r=>managedIDs.has(r[7]?.id)&&g.b[bId(r)]);
     if(!old.length)continue;
     if(!g.inf&&old.some(r=>![589,592].includes(r[7].id))){

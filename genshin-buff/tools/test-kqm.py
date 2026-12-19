@@ -117,5 +117,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       check(document.documentElement.scrollWidth<=375,'幅');
       return 'OK';
     }""")
+    page.evaluate("""()=>{
+      const x=AS.s[0];x.c='シロネン';x.b={};
+      const r=bRows(x).find(r=>r[7].id===391);
+      x.b[bId(r)]=bDefault(r);localStorage.gauto=JSON.stringify(AS);
+    }""")
+    page.reload(wait_until='networkidle')
+    page.click('#vt-auto')
+    check=page.locator('#aBf [data-bc*="ヨワル・スクラッチ"]')
+    assert check.count()==1 and check.is_checked()
+    check.uncheck()
+    assert page.evaluate("()=>!Object.keys(AS.s[0].b).some(k=>k.includes('ヨワル・スクラッチ'))")
     assert not errors,errors
     print(result)
