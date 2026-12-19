@@ -3753,7 +3753,7 @@ const gaView=q=>({rank:q.r,l:q.l,m:q.m});
 const gaName=(base,list)=>{let n=base,i=2;while(list.some(y=>y.n===n))n=base+' '+(i++);return n};
 const gaSubs=q=>q.s.filter(z=>z[0]&&z[1]>0).map(([k,v])=>`${esc(k)} ${sFmt(k,v)}`).join('・')||'サブオプなし';
 function gaPartBar(p,j){const L=gaLoad().p.filter(q=>q.j===j);
-  return `<div class="gab"><button type="button" class="gabs" data-j="${j}" ${p.m?'':'disabled'}>ボックスに保存</button><button type="button" class="gabl" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'}>ボックスから呼び出す（${L.length}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
+  return `<div class="gab"><button type="button" class="gabs" data-j="${j}" ${p.m?'':'disabled'}>聖遺物を保存</button><button type="button" class="gabl" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'}>保存済み聖遺物を選択（${L.length}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 function gaKitBar(){const n=gaLoad().k.length;
   return `<div class="gab gakb"><button type="button" class="gaks">装備一式を保存</button><button type="button" class="gakl" aria-expanded="false" ${n?'':'disabled'}>一式を呼び出す（${n}）</button></div><p class="anote gamsg" role="status"></p><div class="gall" hidden></div>`}
 const gaPieceLine=q=>`<small class="gast">${esc(q.set||'セット未指定')}</small><b>★${q.r} +${q.l} ${esc(q.m||'メイン未選択')}${q.m&&mainV(gaView(q))?' '+mainV(gaView(q)):''}</b><small>${gaSubs(q)}</small>`;
