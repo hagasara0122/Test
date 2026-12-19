@@ -1,0 +1,61 @@
+"""Run in genshin-buff with Python Playwright and Chromium. Never changes saved browser data."""
+from pathlib import Path
+import http.server
+import shutil
+import threading
+from playwright.sync_api import sync_playwright
+
+
+class Site(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+
+with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playwright() as pw:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
+    page=browser.new_page(has_touch=True,viewport={'width':375,'height':812})
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.set_default_timeout(4000)
+    item={'flat':{'equipType':'EQUIP_BRACER','rankLevel':5,'setNameTextMapHash':'83115355',
+      'reliquaryMainstat':{'mainPropId':'FIGHT_PROP_HP'},
+      'reliquarySubstats':[{'appendPropId':'FIGHT_PROP_'+k,'statValue':v} for k,v in [
+      ('CRITICAL',7.0),('CRITICAL_HURT',7.8),('ATTACK',14),('ELEMENT_MASTERY',23)]]},
+      'reliquary':{'level':5,'appendPropIdList':[501202,501204,501224,501051,501244]}}
+    page.route('https://enka.network/**',lambda r:r.fulfill(headers={'Access-Control-Allow-Origin':'*'},
+        json={'avatarInfoList':[{'avatarId':10000002,'equipList':[item]}]}))
+    page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
+    page.click('#vt-art')
+    page.click('#gaManual')
+    def select(id,label):
+        page.click('#'+id+' + .ddb')
+        page.locator('.ddl button').get_by_text(label,exact=True).click()
+    select('gaSub0','会心率')
+    page.fill('#gaVal0','3.9')
+    page.click('#gaAdd')
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.gart).p")
+    assert saved()[0]['s'][0]==['会心率',3.89]
+    for _ in range(2):
+        page.click('#gaEnka')
+        page.fill('#gaUid','800000000')
+        page.click('#gaFetch')
+        page.click('#gaResults button')
+    assert len(saved())==2 and saved()[1]['meta']['会心率']==[2,False]
+    assert saved()[1]['s'][2]==['攻撃力',13.62]
+    page.click('[data-gaf="1"]')
+    assert not page.locator('[data-card]').count()
+    page.click('[data-gaf="0"]')
+    select('gaOrder','会心率の伸び順')
+    page.locator('[data-card]').first.click()
+    assert '＋1回' in page.inner_text('#gaDetail')
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    select("gaOrder","有効サブの合計伸び順")
+    assert "1回" in page.locator("[data-card]").first.inner_text()
+    page.reload(wait_until="networkidle")
+    page.click("#vt-art")
+    assert page.locator("[data-card]").count()==2
+    assert not errors,errors
+    print('artifact box OK')
+    browser.close()

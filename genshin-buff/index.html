@@ -733,6 +733,14 @@ body.apkon{overflow:hidden}
 .gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}
 .gaio{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gaf input{display:none}.gatx[hidden]{display:none}.gatx textarea{width:100%;box-sizing:border-box;background:#101013;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 monospace;padding:8px}
 .gah{margin:18px 0 8px;font-size:15px;color:var(--gold2)}.gah small{margin-left:8px;font-size:12px;color:var(--mute);font-weight:400}
+.gaFields,.gaGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:7px;margin-bottom:10px}
+.gaFields>*{min-width:0}.gaFields .gan{height:44px;font-size:16px;box-sizing:border-box;width:100%}.gaWide,#gaDetail{grid-column:1/-1}
+.gaGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gaGrid button[data-card]{cursor:pointer;color:var(--ink);font:inherit;font-size:12px;background:linear-gradient(145deg,#372c20,#19191e 70%);border:1px solid #715536;border-radius:12px;padding:8px 5px;line-height:1.7}
+.gaGrid button[aria-pressed=true]{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
+.gaGrid span,.gaGrid strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gaGrid b,.gaGrid strong,#gaEntry summary,#gaLink a{color:var(--gold2)}
+#gaEntry summary{padding:8px 0;cursor:pointer}#gaResults label{display:block;margin-top:10px}
 .gaflt{flex-wrap:wrap;margin-bottom:8px}
 .gac{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;margin:0 0 8px}
 .gach{display:flex;align-items:center;gap:6px}.gan{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:8px;background:#101013;color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
@@ -3157,7 +3165,7 @@ $('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenb');if(b)aE
 $('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;AS.s[AS.i].tl[+t.dataset.g]=+t.value;asv()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
-fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat();if(document.body.classList.contains('vart'))gaRender()}).catch(()=>{AM=null});
+fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat();if(document.body.classList.contains('vart')&&!$('gaEntry')?.children.length)gaRender()}).catch(()=>{AM=null});
 /* ===== キャラ固有のバフ（自動） ===== */
 // buffs.json は tools/buff-scopes.json（ChatGPT作成）のキャラ分を配信用に書き出したもの。
 // 行：[区分, 名前, 位置, 種類, 計算式区分, 文, 対象, 分類情報]。選択は x.b[id] に保存。
@@ -3600,23 +3608,232 @@ $('aPan').addEventListener('click',e=>{
     k.p.forEach((q,j)=>{if(q.off)x.p[j].off=true;else gaPutPiece(x,j,q)});aTrim(x.st,aEq(x));syncParts(x);asv();aRender();
     const m=$('aPan').querySelector('.gakb+.gamsg');if(m)m.textContent=`「${k.n}」を装備しました。`}
 });
+// EnkaNetwork/API-docs store/affixes.json: ランク・種類・段階。数値は計算側のSUBと共通。
+const gaProps='HP ATTACK DEFENSE HP_PERCENT ATTACK_PERCENT DEFENSE_PERCENT ELEMENT_MASTERY CHARGE_EFFICIENCY CRITICAL CRITICAL_HURT'.split(' ');
+const gaTypes=[2,5,8,3,6,9,24,23,20,22];
+function gaStat(id){
+ const key=String(id).replace(/^FIGHT_PROP_/,'');
+ return SUB[gaProps.indexOf(key)]?.[0]||({FIRE_ADD_HURT:'炎元素ダメージ',WATER_ADD_HURT:'水元素ダメージ',ELEC_ADD_HURT:'雷元素ダメージ',ICE_ADD_HURT:'氷元素ダメージ',WIND_ADD_HURT:'風元素ダメージ',ROCK_ADD_HURT:'岩元素ダメージ',GRASS_ADD_HURT:'草元素ダメージ',PHYSICAL_ADD_HURT:'物理ダメージ',HEAL_ADD:'与える治療効果'})[key]
+}
+function gaRestore(q,rows,ids=[]){
+ if(!MAIN[q.j]?.includes(q.m)||!Number.isInteger(q.r)||!maxLevel(q.r)||!Number.isInteger(q.l)||q.l<0||q.l>maxLevel(q.r)||rows.length>4)throw Error('部位・レベル・メインを確認してください。');
+ const p=gaView(q),cap=totalCap(p),full=rows.length===4,limit=full?rolls(q.r,q.l):1;
+ const seen=new Set([q.m]);
+ const options=rows.map(([k,v])=>{
+   const t=sTy(k);
+   if(!t||seen.has(k)||!Number.isFinite(v)||v<=0)throw Error('サブの重複・入力漏れを確認してください。');
+   seen.add(k);
+   const base=q.r*100000+1000+gaTypes[SUB.indexOf(t)]*10,steps=t[2][q.r-1];
+   const hits=ids.filter(id=>Number.isInteger(id)&&id>base&&id<=base+steps.length);
+   const sum=hits.reduce((a,id)=>a+steps[id-base-1],0);
+   const unit=t[1]?10:100,target=Math.round(v*100);
+   const match=x=>x===target||Math.round(x/unit)*unit===target;
+   if(hits.length&&hits.length<=limit&&match(sum))return [[sum,hits.length]];
+   const opts=[];
+   let prev=new Set([0]);
+   for(let n=1;n<=limit;n++){
+     const next=new Set();
+     for(const x of prev)for(const step of steps)next.add(x+step);
+     for(const x of next)if(match(x))opts.push([x,n]);
+     prev=next;
+   }
+   if(!opts.length)throw Error(k+' の値が★'+q.r+'・Lv'+q.l+'の範囲に合いません。');
+   return opts.sort((a,b)=>Math.abs(a[0]-target)-Math.abs(b[0]-target))
+ });
+ // 各行の最小回数を確保し、残り枠に収まる候補だけを残す。
+ const minima=options.map(o=>Math.min(...o.map(x=>x[1])));
+ let left=cap-minima.reduce((a,b)=>a+b,0);
+ if(left<0)throw Error('サブの合計回数が上限を超えています。');
+ const slack=left;
+ q.meta={};
+ q.s=options.map((o,i)=>{
+   const k=rows[i][0],possible=o.filter(x=>x[1]<=minima[i]+slack);
+   const [x,count]=possible.find(x=>x[1]<=minima[i]+left);
+   left-=count-minima[i];
+   q.meta[k]=[count,possible.length>1];
+   return [k,x/100]
+ });
+ while(q.s.length<4)q.s.push([null,0]);
+ q.n=[q.set,ASL[q.j][1],q.m].filter(Boolean).join('・');
+ return q
+}
+function gaEnka(item,owner,dict){
+ const f=item.flat,r=item.reliquary;
+ const j=['BRACER','NECKLACE','SHOES','RING','DRESS'].indexOf(String(f.equipType).replace('EQUIP_',''));
+ const set=dict.sets[f.setNameTextMapHash]||'セットID '+String(f.setNameTextMapHash||item.itemId);
+ return gaRestore({j,set,owner,r:f.rankLevel,l:r.level-1,m:gaStat(f.reliquaryMainstat.mainPropId)},
+ (f.reliquarySubstats||[]).map(z=>[gaStat(z.appendPropId),z.statValue]),r.appendPropIdList||[])
+}
+function gaMeta(q,k,v){
+ const m=q.meta?.[k],n=Number.isInteger(m?.[0])&&m[0]>0&&m[0]<=6?m[0]:cost([k,v],gaView(q))||0;
+ return [Math.max(0,n-1),!!m?.[1]]
+}
+function gaExtra(q){
+ const meta={};
+ for(const [k,v] of q.s)if(k&&v&&q.meta?.[k]){
+   const [n,est]=gaMeta(q,k,v);meta[k]=[n+1,est]
+ }
+ return {set:typeof q.set==='string'?q.set.slice(0,60):'',owner:typeof q.owner==='string'?q.owner.slice(0,40):'',meta}
+}
+const gaKey=q=>JSON.stringify([q.set||'',q.j,q.r,q.l,q.m,q.s.filter(z=>z[0]).map(([k,v])=>[k,v]).sort()]);
+function gaAppend(items){
+ const G=gaLoad(),keys=new Set(G.p.map(gaKey));let n=0;
+ for(const q of items){
+   if(keys.has(gaKey(q)))continue;
+   keys.add(gaKey(q));G.p.push({...q,id:gaId(),n:gaName(q.n,G.p)});n++
+ }
+ if(n)gaSave();
+ GAF=-1;gaFilter='';gaOrder='new';gaRender();
+ $('gaNotice').textContent=n+'件を追加しました。重複 '+(items.length-n)+'件を除外。'
+}
+let gaOrder='new',gaFilter='',gaEffective=['会心率','会心ダメージ'];
+const gaKeys=SUB.map(t=>t[0]);
+const gaSelect=(id,label,list,val)=>`<select id="${id}" aria-label="${label}">${list.map(o=>{const [k,n]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${k===val?'selected':''}>${esc(n)}</option>`}).join('')}</select>`;
+function gaForm(){
+ const host=$('gaEntry');
+ host.innerHTML=`<div class="gac gaFields">
+ ${gaSelect('gaSlot','部位',ASL.map((a,j)=>[j,a[1]]),Math.max(0,GAF))}
+ ${gaSelect('gaRank','レア度',[5,4,3,2,1].map(r=>[r,'★'+r]))}
+ <div id="gaSetBox" class="gaWide"></div>
+ <div id="gaMainBox"></div><input id="gaLevel" class="gan" type="number" aria-label="強化レベル" min="0" max="20" value="20">
+ <input class="gan gaWide" id="gaOwner" placeholder="装備キャラ（任意）" maxlength="40">
+ <p class="anote gaWide">サブはゲームの表示値を入力（％記号不要）。内部値の候補が複数ある場合は推定と表示します。</p>
+ ${[0,1,2,3].map(i=>gaSelect('gaSub'+i,'サブ'+(i+1),[['','未選択'],...gaKeys])+`<input class="gan" id="gaVal${i}" aria-label="数値${i+1}" inputmode="decimal" placeholder="数値">`).join('')}
+ <div class="gaWide gam" id="gaCheck" role="status"></div>
+ <div class="gaio gaWide"><button id="gaAdd">ボックスに保存</button></div></div>`;
+ function update(){
+   const r=+$('gaRank').value,j=+$('gaSlot').value;
+   $('gaLevel').max=maxLevel(r);$('gaLevel').value=Math.min(maxLevel(r),+$('gaLevel').value);
+   $('gaMainBox').innerHTML=gaSelect('gaMain','メイン',MAIN[j],$('gaMain')?.value);
+   $('gaSetBox').innerHTML=gaSelect('gaSet','セット',[['','セット未指定'],...(AA?.s||[]).filter(a=>a.rs.includes(r)).map(a=>a.n)],$('gaSet')?.value)
+ }
+ update();
+ function preview(){
+   try{
+     const rows=[];
+     for(let i=0;i<4;i++){
+       const k=$('gaSub'+i).value,v=$('gaVal'+i).value.trim();
+       if(k||v)rows.push([k,Number(v.normalize('NFKC').replace(/%$/,''))])
+     }
+     const q=gaRestore({j:+$('gaSlot').value,r:+$('gaRank').value,l:$('gaLevel').valueAsNumber,m:$('gaMain').value,set:$('gaSet').value,owner:$('gaOwner').value.trim()},rows);
+     $('gaCheck').innerHTML=gaPieceLine(q)+gaInfo(q);return q
+   }catch(e){$('gaCheck').textContent=e.message}
+ }
+ host.onchange=e=>{if(['gaRank','gaSlot'].includes(e.target.id))update();preview()};
+ host.oninput=preview;
+ $('gaAdd').onclick=()=>{const q=preview();if(q)gaAppend([q])};preview()
+}
+// GitHub PagesでCORS制限がある場合はtools/enka-worker.mjsの公開先に変更。
+const gaApi='https://enka.network/api/uid/';
+let gaCache=null;
+function gaFetchForm(){
+ const host=$('gaEntry');host.onchange=host.oninput=null;
+ host.innerHTML=`<div class="gac"><p class="anote">Enka.Network から、プロフィールで詳細を公開中のキャラの装備を取得します。</p>
+ <div class="gaio"><input class="gan" id="gaUid" inputmode="numeric" placeholder="UID（9〜10桁）" maxlength="10"><button id="gaFetch">取得</button></div>
+ <details id="gaAlt"><summary>EnkaのJSONから読み込む</summary><p class="anote" id="gaLink"></p><div class="gatx"><textarea rows="3" id="gaJson" placeholder="APIの応答を貼り付け"></textarea></div><div class="gaio"><button id="gaRead">読み込む</button></div></details>
+ <p id="gaErr" class="anote" role="status"></p><div id="gaResults"></div></div>`;
+ const err=$('gaErr'),out=$('gaResults'),uid=$('gaUid'),link=$('gaLink'),alt=$('gaAlt'),raw=$('gaJson');
+ uid.oninput=()=>{out.innerHTML='';link.innerHTML=/^\d{9,10}$/.test(uid.value)?`<a target="_blank" rel="noopener" href="https://enka.network/api/uid/${uid.value}/">EnkaでJSONを開く</a> → 全文をコピーして貼り付け`:'UIDを入力すると取得先を表示します。'};
+ async function read(paste){
+   out.innerHTML='';err.textContent='取得中…';const id=uid.value;
+   const controls=[uid,$('gaFetch'),$('gaRead')];controls.forEach(b=>b.disabled=true);
+   try{
+     let data;
+     if(paste)data=JSON.parse(raw.value);
+     else{
+       if(!/^\d{9,10}$/.test(id))throw Error('UIDは半角数字9〜10桁です。');
+       if(gaCache?.id===id&&gaCache.until>Date.now())data=gaCache.data;
+       else{
+         const res=await fetch(gaApi+id+'/',{signal:AbortSignal.timeout(15000)});
+         if(!res.ok)throw Error(res.status===429?'取得制限中です。時間をおいてください。':'取得できませんでした（'+res.status+'）。');
+         data=await res.json();gaCache={id,data,until:Date.now()+1000*Math.max(1,Number(data.ttl)||60)}
+       }
+     }
+     if(!Array.isArray(data?.avatarInfoList)||!data.avatarInfoList.length)throw Error('公開キャラがありません。プロフィールの詳細公開設定を確認してください。');
+     const dict=await fetch('enka.json').then(r=>r.json()),groups=[];let skipped=0;
+     for(const a of data.avatarInfoList){
+       const owner=dict.avatars[a.avatarId]||'キャラ '+String(a.avatarId),items=[];
+       for(const item of a.equipList||[])if(item?.reliquary){
+         try{items.push(gaEnka(item,owner,dict))}catch{skipped++}
+       }
+       if(items.length)groups.push({owner,items})
+     }
+     err.textContent=groups.length+'人の装備を取得。'+(skipped?skipped+'件は復元できず除外しました。':'');
+     if(!groups.length)return;
+     out.innerHTML=groups.map(({owner,items})=>`<label><input type="checkbox" checked> ${esc(owner)}（${items.length}件）</label><details><summary>装備の詳細</summary>${items.map(q=>`<div class="gam">${esc(q.n)} ${gaPieceLine(q)}${gaInfo(q)}</div>`).join('')}</details>`).join('')+'<div class="gaio"><button>選択した装備を保存</button></div>';
+     out.querySelector('button').onclick=()=>{
+       const checks=out.querySelectorAll('input'),items=groups.flatMap((g,i)=>checks[i].checked?g.items:[]);
+       if(items.length)gaAppend(items);else err.textContent='キャラを選択してください。'
+     }
+   }catch(e){
+     err.textContent=e instanceof SyntaxError?'JSONの内容を確認してください。':e instanceof TypeError||e.name==='TimeoutError'?'通信できません。JSONからの読み込みも利用できます。':e.message;
+     if(!paste&&link.children.length)alt.open=true
+   }finally{controls.forEach(b=>b.disabled=false)}
+ }
+ $('gaFetch').onclick=()=>read(false);$('gaRead').onclick=()=>read(true)
+}
+function gaInfo(q){
+ return `<small>${esc([q.set,q.owner].filter(Boolean).join(' ／ '))}</small><small>${q.s.filter(([k,v])=>k&&v).map(([k,v])=>{
+ const [n,est]=gaMeta(q,k,v);return esc(k)+' ＋'+n+'回'+(est?'（推定）':'')
+ }).join('・')}</small>`
+}
+function gaMetric(q){
+ const value=k=>q.s.find(z=>z[0]===k)?.[1]||0;
+ if(gaOrder==='score')return value('会心率')*2+value('会心ダメージ');
+ if(gaOrder==='level')return q.l;
+ if(gaOrder==='effective')return q.s.reduce((sum,[k,v])=>sum+(v&&gaEffective.includes(k)?gaMeta(q,k,v)[0]:0),0);
+ const k=gaOrder.slice(1);
+ return gaOrder.startsWith('+')?(value(k)?gaMeta(q,k,value(k))[0]:-1):value(k)
+}
+function gaGrid(G){
+ const indices=new Map(G.p.map((q,i)=>[q,i]));
+ const pieces=G.p.filter(q=>(GAF<0||q.j===GAF)&&(!gaFilter||q.set===gaFilter)).reverse();
+ if(gaOrder!=='new')pieces.sort((a,b)=>gaMetric(b)-gaMetric(a));
+ const sets=[...new Set(G.p.map(q=>q.set).filter(Boolean))];
+ return `<h3 class="gah">聖遺物ボックス<small>${pieces.length} / ${G.p.length}件</small></h3>
+ <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
+ <div class="gaFields">${gaSelect('gaFilter','セット絞り込み',[['','全セット'],...sets],gaFilter)}
+ ${gaSelect('gaOrder','並べ替え',[['new','登録順'],['score','会心スコア順'],['effective','有効サブの合計伸び順'],['level','強化レベル順'],...gaKeys.map(k=>['+'+k,k+'の伸び順']),...gaKeys.map(k=>['='+k,k+'の数値順'])],gaOrder)}</div>
+ ${gaOrder==='effective'?`<details open><summary>有効サブを選択</summary><div class="gaio">${gaKeys.map(k=>`<label><input type="checkbox" data-effective="${k}" ${gaEffective.includes(k)?'checked':''}>${k}</label>`).join('')}</div></details>`:''}
+ <p class="anote">伸び回数は初期付与を除きます。会心スコア＝会心率×2＋会心ダメージ</p>
+ <div class="gaGrid">${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false"><b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||q.n)}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaMetric(q)<0?'－':+gaMetric(q).toFixed(2)+(gaOrder.startsWith('+')||gaOrder==='effective'?'回':gaOrder.startsWith('=')&&sTy(gaOrder.slice(1))[1]?'%':'')}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}</div>
+ ${pieces.length?'':'<p class="anote">該当する聖遺物はありません。</p>'}
+ <div id="gaDetail"></div>`
+}
+function gaBind(){
+ $('gaManual').onclick=gaForm;$('gaEnka').onclick=gaFetchForm;
+ $('gaOrder').onchange=e=>{gaOrder=e.target.value;gaRender()};
+ $('gaFilter').onchange=e=>{gaFilter=e.target.value;gaRender()};
+ const grid=document.querySelector('.gaGrid');
+ grid.onclick=e=>{
+   const b=e.target.closest('[data-card]');if(!b)return;
+   const q=gaLoad().p[+b.dataset.card];
+   grid.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));
+   const el=$('gaDetail'),cards=Array.from(grid.querySelectorAll('[data-card]'));
+   cards[Math.min(cards.length-1,Math.floor(cards.indexOf(b)/3)*3+2)].after(el);
+   el.innerHTML=`<div class="gac"><div class="gach"><span class="ask">${ASL[q.j][0]}</span><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button class="gadel" data-gadp="${esc(q.id)}">削除</button></div><p class="gam">${gaPieceLine(q)}${gaInfo(q)}</p></div>`;
+   el.scrollIntoView({block:'nearest'})
+ }
+}
+
 function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
-  const pieces=G.p.filter(q=>GAF<0||q.j===GAF);
-  el.innerHTML=`<p class="anote">ダメージ計算(自動)の聖遺物の部位（ポップアップの「ボックスに保存」）や「装備一式を保存」で保存した聖遺物です。どのキャラ・部位にも呼び出せます。保存先はこの端末（ログイン中はクラウド保存にも含まれます）。</p>
+  if(!G.p.some(q=>q.set===gaFilter))gaFilter='';
+  el.innerHTML=`<div class="gaio"><button id="gaManual">＋ 手入力</button><button id="gaEnka">Enka.Network から取得</button></div>
+  <div id="gaEntry"></div><p id="gaNotice" class="anote" role="status"></p>
+  ${gaGrid(G)}
+  <p class="anote">ダメージ計算(自動)の部位から呼び出せます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>
   <div class="gaio"><button type="button" data-gaio="out">ファイルに書き出す</button><label class="gaf">ファイルから読み込む<input type="file" accept="application/json,.json,.txt" data-gaio="file"></label><button type="button" data-gaio="text" aria-expanded="${GAO==='text'}">テキストで書き出し・読み込み</button></div>
   <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">別の端末ではこのテキストを貼り付けて「読み込む」を押してください（同じ聖遺物は重複しません）。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
   <p class="anote gaiom" role="status"></p>
   <h3 class="gah">装備一式<small>${G.k.length}件</small></h3>
   ${G.k.length?G.k.map(k=>`<div class="gac"><div class="gach"><input class="gan" data-gak="${esc(k.id)}" value="${esc(k.n)}" aria-label="一式の名前" maxlength="40"><button type="button" class="gadel" data-gadk="${esc(k.id)}">削除</button></div>${k.c?`<p class="anote">保存元：${esc(k.c)}</p>`:''}${gaKitLine(k).replace(/^<b>.*?<\/b>/,'')}<ul class="gas">${k.p.map((q,j)=>`<li><span class="ask">${ASL[j][0]}</span><span class="gasx">${q.off?'未装備':gaPieceLine(q)}</span></li>`).join('')}</ul></div>`).join(''):'<p class="anote">まだありません。</p>'}
-  <h3 class="gah">部位ごと<small>${G.p.length}件</small></h3>
-  <div class="aseg gaflt" role="group" aria-label="部位で絞り込み">${[[-1,'すべて'],...ASL.map(([k],j)=>[j,k])].map(([j,n])=>`<button type="button" data-gaf="${j}" aria-pressed="${GAF===j}">${n}</button>`).join('')}</div>
-  ${pieces.length?pieces.map(q=>`<div class="gac"><div class="gach"><span class="ask">${ASL[q.j][0]}</span><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button type="button" class="gadel" data-gadp="${esc(q.id)}">削除</button></div><p class="gam">${gaPieceLine(q)}</p></div>`).join(''):'<p class="anote">まだありません。</p>'}`}
+`;gaBind()}
 function gaImport(text){const m=document.querySelector('#gaPan .gaiom');let d;
   try{d=JSON.parse(text)}catch(_){m.textContent='読み込めませんでした（形式が違います）。';return}
   const G=gaLoad(),P=(Array.isArray(d?.p)?d.p:[]).filter(q=>gaOkPiece(q)&&!q.off&&typeof q.n==='string'),K=(Array.isArray(d?.k)?d.k:[]).filter(gaOkKit);
-  const same=(a,b)=>JSON.stringify([a.j,a.r,a.l,a.m,a.s])===JSON.stringify([b.j,b.r,b.l,b.m,b.s]);
+  const same=(a,b)=>gaKey(a)===gaKey(b);
   let np=0,nk=0;
-  for(const q of P)if(!G.p.some(y=>y.id===q.id||same(y,q))){G.p.push({id:gaId(),n:q.n.slice(0,40),j:q.j,r:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v])});np++}
+  for(const q of P)if(!G.p.some(y=>y.id===q.id||same(y,q))){G.p.push({...gaExtra(q),id:gaId(),n:q.n.slice(0,40),j:q.j,r:q.r,l:q.l,m:q.m,s:q.s.map(([k,v])=>[k,v])});np++}
   for(const k of K)if(!G.k.some(y=>y.id===k.id||JSON.stringify([y.st,y.p])===JSON.stringify([k.st,k.p]))){G.k.push({id:gaId(),n:k.n.slice(0,40),c:typeof k.c==='string'?k.c:null,st:k.st,p:k.p});nk++}
   if(!P.length&&!K.length){m.textContent='聖遺物が見つかりませんでした。';return}
   gaSave();GAO='';gaRender();document.querySelector('#gaPan .gaiom').textContent=`部位${np}件・一式${nk}件を追加しました（重複は除外）。`}
@@ -3628,6 +3845,7 @@ $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(io==='text'){GAO=GAO==='text'?'':'text';gaRender();if(GAO){const t=$('gaTx');t.focus();t.select()}return}
   if(io==='in')gaImport($('gaTx').value)});
 $('gaPan').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.effective){gaEffective=Array.from(document.querySelectorAll('[data-effective]:checked'),x=>x.dataset.effective);gaRender();return}
   if(t.dataset.gaio==='file'&&t.files[0]){t.files[0].text().then(gaImport);return}
   const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);
   if(y&&n){y.n=n;gaSave()}else t.value=y?y.n:''});
