@@ -117,7 +117,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # サブステの優先度：プルダウン内で4つまで選択、選んだ順で並べ替え。未選択は登録順（2026-12-19 ユーザー指定）
     assert order()==[3,2,1,0]
     page.click('#gaPriB')
-    page.click('[data-effective="会心率"]')
+    page.set_viewport_size({'width':375,'height':620})
+    page.evaluate("""()=>{const l=document.querySelector('.gaPriL');l.scrollIntoView({block:'center'});l.scrollTop=l.scrollHeight}""")
+    def menu_position():
+        return page.locator('.gaPriL').evaluate('l=>[l.scrollTop,l.getBoundingClientRect().top]')
+    before=menu_position()
+    assert before[0]>0
+    page.tap('[data-effective="会心率"]')
+    page.wait_for_timeout(150)
+    assert menu_position()==before,(before,menu_position())
     page.click('[data-effective="会心ダメージ"]')
     assert page.is_visible('.gaPriL') and order()==[3,1,2,0],order()
     page.click('[data-effective="会心率"]')
@@ -133,6 +141,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#gaPriB')
     page.click('#gaClear')
     assert order()==[3,2,1,0] and page.inner_text('#gaPriB')=='サブステの優先度'
+    page.keyboard.press('Escape')
+    page.evaluate("""()=>{window.positions=[];window.addEventListener('scroll',()=>positions.push(scrollY))}""")
+    page.locator('[data-card]').first.tap()
+    page.wait_for_timeout(800)
+    assert page.evaluate('new Set(positions).size')>2,page.evaluate('positions')
     assert not errors,errors
     print('artifact box OK')
     browser.close()
