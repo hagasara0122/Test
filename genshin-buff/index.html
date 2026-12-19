@@ -1830,7 +1830,7 @@ const excludeOwner=new Set([21,58,59,61,84,90,91,135,162,223,242,276,286,319,320
 const bRecipients={346:'炎雷',377:'水岩',394:'岩',395:'炎',396:'水',397:'氷'};
 const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
-// 聖遺物の画像（2026-12-19 ユーザー提供）：artifacts.json の im があるセットだけ。icons/a/{im}{部位0〜4}.webp（花・羽・砂・杯・冠）
+// 聖遺物の画像（2026-12-19 ユーザー提供）：artifacts.json の im があるセットだけ。icons/a/{im}.webp の横5部位（花・羽・砂・杯・冠）
 const aImg=(set,j,size,cls='')=>{const a=set&&aB(set);return a&&a.im?`<span class="aimg ${cls}" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url(icons/a/${a.im}.webp);background-size:${size*5}px ${size}px;background-position:-${size*j}px 0"></span>`:''};
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
@@ -3608,7 +3608,7 @@ fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d
     }
   }
   aBf();aStat()}).catch(()=>{const el=$('aBf');if(el)el.innerHTML='<p class="abfe">バフのデータを読み込めませんでした。</p>'});
-fetch('artifacts.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
+fetch('artifacts.json?v=65icons').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
   const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r;syncParts(x)});aRender()}).catch(()=>{AA={s:[],err:1};AS.s.forEach(syncParts);aRender()});
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
 // ===== 聖遺物保存（2026-12-18 ユーザー指定。2026-12-15 に相談した案①ボックス＋②書き出し・読み込み） =====
