@@ -307,3 +307,4 @@
 ## GOOD形式の取り込み
 - 聖遺物保存の「Genshin Optimizer から読み込む」、従来のファイル読込、テキスト貼付に対応。GOOD v1〜3のartifactsだけを確認後に追加。gaKeyで重複除外。gaRestoreで丸め値から復元し、整合する場合はtotalRollsも使う。未登録セットは英語キーのまま保存し、詳細で変更できる。クラウド上限超過時は追加前に警告。
 - enka.json のgoodSetsとgoodAvatarsはfrzyc/genshin-optimizerの39eccbe9、libs/gi/dm/src/mapping/{artifact,character}.ts のキーをIDで照合。更新時は取得URLの版も変更。書き出しは従来の独自形式。
+- 2026-12-19 UID検索・Enka JSONで「選択した装備を保存」を押すとプリセット登録の確認を出す。単品は最初に選んだ全員分、プリセットは確認画面でチェックしたキャラ分だけ保存。名前はキャラ名（同名は連番）、未取得部位はnull。既存の単品IDを再利用し、同じキャラと同じ部位構成は重複登録しない。

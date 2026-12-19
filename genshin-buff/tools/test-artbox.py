@@ -52,6 +52,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if _: page.press('#gaUid','Enter')
         else: page.click('#gaFetch')
         page.click('#gaResults button')
+        if not _:
+            page.click('#gaBack')
+            assert len(saved())==1
+            page.click('#gaResults button')
+        page.click('#gaOnlyPieces' if not _ else '#gaWithPr')
+    pr=page.evaluate("JSON.parse(localStorage.gart).pr")
+    assert len(pr)==1 and pr[0]['c']==['神里綾華'] and pr[0]['p']==[saved()[1]['id']]+[None]*4
+    page.click('#gaFetch')
+    page.click('#gaResults button')
+    page.click('#gaWithPr')
+    assert page.evaluate("JSON.parse(localStorage.gart).pr")==pr
+    page.click('[data-gat="preset"]')
+    page.once('dialog',lambda d:d.accept())
+    page.click('[data-gadpr]')
+    import json
+    page.click('#gaAlt summary')
+    page.fill('#gaJson',json.dumps({'avatarInfoList':[{'avatarId':i,'equipList':[item]} for i in (10000002,10000003)]}))
+    page.click('#gaRead')
+    page.click('#gaResults button')
+    page.locator('#gaConfirmPr input').first.uncheck()
+    page.click('#gaWithPr')
+    pr=page.evaluate("JSON.parse(localStorage.gart).pr")
+    assert len(pr)==1 and pr[0]['c']==['ジン'] and pr[0]['n']=='ジン'
+    page.once('dialog',lambda d:d.accept())
+    page.click('[data-gadpr]')
+    page.click('[data-gat="list"]')
     assert len(saved())==2 and saved()[1]['meta']['会心率']==[2,False]
     # 自動の名前は「セット・部位」でメインステ名を含めない（2026-12-19 ユーザー指定）
     assert all(q['n'].split(' ')[0].endswith('生の花') for q in saved()),[q['n'] for q in saved()]

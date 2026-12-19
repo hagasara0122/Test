@@ -770,6 +770,12 @@ body.apkon{overflow:hidden}
 /* 手入力ボタンはUID検索の見出しと同じ色・大きさ（2026-12-19 ユーザー指定） */
 .gaio #gaManual{color:var(--gold2);font-weight:700;font-size:16px;min-height:40px;padding:0 14px}#gaSearch small{color:var(--mute);font-size:12px;margin-left:6px}
 #gaUid{font-size:16px;height:44px;box-sizing:border-box}#gaFetch{background:var(--gold2);color:#19140f;font-weight:700;min-height:44px}#gaFetch:disabled{opacity:.6}
+#gaConfirmPr{width:min(400px,92vw);box-sizing:border-box;max-height:85dvh;overflow:auto;margin:auto;padding:18px;border:1px solid var(--line);border-radius:16px;background:#18171c;color:var(--ink)}
+#gaConfirmPr::backdrop{background:#000a}
+#gaConfirmTitle{color:var(--gold2)}
+.gaConfirmList{max-height:34dvh;overflow:auto}
+.gaConfirmList label{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+#gaConfirmPr button{min-height:44px;flex:1;padding:4px;font-size:14px}
 #gaGood summary{color:var(--gold2);cursor:pointer;font-weight:700;line-height:1.6}
 #gaGoodStatus{font-size:14px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
 #gaGood .gaf{position:relative;min-height:42px;font-size:14px}
@@ -3861,15 +3867,41 @@ function gaExtra(q){
  return {...(q.lock===true?{lock:true}:{}),set:typeof q.set==='string'?q.set.slice(0,60):'',owner:typeof q.owner==='string'?q.owner.slice(0,40):'',meta}
 }
 const gaKey=q=>JSON.stringify([q.set||'',q.j,q.r,q.l,q.m,q.s.filter(z=>z[0]).map(([k,v])=>[k,v]).sort()]);
-function gaAppend(items){
- const G=gaLoad(),keys=new Set(G.p.map(gaKey));let n=0;
- for(const q of items){
-   if(keys.has(gaKey(q)))continue;
-   keys.add(gaKey(q));G.p.push({...q,id:gaId(),n:gaName(q.n,G.p)});n++
+function gaAppend(items,presets=null){
+ const G=gaLoad(),added=gaNewPieces(items),n=added.length,pr=[];
+ if(presets?.length){
+   const ids=new Map([...G.p,...added].map(q=>[gaKey(q),q.id]));
+   for(const {owner,items:gear} of presets){
+     const p=Array(5).fill(null);
+     for(const q of gear)p[q.j]=ids.get(gaKey(q));
+     const existing=G.pr.concat(pr);
+     if(existing.some(y=>y.c.includes(owner)&&p.every((id,j)=>y.p[j]===id)))continue;
+     pr.push({id:gaId(),n:gaName(owner,existing),p,c:[owner]})
+   }
  }
- if(n)gaSave();
+ if(n||pr.length){
+   G.p.push(...added);G.pr.push(...pr);gaSave()
+ }
  GAF=-1;gaFilter='';gaMainF='';gaOrder='new';gaRender();
  $('gaNotice').textContent=n+'件を追加しました。重複 '+(items.length-n)+'件を除外。'
+   +(presets?.length?` プリセットを${pr.length}件追加（登録済み${presets.length-pr.length}件）。`:'')
+}
+function gaConfirmPresets(groups,save){
+ const d=document.createElement('dialog');
+ d.id='gaConfirmPr';d.setAttribute('aria-labelledby','gaConfirmTitle');
+ d.innerHTML=`<b id="gaConfirmTitle">プリセットにも登録しますか？</b>
+ <p class="anote">チェックしたキャラごとに、取得した装備をキャラ名で登録します。未取得の部位は空欄になります。</p>
+ <div class="gaConfirmList">${groups.map(g=>`<label><input type="checkbox" checked> ${esc(g.owner)}（${g.items.length}部位）</label>`).join('')}</div>
+ <div class="gaio"><button class="gaPrBig" type="button" id="gaWithPr">選択したプリセットと一緒に保存</button></div>
+ <div class="gaio"><button type="button" id="gaOnlyPieces">聖遺物のみ保存</button><button type="button" id="gaBack">戻る</button></div>`;
+ document.body.append(d);
+ d.onclose=()=>d.remove();
+ const checks=[...d.querySelectorAll('input')];
+ d.onchange=()=>$('gaWithPr').disabled=!checks.some(t=>t.checked);
+ $('gaBack').onclick=()=>d.close();
+ $('gaOnlyPieces').onclick=()=>{d.close();save([])};
+ $('gaWithPr').onclick=()=>{d.close();save(groups.filter((g,i)=>checks[i].checked))};
+ d.showModal()
 }
 // 2026-12-19 ユーザー指定：並べ替えは「サブステの優先度」（プルダウン内で4つまで選択、選んだ順が優先度）だけ。未選択なら登録順
 let gaOrder='new',gaFilter='',gaMainF='',gaEffective=[],GAPO=false;
@@ -4140,8 +4172,12 @@ function gaFetchForm(){
      if(!groups.length)return;
      out.innerHTML=groups.map(({owner,items})=>`<label><input type="checkbox" checked> ${esc(owner)}（${items.length}件）</label><details><summary>装備の詳細</summary>${items.map(q=>`<div class="gam">${esc(q.n)} ${gaPieceLine(q)}${gaInfo(q)}</div>`).join('')}</details>`).join('')+'<div class="gaio"><button>選択した装備を保存</button></div>';
      out.querySelector('button').onclick=()=>{
-       const checks=out.querySelectorAll('input'),items=groups.flatMap((g,i)=>checks[i].checked?g.items:[]);
-       if(items.length){out.replaceChildren();err.textContent='';alt.open=false;raw.value='';gaAppend(items);$('gaNotice').scrollIntoView({block:'center'})}else err.textContent='キャラを選択してください。'
+       const checks=out.querySelectorAll('input'),selected=groups.filter((g,i)=>checks[i].checked);
+       if(!selected.length){err.textContent='キャラを選択してください。';return}
+       gaConfirmPresets(selected,presets=>{
+         out.replaceChildren();err.textContent='';alt.open=false;raw.value='';
+         gaAppend(selected.flatMap(g=>g.items),presets);$('gaNotice').scrollIntoView({block:'center'})
+       })
      }
    }catch(e){
      err.textContent=e instanceof SyntaxError?'JSONの内容を確認してください。':e instanceof TypeError||e.name==='TimeoutError'?'通信できません。JSONからの読み込みも利用できます。':e.message;
