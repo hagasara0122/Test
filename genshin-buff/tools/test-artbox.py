@@ -50,12 +50,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('[data-gaf="0"]')
     select('gaOrder','会心率の伸び順')
     page.locator('[data-card]').first.click()
-    assert '＋1回' in page.inner_text('#gaDetail')
+    assert '●' in page.inner_text('#gaDetail .gads')
     # 同じカードをもう一度タップすると閉じる（2026-12-19 ユーザー指定）
     page.locator('[data-card]').first.click()
     assert page.inner_text('#gaDetail').strip()=='' and page.locator('[data-card]').first.get_attribute('aria-pressed')=='false'
     page.locator('[data-card]').first.click()
-    assert '＋1回' in page.inner_text('#gaDetail')
+    assert '●' in page.inner_text('#gaDetail .gads')
     # 詳細でセットを変更すると保存・カード表示に反映（2026-12-19 ユーザー指定）
     card=page.locator('[data-card]').first.get_attribute('data-card')
     select('gaSetEdit','剣闘士のフィナーレ')

@@ -731,6 +731,11 @@ body.apkon{overflow:hidden}
 .gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
 .gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
 .gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}
+.gad{padding:12px}.gadh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.gadt{font-size:17px;color:var(--ink)}.gadh small{color:var(--mute);font-size:12px}
+.gadm{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 6px;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.06)}.gadm span{font-size:14px}.gadm b{font-size:20px;color:var(--ink)}
+.gadr{color:var(--gold2);letter-spacing:2px;font-size:16px}.gadl{display:inline-block;margin:4px 0;padding:0 6px;border-radius:5px;background:#2a2a30;font-size:13px;font-weight:700}
+.gads{list-style:none;margin:6px 0;padding:0;font-size:14px}.gads li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.gadd{color:var(--gold2);font-size:10px;letter-spacing:2px;white-space:nowrap}.gadd i{font-style:normal;color:var(--mute);font-size:11px;margin-left:2px}
+.gade{margin:8px 0;font-size:12.5px;color:var(--mute)}.gade b{display:block;color:var(--gold2);font-size:13.5px;margin-bottom:2px}.gade p{margin:2px 0}.gadc{margin-top:8px}
 .gaio{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gaf input{display:none}.gatx[hidden]{display:none}.gatx textarea{width:100%;box-sizing:border-box;background:#101013;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.4 monospace;padding:8px}
 .gah{margin:18px 0 8px;font-size:15px;color:var(--gold2)}.gah small{margin-left:8px;font-size:12px;color:var(--mute);font-weight:400}
 #gaSearch label[for]{color:var(--gold2);font-weight:700}#gaSearch small{color:var(--mute);font-size:12px;margin-left:6px}
@@ -741,8 +746,8 @@ body.apkon{overflow:hidden}
 .gaGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gaGrid button[data-card]{cursor:pointer;color:var(--ink);font:inherit;font-size:12px;background:linear-gradient(145deg,#372c20,#19191e 70%);border:1px solid #715536;border-radius:12px;padding:8px 5px;line-height:1.7}
 .gaGrid button[aria-pressed=true]{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
-.gaGrid span,.gaGrid strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gaGrid b,.gaGrid strong,#gaSearch summary,#gaLink a{color:var(--gold2)}
+.gaGrid [data-card] span,.gaGrid [data-card] strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gaGrid [data-card] b,.gaGrid [data-card] strong,#gaSearch summary,#gaLink a{color:var(--gold2)}
 #gaSearch summary{padding:8px 0;cursor:pointer}#gaResults label{display:block;margin-top:10px}
 .gaflt{flex-wrap:wrap;margin-bottom:8px}
 .gac{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px;margin:0 0 8px}
@@ -3783,6 +3788,21 @@ function gaFetchForm(){
  }
  $('gaLookup').onsubmit=e=>{e.preventDefault();if(!uid.disabled)read(false)};$('gaRead').onclick=()=>read(true)
 }
+// 詳細はゲーム内の聖遺物表示に近い並び（2026-12-19 ユーザー指定。色は合わせない）。サブの右のドット＝初期付与を除く伸びた回数
+const gaDisp=(k,v)=>sTy(k)[1]?(Math.round(v*10)/10).toFixed(1)+'%':String(Math.round(v));
+function gaCardH(q){const a=q.set&&aB(q.set),mv=mainV(gaView(q)),subs=q.s.filter(([k,v])=>k&&v);let est=false;
+ return `<div class="gac gad">
+ <div class="gadh"><b class="gadt">${esc(q.n)}</b><small>${ASL[q.j][1]}</small></div>
+ <div class="gadm"><span>${esc((q.m||'メイン未選択').replace(/%$/,''))}</span><b>${mv||'－'}</b></div>
+ <div class="gadr" aria-label="★${q.r}">${'★'.repeat(q.r)}</div><span class="gadl">+${q.l}</span>
+ <ul class="gads">${subs.map(([k,v])=>{const [n,e]=gaMeta(q,k,v);est=est||e;
+   return `<li><span>・${esc(k.replace(/%$/,''))}+${gaDisp(k,v)}</span><span class="gadd" aria-label="伸び${n}回${e?'（推定）':''}">${'●'.repeat(n)}${e?'<i>?</i>':''}</span></li>`}).join('')||'<li><span>サブオプなし</span></li>'}</ul>
+ ${est?'<p class="anote">?：伸びた回数は推定です。</p>':''}
+ <div class="gade"><b>${esc(q.set||'セット未指定')}</b>${a?['1','2','4'].filter(g=>a.e[g]).map(g=>`<p>${g}セット：${esc(a.e[g]).replace(/\n/g,'<br>')}</p>`).join(''):''}</div>
+ ${q.owner?`<p class="anote">装備：${esc(q.owner)}</p>`:''}
+ <div class="gach gadc"><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button class="gadel" data-gadp="${esc(q.id)}">削除</button></div>
+ <label class="amw gasetw"><span>セット</span>${gaSelect('gaSetEdit','セット',[['','未指定'],...new Set([...(q.set?[q.set]:[]),...(AA?.s||[]).filter(a=>a.rs.includes(q.r)).map(a=>a.n)])],q.set||'')}</label>
+ </div>`}
 function gaInfo(q){
  return `${q.owner?`<small>装備：${esc(q.owner)}</small>`:''}<small>${q.s.filter(([k,v])=>k&&v).map(([k,v])=>{
  const [n,est]=gaMeta(q,k,v);return esc(k)+' ＋'+n+'回'+(est?'（推定）':'')
@@ -3824,7 +3844,7 @@ function gaBind(){
    grid.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));
    const el=$('gaDetail'),cards=Array.from(grid.querySelectorAll('[data-card]'));
    cards[Math.min(cards.length-1,Math.floor(cards.indexOf(b)/3)*3+2)].after(el);
-   el.innerHTML=`<div class="gac"><div class="gach"><span class="ask">${ASL[q.j][0]}</span><input class="gan" data-gap="${esc(q.id)}" value="${esc(q.n)}" aria-label="聖遺物の名前" maxlength="40"><button class="gadel" data-gadp="${esc(q.id)}">削除</button></div><label class="amw gasetw"><span>セット</span>${gaSelect('gaSetEdit','セット',[['','未指定'],...new Set([...(q.set?[q.set]:[]),...(AA?.s||[]).filter(a=>a.rs.includes(q.r)).map(a=>a.n)])],q.set||'')}</label><p class="gam">${gaPieceLine(q)}${gaInfo(q)}</p></div>`;
+   el.innerHTML=gaCardH(q);
    el.scrollIntoView({block:'nearest'})
  }
 }
@@ -3859,7 +3879,7 @@ $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(io==='in')gaImport($('gaTx').value)});
 $('gaPan').addEventListener('change',e=>{const t=e.target;
   if(t.id==='gaSetEdit'){const b=document.querySelector('.gaGrid [aria-pressed=true]'),q=b&&gaLoad().p[+b.dataset.card];if(!q)return;q.set=t.value;gaSave();
-    b.querySelector('span').textContent=q.set||'セット未指定';const g=$('gaDetail').querySelector('.gast');if(g)g.textContent=q.set||'セット未指定';return}
+    b.querySelector('span').textContent=q.set||'セット未指定';$('gaDetail').innerHTML=gaCardH(q);$('gaSetEdit')?.focus();return}
   if(t.dataset.effective){gaEffective=Array.from(document.querySelectorAll('[data-effective]:checked'),x=>x.dataset.effective);gaRender();return}
   if(t.dataset.gaio==='file'&&t.files[0]){t.files[0].text().then(gaImport);return}
   const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);
