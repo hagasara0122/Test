@@ -3617,6 +3617,87 @@ function setXilonenC2(x,on){
     else delete x.b[bId(r)];
   }
 }
+// チェック前にも対象と効果量を示す。技限定の効果は集計キーだけでは区別できない。
+const buffTargets={
+ 8:'疾風怒濤中',9:'疾風怒濤中',12:'疾風怒濤中',13:'疾風怒濤中',28:'シャドウチェイサー弾',30:'閑雲衝撃波',32:'落下攻撃の衝撃波',34:'落下攻撃の衝撃波',35:'閑雲衝撃波',
+ 39:'狂言・式楽伍番',47:'風輪両立',82:'戮心拳',83:'戮心拳',85:'戮心拳',87:'風々輪・旋舞蹴',88:'風々輪・旋舞蹴',
+ 100:'幻の戯',1078:'幻の戯',116:'廻狩貫鱗砲',117:'廻狩貫鱗砲',119:'廻狩貫鱗砲',120:'偉大なる聖龍を崇拝せよ',124:'フレグランス・アコードと清露コロン',139:'滅浄三業',
+ 194:'穿夜',199:'残光',203:'啓途誓使中',204:'啓途誓使中',205:'渡荒の雷',210:'殺生櫻',220:'夢想の一太刀・夢想の一心',227:'進撃指令',228:'進撃指令',
+ 248:'瞑弦の矢',249:'貫影の矢',250:'貫影の矢',260:'浪追い',261:'浪追い',263:'浪追い',267:'雷狼',
+ 285:'白焔の龍・黒蝕の龍の定期攻撃',293:'双駆輪の通常・重撃と墜陽斬',298:'焚曜の輪',301:'双駆輪',303:'凶月',306:'ビウィルダー・ライト',307:'炎元素付着中の敵',314:'次の領域連携攻撃',326:'血梅香',
+ 339:'次の逆焔の刃',340:'逆焔の刃発動後の通常攻撃2回',341:'踏雲献瑞',403:'ロースラ晶弾',404:'ロースラ晶弾',405:'ロースラ晶弾',408:'セレモニアル・クリスタルショット',410:'ロースラ晶弾',424:'誕生式・大地の潮',425:'誕生式・大地の潮',430:'生滅の花',
+ 450:'飛雲旗陣',451:'飛雲旗陣',491:'七相一閃中',492:'七相一閃中',508:'ヴォールティングアッパー',511:'ヴォールティングアッパー',512:'天輝・ヴォールティングアッパー',513:'ガンメタル・ウルフバイト',537:'光臨の剣',560:'飛星',561:'星光弾',
+ 585:'飛散する激流',586:'飛散する激流',1095:'露雫',600:'威光の落雷',639:'サメサメバイト',640:'サメサメバイト',641:'サメサメバイト・ロケット（敵3体以上）',642:'爆瀑ロケット',643:'サメサメロケット',644:'爆瀑ロケット',645:'ヒーリングバブル',652:'サロンメンバー',658:'衡平な裁量',660:'衡平な裁量',663:'水月',672:'瞬水剣',674:'瞬水剣（敵のHP50%以下）',690:'次の重撃',696:'元素ダメージを与える通常攻撃',697:'元素ダメージを与える通常攻撃'
+};
+const buffBriefs={
+ 280:'通常・重撃・落下・スキル・爆発にニコの攻撃力の70%を実数加算',
+ 286:'通常・重撃・落下・スキル・爆発にドゥリンの攻撃力の60%を実数加算',
+ 287:'元素爆発にドゥリンの攻撃力の150%を実数加算',
+ 511:'強化リペルブローの通常攻撃5段目にダメージバフ+50%',
+ 512:'天輝・ヴォールティングアッパーへのダメージバフ+50%',
+ 513:'抵罪の赦免1層につき、ガンメタル・ウルフバイトへのダメージバフ+40%',
+ 641:'サメサメバイト・ロケットの特殊乗算72%（敵3体以上）',
+ 658:'重撃・衡平な裁量の特殊乗算（1・2・3層で110%・125%・160%）',
+ 1:'氷・風元素キャラ1人につき攻撃力+6%',2:'氷・風以外のキャラ1人につき元素熟知+25',1074:'氷・風1人につき攻撃力+12%、他元素1人につき元素熟知+50（固有天賦への追加分）',
+ 26:'元素熟知500超過分100につき会心率+4%（最大20%）',27:'元素熟知500超過分100につき会心ダメージ+16%（最大80%）',
+ 28:'シャドウチェイサー弾・光輝のダメージバフ+15/35/65%（炎・水・氷・雷が1/2/3種類）',
+ 58:'通常・重撃・落下・スキル・爆発のダメージバフ　攻撃力2,000超過分100につき+2.5%（最大50%）',
+ 91:'スクロース以外の味方に、スクロースの元素熟知の20%を実数加算',
+ 100:'幻の戯の月開花ダメージに元素熟知の60%を実数加算',
+ 140:'出場キャラの元素熟知に、チーム最高の元素熟知の25%を実数加算（最大250）',
+ 203:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
+ 204:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
+ 326:'血梅香のダメージにHP上限の10%を実数加算',
+ 615:'HP上限40,000超過分1,000につき星拡散に260、水・氷元素ダメージに140を実数加算（最大6,500／3,500）',
+ 616:'星拡散にHP上限40,000超過分の26%を実数加算（最大6,500）',
+ 617:'水・氷元素ダメージにHP上限40,000超過分の14%を実数加算（最大3,500）',
+ 647:'控えの元素スキルにHP上限30,000超過分の8%を実数加算（最大2,800）',
+ 648:'控えの元素スキルにHP上限30,000超過分の10%を実数加算（最大3,500）',
+ 662:'豊穣の核のダメージバフ　HP上限30,000超過分1,000につき+9%（最大400%）',
+ 283:'蒸発・溶解反応によるダメージ+40%',299:'双駆輪の通常攻撃・重撃・墜陽斬に攻撃力の60%・90%・120%をそれぞれ実数加算',
+ 310:dehyaC1Label,329:'ポンポン轟撃へのダメージバフ+50%',330:'ポンポン轟撃の特殊乗算（勲章1・2・3枚で115%・130%・150%）',
+ 332:'敵の防御力−23%（元素スキル命中後10秒）',333:'一触即発へのダメージバフ+100%（クレー出場中）',334:'クレー以外の味方の炎元素ダメージバフ+10%',335:'クレーの炎元素ダメージバフ+50%',
+ 670:'出場キャラの全ダメージバフ+1%から毎秒+3.5%（最大50%）'
+};
+function compactBuffNames(names){
+ if(names.length===1)return names[0];
+ for(const suffix of ['元素耐性','元素ダメージバフ','元素実数ダメージ加算','ダメージバフ','実数ダメージ加算','特殊乗算','会心ダメージ','会心率','天賦倍率アップ']){
+   if(!names.every(n=>n.endsWith(suffix)&&n.length>suffix.length))continue;
+   const targets=names.map(n=>n.slice(0,-suffix.length).replace('元素スキル','スキル').replace('元素爆発','爆発').replace('通常攻撃','通常').replace('落下攻撃','落下'));
+   return (suffix.startsWith('元素')&&targets.length===7?'全':targets.join('・'))+suffix;
+ }
+ return names.join('・');
+}
+function briefEffect(r,x,get){
+ const {id:i,keys}=r[7];
+ if(buffBriefs[i])return buffBriefs[i];
+ if(i===59)return buffBriefs[58];
+ if(i===390||i===219){
+   const rates=DATA[x.c]?.tl?.s?.rows[i===390?1:3]?.[1];
+   const rate=rates?.slice(0,talentLevel(x,1)).reverse().find(v=>parseFloat(v)>0);
+   if(!rate)return '天賦倍率を読み込み中…';
+   return i===390?'サンプル音源に対応する敵の元素耐性−'+rate:'必要元素エネルギー1につき元素爆発ダメージバフ+'+rate;
+ }
+ const v=bDefault(r),o=v[2],levels=bLevels[i],max=bStacks[i];
+ o.choice=bChoices[i]?.map(a=>a[1])||[];
+ const target=r[6]==='ally'?AS.s.find(y=>y.c&&bEligible(r,x,y,o))||x:x;
+ const steps=[30,194,210,351,492,525].includes(i);
+ if(max)o.n=1;
+ const vals=bVal(r,x,target,v,get);
+ const fmt=n=>String(+n.toFixed(3));
+ const parts=new Map();
+ for(const [k,n] of vals.length?vals:keys.map(k=>[k,r[7].value])){
+   const name=({atkP:'攻撃力',hpP:'HP上限',defP:'防御力',atkF:'攻撃力（実数）',defF:'防御力（実数）',baseAtk:'基礎攻撃力',defdn:'敵の防御力'})[k]||bName(k).replace('耐性ダウン','耐性');
+   const down=k==='defdn'||k.startsWith('rd');
+   const values=levels|| (steps?Array.from({length:max},(_,a)=>bVal(r,x,target,['auto',0,{...o,n:a+1}],get).find(z=>z[0]===k)?.[1]):[n]);
+   const amount=values.every(Number.isFinite)?(down?'−':n<0?'':'+')+values.map(fmt).join('/')+(bPct(k)?'%':''):'（天賦Lvに応じて変動）';
+   if(!parts.has(amount))parts.set(amount,[]);
+   parts.get(amount).push(name);
+ }
+ const unit=({68:'救命の理念1につき',69:'救命の理念1につき',70:'救命の理念1につき',71:'救命の理念1につき',198:'命の契約1%につき',199:'命の契約1%につき',220:'願力1層につき',239:'夜魂値1につき',293:'戦意1につき',295:'戦意1につき',303:'命の契約1%につき',505:'秘律1につき',506:'秘律1につき',585:'消費HP1につき',586:'消費HP1につき',653:'テンション1につき',655:'超過1につき',659:'HP30%を超える1%につき'})[i];
+ const prefix=[buffTargets[i],bChoices[i]?'選択対象':'',levels||steps?'段階順':max?unit||'1層につき':''].filter(Boolean).join('・');
+ return (prefix?prefix+'　':'')+[...parts].map(([amount,names])=>compactBuffNames(names)+amount).join('、');
+}
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
@@ -3627,16 +3708,18 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
     return
   }
+  const preview=bRefs();
   const merit=x.c==='アナスターシャ'?'<div class="abfg"><h4>勲功の分配</h4><p class="anote">封印中・解除後8秒以内のキャラを選択。勲功の各効果は下で選べます。</p>'+[
     ...AS.s.filter(y=>y.c).map(y=>['seal'+y.c,'封印・'+y.c]),['keep','1凸・分配元の勲功を維持し、自身の封印時は分配量3倍'],['merit','4凸・勲功の効果を130%に強化']
   ].map(([k,n])=>`<label class="weCheck"><input type="checkbox" data-direct="${esc(k)}" ${x.direct?.[k]?'checked':''}>${esc(n)}</label>`).join('')+'</div>':'';
   const G=new Map();BSO.forEach(s=>G.set(s,[]));R.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)});
   el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
     if(r[7]?.id===394){
-      const effects=xilonenC2Rows(x).map(row=>row[7].id===394?'・岩元素<br>与えるダメージ+50%・岩元素耐性ダウン':esc(row[7].context)).join('<br>');
+      const effects='岩：全ダメージバフ+50%・スキルによる岩耐性ダウン<br>炎：攻撃力+45%<br>水：HP上限+45%<br>氷：会心ダメージ+60%';
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span><span class="abfn">${xilonenSkill(x)?xilonenTypes()<2?'炎・水・氷・雷が2種類未満のため岩元素のみ有効':'':'元素スキルのチェック中のみ有効'}</span></span></label></div>`;
     }
-    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+(r[7]?.id===310?dehyaC1Label:r[5]))}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[7]?.id===310?dehyaC1Label:r[7]?.id===283?'蒸発・溶解反応によるダメージ+40%':r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
+    const brief=briefEffect(r,x,preview);
+    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+brief)}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(brief)}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
 function aBfLock(){const el=$('aBf');if(!el||!ABD)return;const x=AS.s[AS.i],R=new Map(bRows(x).map(r=>[bId(r),r]));let re=false;
@@ -3922,11 +4005,21 @@ function bOpts(r,x){
  const target=r[6]!=='ally'?'':fixed?`<p class="anote">適用先　${eligible.map(y=>esc(y.c)).join('・')||'該当なし'}</p>`:`<div class="bchoices"><span>適用先</span>${['対象全員',...AS.s.map(y=>eligible.includes(y)?y.c:'')].map((name,j)=>name?`<button type="button" data-bto="${id}" data-slot="${j}" aria-pressed="${(o.recipient||0)===j}">${esc(name)}</button>`:'').join('')}</div>`;
  const note=({1252:'栄光の加護中',1253:'慈愛の加護中',1254:'栄光の加護中'})[i]||'';
  const detail=i===28?`チームの炎・水・雷・氷の種類数で自動判定（現在${chascaTypes()}種類）。`:i===641?'敵3体以上の値です。':i===219?'表示は先頭の対象者の例です。各対象者の元素エネルギーで再計算します。':i>=682&&i<=686?'待機者が発動すると効果は元の160%です。':'';
- return `<div class="bopts"><p class="anote">${esc(r[7].context)} ${note}${detail}</p>${buttons}${slider}${extend}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
+ return `<div class="bopts">${note||detail?`<p class="anote">${note}${detail}</p>`:''}<details class="anote"><summary>天賦の該当箇所</summary>${esc(r[7].context)}</details>${buttons}${slider}${extend}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
 }
 function bRefresh(){
  if(!ABD)return;
  const x=AS.s[AS.i],get=bRefs();
+ const rows=new Map(bRows(x).map(r=>[bId(r),r]));
+ for(const box of document.querySelectorAll('#aBf [data-bid]')){
+   const r=rows.get(box.dataset.bid);
+   if(!r||r[7].id===394)continue;
+   const brief=briefEffect(r,x,get),text=box.querySelector('.abfx');
+   if(text.textContent!==brief){
+     text.textContent=brief;
+     box.querySelector('[data-bc]').setAttribute('aria-label',r[1]+'：'+brief);
+   }
+ }
  document.querySelectorAll('#aBf [data-bsummary]').forEach(p=>{
    const id=p.dataset.bsummary,r=bRows(x).find(z=>bId(z)===id),v=x.b[id];if(!r||v?.[0]!=='auto')return;
    const target=r[6]==='ally'?AS.s.find(y=>bApplies(r,x,y,v[2])):bEligible(r,x,x,v[2])?x:null;

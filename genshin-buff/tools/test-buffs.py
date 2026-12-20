@@ -91,6 +91,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         const R=aCalc(x);
         if(!R||R==='load'||!Number.isFinite(R.atk.add))throw Error(name);
         aRender();
+        for(const label of document.querySelectorAll('#aBf .abfx')){
+          if(!/[0-9]/.test(label.textContent)||/undefined|NaN|Infinity/.test(label.textContent))throw Error(name+' バフ説明 '+label.textContent);
+        }
+        if(name==='クレー'&&!document.querySelector('#aBf').textContent.includes('ポンポン轟撃へのダメージバフ+50%'))throw Error('クレーの重撃説明');
         if(hits().some(row=>!Number.isFinite(row[2])||!Number.isFinite(row[3])))throw Error('ダメージ '+name);
       }
       function set(slot,name,...ids){
