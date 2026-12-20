@@ -370,6 +370,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     atk2,c2=hu_state(True)
     assert abs(c2/c1-(atk2/atk1)*(617/494)*(133+bonus)/(100+bonus))<1e-6,(c1,c2,bonus)
     assert page.evaluate("()=>optPlan({g:2,index:0},'crit').hit.refs")==['atk']
+    # 旅人・炎の「グーシィ・トース」戦限定の命ノ星座効果と6凸の流火はダメージ計算に出さない（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='旅人・炎';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
+    assert page.evaluate("()=>bRows(AS.s[0]).map(r=>r[7]?.id).filter(i=>[576,579,580,582,583].includes(i)).length")==0
+    assert page.evaluate("()=>bRows(AS.s[0]).some(r=>r[7].id===577)")
+    assert '流火・源焔' not in page.locator('#aBf').inner_text()+page.content()
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)

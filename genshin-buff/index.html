@@ -3283,7 +3283,6 @@ function extraHits(x,R,direct){
  case 'シャルロット':hit('6凸 追撃',180,'bu');break;
  case '重雲':hit('固有 追氷剣訣',S(0),'sk');hit('1凸 氷の刃',50,'etc',3);hit('6凸 霊刃',B(0),'bu');break;
  case 'ガイア':hit('6凸 追加の氷柱',B(0),'bu');break;
- case '旅人・炎':hit('6凸 流火・源焔の主戦',96);break;
  case '旅人・雷':hit('固有 雷の嵐・落雷',200,'ca');break;
  case '旅人・風':hit('固有 風の刃',60);for(const e of four)hit('固有 剣風・'+e,50,'ca',1,e);break;
  case '旅人・岩':hit('固有 岩崩れ',60);hit('2凸 荒星の爆破',S(0),'sk');break;
@@ -3573,7 +3572,9 @@ function bLock(r,x){
  if(r[6]==='self'&&frontOnly.has(id)&&!isFront(x))return '出場中のみ';
  if(r[6]==='self'&&backOnly.has(id)&&isFront(x))return '待機中のみ';
  if(r[7]?.id===525&&boosted(x))return 'アイスラッシュ中は無効';if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
-const bRows=x=>(ABD&&x.c&&ABD.c[x.c])||[];
+// 旅人・炎の命ノ星座のうち「グーシィ・トース」戦でのみ解放される効果（576/579/580/582/583）はダメージ計算に出さない（2026-12-20 ユーザー指定）
+const calcHiddenIDs=new Set([576,579,580,582,583]);
+const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
 const arleBond=x=>Math.max(30,Math.min(200,x.inf?.bond??100));
