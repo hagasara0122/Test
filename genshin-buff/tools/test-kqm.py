@@ -227,5 +227,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert we()==[0,0] and not sun('夜魂の加護').is_checked(),we()
     sun('焚光').check()
     assert we()==[1,0],we()
+    # アルレッキーノ：特殊強化と6凸（303）の命の契約を一致（2026-12-20 ユーザー指定）
+    page.evaluate("()=>{const x=AS.s[0];x.c='アルレッキーノ';x.w=null;x.we={};x.b={};x.inf={on:true,bond:120};aRender()}")
+    c6=page.locator('#aBf [data-bc="'+page.evaluate("()=>bId(bRows(AS.s[0]).find(r=>r[7].id===303))")+'"]')
+    c6.check()
+    arle=lambda:page.evaluate("()=>{const x=AS.s[0],r=bRows(x).find(r=>r[7].id===303);return [x.inf.bond,x.b[bId(r)][2].n]}")
+    assert arle()==[120,120],arle()
+    page.click('#enhance .abondb[data-d="1"]')
+    assert arle()==[121,121],arle()
+    sl=page.locator('#aBf input[data-bn*="この先"]')
+    sl.fill('150')
+    assert arle()==[150,150],arle()
+    assert page.locator('#enhance input[data-inf="bond"]').input_value()=='150'
     assert not errors,errors
     print(result)
