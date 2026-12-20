@@ -180,5 +180,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       return [run(['フィッシュル','ニコ','ベネット'],false),run(['フィッシュル','ニコ','ベネット'],true),run(['ニコ','フィッシュル','ベネット'],true)];
     }""")
     assert nico==[[0,0,0],[300,300,0],[300,0,0]],nico
+    # キャラ選択で他の枠のキャラを押すと枠を入れ替える（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{AS.s.forEach((x,i)=>{x.c=['ニコ','ドゥリン','アルレッキーノ','マーヴィカ'][i];x.b={};x.we={}});
+      AS.s[2].b.k=['auto',0,{recipient:1}];AS.s[3].b.k=['auto',0,{recipient:2}];AS.s[3].we['甘美なメロディーの治療対象']=1;AS.s[0].cl=5;AS.i=1;aRender()}""")
+    page.click('.apick[data-p="c"]')
+    nb=page.locator('#aPkG .apki[data-n="ニコ"]')
+    assert not nb.is_disabled() and '1人目と入れ替え' in nb.inner_text()
+    nb.click()
+    sw=page.evaluate("()=>[AS.s.map(x=>x.c),AS.s[1].cl,AS.s[2].b.k[2].recipient,AS.s[3].b.k[2].recipient,AS.s[3].we['甘美なメロディーの治療対象'],AS.i]")
+    assert sw==[['ドゥリン','ニコ','アルレッキーノ','マーヴィカ'],5,2,1,2,1],sw
     assert not errors,errors
     print(result)
