@@ -400,6 +400,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # 煙緋の重撃は基礎倍率の1行だけで、丹火の印は封蝋の印のバフで加える（二重加算しない。2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='煙緋';x.b={};aRender()}""");page.wait_for_timeout(200)
+    ca=lambda:page.evaluate("()=>hits().filter(p=>p.g===0).flatMap(p=>p.r).filter(r=>r[0].startsWith('重撃')).map(r=>[r[0],r[2]])")
+    base=ca();assert [n for n,_ in base]==['重撃ダメージ'],base
+    page.evaluate("""()=>{const x=AS.s[0],r=bRows(x).find(r=>r[7].id===351);x.b[bId(r)]=['auto',0,{n:4}];aRender()}""");page.wait_for_timeout(200)
+    four=ca();assert len(four)==1 and abs(four[0][1]/base[0][1]-273/160)<0.01,(base,four)
     # シュヴルーズ6凸の炎・雷元素ダメージは1つのチェックに統合（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='シュヴルーズ';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
     assert page.evaluate("()=>bRows(AS.s[0]).some(r=>r[7].id===348)")==False
