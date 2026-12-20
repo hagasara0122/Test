@@ -3858,7 +3858,7 @@ function bOpts(r,x){
  const tag=choices?(i===611?'蓮光幻変':i===11?'対象元素':[603,1076,94,95].includes(i)?'元素変化':'反応を選択'):'';
  const buttons=choices?`<div class="bchoices"><span>${tag}${fixedElement[i]?(i===288?'（反応を選ぶと炎も対象）':'（'+fixedElement[i]+'は常時対象）'):''}</span>${choices.map(([name,e])=>`<button type="button" data-br="${id}" data-el="${e}" aria-pressed="${o.choice.includes(e)}">${name}</button>`).join('')}</div>`:'';
  const label=({30:'天梯昇り',68:'救命の理念',198:'命の契約（%）',293:'戦意',303:'命の契約（%）',585:'消費HP',586:'消費HP',653:'テンション',655:'超過ポイント',670:'経過秒数',659:'HP30%を超えた分（%）',295:'戦意',495:'氷・水の人数',76:'元素の種類',669:'元素の種類',239:'夜魂値',69:'救命の理念',70:'救命の理念',71:'救命の理念',505:'秘律カウント',506:'秘律カウント'})[i]||'層数・段階';
- const slider=max?`<label class="alv"><span>${label}<output class="alvo">${o.n} / ${max}</output></span><input type="range" data-bn="${id}" min="${i===670||i===306?0:i===303?30:1}" max="${max}" value="${o.n}"></label>`:'';
+ const slider=max?`<label class="alv"><span>${label}<output class="alvo">${o.n} / ${max}</output></span><input type="range" data-bn="${id}" min="${i===670||i===306||i===308?0:i===303?30:1}" max="${max}" value="${o.n}"></label>`:'';
  const eligible=AS.s.filter(y=>bEligible(r,x,y,o));
  const extend=[276,619,620].includes(i)&&!sixthActive(x,i)?`<label class="weCheck"><input type="checkbox" data-six="${id}" ${o.six?'checked':''}><span>6凸・全員に適用</span></label>`:'';
  const fixed=frontOnly.has(i)||i===378||!eligible.length;

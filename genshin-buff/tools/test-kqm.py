@@ -293,5 +293,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===306).reduce((s,r)=>s+r[1],0)")==0
     sl.fill('2')
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===306).reduce((s,r)=>s+r[1],0)")>0
+    # リネ2凸（308）の層数も0から（2026-12-20 ユーザー指定）
+    page.evaluate("()=>{const x=AS.s[0];const r=bRows(x).find(r=>r[7].id===308);x.b[bId(r)]=bDefault(r);aRender()}")
+    sl=page.locator('#aBf input[data-bn*="巧言令色"]')
+    assert sl.get_attribute('min')=='0'
+    sl.fill('0')
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==0
+    sl.fill('3')
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==60
     assert not errors,errors
     print(result)
