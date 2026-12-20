@@ -3559,6 +3559,8 @@ function bEligible(r,g,x,opt={}){
  if(r[6]==='self'&&!self)return false;
  // 凸による適用範囲の拡大。味方対象のチェックと独立した判定。
  if([276,619,620].includes(i)&&(opt.six||sixthActive(g,i)))return true;
+ // ニコ突破1（276）はニコ本人にはチェックだけで付与（出場・待機を問わない。2026-12-20 ユーザー指定）
+ if(i===276&&self)return true;
  if(excludeOwner.has(i)&&self)return false;
  if(i===242&&isFront(g))return false;
  if(i===378)return self;

@@ -172,5 +172,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       return [has(a[2],'ミステリウムの影・ダメージ'),has(a[2],'合性'),has(a[3],'合性')&&!has(a[3],'ニコ・ミステリウムの影'),has(b[3],'ニコ・ミステリウムの影'),has(b[3],'合性'),has(b[2],'ミステリウム')];
     }""")
     assert shadow==[True,False,True,True,True,False],shadow
+    # ニコ突破1（276）：ニコ本人はチェックだけで+300、ほかはオンフィールドのみ（2026-12-20 ユーザー指定）
+    nico=page.evaluate("""()=>{
+      const run=(order,on)=>{AS.s.forEach((x,i)=>{x.c=order[i]||null;x.b={};x.cl=13});
+        const n=AS.s.find(x=>x.c==='ニコ');if(on){const r=bRows(n).find(r=>r[7].id===276);n.b[bId(r)]=bDefault(r)}
+        return AS.s.filter(x=>x.c).map(x=>bAct(x).filter(r=>r[3]===276).reduce((s,r)=>s+r[1],0))};
+      return [run(['フィッシュル','ニコ','ベネット'],false),run(['フィッシュル','ニコ','ベネット'],true),run(['ニコ','フィッシュル','ベネット'],true)];
+    }""")
+    assert nico==[[0,0,0],[300,300,0],[300,0,0]],nico
     assert not errors,errors
     print(result)
