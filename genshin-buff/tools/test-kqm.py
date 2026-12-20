@@ -311,6 +311,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     sl.fill('3')
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==60
     assert not errors,errors
+    # クレーのドッカン勲章は0枚で追加倍率なし。
+    page.evaluate("()=>{const x=AS.s[0];x.c='クレー';x.b={};aRender()}")
+    box(330).check()
+    medals=page.locator('#aBf [data-bn]')
+    assert medals.get_attribute('min')=='0'
+    for n,bonus in enumerate([0,15,30,50,0]):
+        medals.fill(str(n%4))
+        assert page.evaluate("()=>aCalc(AS.s[0]).byId(330)")==bonus
     # ディシア6凸は会心率を維持し、爆発2種の会心ダメージだけを変更。
     page.evaluate("()=>{const x=AS.s[0];x.c='ディシア';x.b={};aRender()}")
     box(315).check()

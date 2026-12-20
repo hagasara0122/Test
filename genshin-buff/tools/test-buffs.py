@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -82,6 +82,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           const values=bVal(r,x,x,v,bRefs());
           // シロネンのスキル（390・391）は炎水氷雷が2種類未満の編成では発動しない（2026-12-19 ユーザー指定）
           if(!values.length&&!(name==='シロネン'&&(i===390||i===391))||values.some(z=>!Number.isFinite(z[1])))throw Error(name+' '+i);
+          if((bLevels[i]||bStacks[i])&&!bMin[i]){
+            const zero=bVal(r,x,x,['auto',0,{...v[2],n:0}],bRefs());
+            if(!zero.length||zero.some(([,a])=>a!==(i===670?1:0)))throw Error('0層 '+name+i);
+          }
           total++;
         }
         const R=aCalc(x);
