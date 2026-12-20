@@ -309,4 +309,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     sl.fill('3')
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==60
     assert not errors,errors
+    # ディシア6凸は会心率を維持し、爆発2種の会心ダメージだけを変更。
+    page.evaluate("()=>{const x=AS.s[0];x.c='ディシア';x.b={};aRender()}")
+    box(315).check()
+    box(316).check()
+    layers=page.locator('#aBf input[data-bn*="黄金を裂く焔爪"]')
+    assert [layers.get_attribute(k) for k in ('min','max')]==['0','4']
+    for n in range(5):
+        layers.fill(str(n))
+        rate,cd,rows=page.evaluate("""()=>{const R=aCalc(AS.s[0]);return [R.sum('crbu'),R.sum('cdbu'),hits().flatMap(p=>p.r.map(r=>[p.g,r[2],r[3]]))]}""")
+        assert (rate,cd)==(10,n*15),(rate,cd)
+        if n==0: initial=rows
+        assert sum(g==2 for g,_,_ in rows)==2
+        for (g,v,c),(_,base,crit) in zip(rows,initial):
+            assert v==base and abs(c-crit-(v*n*.15 if g==2 else 0))<1e-6
+    assert not errors,errors
     print(result)
