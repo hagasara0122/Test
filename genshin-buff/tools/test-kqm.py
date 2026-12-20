@@ -308,13 +308,6 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==0
     sl.fill('3')
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==60
-    # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
-    page.click('#vt-main')
-    page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)
-    el=page.locator('#tal .bf .tlink, #tal .tlink .bf').first
-    el.scroll_into_view_if_needed();y0=page.evaluate('scrollY');el.click();page.wait_for_timeout(300)
-    assert page.evaluate('scrollY')>y0-200 and page.locator('#pop').is_visible(),(y0,page.evaluate('scrollY'))
-    page.keyboard.press('Escape')
     assert not errors,errors
     # ディシア6凸は会心率を維持し、爆発2種の会心ダメージだけを変更。
     page.evaluate("()=>{const x=AS.s[0];x.c='ディシア';x.b={};aRender()}")
@@ -330,5 +323,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         assert sum(g==2 for g,_,_ in rows)==2
         for (g,v,c),(_,base,crit) in zip(rows,initial):
             assert v==base and abs(c-crit-(v*n*.15 if g==2 else 0))<1e-6
+    # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
+    page.click('#vt-main')
+    page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)
+    el=page.locator('#tal .bf .tlink, #tal .tlink .bf').first
+    el.scroll_into_view_if_needed();y0=page.evaluate('scrollY');el.click();page.wait_for_timeout(300)
+    assert page.evaluate('scrollY')>y0-200 and page.locator('#pop').is_visible(),(y0,page.evaluate('scrollY'))
+    page.keyboard.press('Escape')
     assert not errors,errors
     print(result)
