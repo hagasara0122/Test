@@ -3577,7 +3577,8 @@ function bLock(r,x){
  if(r[6]==='self'&&backOnly.has(id)&&isFront(x))return '待機中のみ';
  if(r[7]?.id===525&&boosted(x))return 'アイスラッシュ中は無効';if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
 // 旅人・炎の命ノ星座のうち「グーシィ・トース」戦でのみ解放される効果（576/579/580/582/583）はダメージ計算に出さない（2026-12-20 ユーザー指定）
-const calcHiddenIDs=new Set([576,579,580,582,583]);
+// シュヴルーズ6凸の雷元素ダメージ（348）は炎元素ダメージ（347）の行に統合（2026-12-20 ユーザー指定。読み込み時に347へ d雷 を追加）
+const calcHiddenIDs=new Set([576,579,580,582,583,348]);
 const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
@@ -4104,6 +4105,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
+  {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
     if(g.c==='胡桃'&&!g.direct?.huHP)(g.direct??={}).huHP=huLow(g)?'low':'high';
@@ -4116,6 +4118,9 @@ fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d
     }
     // シロネンの同一効果は先頭のチェックに統合。旧2件目だけがオンの保存も引き継ぐ。
     {const o=arleC6(g);if(o)o.n=arleBond(g)}
+    // シュヴルーズ6凸：旧保存で雷（348）だけオンなら統合後の行（347）に引き継ぐ
+    if(g.c==='シュヴルーズ'){const k2='命ノ星座 第6重|罪過終止の追捕|2',r=bRows(g).find(z=>z[7]?.id===347);
+      if(r&&g.b[k2]&&!g.b[bId(r)])g.b[bId(r)]=g.b[k2];delete g.b[k2]}
     if(g.c==='ドゥリン'){const rs=bRows(g),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);
       if(a&&b&&g.b[bId(b)]&&!g.b[bId(a)])g.b[bId(a)]=bDefault(a);durinA1Link(g)}
     if(g.c==='シロネン'){

@@ -400,6 +400,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # シュヴルーズ6凸の炎・雷元素ダメージは1つのチェックに統合（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='シュヴルーズ';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
+    assert page.evaluate("()=>bRows(AS.s[0]).some(r=>r[7].id===348)")==False
+    page.locator('#aBf [data-bc="'+page.evaluate("()=>bId(bRows(AS.s[0]).find(r=>r[7].id===347))")+'"]').check();page.wait_for_timeout(200)
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(a=>a[3]===347).map(a=>a[0]+a[1]).sort()")==['d炎20','d雷20']
     # 旅人・炎の「グーシィ・トース」戦限定の命ノ星座効果と6凸の流火はダメージ計算に出さない（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='旅人・炎';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
     assert page.evaluate("()=>bRows(AS.s[0]).map(r=>r[7]?.id).filter(i=>[576,579,580,582,583].includes(i)).length")==0
