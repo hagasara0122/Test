@@ -38,7 +38,7 @@
 - `weapons.json`：`{w:[{n,r,w,f,s,en,e,em?,im?}], fam:{...}}`
   - `em`：バフ強調済みの効果文、`im`：アイコンキー（icons/w/xxx.webp）。
   - 並び順は種類・レアリティ内で「新しい順」（wikiwikiの並びを逆にしたもの）。
-- `icons/`：キャラ（ch）、武器（w）、元素・武器種アイコン。
+- `icons/`：キャラ（ch）、武器（w）、元素・武器種アイコン。サイトのアイコン（2026-12-20 ユーザー提供の画像）は icons/apple-touch-icon.png（180px、ホーム画面用）と icons/favicon-32.png（タブ用）。差し替えるときは同じ名前で上書き。
 - `fonts/GenEiLateGoP.woff`：使う文字だけ入れたサブセットフォント。
 - `tools/`：作業用スクリプトと元フォント（下記）。
 
