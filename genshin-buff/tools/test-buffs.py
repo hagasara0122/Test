@@ -28,10 +28,31 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     bonuses=page.locator('#aReactionBonuses')
     assert bonuses.locator('.astg > div').count()==28
     vap=page.locator('.abf').filter(has_text='蒸発反応によるダメージ+40%').locator('input[type=checkbox]')
+    white=page.locator('#enhance [data-value="white"]')
+    dark=page.locator('#enhance [data-value="dark"]')
+    def verify_mode(is_dark):
+        assert (dark if is_dark else white).get_attribute('aria-pressed')=='true'
+        ids=page.evaluate('''()=>bRows(AS.s[0]).filter(r=>Array.from(document.querySelectorAll('#aBf [data-bid]')).some(d=>d.dataset.bid===bId(r))).map(r=>r[7].id)''')
+        assert set(ids)=={285,288,289,290}|({283,284,287,292} if is_dark else {282,286,291}),ids
+        attacks=page.evaluate("()=>hits().filter(r=>r[5]==='bu'||r[5]==='sk').map(r=>r[0])")
+        assert len(attacks)==3 and all(any(word in n for word in (['漆黒','黒蝕'] if is_dark else ['純白','白焔'])) for n in attacks),attacks
+        assert ('漆黒の法則・燻る星' if is_dark else '純白の法則・変転する光') in page.locator('#aDm').inner_text()
+    verify_mode(False)
+    dark.click()
+    verify_mode(True)
     vap.check()
     assert bonuses.locator('.astg > div:first-child b').first.inner_text()=='40.0%'
     assert bonuses.locator('.astg > div').nth(1).locator('b').inner_text()=='0.0%'
+    white.click()
+    verify_mode(False)
+    assert bonuses.locator('.astg > div:first-child b').first.inner_text()=='0.0%'
+    dark.click()
+    assert vap.is_checked()
+    page.reload(wait_until='networkidle')
+    verify_mode(True)
+    assert vap.is_checked()
     vap.uncheck()
+    white.click()
     row=page.locator('.abf[data-bid*="底無き想い"]')
     def elements():
         data=page.locator('#aSt .astg').first.inner_text().splitlines()

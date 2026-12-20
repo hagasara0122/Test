@@ -1855,8 +1855,24 @@ function infused(x,ty){
 // 基本ステータス10項目への出力で判定。参照元や攻撃別の会心補正は含めない。
 const basicBuffKeys=new Set(['hpP','hpF','atkP','atkF','baseAtk','defP','defF','em','cr','cd','er','heal','inheal','shield']);
 const buffsBasic=r=>r[7]?.keys?.some(k=>basicBuffKeys.has(k));
+// ドゥリンの本質変転。特殊状態に入らず爆発を使う場合は純白。
+const durinDark=x=>x.direct?.durinMode==='dark';
+function durinBuffActive(x,id){
+ if(x.c!=='ドゥリン')return true;
+ if([282,286,291].includes(id))return !durinDark(x);
+ if([283,284,287,292].includes(id))return durinDark(x);
+ return true;
+}
 function enhancementPanel(x){
  const el=$('enhance');if(!el)return;
+ if(x.c==='ドゥリン'){
+   const dark=durinDark(x);
+   el.innerHTML=`<div class="abfg"><h4>本質変転</h4><div class="aseg" role="group" aria-label="ドゥリンのモード">
+     <button type="button" data-direct="durinMode" data-value="white" aria-pressed="${!dark}">純白の正</button>
+     <button type="button" data-direct="durinMode" data-value="dark" aria-pressed="${dark}">漆黒の否</button>
+   </div><p class="anote">${dark?'黒蝕の龍 ・ 蒸発と溶解を強化':'白焔の龍 ・ 敵の元素耐性をダウン'}</p></div>`;
+   return;
+ }
  if(!isFront(x)&&!fields[x.c]&&!(ABD&&enhancements[x.c]&&bRows(x).some(r=>enhancements[x.c][1].includes(r[7]?.id)&&buffsBasic(r)))){el.innerHTML='';return}
  const def=enhancements[x.c],v=x.inf||{},locked=def&&(!isFront(x)&&boostNeedsFront(x)?'出場中のみ':x.cl<(def[2]||0)?'Lv20突破後に解放':''),opt=extraChecks[x.c];
  const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（'+locked+'）':''}</span></label></div>`;
@@ -2787,6 +2803,7 @@ function hitBonus(R,c,k,a,ty){
  scope(!n.includes('落下期間'),32,34);
 
  switch(c){
+ case 'ドゥリン':scope(/白焔の龍|黒蝕の龍/.test(n),285);break;
  case '閑雲':scope(n.includes('閑雲衝撃波'),35);break;
  case '神里綾人':scope(k==='s'&&n.startsWith('瞬水剣'),672);scope(n.includes('瞬水剣'),674);break;
  case 'マーヴィカ':scope(k==='b'||k==='s'&&n.startsWith('双駆輪'),293,299);break;
@@ -2978,7 +2995,12 @@ function reactionTalents(x,D,R){
 
 function setDirect(t,value){
  if(t.dataset.direct==='polar'){AS.polar=value;asv();return}
- const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;asv();
+ const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;
+ if(t.dataset.direct==='durinMode'){
+   aBf();
+   $('enhance').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ }
+ asv();
 }
 $('aPan').addEventListener('click',e=>{
  const t=e.target.closest('button[data-direct]');if(t)setDirect(t,t.dataset.value);
@@ -3265,6 +3287,9 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
       if(!alt&&direct.skip.has(k+idx))return;
+      if(x.c==='ドゥリン'&&(k==='s'||k==='b')){
+        if(/純白|白焔/.test(lbl)&&durinDark(x)||/漆黒|黒蝕/.test(lbl)&&!durinDark(x))return;
+      }
       if(k==='s'&&['フリンズ','兹白'].includes(x.c)&&(specialRow(lbl)||lbl.includes('隙を過ぐる月・4段目追加')))return;
       if(alt&&!specialRow(lbl))return;
       if(k==='s'&&['宵宮','放浪者','リオセスリ'].includes(x.c)&&/[(（](通常攻撃|重撃)ダメージ/.test(lbl))return;
@@ -3314,7 +3339,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
     if(alt&&x.c==='兹白')for(const [lbl,v] of t.rows)if(lbl.includes('落下'))A.push(...tParse(lbl,v[lv-1]));
     if(k==='x')A.unshift(...direct.rows.x);else A.push(...direct.rows[k]);
     for(const a of A)classifyAttack(x.c,k,a);
-    const pg={g:gi,t:alt?'強化通常・重撃':t.name,lv:level,r:[]};if(!probe)ADP.push(pg);
+    const title=alt?'強化通常・重撃':x.c==='ドゥリン'&&k==='b'&&durinDark(x)?'元素爆発　漆黒の法則・燻る星':t.name;
+    const pg={g:gi,t:title,lv:level,r:[]};if(!probe)ADP.push(pg);
     const rows=A.map((a,index)=>{if(probe&&probe.index!==index)return '';const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=a.r?'reaction':a.ty?a.ty:k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       if(a.shared){
         const [nc,cc]=a.shared;
@@ -3390,7 +3416,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
           defLine(ty,bike),fxRes(el2,ER[el2],hitSum('rd'+el2)),...(rf&&rf.mul!==1?[rf.line]:[])],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(critD*100)}`});
       pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
       return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
-    return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${alt?'強化通常・重撃':esc(t.name)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
+    return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${esc(title)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   if(probe)return probe.result;
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「4 キャラのバフ」で元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
@@ -3487,7 +3513,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>![391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>durinBuffActive(x,r[7]?.id)&&![391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3739,6 +3765,7 @@ function bAct(x,limited=false){
    const used=new Map();
    for(const r of bRows(g)){
      const id=r[7]?.id;
+     if(!durinBuffActive(g,id))continue;
      const linked=enhancements[g.c]?.[1].includes(id)||id===463&&g.inf?.extra;
      if(passiveIDs.has(id)){
        if(asc4Passive.has(id)&&g.cl<8)continue;
