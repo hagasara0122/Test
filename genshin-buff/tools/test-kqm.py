@@ -400,6 +400,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # ベネット：爆発の攻撃力（バフ欄）と6凸（自己強化欄）は別。6凸・1凸オン→爆発オン、爆発オフ→6凸・1凸オフ（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{AS.s[0].c='ディルック';AS.s[0].b={};const y=AS.s[1];y.c='ベネット';y.cn=6;y.b={};y.inf={};AS.i=1;aRender()}""");page.wait_for_timeout(200)
+    bst=lambda:page.evaluate("()=>{const x=AS.s[1],on=i=>!!x.b[bId(bRows(x).find(r=>r[7].id===i))];return [!!x.inf.on,on(359),on(1090),bAct(AS.s[0]).filter(a=>[359,1090,360].includes(a[3])).map(a=>a[3]).sort((a,b)=>a-b)]}")
+    bbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[1]).find(r=>r[7].id===i))",i)+'"]')
+    assert '攻撃力' not in page.locator('#enhance').inner_text() and bst()==[False,False,False,[]],bst()
+    page.locator('#enhance input[data-inf="on"]').check();page.wait_for_timeout(200)
+    assert bst()==[True,True,False,[359,360]],bst()
+    bbox(1090).check();page.wait_for_timeout(200)
+    assert bst()==[True,True,True,[359,360,1090]],bst()
+    bbox(359).uncheck();page.wait_for_timeout(200)
+    assert bst()==[False,False,False,[]] and not page.locator('#enhance input[data-inf="on"]').is_checked(),bst()
+    bbox(1090).check();page.wait_for_timeout(200)
+    assert bst()==[False,True,True,[359,1090]],bst()
+    page.evaluate("()=>{AS.i=0;for(const g of AS.s.slice(1)){g.c=null;g.b={};g.inf={}}aRender()}")
     # 辛炎の元素爆発の初撃は物理、継続ダメージは炎。物理バフは初撃だけに乗る（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='辛炎';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
     xb=lambda:page.evaluate("()=>hits().filter(p=>p.g===2).flatMap(p=>p.r).map(r=>[r[0],r[4],r[2]])")

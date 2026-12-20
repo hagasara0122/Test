@@ -102,7 +102,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       }
       function set(slot,name,...ids){
         slot.c=name;slot.b={};slot.cl=13;slot.inf={on:name==='ベネット'};
-        for(const r of bRows(slot))if(ids.includes(r[7].id))slot.b[bId(r)]=bDefault(r);
+        for(const r of bRows(slot))if(ids.includes(r[7].id)||name==='ベネット'&&[359,1090].includes(r[7].id))slot.b[bId(r)]=bDefault(r);
       }
       function pick(slot,i,...opts){slot.b[bId(bRows(slot).find(r=>r[7].id===i))][2].choice=opts}
       set(x,'ナヒーダ',143);aRender();
@@ -202,15 +202,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           document.querySelector('[data-inf=extra]').click();
           assert(near(aCalc(x).sum('fna'),(r.atk.base+r.atk.add)*3.38),'命の契約');
         }
-        toggle();assert(normal()===before,n+' OFF');
+        // ベネットは6凸オンで爆発の攻撃力（359）も連動オン。6凸だけ切っても爆発は残るので、比較前に外す（2026-12-20 ユーザー指定）
+        if(n==='ベネット'){const r=bRows(x).find(r=>r[7].id===359);assert(x.b[bId(r)],'ベネット爆発連動');toggle();delete x.b[bId(r)];aRender();assert(normal()===before,n+' OFF')}
+        else toggle();assert(normal()===before,n+' OFF');
       }
       set(x,'刻晴');set(y,'ベネット');set(z,'キャンディス');set(u,'重雲');
       function flip(i){AS.i=i;aRender();toggle();AS.i=0;aRender()}
       const initial=aCalc(x).sum('atkF');flip(0);assert(normal().includes('雷'),'刻晴');
-      flip(1);assert(normal().includes('炎')&&near(aCalc(x).sum('atkF')-initial,aCalc(y).atk.base*1.21),'ベネット');
+      flip(1);assert(normal().includes('炎')&&near(aCalc(x).sum('atkF')-initial,aCalc(y).atk.base*1.01),'ベネット'); // 6凸オンで爆発（359）だけ連動。1凸（1090）は別チェック
       flip(2);assert(normal().includes('水'),'水優先');
       flip(3);assert(normal().includes('氷'),'最後の氷');
-      flip(1);assert(normal().includes('氷')&&aCalc(x).sum('atkF')===initial,'氷優先');
+      flip(1);assert(normal().includes('氷')&&near(aCalc(x).sum('atkF')-initial,aCalc(y).atk.base*1.01),'氷優先'); // 6凸を切っても爆発の攻撃力は残る
       flip(1);assert(normal().includes('炎'),'最後の炎');
       flip(2);assert(normal().includes('炎'),'炎優先');
       flip(2);assert(normal().includes('水'),'最後の水');

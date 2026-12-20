@@ -1828,7 +1828,7 @@ const enhancements={
  '旅人・炎':['6凸・奉納後｜炎付与＋会心ダメージ強化',[584]],
  '旅人・氷':['輝映・星電導｜氷付与＋攻撃力の80%加算',[],2],
  ドール:['スキル後｜自身の元素を付与',[]],
- ベネット:['6凸・素晴らしい旅｜攻撃力上昇（1凸込み）＋近接武器に炎付与・炎ダメージ+15%',[359,1090,360]],
+ ベネット:['6凸・素晴らしい旅｜近接武器に炎付与・炎元素ダメージ+15%',[360]],
  キャンディス:['赤冠より授かりし祝福｜水付与＋元素通常攻撃を強化',[696,697]],
  重雲:['重華積霜エリア｜氷付与',[]],
  刻晴:['雷楔に再発動｜雷付与',[],2],
@@ -1871,6 +1871,10 @@ const buffsBasic=r=>r[7]?.keys?.some(k=>basicBuffKeys.has(k));
 // ドゥリンの本質変転。特殊状態に入らず爆発を使う場合は純白。
 const durinDark=x=>x.direct?.durinMode==='dark';
 // 漆黒の否では6凸の2効果（290・292）を連動してオンオフ（2026-12-20 ユーザー指定）。純白の正は個別
+// ベネット：爆発の攻撃力（359）・1凸（1090）はバフ欄、6凸は自己強化欄に分ける。6凸・1凸をオン→爆発もオン、爆発をオフ→6凸・1凸もオフ（2026-12-20 ユーザー指定）
+function bennettLink(x,id,on){if(x.c!=='ベネット')return;const rs=bRows(x),burst=rs.find(r=>r[7]?.id===359),c1=rs.find(r=>r[7]?.id===1090);if(!burst)return;
+ if(on&&id!==359){x.b[bId(burst)] ||= bDefault(burst)}
+ if(!on&&id===359){if(x.inf)x.inf.on=false;if(c1)delete x.b[bId(c1)]}}
 function durinC6Link(x,from){if(x.c!=='ドゥリン'||!durinDark(x))return;
  const rs=bRows(x),a=rs.find(r=>r[7]?.id===from),b=rs.find(r=>r[7]?.id===(from===290?292:290));if(!a||!b)return;
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
@@ -3595,6 +3599,7 @@ $('aPan').addEventListener('change',e=>{
  const x=AS.s[AS.i],v=x.inf??={};
  v[key]=key==='bond'?+t.value:t.checked;
  if(key==='on'&&v.on&&fields[x.c])AS.field=fields[x.c];
+ if(key==='on'&&v.on&&x.c==='ベネット'){bennettLink(x,360,true);aBf()}
  if(key==='bond'){const o=arleC6(x);if(o){o.n=v.bond;aBf()}}
  asv();enhancementPanel(x);if(key==='on')refreshGearControls(x);
  $('enhance').querySelector('[data-inf="'+key+'"]')?.focus({preventScroll:true});
@@ -4107,6 +4112,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];
     if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);
     if(r?.[7]?.id===283)durinA1Link(x);
+    if([359,1090].includes(r?.[7]?.id)){bennettLink(x,r[7].id,t.checked);if(r[7].id===359&&!t.checked){enhancementPanel(x);refreshGearControls(x)}}
     if(r?.[7]?.id===303&&t.checked){const o=arleC6(x);if(o)o.n=arleBond(x)}aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
@@ -4127,6 +4133,9 @@ fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d
     // シュヴルーズ6凸：旧保存で雷（348）だけオンなら統合後の行（347）に引き継ぐ
     if(g.c==='シュヴルーズ'){const k2='命ノ星座 第6重|罪過終止の追捕|2',r=bRows(g).find(z=>z[7]?.id===347);
       if(r&&g.b[k2]&&!g.b[bId(r)])g.b[bId(r)]=g.b[k2];delete g.b[k2]}
+    // ベネット：旧保存で6凸（自己強化）がオンなら、以前まとめていた爆発の攻撃力と1凸もオンにする
+    if(g.c==='ベネット'&&g.inf?.on&&!g.bennettSplit){const rs=bRows(g);for(const r of rs)if([359,1090].includes(r[7]?.id))g.b[bId(r)] ||= bDefault(r)}
+    if(g.c==='ベネット')g.bennettSplit=1;
     if(g.c==='ドゥリン'){const rs=bRows(g),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);
       if(a&&b&&g.b[bId(b)]&&!g.b[bId(a)])g.b[bId(a)]=bDefault(a);durinA1Link(g)}
     if(g.c==='シロネン'){
