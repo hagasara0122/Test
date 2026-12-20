@@ -1866,7 +1866,10 @@ function durinC6Link(x,from){if(x.c!=='ドゥリン'||!durinDark(x))return;
 // 固有天賦1の蒸発（283）・溶解（284）は1つのチェックにまとめる（2026-12-20 ユーザー指定）。284は表示せず283に連動
 function durinA1Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);if(!a||!b)return;
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
-function durinBuffActive(x,id){
+const mavBurstIDs=[293,297,298,299,301];
+const mavBurst=x=>x.direct?.mavBurst==='on';
+function modeBuffActive(x,id){
+ if(x.c==='マーヴィカ'&&mavBurstIDs.includes(id))return mavBurst(x);
  if(x.c!=='ドゥリン')return true;
  if([282,286,291].includes(id))return !durinDark(x);
  if([283,284,287,292].includes(id))return durinDark(x);
@@ -1874,6 +1877,14 @@ function durinBuffActive(x,id){
 }
 function enhancementPanel(x){
  const el=$('enhance');if(!el)return;
+ if(x.c==='マーヴィカ'){
+   const on=mavBurst(x);
+   el.innerHTML=`<div class="abfg"><h4>死生の炉</h4><div class="aseg" role="group" aria-label="マーヴィカの爆発強化">
+     <button type="button" data-direct="mavBurst" data-value="off" aria-pressed="${!on}">爆発強化なし</button>
+     <button type="button" data-direct="mavBurst" data-value="on" aria-pressed="${on}">爆発強化中</button>
+   </div></div>`;
+   return;
+ }
  if(x.c==='ドゥリン'){
    const dark=durinDark(x);
    el.innerHTML=`<div class="abfg"><h4>本質変転</h4><div class="aseg" role="group" aria-label="ドゥリンのモード">
@@ -3007,7 +3018,11 @@ function reactionTalents(x,D,R){
 function setDirect(t,value){
  if(t.dataset.direct==='polar'){AS.polar=value;asv();return}
  const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;
- if(t.dataset.direct==='durinMode'){
+ if(t.dataset.direct==='mavBurst'&&value==='on'&&isFront(x)){
+   const row=bRows(x).find(r=>r[7].id===293);
+   if(row)x.b[bId(row)]??=bDefault(row);
+ }
+ if(['durinMode','mavBurst'].includes(t.dataset.direct)){
    if(value==='dark'&&x.c==='ドゥリン'){const on=bRows(x).find(r=>[290,292].includes(r[7]?.id)&&x.b[bId(r)]);if(on)durinC6Link(x,on[7].id)}
    aBf();
    $('enhance').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -3183,7 +3198,13 @@ function extraHits(x,R,direct){
  case '北斗':hit('2凸 雷斫り・追加対象',B(1),'bu',2);hit('4凸 雷の追撃',20,'etc');break;
  case 'レザー':hit('固有 魔導秘儀・落雷',150);hit('6凸 落雷',100);break;
  case 'リサ':hit('4凸 薔薇の雷光・1本（全1〜3本）',B(0),'bu');break;
- case 'マーヴィカ':hit('6凸 突進',200,'etc');hit('6凸 3秒ごとの範囲攻撃',500,'etc');break;
+ case 'マーヴィカ':
+   if(mavBurst(x)){
+     hit('6凸 突進',200,'etc');
+     hit('6凸 3秒ごとの範囲攻撃',500,'etc');
+     out[out.length-1].bike=true; // 焚曜の輪・灼影は双駆輪に騎乗中のみ
+   }
+   break;
  case 'アルレッキーノ':hit('2凸 凶月血炎',900);break;
  case 'リネ':hit('1凸 追加のクラッカーバレット',N(12),'ca');hit('6凸 クラッカーバレット・重奏',N(12)*.8,'ca');break;
  case '宵宮':if(boosted(x))normals('6凸 熾焔の矢の60%（確率50%）',5,.6,'炎');break;
@@ -3415,7 +3436,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(589):0),rateV=S.atk*rateP/100;
       const flatP=[['攻撃種の実数加算',arkhe?0:hitSum('f'+ty)],['対象外のバフ',-excluded],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)-(el2==='氷'?R.byId(592):0)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
-      const bike=x.c==='マーヴィカ'&&(k==='b'||k==='s'&&/双駆輪/.test(a.n)),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
+      const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       if(probe){probe.result=optHit(a,el2,ty,nc,cc,hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2),rf?.tag);return ''}
       const fxi=fxAdd({t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 × 特殊乗算 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
         s:[...a.t.map(([q,m])=>[SN[q]+' × 倍率',fxN(S[q]*m/100),`${SN[q]} ${fxN(S[q])} × ${+m.toFixed(5)}%`]),
@@ -3525,7 +3546,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>durinBuffActive(x,r[7]?.id)&&![284,391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>modeBuffActive(x,r[7]?.id)&&![284,391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3641,7 +3662,7 @@ const chascaTypes=()=>Math.min(3,new Set(bTeam().filter(e=>'炎水雷氷'.includ
 function bDefault(r){
  const id=r[7].id,els=bTeam(),first=['炎','水','雷','氷'].find(e=>els.includes(e));
  const count={76:new Set(els).size,495:els.filter(e=>'水氷'.includes(e)).length,669:new Set(els).size}[id];
- return ['auto',0,{choice:id===11&&first?[first]:[],n:count||({653:300,670:0,295:200,659:70}[id]??1),manual:{}}]
+ return ['auto',0,{choice:id===11&&first?[first]:[],n:count||({653:300,670:0,293:200,295:200,659:70}[id]??1),manual:{}}]
 }
 function bVal(r,g,x,v,get,limited=false){
  const {id:i,keys,value}=r[7],opt=v[2],party=bTeam();
@@ -3777,7 +3798,7 @@ function bAct(x,limited=false){
    const used=new Map();
    for(const r of bRows(g)){
      const id=r[7]?.id;
-     if(!durinBuffActive(g,id))continue;
+     if(!modeBuffActive(g,id))continue;
      const linked=enhancements[g.c]?.[1].includes(id)||id===463&&g.inf?.extra;
      if(passiveIDs.has(id)){
        if(asc4Passive.has(id)&&g.cl<8)continue;
