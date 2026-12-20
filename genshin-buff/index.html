@@ -1954,7 +1954,7 @@ function enhancementPanel(x){
 const isFront=x=>x===AS.s[0];
 const witches=new Set('フィッシュル レザー ローエン モナ ニコ ドゥリン クレー ファルカ ウェンティ プルーネ スクロース アルベド'.split(' '));
 const moons=new Set('ネフェル ラウマ フリンズ イネファ コロンビーナ アイノ ヤフォダ リンネア 兹白 イルーガ'.split(' '));
-const frontOnly=new Set([32,34,42,44,49,53,64,65,140,160,166,169,180,194,207,209,214,220,233,236,237,238,239,240,242,243,247,248,255,256,257,258,259,266,276,286,293,295,300,308,317,323,333,351,352,355,359,360,361,370,371,379,411,427,428,429,436,437,441,442,443,449,454,455,464,482,483,497,501,507,520,523,539,547,551,556,557,567,569,570,571,577,578,595,596,605,606,610,611,619,620,629,630,631,670,672,673,676,693,694,695,696,697,702,1083,1084,1090,1094,1096,1097]);
+const frontOnly=new Set([32,34,42,44,49,53,64,65,140,160,166,169,180,194,207,209,214,220,233,236,237,238,239,240,242,243,247,248,255,256,257,258,259,266,276,286,293,295,300,308,317,323,333,351,352,355,359,360,361,370,371,379,411,427,428,429,436,437,441,442,443,449,454,455,464,482,483,497,501,507,520,523,539,547,551,556,557,567,569,570,571,577,578,595,596,605,606,610,611,615,619,620,629,630,631,670,672,673,676,693,694,695,696,697,702,1083,1084,1090,1094,1096,1097]);
 const backOnly=new Set([647,648,1075,1081]);
 const ownerAlso=new Set([53,64,180,214,258,259,379,693]);
 const excludeOwner=new Set([21,58,59,61,84,90,91,135,162,223,242,276,286,319,320,324,327,334,438,439,440,444,445,446,471,487,497,501,503,528,547,563,597,647,648,681]);
@@ -2847,15 +2847,20 @@ function classifyAttack(name,k,a){
  if(a.r||a.shared)return;
  if(/落下期間|霊息の棘|迸発の刃|ミステリウムの影/.test(n))a.noAura=true;
  if(k==='x')return;
+ // アルケーは発動のきっかけとなった攻撃の種別や元素付与を引き継がない。
+ if(/霊息の棘|迸発の刃/.test(n)){a.ty='etc';a.el=cBy(name).el;return}
  if(k==='n'){
-   if(name==='リネ'&&/プロップアロー|クラッカーバレット|霊息の棘/.test(n)){
-     a.el='炎';a.ty=a.noAura?'etc':'ca';
+   if(name==='リネ'&&/プロップアロー|クラッカーバレット/.test(n)){
+     a.el='炎';a.ty='ca';
    }
    if(name==='タルタリヤ'&&n.startsWith('断流')){a.el='水';a.ty='na'}
    if(name==='シグウィン'&&n.includes('思いやりバブル')){a.el='水';a.ty='ca'}
    if(name==='イアンサ'&&n.includes('ライトニング・ステップ')){a.el='雷';a.ty='ca'}
    if(name==='荒瀧一斗'&&/荒瀧逆袈裟|左一文字/.test(n))a.ty='ca';
  }
+ if(k==='b'&&name==='ヴァレサ'&&n.includes('大火山おろし'))a.ty='pl';
+ if(k==='s'&&name==='クロリンデ'&&/^(駆猟|穿夜)/.test(n))a.ty='na';
+ if(k==='s'&&name==='チャスカ'&&n.startsWith('マルチ照準一回押し'))a.ty='na';
  if(k==='b'&&name==='ニコ'&&n.includes('ミステリウムの影'))a.ty='etc';
  if(k==='b'&&name==='エウルア'&&/光臨の剣|エネルギー1重/.test(n))a.el='物理';
  // 辛炎の元素爆発の初撃（スキルダメージ）は物理ダメージ。継続ダメージは炎（2026-12-20 ユーザー指定）
@@ -2875,14 +2880,43 @@ function classifyAttack(name,k,a){
 }
 // 攻撃種全体に集計されたバフから、対象外の効果だけを引く。
 // バフ一覧や他のヒットの集計値を変更しない。
-function hitBonus(R,c,k,a,ty){
+const standardHits=new Set(['na','ca','pl','sk','bu']);
+function hitBonus(R,c,k,a,ty,el){
  const n=a.n,delta={};
  function scope(ok,...ids){
    if(!ok)for(const [id,key,v] of R.effects)if(ids.includes(id))delta[key]=(delta[key]||0)-v;
  }
- scope(!n.includes('落下期間'),32,34);
+ scope(!n.includes('落下期間'),32,34,186,187,189,190);
+ scope(el!=='物理',696,697);
 
  switch(c){
+ case '夢見月瑞希':scope(k==='s'&&n.startsWith('継続攻撃'),18);break;
+ case '早柚':
+   scope(n.includes('旋舞蹴')&&n.includes('一回押し'),87);
+   scope(n.includes('旋舞蹴')&&n.includes('長押し'),88);
+   scope(n.includes('むじむじだるま'),89);break;
+ case 'ナヒーダ':scope(k==='s'&&n.startsWith('滅浄三業'),139,141,142);break;
+ case 'アルハイゼン':scope(ty!=='sk'||n.includes('光幕'),133);break;
+ case 'レザー':scope(n.includes('狼の魂'),267);break;
+ case 'トーマ':scope(n.includes('熾炎崩滅'),349);break;
+ case '荒瀧一斗':scope(n.includes('荒瀧逆袈裟'),412);break;
+ case 'リンネア':scope(false,376,378);break; // 100万トンハンマーは月結晶の専用式
+ case '兹白':scope(false,381,388);break; // 翔ける霊駒の月結晶のみ
+ case 'ローエン':scope(n.includes('魂を穿つ痛み'),482,483);break;
+ case 'シトラリ':scope(n.includes('霜落の嵐'),499);scope(n.includes('氷晶の嵐'),500);break;
+ case 'エウルア':scope(/光臨の剣|エネルギー1重/.test(n),537);break;
+ case 'フレミネ':scope(n.includes('高圧粉砕'),552,553);break;
+ case 'レイラ':scope(n.includes('飛星'),558,560);scope(n.includes('星光弾'),561);break;
+ case '旅人・氷':scope(false,589,592);break; // 強化分は専用式
+ case 'フリーナ':scope(!n.includes('ウーシア'),654);break;
+ case 'クロリンデ':scope(el==='雷',195,197);break;
+ case 'チャスカ':
+   scope(k==='s'&&n.startsWith('シャドウチェイサー弾・光輝'),28);
+   scope(k==='s'&&n.startsWith('シャドウチェイサー弾'),29);break;
+ case 'ヌヴィレット':scope(n.includes('衡平な裁量'),658,660);break;
+ case '甘雨':scope(n.includes('霜華'),538);break;
+ case 'リオセスリ':scope(k==='n'&&n.startsWith('5段'),511);scope(k==='n',512);break;
+ case 'シロネン':scope(n.startsWith('ブレードハント'),399,400);break;
  case 'ドゥリン':scope(/白焔の龍|黒蝕の龍/.test(n),285);break;
  case '閑雲':scope(n.includes('閑雲衝撃波'),35);break;
  case '辛炎':scope(k==='b'&&n==='スキルダメージ',356);break;
@@ -2890,7 +2924,7 @@ function hitBonus(R,c,k,a,ty){
  case '神里綾人':scope(k==='s'&&n.startsWith('瞬水剣'),672);scope(n.includes('瞬水剣'),674);break;
  case 'マーヴィカ':scope(k==='b'||k==='s'&&n.startsWith('双駆輪'),293,299);break;
  case 'スカーク':scope(k==='s',491,492);break;
- case 'セノ':scope(k==='b',203,204);break;
+ case 'セノ':scope(k==='b',203,204);scope(n.endsWith('渡荒の雷'),205);scope(false,206);break;
  case 'セトス':scope(n.includes('瞑弦の矢'),248);scope(n.includes('貫影の矢'),249,250);break;
  case 'ディシア':scope(n.startsWith('領域のダメージ'),314);break;
  case 'キィニチ':scope(n.startsWith('廻狩貫鱗砲'),116,117,119);break;
@@ -2899,12 +2933,13 @@ function hitBonus(R,c,k,a,ty){
  case 'ナヴィア':scope(n.includes('ロースラ晶弾'),403,404,405,410);break;
  case 'シグウィン':scope(n.includes('ヒーリングバブル'),645);break;
  case 'ニィロウ':scope(n.endsWith('（水月）'),663);break;
- case 'アルベド':scope(n==='生滅の花ダメージ',430);break;
+ case 'アルベド':scope(n.includes('刹那の花'),416,417);scope(n==='生滅の花ダメージ',430);break;
  case 'ムアラニ':
    scope(k==='s'&&ty==='na',639,640,641,643);
    break;
  }
- return key=>R.sum(key)+(delta[key]||0);
+ // 元素別実数加算は通常・重撃・落下・スキル・爆発のみ。元素バフ、反応専用加算は別枠。
+ return key=>key.startsWith('flat')&&!standardHits.has(ty)?0:R.sum(key)+(delta[key]||0);
 }
 function tParse(lbl,val){if(!/ダメージ|狙い撃ち/.test(lbl)||!/%/.test(val)||/(アップ|ボーナス|軽減|上昇|増加|耐性|ダウン|向上)/.test(lbl)||TRX.test(lbl))return [];
   // 胡桃の「低HP時」は倍率の発動条件。明記されたHP倍率のみHPを参照する。
@@ -3240,7 +3275,7 @@ function extraHits(x,R,direct){
  case 'リネット':for(const e of four)hit('2凸 リボンバレット・'+e,B(2),'bu',1,e);break;
  case 'ファルザン':hit('1凸 風烈の矢・2射目',N(5),'ca');hit('6凸 風圧崩潰',S(1),'sk');break;
  case 'キィニチ':hit('6凸 廻狩貫鱗砲・跳弾',700,'sk');break;
- case 'エミリエ':hit('固有 清露コロン',600);break;
+ case 'エミリエ':hit('固有 清露コロン',600,'etc',1,own,R.byId(124));break;
  case '白朮':hit('2凸 遊糸徴霊',250,'sk');break;
  case 'ナヒーダ':hit('6凸 滅浄三業・破業障',{atk:200,em:400},'sk');break;
  case 'ティナリ':hit('6凸 蔵蘊の花矢',150,'ca');break;
@@ -3433,7 +3468,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         }
       }else if(x.c==='チャスカ'&&k==='s'&&(idx===2||idx===3)){
         const elements=idx===2?['風']:['炎','水','雷','氷'].filter(e=>bTeam().includes(e));
-        for(const e of elements)for(const a of parsed)A.push({...a,n:a.n+'・'+e,ty:'ca',el:e,bonus:idx===3?R.byId(28):0});
+        for(const e of elements)for(const a of parsed)A.push({...a,n:a.n+'・'+e,ty:'ca',el:e});
       }else A.push(...parsed)
     });
     if(k==='b'&&x.c==='ニコ'){
@@ -3460,9 +3495,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         pg.r.push([a.n,1,nc,cc,a.el,'月反応',a.fx]);
         return `<div class="admr" data-reaction="${esc(a.n)}"${fxA(a.fx)}><div class="admn"><b>${esc(a.n)}</b><small>${esc(a.desc)}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
-      const arkhe=k==='n'&&x.c==='フリーナ'&&/霊息|迸発/.test(a.n);
-      const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&!arkhe&&!a.n.includes('落下期間')?S.hp*.25:0;
-      const el2=a.el||(arkhe?'水':(k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理'));
+      const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&standardHits.has(ty)&&!a.n.includes('落下期間')?S.hp*.25:0;
+      const el2=a.el||((k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理'));
       if(a.r){
         const r=a.r,coeff=r==='星電導'?direct.kc:directCoeff[r];
         const sum=suffix=>rxKeys(r,suffix).reduce((v,key)=>v+R.sum(key),0);
@@ -3496,29 +3530,15 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         pg.r.push([r+'・'+a.n,a.h,nc,cc,el2,r,fxi]);
         return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
-      const hitSum=hitBonus(R,x.c,k,a,ty);
-      let excluded=0,excludedBonus=-(a.bonus||0);
-      if(ty==='sk'){
-        if(x.c==='チャスカ')excludedBonus+=R.byId(28);
-        excluded=R.byId(381)+R.byId(388)+R.byId(376)+R.byId(206);
-        if(!a.n.endsWith('渡荒の雷'))excluded+=R.byId(205);
-        if(!a.n.includes('霜落の嵐'))excluded+=R.byId(499);
-        if(!a.n.includes('飛星'))excluded+=R.byId(558);
-        if(!a.n.includes('光幕'))excludedBonus+=R.byId(133,'tsk');
-        if(k==='x'||!a.n.includes('滅浄三業'))excludedBonus+=R.byId(141);
-        if(a.n.includes('ウーシア'))excludedBonus+=R.byId(654);
-      }
-      if(ty==='bu'&&!a.n.includes('氷晶の嵐'))excluded+=R.byId(500);
-      if(ty==='bu'&&!a.n.includes('熾炎崩滅'))excluded+=R.byId(349);
-      if(ty==='ca'&&!a.n.includes('荒瀧逆袈裟'))excluded+=R.byId(412);
-      // ローエンの闘争心（482・483）は魂を穿つ痛みだけ
+      const hitSum=hitBonus(R,x.c,k,a,ty,el2);
+      const skillBonus=a.bonus||0;
       // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
       const vojB=x.c==='ヴォジャニーツァ'&&k==='b'?R.byId(613):0;
       if(vojB)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+vojB]:[q,m])};
-      const mulP=hitSum('mul'+ty)-(x.c==='ローエン'&&ty==='sk'&&!a.n.includes('魂を穿つ痛み')?R.byId(482)+R.byId(483):0);
-      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(589)+R.byId(613):0),rateV=S.atk*rateP/100;
-      const flatP=[['攻撃種の実数加算',arkhe?0:hitSum('f'+ty)],['対象外のバフ',-excluded],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)-(el2==='氷'?R.byId(592):0)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
-      const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
+      const mulP=hitSum('mul'+ty);
+      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
+      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)+skillBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       if(probe){probe.result=optHit(a,el2,ty,nc,cc,hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2),rf?.tag);return ''}
       const fxi=fxAdd({t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 × 特殊乗算 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
@@ -3528,7 +3548,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
           ...(flatV?[['実数ダメージ加算',fxN(flatV),flatP.map(([n2,v])=>n2+' '+fxN(v)).join('、')]]:[]),
           ...(rf&&rf.add?[rf.line]:[]),
           ['基礎ダメージ',fxN(base),'ここまでの合計'],
-          ['ダメージバフ',fxM(bon),`1 ＋ ${el2}ダメージ ${fxP(hitSum('d'+el2))} ＋ ${TYN[ty]}ダメージ ${fxP(hitSum('t'+ty))}${excludedBonus?` − 対象外 ${fxP(excludedBonus)}`:''}`],
+          ['ダメージバフ',fxM(bon),`1 ＋ ${el2}ダメージ ${fxP(hitSum('d'+el2))} ＋ ${TYN[ty]}ダメージ ${fxP(hitSum('t'+ty))}${skillBonus?` ＋ 固有効果 ${fxP(skillBonus)}`:''}`],
           defLine(ty,bike),fxRes(el2,ER[el2],hitSum('rd'+el2)),...(rf&&rf.mul!==1?[rf.line]:[])],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(critD*100)}`});
       if(!a.noAura)pg.aura.add(el2);
       pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
@@ -3596,7 +3616,7 @@ function legacyGuess(r){const [, , ,k,,t]=r,el=(t.match(/(炎|水|氷|雷|風|�
 // 解放条件：命ノ星座は凸数、突破1はLv20突破後（段階2）、突破4はLv60突破後（段階8）。
 function bLock(r,x){
  const id=r[7]?.id;
- if(id===30||id===121)return '各段階の倍率に反映済み';
+ if(id===30||id===121||id===194)return '各段階の倍率に反映済み';
  if([1249,1250].includes(id)&&x.cl<2)return 'Lv20突破後で解放';
  if(id===1246&&!Number.isFinite(parseFloat(DATA[x.c]?.tl.b.rows[1][1][x.tl[2]-1])))return 'この天賦Lvの倍率は未登録です';
  if(id===242&&isFront(x))return '待機中のみ発動';
@@ -3684,7 +3704,7 @@ const buffBriefs={
  204:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
  326:'血梅香のダメージにHP上限の10%を実数加算',
 623:'水・氷元素ダメージバフ+60%、星拡散ダメージ25%向上',
- 615:'HP上限40,000超過分の26%を星拡散に、14%を水・氷元素ダメージに実数加算（最大6,500／3,500）',
+ 615:'HP上限40,000超過分の26%を星拡散に、14%を水・氷元素の通常攻撃・重撃・落下攻撃・元素スキル・元素爆発に実数加算（最大6,500／3,500）',
  616:'星拡散にHP上限40,000超過分の26%を実数加算（最大6,500）',
  617:'水・氷元素ダメージにHP上限40,000超過分の14%を実数加算（最大3,500）',
  647:'控えの元素スキルにHP上限30,000超過分の8%を実数加算（最大2,800）',
@@ -3892,7 +3912,7 @@ function bEligible(r,g,x,opt={}){
  if(bRecipients[i]&&!bRecipients[i].includes(c.el))return false;
  if(i===360&&!AE_MELEE.includes(c.wp))return false;
  if(i===90&&!opt.choice?.includes(c.el))return false;
- if((i===696||i===697)&&!infused(x,'na')&&c.wp!=='法器')return false;
+ // 元素通常攻撃の条件は付与状態ではなく各ヒットの最終元素で判定する。
  return true;
 }
 function bApplies(r,g,x,opt={}){
@@ -4138,7 +4158,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     if(r?.[7]?.id===303&&t.checked){const o=arleC6(x);if(o)o.n=arleBond(x)}aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
-fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
+fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){

@@ -19,7 +19,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>ABD.c});function bAct(x,')
+        'Object.assign(window,{AS,aDmg,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>DATA});function bAct(x,')
+    # 実際に生成された全キャラの全行で、元素別・攻撃種別の加算を1つずつ切り替える。
+    html=html.replace('const hitSum=hitBonus(R,x.c,k,a,ty,el2);',
+        "const hitSum=hitBonus(window.flatTest?{...R,sum:key=>R.sum(key)+(key===(window.flatTest==='flat'?'flat'+el2:window.flatTest)?100:0)}:R,x.c,k,a,ty,el2);")
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -98,6 +101,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(document.querySelector('#aBf .bopts details'))throw Error('天賦の折りたたみ');
         if(name==='閑雲'&&!document.querySelector('#aBf').textContent.includes('閑雲の攻撃力の200%'))throw Error('閑雲の加算説明');
         if(name==='クレー'&&!document.querySelector('#aBf').textContent.includes('ポンポン轟撃へのダメージバフ+50%'))throw Error('クレーの重撃説明');
+        const before=hits();
+        const types=['na','ca','pl','sk','bu'];
+        for(const key of ['flat',...types.map(t=>'f'+t)]){
+          window.flatTest=key;aDmg();window.flatTest=null;
+          const after=hits();
+          before.forEach(([label,,v,cc,e,t],i)=>{
+            const expected=key==='flat'?types.includes(t):key==='f'+t;
+            if((after[i][2]>v)!==expected||(after[i][3]>cc)!==expected)throw Error(name+' '+label+' '+t+' '+key);
+          });
+        }
         if(hits().some(row=>!Number.isFinite(row[2])||!Number.isFinite(row[3])))throw Error('ダメージ '+name);
       }
       function set(slot,name,...ids){

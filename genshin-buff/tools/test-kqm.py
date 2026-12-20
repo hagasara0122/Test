@@ -59,6 +59,39 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return hits().flatMap(p=>p.r.map(([n,h,v,cc,e,t])=>({g:p.g,n,v,cc,e,t,lv:p.lv})));
       }
       function check(ok,msg){if(!ok)throw Error(msg)}
+      for(const name of ['バーバラ','リオセスリ','フリーナ']){
+        run(name);
+        const [x,g,n]=AS.s;
+        g.c='ヴォジャニーツァ';n.c='ニコ';n.b={};
+        for(const p of g.p){p.off=false;p.s=[['HP',15000]]}
+        function compare(id){
+          g.b={};
+          if(id){const r=bRows(g).find(r=>r[7].id===id);g.b[bId(r)]=bDefault(r)}
+          aDmg();return hits().flatMap(p=>p.r);
+        }
+        const base=compare(0),flat=compare(615);
+        check(aCalc(x).sum('星拡散実数ダメージ加算')>0&&!aCalc(n).sum('flat水'),'メロディの対象者');
+        const bonus=compare(623);
+        check(base.filter(r=>r[0].includes('ミステリウム')).length===2,'ニコの影・合性');
+        base.forEach(([label,,v,cc,e,t],i)=>{
+          if(!['水','氷'].includes(e))return;
+          const eligible=['na','ca','pl','sk','bu'].includes(t);
+          check((flat[i][2]>v)===eligible&&(flat[i][3]>cc)===eligible,name+label+' メロディ');
+          if(label.includes('ミステリウム'))check(t==='etc'&&flat[i][2]===v&&flat[i][3]===cc&&bonus[i][2]>v,name+label+' 元素バフ');
+        });
+      }
+      for(const [name,id,target,crit] of [
+        ['早柚',87,/旋舞蹴・一回押し/,false],['早柚',88,/旋舞蹴.*長押し/,false],
+        ['フレミネ',552,/高圧粉砕/,false],['レイラ',560,/飛星/,false],
+        ['エウルア',537,/光臨の剣|エネルギー1重/,false],['エミリエ',124,/スキルダメージ|瓶の攻撃|清露コロン/,false],
+        ['リオセスリ',511,/^5段/,false],['リオセスリ',512,/^重撃/,false],
+        ['リオセスリ',513,/^スキルダメージ/,false],['ヌヴィレット',660,/衡平な裁量/,true],
+        ['アルベド',416,/刹那の花/,false],['チャスカ',29,/^シャドウチェイサー弾/,true],
+        ['クロリンデ',195,/駆猟|穿夜|^スキルダメージ|夜巡りの影|明燭の影/,false]]){
+        const a=run(name),b=run(name,id),key=crit?'cc':'v';
+        check(a.some(r=>target.test(r.n)),name+id+' 対象なし');
+        a.forEach((r,i)=>check((b[i][key]>r[key]+1e-6)===target.test(r.n),name+id+r.n));
+      }
       // 嘉明の固有天賦・6凸は踏雲献瑞だけ。通常天賦の落下期間・低空・高空も比較。
       function gaming(id){
         run('嘉明',id);
@@ -98,6 +131,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         });
       }
       for(const [name,n,el,ty] of [
+        ['クロリンデ','駆猟','雷','na'],['クロリンデ','穿夜','雷','na'],
+        ['ヴァレサ','大火山おろし','雷','pl'],['チャスカ','マルチ照準一回押し','風','na'],
+        ['フリーナ','霊息の棘','水','etc'],['クロリンデ','迸発の刃','雷','etc'],
         ['閑雲','閑雲衝撃波','風','pl'],['嘉明','踏雲献瑞','炎','pl'],
         ['荒瀧一斗','荒瀧逆袈裟','物理','ca'],['エウルア','光臨の剣基礎','物理','bu'],
         ['リネ','プロップアロー','炎','ca'],['リネ','クラッカーバレットの','炎','ca'],
