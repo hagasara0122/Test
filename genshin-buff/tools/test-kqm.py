@@ -400,6 +400,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    at=page.locator('.atlT')
+    assert at.count()==3 and all(d.get_attribute('open') is None for d in at.all())
+    at.nth(1).locator('summary').click();page.wait_for_timeout(100)
+    assert '血梅香ダメージ' in at.nth(1).inner_text() and '115.0%' in at.nth(1).inner_text(),at.nth(1).inner_text()
+    page.locator('.atlv[data-g="1"]').fill('1');page.wait_for_timeout(150)
+    assert 'Lv.1の攻撃倍率' in at.nth(1).inner_text() and '64.0%' in at.nth(1).inner_text()
+    page.evaluate("()=>aRender()");page.wait_for_timeout(150)
+    assert page.locator('.atlT').nth(1).get_attribute('open') is not None and page.evaluate('document.documentElement.scrollWidth')==375
+    page.locator('.atlT').nth(1).locator('summary').click();page.evaluate("()=>{AS.s[0].tl=[10,10,10];aRender()}")
     # ヴォジャニーツァ：悠久の歌は爆発のHP倍率に加算、突破4は1つ、6凸は1つのチェック、4凸は0〜3層（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='ヴォジャニーツァ';x.cn=6;x.b={};AS.i=0;aRender()}""");page.wait_for_timeout(200)
     vbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')

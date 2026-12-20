@@ -735,6 +735,8 @@ body.apkon{overflow:hidden}
 .admr{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:center;gap:4px;padding:4px 0;border-top:1px solid var(--line)}.admn{min-width:0;display:flex;flex-direction:column;line-height:1.3}.admn b{font-size:12.5px}.admn b i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-left:4px}.admn small{font-size:10.5px;color:var(--mute)}
 .admv{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .acfg .atl{margin-top:4px}
+.atlT{margin:2px 0 4px;font-size:12px}.atlT summary{cursor:pointer;color:var(--mute);padding:4px 0;list-style-position:inside}.atlT summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.atlT table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.atlT td{padding:3px 0;border-top:1px solid var(--line);vertical-align:top}.atlT td:last-child{text-align:right;color:var(--ink);font-weight:700;padding-left:8px;overflow-wrap:anywhere}.atlT td:first-child{color:var(--mute);overflow-wrap:anywhere}
 .acfg{max-width:560px;margin:8px 0 0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:#16161a}
 .acfg input[type=range],.weBox input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
 .aopt{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--mute)}.aopt>span{flex:none;width:5.2em}
@@ -1990,7 +1992,7 @@ function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(
   const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
   const incomplete=c?.n==='アナスターシャ';
   const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${incomplete?10:LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>${incomplete?'<p class="anote">基礎値はLv.70突破後まで。通常攻撃・狙い撃ち・落下攻撃はLv.1〜11、スキル・爆発はLv.1〜13のみ登録済みです。</p>':''}`
-    +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output>${gi===0&&talentLevel(x,0)>x.tl[0]?`<small class="talPlus" ${lv>=mx?"hidden":""}>（＋1）</small>`:""}</span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label>`}).join('')
+    +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output>${gi===0&&talentLevel(x,0)>x.tl[0]?`<small class="talPlus" ${lv>=mx?"hidden":""}>（＋1）</small>`:""}</span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label><details class="atlT" data-atlt="${gi}"${ATLO.has(gi)?' open':''}><summary>Lv.${atlLevel(x,gi,lv)}の攻撃倍率</summary>${atlTable(c.n,k,atlLevel(x,gi,lv))}</details>`}).join('')
     // ドールの元素は天賦Lvの下で選ぶ（2026-12-15 ユーザー指定。以前は「4」の元素付与・特殊強化の中）
     +(c.n==='ドール'?`<div class="adoll"><span>ドールの元素</span><div class="aseg" role="group" aria-label="ドールの元素">${[...'炎水氷雷風岩草'].map(e=>`<button type="button" data-infsel="el" data-el="${e}" aria-pressed="${e===(x.inf?.el||'炎')}">${ic(e,14)}${e}</button>`).join('')}</div></div>`:'')
     +'</div>':'';
@@ -2828,6 +2830,15 @@ const resM=r=>r<0?1-r/2:r<0.75?1-r:1/(1+4*r);
 // 天賦倍率の行を攻撃に分解：[{n:名前, t:[[参照ステ,倍率%]], h:段数}]
 const TRX=/(星電導|星拡散|月感電|月結晶|月開花|星反応|月反応)/;
 // 倍率表の所属と、実際に参照するダメージバフは別。追撃の明示指定は優先する。
+// 天賦Lvスライダーの下の攻撃倍率表（2026-12-20 ユーザー指定。初期は閉じた状態。開閉は ATLO で再描画後も保持）
+var ATLO=new Set();
+function atlLevel(x,gi,lv){const t=DATA[x.c]?.tl?.[['n','s','b'][gi]];return Math.min(lv+(gi===0&&AS.s.some(g=>g.c==='タルタリヤ')?1:0),t?t.max:15)}
+function atlTable(name,k,lv){const t=DATA[name]?.tl?.[k];if(!t)return '<p class="anote">倍率データの読み込み後に表示します</p>';
+ const rows=t.rows.filter(([l,v])=>/ダメージ|狙い撃ち/.test(l)&&!/カット|軽減/.test(l)&&/%/.test(String(v[lv-1]??'')));
+ return rows.length?`<table>${rows.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${esc(String(v[lv-1]))}</td></tr>`).join('')}</table>`:'<p class="anote">攻撃倍率の行がありません</p>'}
+function atlRefresh(gi,lv){const d=$('aPan').querySelector(`.atlT[data-atlt="${gi}"]`),x=AS.s[AS.i];if(!d||!x.c)return;const L=atlLevel(x,gi,lv);
+ d.querySelector('summary').textContent='Lv.'+L+'の攻撃倍率';const old=d.querySelector('table,.anote');if(old)old.outerHTML=atlTable(x.c,['n','s','b'][gi],L)}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('atlT')){if(d.open)ATLO.add(+d.dataset.atlt);else ATLO.delete(+d.dataset.atlt)}},true);
 function talentLevel(x,i){
  return x.tl[i]+(i===0&&AS.s.some(g=>g.c==='タルタリヤ')?1:0);
 }
@@ -3375,7 +3386,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   const NH=nicoHits(x,c),XH=probe?[]:[...extraHits(x,R,direct),...(x.c==='ニコ'?NH.filter(a=>a.n.includes('合性')):NH)];
   const reactionHTML=probe?"":autoReactionPanel(x,R,ER,XH);
   const XT=XH.length||direct.rows.x.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
-  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}
+  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}if(sl&&k!=='x')atlRefresh(gi,+sl.value)
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
       // 安神秘法は両方とも攻撃力参照。HP条件で選ぶのは倍率だけ。
@@ -3559,7 +3570,7 @@ $('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if
 const aEnLv=v=>{v=Math.max(1,Math.min(120,Math.round(+v)||1));AS.e.lv=v;const r=document.querySelector('.aenlv');if(r)r.value=v;const o=$('aEnO');if(o)o.textContent=v;asv()};
 $('aPan').addEventListener('input',e=>{if(e.target.classList.contains('aenlv'))aEnLv(e.target.value)});
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenb');if(b)aEnLv(AS.e.lv+(+b.dataset.d))});
-$('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value;const plus=t.closest('.alv').querySelector('.talPlus');if(plus)plus.hidden=+t.value>=+t.max});
+$('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value;atlRefresh(+t.dataset.g,+t.value);const plus=t.closest('.alv').querySelector('.talPlus');if(plus)plus.hidden=+t.value>=+t.max});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;AS.s[AS.i].tl[+t.dataset.g]=+t.value;asv()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
 fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat();if(document.body.classList.contains('vart')&&!$('gaEntry')?.children.length)gaRender()}).catch(()=>{AM=null});
