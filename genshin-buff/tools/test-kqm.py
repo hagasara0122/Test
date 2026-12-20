@@ -412,5 +412,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     el.scroll_into_view_if_needed();y0=page.evaluate('scrollY');el.click();page.wait_for_timeout(300)
     assert page.evaluate('scrollY')>y0-200 and page.locator('#pop').is_visible(),(y0,page.evaluate('scrollY'))
     page.keyboard.press('Escape')
+    # 別タブへ移って戻ると元のスクロール位置のまま。初めて開くタブは先頭（2026-12-20 ユーザー指定）
+    page.wait_for_timeout(1200);page.evaluate('scrollTo({top:600,behavior:"instant"})');page.wait_for_timeout(300);y0=page.evaluate('scrollY');assert y0==600,y0
+    # Playwright の click は固定タブを見える位置へスクロールしてしまうので、JS でクリックする
+    page.evaluate("document.getElementById('vt-wpn').click()");page.wait_for_timeout(100);assert page.evaluate('scrollY')==0
+    page.evaluate("document.getElementById('vt-main').click()");page.wait_for_timeout(100);assert abs(page.evaluate('scrollY')-y0)<2,(y0,page.evaluate('scrollY'))
     assert not errors,errors
     print(result)

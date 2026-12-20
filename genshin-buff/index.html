@@ -4987,8 +4987,11 @@ function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:
 {const T=[...document.querySelectorAll('.vtab')].filter(b=>!b.hidden);
  const setV=(v,focus)=>{if(!T.some(b=>b.dataset.v===v))v='main';document.body.classList.toggle('vmat',v==='mat');document.body.classList.toggle('vwpn',v==='wpn');document.body.classList.toggle('vdmg',v==='dmg');document.body.classList.toggle('vauto',v==='auto');document.body.classList.toggle('vart',v==='art');if(v==='art'&&window.gaRender)window.gaRender();T.forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
    if(typeof closePop==='function')closePop();try{persistInput('gview',v)}catch(_){}};
- T.forEach(b=>b.addEventListener('click',()=>{const cur=document.body.classList.contains('vmat')?'mat':document.body.classList.contains('vwpn')?'wpn':document.body.classList.contains('vdmg')?'dmg':document.body.classList.contains('vauto')?'auto':document.body.classList.contains('vart')?'art':'main';if(b.dataset.v!==cur){setV(b.dataset.v);scrollTo({top:0})}}));
- document.querySelector('.vtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=T.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];setV(n.dataset.v,true);scrollTo({top:0})});
+ // タブごとの縦スクロール位置を覚え、戻ったときに元の位置へ（2026-12-20 ユーザー指定。初めて開くタブは先頭）
+ const VY={},curV=()=>T.find(b=>b.getAttribute('aria-selected')==='true')?.dataset.v||'main';
+ const go=(v,focus)=>{const c=curV();if(v===c)return;VY[c]=scrollY;setV(v,focus);scrollTo({top:VY[v]||0})};
+ T.forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+ document.querySelector('.vtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=T.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];go(n.dataset.v,true)});
  let v0='main';try{v0=localStorage.getItem('gview')||'main'}catch(_){}setV(v0)}
 let navS=[];
 function buildNav(){const S=secs(),has=S.some(x=>x[0]==='buff');navS=[];
