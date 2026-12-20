@@ -216,5 +216,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("()=>{const k=bAct(AS.s[0]).map(r=>r[0]);return k.includes('rxVap')&&k.includes('rxMelt')}")
     box(283).uncheck()
     assert a1()==[False,False],a1()
+    # 千烈の日輪：焚光オフで夜魂の加護もオフ、夜魂の加護オンで焚光もオン（2026-12-20 ユーザー指定）
+    page.evaluate("()=>{const x=AS.s[0];x.c='マーヴィカ';x.w='千烈の日輪';x.wr=1;x.we={};x.b={};aRender()}")
+    sun=lambda k:page.locator('#wePanel input[data-we="'+k+'"]')
+    we=lambda:page.evaluate("()=>[AS.s[0].we['焚光']||0,AS.s[0].we['夜魂の加護']||0]")
+    sun('夜魂の加護').check()
+    assert we()==[1,1],we()
+    assert sun('焚光').is_checked()
+    sun('焚光').uncheck()
+    assert we()==[0,0] and not sun('夜魂の加護').is_checked(),we()
+    sun('焚光').check()
+    assert we()==[1,0],we()
     assert not errors,errors
     print(result)

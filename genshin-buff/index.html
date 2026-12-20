@@ -2435,6 +2435,8 @@ function weaponPanel(x,w){
 function updateWeapon(t){
  const x=AS.s[AS.i],v=t.tagName==='SELECT'?+t.value:t.type==='checkbox'?+t.checked:t.dataset.choice!==undefined?+t.dataset.choice:Math.min(+t.max,Math.max(0,Math.round(+t.value||0)));
  (x.we??={})[t.dataset.we]=v;
+ // 千烈の日輪：焚光オフで夜魂の加護もオフ、夜魂の加護オンで焚光もオン（2026-12-20 ユーザー指定）
+ if(x.w==='千烈の日輪'){if(t.dataset.we==='焚光'&&!v)x.we['夜魂の加護']=0;if(t.dataset.we==='夜魂の加護'&&v)x.we['焚光']=1}
  if(t.type==='number'){t.value=v;asv();return}
  asv();
  const box=t.closest('.weBox');
