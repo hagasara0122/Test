@@ -1,15 +1,19 @@
 // Cloudflare Workers module. Set gaApi in index.html to https://<worker>/api/uid/ after deployment.
-const origin = 'https://hagasara0122.github.io';
+// 2026-12-20 独自ドメイン komaniya.com を追加（GitHub Pages の旧URLも残す）
+const origins = ['https://hagasara0122.github.io','https://komaniya.com','https://www.komaniya.com'];
 export default {
   async fetch(request, env, ctx) {
     if (new URL(request.url).pathname === '/') return new Response('Genshin Enka API OK');
     const match = /^\/api\/uid\/(\d{9,10})\/$/.exec(new URL(request.url).pathname);
-    if (request.method !== 'GET' || request.headers.get('Origin') !== origin || !match)
+    const origin = request.headers.get('Origin');
+    if (request.method !== 'GET' || !origins.includes(origin) || !match)
       return new Response(null, {status:403});
+    // キャッシュは共通、CORSヘッダーは返すときに相手のOriginで付け直す
+    const withOrigin = res => { const r = new Response(res.body, res); r.headers.set('Access-Control-Allow-Origin', origin); r.headers.set('Vary', 'Origin'); return r; };
     const key = new Request(new URL(match[0], request.url));
     const cache = caches.default;
     const cached = await cache.match(key);
-    if (cached) return cached;
+    if (cached) return withOrigin(cached);
     const headers = {'Access-Control-Allow-Origin':origin};
     let stage='fetch';
     try {
@@ -28,7 +32,8 @@ export default {
       }));
       headers['Cache-Control']='public, max-age='+ttl;
       const res = Response.json({avatarInfoList,ttl},{headers});
-      ctx.waitUntil(cache.put(key,res.clone()));
+      const store = new Response(res.clone().body, res); store.headers.delete('Access-Control-Allow-Origin');
+      ctx.waitUntil(cache.put(key,store));
       return res;
     } catch {
       return Response.json({stage},{status:502,headers});

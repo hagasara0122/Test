@@ -715,3 +715,7 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 
 ## 2026-12-19 / ChatGPT（ダメージ計算の区切り）
 - 番号付き大見出しを金色の帯で区切り、聖遺物のセット・部位、凸別の見出し、バフ効果の境界を明確化。CSSのみ変更。320/375/430/1024pxで横溢れなし、test-kqm.py通過。
+
+## 2026-12-20 / Claude（独自ドメインの準備）
+- ユーザーが komaniya.com を取得。tools/enka-worker.mjs を GitHub Pages と komaniya.com（www含む）の両方のOriginで使えるように変更。キャッシュはOrigin共通にし、返すときにCORSヘッダーを付け直す。Nodeの模擬環境で確認。
+- 残り：お名前.comのDNS設定、GitHubのCustom domain設定、Firebaseの承認済みドメイン追加、Workerの再デプロイ（いずれもユーザー操作）。

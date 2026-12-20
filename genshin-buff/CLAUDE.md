@@ -21,6 +21,7 @@
 - タブ：キャラ検索／武器検索／ダメージ計算(自動)／聖遺物保存。2026-12-18 ユーザー指定で育成計算とダメージ計算(手動)のタブは非表示（ボタンに hidden。セクション・コード・保存データは残す。戻すときは hidden を外す）。
   - 幅440px以下ではタブのアイコンを消し、ダメージ計算の2つは「(手動)」「(自動)」を2行目に出して5つを1行に収めている。
   - 2026-12-19 ユーザー指定：上部のタブは表示中のタブで幅いっぱいを均等に分ける（.vtab に flex:1 1 0）。
+- 2026-12-20 ユーザーがお名前.comで独自ドメイン komaniya.com を取得。GitHub Pages のカスタムドメインに設定予定（DNS：A 185.199.108〜111.153、www は CNAME hagasara0122.github.io。Pages は Actions 配信なので CNAME ファイルは不要で Settings → Pages で設定）。移行時は Firebase の承認済みドメインに komaniya.com を追加（ユーザー操作）、tools/enka-worker.mjs は両方のOriginを許可済みで Cloudflare への再デプロイはユーザー操作。
 - 公開先は https://hagasara0122.github.io/Test/ 。main の genshin-buff/ を編集し、main に push すると GitHub Actions が自動公開する。
 - 2026-12-14 ユーザーとの合意：今後の変更は、ユーザーが「公開しないで」と言ったとき以外、確認なしで main に反映して公開してよい（claude.ai アーティファクトの更新も含む）。
 - 公開対象は index.html、直下の JSON、icons/、fonts/。開発メモ、tools/、Excel は Pages に含めない。
