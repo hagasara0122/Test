@@ -1192,7 +1192,9 @@ for(const [root,selector] of [[$('wbody'),'.bf'],[$('aPan'),'.weTxt .bf']]){
   root.addEventListener('click',showEffect);
   root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')showEffect(e)});
 }
-$('tal').addEventListener('click',e=>{const f=e.target.closest('.ef');if(f){e.stopPropagation();openEff(f);return}const b=e.target.closest('.bf');if(b){e.stopPropagation();openPop(b)}});
+$('tal').addEventListener('click',e=>{const f=e.target.closest('.ef');if(f){e.preventDefault();e.stopPropagation();openEff(f);return}const b=e.target.closest('.bf');if(b){e.preventDefault();e.stopPropagation();openPop(b)}});
+// 天賦リンク（<a href="#">）の中の強調を押すと先頭へ飛ぶのを防ぐ。捕捉段階で既定動作だけ止める（2026-12-20 ユーザー報告）
+document.addEventListener('click',e=>{if(e.target.closest?.('a[href="#"]'))e.preventDefault()},true);
 const togProf=()=>{const p=$('pop');if(!p.hidden&&p.classList.contains('pf'))closePop(true);else openProf($('sel'))};
 $('sel').addEventListener('click',e=>{if($('sel').classList.contains('hasp')){e.stopPropagation();togProf()}});
 $('sel').addEventListener('keydown',e=>{if($('sel').classList.contains('hasp')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togProf()}});
