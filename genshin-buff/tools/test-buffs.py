@@ -92,8 +92,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(!R||R==='load'||!Number.isFinite(R.atk.add))throw Error(name);
         aRender();
         for(const label of document.querySelectorAll('#aBf .abfx')){
+          if(/実数ダメージ加算[+＋]|^に/.test(label.textContent))throw Error(name+' 加算説明 '+label.textContent);
           if(!/[0-9]/.test(label.textContent)||/undefined|NaN|Infinity/.test(label.textContent))throw Error(name+' バフ説明 '+label.textContent);
         }
+        if(document.querySelector('#aBf .bopts details'))throw Error('天賦の折りたたみ');
+        if(name==='閑雲'&&!document.querySelector('#aBf').textContent.includes('閑雲の攻撃力の200%'))throw Error('閑雲の加算説明');
         if(name==='クレー'&&!document.querySelector('#aBf').textContent.includes('ポンポン轟撃へのダメージバフ+50%'))throw Error('クレーの重撃説明');
         if(hits().some(row=>!Number.isFinite(row[2])||!Number.isFinite(row[3])))throw Error('ダメージ '+name);
       }

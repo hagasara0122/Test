@@ -3626,7 +3626,7 @@ const buffTargets={
  248:'瞑弦の矢',249:'貫影の矢',250:'貫影の矢',260:'浪追い',261:'浪追い',263:'浪追い',267:'雷狼',
  285:'白焔の龍・黒蝕の龍の定期攻撃',293:'双駆輪の通常・重撃と墜陽斬',298:'焚曜の輪',301:'双駆輪',303:'凶月',306:'ビウィルダー・ライト',307:'炎元素付着中の敵',314:'次の領域連携攻撃',326:'血梅香',
  339:'次の逆焔の刃',340:'逆焔の刃発動後の通常攻撃2回',341:'踏雲献瑞',403:'ロースラ晶弾',404:'ロースラ晶弾',405:'ロースラ晶弾',408:'セレモニアル・クリスタルショット',410:'ロースラ晶弾',424:'誕生式・大地の潮',425:'誕生式・大地の潮',430:'生滅の花',
- 450:'飛雲旗陣',451:'飛雲旗陣',491:'七相一閃中',492:'七相一閃中',508:'ヴォールティングアッパー',511:'ヴォールティングアッパー',512:'天輝・ヴォールティングアッパー',513:'ガンメタル・ウルフバイト',537:'光臨の剣',560:'飛星',561:'星光弾',
+ 450:'飛雲旗陣の通常攻撃',451:'飛雲旗陣',491:'七相一閃中',492:'七相一閃中',508:'ヴォールティングアッパー',511:'ヴォールティングアッパー',512:'天輝・ヴォールティングアッパー',513:'ガンメタル・ウルフバイト',537:'光臨の剣',560:'飛星',561:'星光弾',
  585:'飛散する激流',586:'飛散する激流',1095:'露雫',600:'威光の落雷',639:'サメサメバイト',640:'サメサメバイト',641:'サメサメバイト・ロケット（敵3体以上）',642:'爆瀑ロケット',643:'サメサメロケット',644:'爆瀑ロケット',645:'ヒーリングバブル',652:'サロンメンバー',658:'衡平な裁量',660:'衡平な裁量',663:'水月',672:'瞬水剣',674:'瞬水剣（敵のHP50%以下）',690:'次の重撃',696:'元素ダメージを与える通常攻撃',697:'元素ダメージを与える通常攻撃'
 };
 const buffBriefs={
@@ -3648,7 +3648,7 @@ const buffBriefs={
  203:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
  204:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
  326:'血梅香のダメージにHP上限の10%を実数加算',
- 615:'HP上限40,000超過分1,000につき星拡散に260、水・氷元素ダメージに140を実数加算（最大6,500／3,500）',
+ 615:'HP上限40,000超過分の26%を星拡散に、14%を水・氷元素ダメージに実数加算（最大6,500／3,500）',
  616:'星拡散にHP上限40,000超過分の26%を実数加算（最大6,500）',
  617:'水・氷元素ダメージにHP上限40,000超過分の14%を実数加算（最大3,500）',
  647:'控えの元素スキルにHP上限30,000超過分の8%を実数加算（最大2,800）',
@@ -3668,9 +3668,61 @@ function compactBuffNames(names){
  }
  return names.join('・');
 }
+function buffTalent(g,code,part=0){
+   const t=code[0],a=DATA[g.c]?.tl?.[t]?.rows[+code.slice(1)]?.[1];
+   if(!a)return null;
+   for(let j=Math.min(talentLevel(g,'nsb'.indexOf(t)),a.length)-1;j>=0;j--){
+     const s=String(a[j]).split('/')[part]||'';
+     const nums=s.replaceAll(',','').match(/[\d.]+/g);
+     if(nums)return +(s.match(/([0-9.]+)[%％]/)?.[1]||nums.at(-1));
+   }
+   return null;
+ }
+// 実数加算は計算後の値ではなく、参照ステータスと天賦倍率を示す。
+function additionBrief(r,x){
+ const {id,keys,ref,ratio}=r[7];
+ const rate=(code,j=0)=>buffTalent(x,code,j);
+ const pct=n=>Number.isFinite(n)?+n.toFixed(4)+'%':'（天賦倍率を読み込み中）';
+ const scale=bScale[id],source=scale?.[0]||ref;
+ const factor=scale?.[1]??ratio;
+ const stat={atk:'攻撃力',hp:'HP上限',em:'元素熟知',def:'防御力',base:'基礎攻撃力'};
+ const dest=k=>k.startsWith('flat')?k.slice(4)+'元素ダメージ':({atkF:'攻撃力',defF:'防御力',hpF:'HP上限'})[k]||bName(k).replace('実数ダメージ加算','');
+ const target=keys.map(dest).join('・');
+ switch(id){
+ case 20:return '拡散・星拡散に夢見月瑞希の元素熟知の1100%・550%をそれぞれ実数加算';
+ case 74:return 'スキル・爆発に元素熟知の309%・774%をそれぞれ実数加算';
+ case 89:return 'むじむじだるまに元素熟知1につき攻撃力の0.2%を実数加算（最大400%）';
+ case 105:return '開花・超開花・烈開花にラウマの元素熟知の'+pct(rate('b2'))+'、月開花に'+pct(rate('b3'))+'を実数加算';
+ case 238:case 239:case 240:return (id===239?'夜魂値1につき':'')+'出場キャラの攻撃力にイアンサの攻撃力の'+pct(rate(id===239?'b2':'b1'))+'を加算（上限'+rate('b3')+'）';
+ case 277:return '魔導キャラのミステリウムの影にニコの攻撃力の300%を実数加算';
+ case 275:return '攻撃力にニコの攻撃力の'+pct(rate('s3'))+'を加算（上限'+rate('s4')+'）';
+ case 293:return '戦意1につき双駆輪の通常・重撃・墜陽斬に攻撃力の'+['b3','b4','b2'].map(c=>pct(rate(c))).join('・')+'をそれぞれ実数加算';
+ case 432:return '通常・重撃・落下にHP上限の1.39%、スキルに1.9%、爆発に33%を実数加算';
+ case 436:case 437:return target+'にイルーガの元素熟知の'+pct(rate(id===436?'b1':'b2'))+'を実数加算';
+ case 441:case 442:return '水・岩キャラ1/2/3人で'+target+'にイルーガの元素熟知の'+(id===441?'7/14/24%':'48/96/160%')+'を実数加算';
+ case 451:return '元素1/2/3/4種類で通常攻撃に雲菫の防御力の2.5/5/7.5/11.5%を実数加算';
+ case 457:return 'スキル・爆発に防御力の156%・15.6%をそれぞれ実数加算';
+ case 491:return '凋落中の通常攻撃に攻撃力の'+pct(rate('b3'))+'を実数加算';
+ case 492:return '虚境の裂け目1/2/3個で通常攻撃に攻撃力の'+[1,2,3].map(j=>pct(rate('b3',j)-rate('b3'))).join('/')+'を実数加算（追加分）';
+ case 585:case 586:return '飛散する激流に消費HPの45%を実数加算（最大5,000）';
+ case 634:return '月感電・月開花・月結晶にHP上限の12.5%・2.5%・12.5%をそれぞれ実数加算';
+ case 676:return '通常・重撃・スキルにHP上限の'+['b1','b2','b3'].map(c=>pct(rate(c))).join('・')+'をそれぞれ実数加算';
+ case 677:return '通常・重撃に与える治療効果1%につきHP上限の0.15%を実数加算';
+ }
+ if(!source||!stat[source]||factor==null)return '';
+ const per=({227:'衝撃エネルギー1消費につき',228:'衝撃エネルギー1消費につき',303:'命の契約1%につき',490:'余剰の蛇の狡智1につき'})[id]||(bStacks[id]?'1層につき':'');
+ const cap=({195:1800,197:2700})[id]||scale?.[2];
+ const who=r[6]==='ally'?x.c+'の':'';
+ const label=buffTargets[id]||target;
+ return per+label+'に'+who+stat[source]+'の'+pct(typeof factor==='string'?rate(factor):factor*100)+'を実数加算'+(cap?'（最大'+cap.toLocaleString('ja-JP')+'）':'');
+}
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
  if(buffBriefs[i])return buffBriefs[i];
+ if(keys.some(k=>k.startsWith('f')||k.endsWith('実数ダメージ加算')||['atkF','hpF','defF'].includes(k))){
+   const brief=additionBrief(r,x);
+   if(brief)return brief;
+ }
  if(i===59)return buffBriefs[58];
  if(i===390||i===219){
    const rates=DATA[x.c]?.tl?.s?.rows[i===390?1:3]?.[1];
@@ -3830,16 +3882,7 @@ function bVal(r,g,x,v,get,limited=false){
    const R=get(y);if(!R)return 0;
    return key==='base'?R.atk.base:R[key]?R[key].base+R[key].add:R.sum(key);
  };
- function talent(code,part=0){
-   const t=code[0],a=DATA[g.c]?.tl?.[t]?.rows[+code.slice(1)]?.[1];
-   if(!a)return null;
-   for(let j=Math.min(talentLevel(g,'nsb'.indexOf(t)),a.length)-1;j>=0;j--){
-     const s=String(a[j]).split('/')[part]||'';
-     const nums=s.replaceAll(',','').match(/[\d.]+/g);
-     if(nums)return +(s.match(/([0-9.]+)[%％]/)?.[1]||nums.at(-1));
-   }
-   return null;
- }
+ const talent=(code,part)=>buffTalent(g,code,part);
  const selected=opt.choice||[],elements=new Set([...(i===288&&!selected.length?[]:[fixedElement[i]]),...(i===279?[]:selected)]);
  // ドゥリン2凸（288）の炎は反応を1つ以上選んだときだけ（常時は対象にしない。2026-12-15 ユーザー指定）
  // ニコ2凸（聖祝の導きの元素耐性ダウン）：対象元素は自動判定、選択欄なし（2026-12-15 ユーザー指定）。凸数の大きい効果を優先。
@@ -4005,7 +4048,7 @@ function bOpts(r,x){
  const target=r[6]!=='ally'?'':fixed?`<p class="anote">適用先　${eligible.map(y=>esc(y.c)).join('・')||'該当なし'}</p>`:`<div class="bchoices"><span>適用先</span>${['対象全員',...AS.s.map(y=>eligible.includes(y)?y.c:'')].map((name,j)=>name?`<button type="button" data-bto="${id}" data-slot="${j}" aria-pressed="${(o.recipient||0)===j}">${esc(name)}</button>`:'').join('')}</div>`;
  const note=({1252:'栄光の加護中',1253:'慈愛の加護中',1254:'栄光の加護中'})[i]||'';
  const detail=i===28?`チームの炎・水・雷・氷の種類数で自動判定（現在${chascaTypes()}種類）。`:i===641?'敵3体以上の値です。':i===219?'表示は先頭の対象者の例です。各対象者の元素エネルギーで再計算します。':i>=682&&i<=686?'待機者が発動すると効果は元の160%です。':'';
- return `<div class="bopts">${note||detail?`<p class="anote">${note}${detail}</p>`:''}<details class="anote"><summary>天賦の該当箇所</summary>${esc(r[7].context)}</details>${buttons}${slider}${extend}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
+ return `<div class="bopts">${note||detail?`<p class="anote">${note}${detail}</p>`:''}<p class="anote">${esc(r[7].context)}</p>${buttons}${slider}${extend}${target}<p class="bvals" data-bsummary="${id}"></p></div>`;
 }
 function bRefresh(){
  if(!ABD)return;
