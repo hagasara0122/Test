@@ -267,5 +267,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("()=>{const x=AS.s[0];x.c='リネ';x.w='始まりの大魔術';x.wr=3;x.we={};x.b={};aRender()}")
     txt=page.locator('#wePanel .weTxt').inner_text()
     assert '攻撃力がそれぞれ+24/48/72%' in txt and '移動速度がそれぞれ+8/11/14%' in txt and '精錬2' not in txt,txt
+    # リネの元素スキル（306）の層数は0から選べる（2026-12-20 ユーザー指定）
+    page.evaluate("()=>{const x=AS.s[0];x.c='リネ';x.w=null;x.we={};x.b={};const r=bRows(x).find(r=>r[7].id===306);x.b[bId(r)]=bDefault(r);aRender()}")
+    sl=page.locator('#aBf input[data-bn*="ビウィルダー"]')
+    assert sl.get_attribute('min')=='0'
+    sl.fill('0')
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===306).reduce((s,r)=>s+r[1],0)")==0
+    sl.fill('2')
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===306).reduce((s,r)=>s+r[1],0)")>0
     assert not errors,errors
     print(result)
