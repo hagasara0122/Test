@@ -405,6 +405,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("()=>bRows(AS.s[0]).map(r=>r[7]?.id).filter(i=>[576,579,580,582,583].includes(i)).length")==0
     assert page.evaluate("()=>bRows(AS.s[0]).some(r=>r[7].id===577)")
     assert '流火・源焔' not in page.locator('#aBf').inner_text()+page.content()
+    # 上部の別枠は切替のみ。表示中の枠からキャラ選択・変更。
+    page.evaluate("()=>{AS.i=0;AS.s[0].c='胡桃';AS.s[1].c=null;aRender()}")
+    picker=page.locator('#aPk')
+    page.locator('#at1').tap()
+    assert picker.is_hidden() and page.evaluate('AS.i===1')
+    page.locator('#at1').tap()
+    assert picker.is_visible()
+    page.locator('#aPkG .apki[data-n="ディシア"]').tap()
+    assert picker.is_hidden() and page.evaluate("AS.s[1].c==='ディシア'&&AS.s[0].c==='胡桃'")
+    page.locator('#at0 .aic').tap()
+    assert picker.is_hidden() and page.evaluate('AS.i===0')
+    page.locator('#at0 .aic').tap()
+    assert picker.is_visible()
+    page.locator('#aPkX').tap()
+    assert picker.is_hidden() and page.evaluate("document.activeElement.id==='at0'")
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)
