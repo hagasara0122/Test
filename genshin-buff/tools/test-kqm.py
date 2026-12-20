@@ -346,9 +346,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     homa.check()
     assert hu_state(True)==low
     page.locator('#enhance input[data-inf="on"]').uncheck()
-    hu_state(True)
+    low_off=hu_state(True)
     page.click('#enhance [data-direct="huHP"][data-value="high"]')
-    hu_state(False)
+    high_off=hu_state(False)
+    # HP区分ごとに冥蝶の舞による攻撃力の比と爆発ダメージの比が一致する。
+    for on,off in [(high,high_off),(low,low_off)]:
+        assert on[0]>off[0] and abs(on[1]/off[1]-on[0]/off[0])<1e-8,(on,off)
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)

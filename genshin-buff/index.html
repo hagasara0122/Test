@@ -2879,7 +2879,8 @@ function hitBonus(R,c,k,a,ty){
  return key=>R.sum(key)+(delta[key]||0);
 }
 function tParse(lbl,val){if(!/ダメージ|狙い撃ち/.test(lbl)||!/%/.test(val)||/(アップ|ボーナス|軽減|上昇|増加|耐性|ダウン|向上)/.test(lbl)||TRX.test(lbl))return [];
-  const st=s=>/HP/.test(s)?'hp':/防御/.test(s)?'def':/熟知/.test(s)?'em':/攻撃/.test(s)?'atk':'';
+  // 胡桃の「低HP時」は倍率の発動条件。明記されたHP倍率のみHPを参照する。
+  const st=s=>/HP/.test(s.replaceAll('低HP時',''))?'hp':/防御/.test(s)?'def':/熟知/.test(s)?'em':/攻撃/.test(s)?'atk':'';
   const par=((lbl.match(/[(（]([^)）]+)[)）]/)||[])[1]||'').split(/[+＋]/).map(st);
   const P=val.split('/'),pm=lbl.match(/[（(]([^）)]*\/[^）)]*)[）)]/),L=pm?pm[1].split('/'):lbl.split('/').map((y,i,a)=>i<a.length-1?y:y.slice(0,a[0].length));
   return P.map((p,i)=>{const T=[];let m,re=/([\d.]+)%\s*(最大HP|HP上限|HP|攻撃力|防御力|元素熟知)?/g,k=0;
