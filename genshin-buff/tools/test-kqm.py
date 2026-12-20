@@ -59,6 +59,29 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return hits().flatMap(p=>p.r.map(([n,h,v,cc,e,t])=>({g:p.g,n,v,cc,e,t,lv:p.lv})));
       }
       function check(ok,msg){if(!ok)throw Error(msg)}
+      // 嘉明の固有天賦・6凸は踏雲献瑞だけ。通常天賦の落下期間・低空・高空も比較。
+      function gaming(id){
+        run('嘉明',id);
+        return hits().filter(p=>p.g<=1).flatMap(p=>p.r.map(([name,,normal,crit],index)=>{
+          const h=optPlan({g:p.g,index},'expected').hit;
+          return {name,normal,crit,chance:h.chance,expected:h.expected};
+        }));
+      }
+      const plain=gaming(0);
+      check(plain.filter(r=>r.name.includes('落下')).length>=4,'嘉明の落下攻撃');
+      for(const id of [341,343,344]){
+        const rows=gaming(id);
+        rows.forEach((r,i)=>{
+          const b=plain[i];
+          if(!r.name.includes('踏雲献瑞'))check(JSON.stringify(r)===JSON.stringify(b),'嘉明 '+id+r.name);
+          else {
+            check(r.expected>b.expected,'踏雲献瑞 期待値'+id);
+            check(Math.abs(r.chance-b.chance-(id===343 ? 0.2 : 0))<1e-8,'踏雲献瑞 会心率');
+            check(Math.abs(r.crit/r.normal-b.crit/b.normal-(id===344 ? 0.4 : 0))<1e-8,'踏雲献瑞 会心ダメージ');
+            check((r.normal>b.normal)===(id===341),'踏雲献瑞 固有天賦');
+          }
+        });
+      }
       const baseDehya=run('ディシア'),hp0=aCalc(AS.s[0]).hp;
       const c1=run('ディシア',310),D=aCalc(AS.s[0]),hp=D.hp.base+D.hp.add;
       check(Math.abs(hp-hp0.base*1.2-hp0.add)<1e-6,'ディシア1凸 HP');
