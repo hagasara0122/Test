@@ -32,6 +32,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         const x=AS.s[0];
         Object.assign(x,{c:name,w:null,b:{},cl:13,tl:[10,10,10],rx,inf:{},direct:{}});
         AS.s[1].c=support;
+        if(name==='マーヴィカ')x.direct.mavBurst='on';
         if(id){
           const r=bRows(x).find(r=>r[7].id===id);
           x.b[bId(r)]=bDefault(r);
@@ -40,6 +41,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return hits().flatMap(p=>p.r.map(([n,h,v,cc,e,t])=>({g:p.g,n,v,cc,e,t,lv:p.lv})));
       }
       function check(ok,msg){if(!ok)throw Error(msg)}
+      const mav=run('マーヴィカ');
+      for(const id of [298,301,293]){
+        run('マーヴィカ',id).forEach((r,i)=>{
+          const bike=r.g===2||r.n.startsWith('双駆輪')||r.n.includes('3秒ごと');
+          const expect=id===298?!bike:id===301?bike:bike&&['na','ca','bu'].includes(r.t);
+          check((r.cc>mav[i].cc+1e-6)===expect,id+JSON.stringify([r,mav[i]]));
+        });
+      }
       for(const [name,n,el,ty] of [
         ['閑雲','閑雲衝撃波','風','pl'],['嘉明','踏雲献瑞','炎','pl'],
         ['荒瀧一斗','荒瀧逆袈裟','物理','ca'],['エウルア','光臨の剣基礎','物理','bu'],
@@ -218,6 +227,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert a1()==[False,False],a1()
     # 千烈の日輪：焚光オフで夜魂の加護もオフ、夜魂の加護オンで焚光もオン（2026-12-20 ユーザー指定）
     page.evaluate("()=>{const x=AS.s[0];x.c='マーヴィカ';x.w='千烈の日輪';x.wr=1;x.we={};x.b={};aRender()}")
+    gated=[293,297,298,299,301]
+    burst=lambda v:page.click('[data-direct="mavBurst"][data-value="'+v+'"]')
+    assert not any(box(i).count() for i in gated)
+    burst('on')
+    assert box(293).is_checked()
+    for i in gated[1:]:box(i).check()
+    both=page.evaluate("()=>hits().flatMap(p=>p.r.map(r=>r[3]))")
+    box(301).uncheck()
+    ring=page.evaluate("()=>hits().flatMap(p=>p.r.map(r=>r[3]))")
+    assert sum(b>a for b,a in zip(both,ring))==11
+    burst('off')
+    assert not any(box(i).count() for i in gated)
+    assert not page.evaluate("ids=>bAct(AS.s[0]).some(r=>ids.includes(r[3]))",gated)
+    burst('on')
+    assert box(298).is_checked() and not box(301).is_checked()
     sun=lambda k:page.locator('#wePanel input[data-we="'+k+'"]')
     we=lambda:page.evaluate("()=>[AS.s[0].we['焚光']||0,AS.s[0].we['夜魂の加護']||0]")
     sun('夜魂の加護').check()

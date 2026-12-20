@@ -522,6 +522,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       for(const c of names){
         x.c=c;y.c=c==='アイノ'?'イネファ':'アイノ';z.c=c==='胡桃'?'宵宮':'胡桃';
         x.direct={c1:true,c2:true,c4:true,c6:true,mode:['夢見月瑞希','ヴェスナ'].includes(c)?'星拡散':'星電導'};
+        if(c==='マーヴィカ')x.direct.mavBurst='on';
         x.inf={on:true};aRender();
         // ニコがオンフィールドのときの影は元素爆発の欄、1凸の合性は追撃欄（2026-12-20 ユーザー指定）
         const p=document.querySelector('#extraDamage');
