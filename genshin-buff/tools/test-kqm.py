@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{bAct,optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+        'Object.assign(window,{aCalc,bAct,optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -59,6 +59,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return hits().flatMap(p=>p.r.map(([n,h,v,cc,e,t])=>({g:p.g,n,v,cc,e,t,lv:p.lv})));
       }
       function check(ok,msg){if(!ok)throw Error(msg)}
+      const baseDehya=run('ディシア'),hp0=aCalc(AS.s[0]).hp;
+      const c1=run('ディシア',310),D=aCalc(AS.s[0]),hp=D.hp.base+D.hp.add;
+      check(Math.abs(hp-hp0.base*1.2-hp0.add)<1e-6,'ディシア1凸 HP');
+      check(Math.abs(D.sum('fsk')-hp*.036)<1e-6&&Math.abs(D.sum('fbu')-hp*.06)<1e-6,'ディシア1凸 加算');
+      const changed=c1.filter((r,i)=>r.cc>baseDehya[i].cc);
+      check(changed.map(r=>r.g).join()==='1,1,1,2,2','ディシア1凸 対象');
+      check(optPlan({g:1,index:0},'crit').hit.crit===c1.find(r=>r.g===1).cc,'ディシア1凸 最適化');
       const mav=run('マーヴィカ');
       for(const id of [298,301,293]){
         run('マーヴィカ',id).forEach((r,i)=>{

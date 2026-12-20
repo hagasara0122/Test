@@ -1874,7 +1874,9 @@ function durinA1Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===283),b=rs.find
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
 const mavBurstIDs=[293,297,298,299,301];
 const mavBurst=x=>x.direct?.mavBurst==='on';
+const dehyaC1Label='HP上限+20%・熔鉄流獄にHP上限の3.6%、炎哮獅子咬にHP上限の6%を加算';
 function modeBuffActive(x,id){
+ if(id>=311&&id<=313)return false; // ディシア1凸は310に集約
  if(x.c==='マーヴィカ'&&mavBurstIDs.includes(id))return mavBurst(x);
  if(x.c!=='ドゥリン')return true;
  if([282,286,291].includes(id))return !durinDark(x);
@@ -3589,7 +3591,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
       const effects=xilonenC2Rows(x).map(row=>row[7].id===394?'・岩元素<br>与えるダメージ+50%・岩元素耐性ダウン':esc(row[7].context)).join('<br>');
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span><span class="abfn">${xilonenSkill(x)?xilonenTypes()<2?'炎・水・氷・雷が2種類未満のため岩元素のみ有効':'':'元素スキルのチェック中のみ有効'}</span></span></label></div>`;
     }
-    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[7]?.id===283?'蒸発・溶解反応によるダメージ+40%':r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
+    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+(r[7]?.id===310?dehyaC1Label:r[5]))}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[7]?.id===310?dehyaC1Label:r[7]?.id===283?'蒸発・溶解反応によるダメージ+40%':r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
 function aBfLock(){const el=$('aBf');if(!el||!ABD)return;const x=AS.s[AS.i],R=new Map(bRows(x).map(r=>[bId(r),r]));let re=false;
@@ -3806,6 +3808,11 @@ function bVal(r,g,x,v,get,limited=false){
    const key=[482,483,484,488].includes(i)?{tsk:'mulsk',tbu:'mulbu'}[k]||k:k;
    out.push([key,Number.isFinite(val)?val:null]);
  }
+ // HP参照用の再計算ではHP+20%だけを残し、加算の再帰を防ぐ。
+ if(i===310&&!limited){
+   const hp=stat('hp');
+   out.push(['fsk',hp*bScale[312][1]],['fbu',hp*bScale[313][1]]);
+ }
  return out;
 }
 // 参照先の能力値は変換系バフを除いて取得。相互参照や自己増幅を防ぐ。
@@ -3908,6 +3915,13 @@ $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)re
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
+    if(g.c==='ディシア'){
+      const rows=bRows(g),main=rows.find(r=>r[7].id===310);
+      for(const r of rows)if([311,312,313].includes(r[7].id)&&g.b[bId(r)]){
+        g.b[bId(main)]=bDefault(main);
+        delete g.b[bId(r)];
+      }
+    }
     // シロネンの同一効果は先頭のチェックに統合。旧2件目だけがオンの保存も引き継ぐ。
     {const o=arleC6(g);if(o)o.n=arleBond(g)}
     if(g.c==='ドゥリン'){const rs=bRows(g),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);
