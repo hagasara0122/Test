@@ -1051,7 +1051,7 @@ const DSW={'ドール':['doll-m','doll-f']},dsw=n=>DSW[n]||(/^旅人・/.test(n)
 const cimg=(n,s,cls)=>!CI[n]?esc(n[0]):dsw(n)?`<span class="${cls} dsw" style="width:${s}px;height:${s}px"><img src="icons/ch/${dsw(n)[0]}.webp" alt="" width="${s}" height="${s}"><img src="icons/ch/${dsw(n)[1]}.webp" alt="" width="${s}" height="${s}"></span>`:`<img class="${cls}" src="icons/ch/${CI[n]}.webp" alt="" width="${s}" height="${s}" loading="lazy" decoding="async">`;
 const EF={炎:'pyro',水:'hydro',氷:'cryo',雷:'electro',草:'dendro',風:'anemo',岩:'geo'};
 const WF={'片手剣':'sword','両手剣':'claymore','長柄武器':'polearm','弓':'bow','法器':'catalyst'},wic=(w,s)=>`<img class="ei wi" src="icons/${WF[w]}.png" alt="" width="${s}" height="${s}">`,wim=(w,s,c)=>w.im?`<img class="${c}" src="icons/w/${w.im}.webp" alt="" width="${s}" height="${s}" loading="lazy" decoding="async">`:wic(w.w,s);
-var ADP=null,DKP=0,DKN=['通常攻撃','元素スキル','元素爆発','追撃'];
+var ADP=null,DKP=0,DKS=[],DKC=null,DKN=['通常攻撃','元素スキル','元素爆発','追撃'];
 const ic=(e,s)=>!EF[e]?'':`<img class="ei" src="icons/${EF[e]}.png" alt="" width="${s}" height="${s}">`;
 const RR=[5,4];
 const chars=[];let el='',rr=0;
@@ -3521,6 +3521,9 @@ function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const f
   const toggles=options.length?`<div class="dkTabs dkRx" role="group" aria-label="オンフィールドの元素反応">元素反応${options.map(([key,label])=>`<button type="button" data-rx="${key}" aria-pressed="${AS.s[0].rx===key}">${label}</button>`).join('')}</div>`:'';
   d.innerHTML=(AS.i!==0?`<p class="dkWho">オンフィールド：${esc(fc.n)}のダメージ</p>`:'')+toggles+`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
   const tr=d.querySelector('.dkTr');tr.scrollLeft=DKP*tr.clientWidth;
+  // バフのチェックなどで再描画しても各ページの縦スクロール位置を保つ。オンフィールドのキャラが変わったら先頭へ（2026-12-20 ユーザー指定）
+  if(DKC!==AS.s[0].c){DKC=AS.s[0].c;DKS=[]}
+  d.querySelectorAll('.dkPg').forEach((p,i)=>{p.scrollTop=DKS[i]||0;p.addEventListener('scroll',()=>{DKS[i]=p.scrollTop},{passive:true})});
   tr.addEventListener('scroll',()=>{const g=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(g!==DKP){DKP=g;d.querySelectorAll('[data-dkp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dkp===g)))}},{passive:true})}
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-dkp]');if(!b)return;const tr=b.closest('.dkDm').querySelector('.dkTr');DKP=+b.dataset.dkp;tr.scrollTo({left:DKP*tr.clientWidth,behavior:'smooth'});b.parentNode.querySelectorAll('[data-dkp]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))});
 $('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if(xb){

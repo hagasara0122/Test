@@ -370,6 +370,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     atk2,c2=hu_state(True)
     assert abs(c2/c1-(atk2/atk1)*(617/494)*(133+bonus)/(100+bonus))<1e-6,(c1,c2,bonus)
     assert page.evaluate("()=>optPlan({g:2,index:0},'crit').hit.refs")==['atk']
+    # 簡易ダメージを下へスクロールした状態でバフのチェックを変えても位置が戻らない（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    pg0=page.locator('.dkDm .dkPg').first
+    pg0.evaluate('p=>p.scrollTop=40');page.wait_for_timeout(100)
+    top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
+    page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
+    assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
     # 旅人・炎の「グーシィ・トース」戦限定の命ノ星座効果と6凸の流火はダメージ計算に出さない（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='旅人・炎';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
     assert page.evaluate("()=>bRows(AS.s[0]).map(r=>r[7]?.id).filter(i=>[576,579,580,582,583].includes(i)).length")==0
