@@ -400,6 +400,26 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # ヴォジャニーツァ：悠久の歌は爆発のHP倍率に加算、突破4は1つ、6凸は1つのチェック、4凸は0〜3層（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='ヴォジャニーツァ';x.cn=6;x.b={};AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    vbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    vb=lambda:page.evaluate("()=>hits().filter(p=>p.g===2).flatMap(p=>p.r)[0][2]")
+    hp=page.evaluate("()=>aCalc(AS.s[0]).hp.base+aCalc(AS.s[0]).hp.add");b0=vb()
+    vbox(613).check();page.wait_for_timeout(200)
+    t=page.evaluate("()=>[...document.querySelectorAll('#aDm .admr')].map(e=>e.innerText).find(s=>s.includes('HP168.6%'))")
+    assert t and 'HP168.6%' in t and abs(vb()/b0-168.6/82.2)<1e-6,(t,b0,vb())
+    assert page.evaluate("()=>bRows(AS.s[0]).filter(r=>r[7].id>=615&&r[7].id<=617).length")==1
+    assert page.locator('#aBf').inner_text().count('十二弦の涙唄')==1
+    vbox(623).check();page.wait_for_timeout(200)
+    assert page.locator('#aBf [data-bc]').evaluate_all("e=>e.filter(x=>x.dataset.bc.startsWith('命ノ星座 第6重')).length")==1
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(a=>a[3]===622||a[3]===623).map(a=>a[0]).sort()")==['d水','d氷','星拡散ダメージ向上']
+    vbox(623).uncheck();page.wait_for_timeout(200)
+    assert page.evaluate("()=>bAct(AS.s[0]).filter(a=>a[3]===622||a[3]===623).length")==0
+    vbox(621).check();page.wait_for_timeout(200)
+    sl=page.locator('#aBf input[data-bn^="命ノ星座 第4重"]');assert sl.get_attribute('min')=='0' and sl.get_attribute('max')=='3'
+    for n,v in [(0,0),(3,60)]:
+        sl.fill(str(n));page.wait_for_timeout(150)
+        assert sum(a[1] for a in page.evaluate("()=>bAct(AS.s[0]).filter(a=>a[3]===621)"))==v
     # ベネット：爆発の攻撃力（バフ欄）と6凸（自己強化欄）は別。6凸・1凸オン→爆発オン、爆発オフ→6凸・1凸オフ（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{AS.s[0].c='ディルック';AS.s[0].b={};const y=AS.s[1];y.c='ベネット';y.cn=6;y.b={};y.inf={};AS.i=1;aRender()}""");page.wait_for_timeout(200)
     bst=lambda:page.evaluate("()=>{const x=AS.s[1],on=i=>!!x.b[bId(bRows(x).find(r=>r[7].id===i))];return [!!x.inf.on,on(359),on(1090),bAct(AS.s[0]).filter(a=>[359,1090,360].includes(a[3])).map(a=>a[3]).sort((a,b)=>a-b)]}")

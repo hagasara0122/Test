@@ -1881,6 +1881,9 @@ function durinC6Link(x,from){if(x.c!=='ドゥリン'||!durinDark(x))return;
 // 固有天賦1の蒸発（283）・溶解（284）は1つのチェックにまとめる（2026-12-20 ユーザー指定）。284は表示せず283に連動
 function durinA1Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);if(!a||!b)return;
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
+// ヴォジャニーツァ6凸：星拡散ダメージ向上（622）は表示せず、水・氷元素ダメージ（623）のチェックに連動（2026-12-20 ユーザー指定）
+function vojC6Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===623),b=rs.find(r=>r[7]?.id===622);if(!a||!b)return;
+ if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
 const mavBurstIDs=[293,297,298,299,301];
 const mavBurst=x=>x.direct?.mavBurst==='on';
 const dehyaC1Label='HP上限+20%・熔鉄流獄にHP上限の3.6%、炎哮獅子咬にHP上限の6%を加算';
@@ -3498,8 +3501,11 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       if(ty==='bu'&&!a.n.includes('熾炎崩滅'))excluded+=R.byId(349);
       if(ty==='ca'&&!a.n.includes('荒瀧逆袈裟'))excluded+=R.byId(412);
       // ローエンの闘争心（482・483）は魂を穿つ痛みだけ
+      // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
+      const vojB=x.c==='ヴォジャニーツァ'&&k==='b'?R.byId(613):0;
+      if(vojB)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+vojB]:[q,m])};
       const mulP=hitSum('mul'+ty)-(x.c==='ローエン'&&ty==='sk'&&!a.n.includes('魂を穿つ痛み')?R.byId(482)+R.byId(483):0);
-      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(589):0),rateV=S.atk*rateP/100;
+      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(589)+R.byId(613):0),rateV=S.atk*rateP/100;
       const flatP=[['攻撃種の実数加算',arkhe?0:hitSum('f'+ty)],['対象外のバフ',-excluded],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)-(el2==='氷'?R.byId(592):0)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)-excludedBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
@@ -3588,7 +3594,8 @@ function bLock(r,x){
  if(r[7]?.id===525&&boosted(x))return 'アイスラッシュ中は無効';if(/突破1/.test(r[0])&&x.cl<2)return 'Lv20突破後で解放';if(/突破4/.test(r[0])&&x.cl<8)return 'Lv60突破後で解放';return ''}
 // 旅人・炎の命ノ星座のうち「グーシィ・トース」戦でのみ解放される効果（576/579/580/582/583）はダメージ計算に出さない（2026-12-20 ユーザー指定）
 // シュヴルーズ6凸の雷元素ダメージ（348）は炎元素ダメージ（347）の行に統合（2026-12-20 ユーザー指定。読み込み時に347へ d雷 を追加）
-const calcHiddenIDs=new Set([576,579,580,582,583,348]);
+// ヴォジャニーツァ突破4の616・617は615と同じ効果の分割行なので出さない（615が星拡散・水・氷をまとめて計算。2026-12-20 ユーザー指定）
+const calcHiddenIDs=new Set([576,579,580,582,583,348,616,617]);
 const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
@@ -3665,6 +3672,7 @@ const buffBriefs={
  203:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
  204:'啓途誓使中の通常攻撃に元素熟知の150%を実数加算',
  326:'血梅香のダメージにHP上限の10%を実数加算',
+623:'水・氷元素ダメージバフ+60%、星拡散ダメージ25%向上',
  615:'HP上限40,000超過分の26%を星拡散に、14%を水・氷元素ダメージに実数加算（最大6,500／3,500）',
  616:'星拡散にHP上限40,000超過分の26%を実数加算（最大6,500）',
  617:'水・氷元素ダメージにHP上限40,000超過分の14%を実数加算（最大3,500）',
@@ -3735,6 +3743,7 @@ function additionBrief(r,x){
 }
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
+ if(i===613)return '元素爆発のHP上限倍率に+'+(+buffTalent(x,'b1').toFixed(1))+'%を加算（悠久の歌）';
  if(buffBriefs[i])return buffBriefs[i];
  if(keys.some(k=>k.startsWith('f')||k.endsWith('実数ダメージ加算')||['atkF','hpF','defF'].includes(k))){
    const brief=additionBrief(r,x);
@@ -3771,7 +3780,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397,622].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3809,7 +3818,7 @@ const fixedElement={14:'風',282:'炎',288:'炎',470:'氷',637:'水'};
 const bLevels={12:[40,120],31:[4,6,8,10],35:[15,35,70],76:[8,12,16,20],147:[100,120,140,160],214:[60,90,120,200],330:[15,30,50],449:[8,12,16,20],460:[10,20,40],494:[10,20,40],495:[5,10,15,55],548:[5,10,15],549:[10,20,30],652:[10,20,30,40],658:[10,25,60],669:[6,12,18,30],1093:[5,10,15]};
 // 層数・段階は0から。人数・元素数・命の契約・戦意・消費HPは従来の下限を使う。
 const bMin={76:1,198:1,293:1,295:1,303:30,495:1,548:1,585:1,586:1,669:1,1093:1};
-const bStacks={
+const bStacks={621:3,
  47:3,158:4,164:4,188:2,195:3,197:3,208:5,209:5,237:2,247:3,251:2,318:10,338:3,347:3,348:3,554:2,555:3,556:3,624:3,30:3,68:150,82:4,96:3,194:2,198:100,210:3,260:2,263:2,293:200,303:200,306:5,351:4,424:4,425:4,490:12,492:3,585:11112,586:11112,589:8,639:3,642:3,13:4,15:4,39:50,46:4,69:150,70:150,71:150,85:4,88:20,134:4,135:3,136:3,163:3,196:2,199:100,220:60,239:41,295:200,308:3,316:4,320:10,353:4,389:30,405:3,408:3,410:3,466:3,469:3,482:100,483:100,484:100,505:40,506:40,509:5,513:5,524:7,525:3,529:10,534:2,541:5,606:10,653:400,655:400,659:70,660:3,670:15,671:4,672:4,681:3,690:3,1086:3};
 const bTalent={82:'s1',83:'s2',96:'b2',220:'b1',260:'s2',263:'s2',482:'s11',483:'s11',484:'b1',589:'b1',613:'b1',44:'b0',79:'b3',80:'b1',104:'s6',157:'b2',233:'s4',352:'b2',390:'s1',391:'s1',454:'s1',455:'s2',465:'b2',519:'b1',526:'s5',534:'s3',535:'s5',612:'s6',673:'b1',696:'b2',1086:'s2',1096:'s2',1100:'b2',1101:'b2'};
 const bScale={
@@ -4086,6 +4095,7 @@ function bRefresh(){
    if(!target){p.textContent='現在の編成・選択では適用先がありません。';return}
    let vals=bVal(r,x,target,v,get);
    if(r[7]?.id===283){const r2=bRows(x).find(z=>z[7]?.id===284),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
+   if(r[7]?.id===623){const r2=bRows(x).find(z=>z[7]?.id===622),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    p.innerHTML=!vals.length?'対象を選択してください。':vals.map(([k,val])=>`<span>${esc(bName(k))}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${bPct(k)?'+'+(+val.toFixed(2))+'%':'+'+(+val.toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('');
  });
 }
@@ -4112,6 +4122,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];
     if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);
     if(r?.[7]?.id===283)durinA1Link(x);
+    if(r?.[7]?.id===623)vojC6Link(x);
     if([359,1090].includes(r?.[7]?.id)){bennettLink(x,r[7].id,t.checked);if(r[7].id===359&&!t.checked){enhancementPanel(x);refreshGearControls(x)}}
     if(r?.[7]?.id===303&&t.checked){const o=arleC6(x);if(o)o.n=arleBond(x)}aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
@@ -4136,6 +4147,12 @@ fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d
     // ベネット：旧保存で6凸（自己強化）がオンなら、以前まとめていた爆発の攻撃力と1凸もオンにする
     if(g.c==='ベネット'&&g.inf?.on&&!g.bennettSplit){const rs=bRows(g);for(const r of rs)if([359,1090].includes(r[7]?.id))g.b[bId(r)] ||= bDefault(r)}
     if(g.c==='ベネット')g.bennettSplit=1;
+    // ヴォジャニーツァ：旧保存の分割行（突破4の616・617、6凸の622）を統合後の行へ引き継ぐ
+    if(g.c==='ヴォジャニーツァ'){const rs=bRows(g),find=i=>rs.find(r=>r[7]?.id===i),old=i=>Object.keys(g.b).some(k=>k===bId(ABD.c[g.c].find(r=>r[7]?.id===i)||[]));
+      const a4=find(615),c6=find(623),c6b=find(622);
+      if(a4&&(old(616)||old(617))&&!g.b[bId(a4)])g.b[bId(a4)]=bDefault(a4);
+      for(const i of [616,617]){const r=ABD.c[g.c].find(r=>r[7]?.id===i);if(r)delete g.b[bId(r)]}
+      if(c6&&c6b&&g.b[bId(c6b)]&&!g.b[bId(c6)])g.b[bId(c6)]=bDefault(c6);vojC6Link(g)}
     if(g.c==='ドゥリン'){const rs=bRows(g),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);
       if(a&&b&&g.b[bId(b)]&&!g.b[bId(a)])g.b[bId(a)]=bDefault(a);durinA1Link(g)}
     if(g.c==='シロネン'){
