@@ -328,6 +328,27 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('#enhance input[data-inf="on"]').check()
     hu=page.evaluate("()=>Math.round(bAct(AS.s[0]).filter(r=>r[3]===323).reduce((a,r)=>a+r[1],0))")
     assert hu>0 and page.locator('#huAtk').inner_text()=='現在の攻撃力アップ +'+format(hu,','),(hu,page.locator('#huAtk').inner_text())
+    # 胡桃のHPは自己強化・護摩・血のかまど・爆発で共有
+    page.evaluate("()=>{const x=AS.s[0];x.w='護摩の杖';x.direct={};x.wr=1;aRender()}")
+    homa=page.locator('#wePanel [data-we="HP50%未満"]')
+    def hu_state(low):
+        assert homa.is_checked()==low
+        assert page.locator('#enhance [data-direct="huHP"][aria-pressed=true]').get_attribute('data-value')==('low' if low else 'high')
+        buff,atk,rows=page.evaluate("""()=>{const R=aCalc(AS.s[0]);return [R.byId(325),R.atk.base+R.atk.add,hits().find(p=>p.g===2).r]}""")
+        assert buff==(33 if low else 0) and len(rows)==1 and ('低HP' in rows[0][0])==low,(buff,rows)
+        return atk,rows[0][3]
+    high=hu_state(False)
+    page.click('#enhance [data-direct="huHP"][data-value="low"]')
+    low=hu_state(True)
+    assert low[0]>high[0] and low[1]>high[1]
+    homa.uncheck()
+    assert hu_state(False)==high
+    homa.check()
+    assert hu_state(True)==low
+    page.locator('#enhance input[data-inf="on"]').uncheck()
+    hu_state(True)
+    page.click('#enhance [data-direct="huHP"][data-value="high"]')
+    hu_state(False)
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)

@@ -1885,6 +1885,11 @@ function modeBuffActive(x,id){
  if([283,284,287,292].includes(id))return durinDark(x);
  return true;
 }
+// 胡桃は武器を変更してもHP区分を維持。旧保存では血のかまど・護摩のどちらかが有効なら低HP。
+function huLow(x){
+ if(x.direct?.huHP)return x.direct.huHP==='low';
+ return !!(x.w==='護摩の杖'&&x.we?.['HP50%未満']||bRows(x).some(r=>r[7].id===325&&x.b?.[bId(r)]));
+}
 function enhancementPanel(x){
  const el=$('enhance');if(!el)return;
  if(x.c==='マーヴィカ'){
@@ -1914,6 +1919,13 @@ function enhancementPanel(x){
    // 胡桃：現在の攻撃力アップ（HP上限から加算、ID 323）を表示（2026-12-20 ユーザー指定）。数値は aStat ごとに huAtkNote で更新
    if(x.c==='胡桃')html+='<p class="anote" id="huAtk"></p>';
    if(x.c==='アルレッキーノ')html+=`<div class="anote abond"><span>命の契約（HP上限比） <output>${v.bond??100}%</output></span><span class="asrw"><button type="button" class="asb abondb" data-d="-1" aria-label="命の契約を1%下げる">−</button><input style="accent-color:var(--gold)" type="range" min="30" max="200" value="${v.bond??100}" data-inf="bond" aria-label="命の契約（HP上限比）"><button type="button" class="asb abondb" data-d="1" aria-label="命の契約を1%上げる">＋</button></span></div>`;
+ }
+ if(x.c==='胡桃'){
+   const low=huLow(x);
+   html+=`<p class="anote">現在のHP</p><div class="aseg" role="group" aria-label="胡桃のHP">
+     <button type="button" data-direct="huHP" data-value="high" aria-pressed="${!low}">HP50%超</button>
+     <button type="button" data-direct="huHP" data-value="low" aria-pressed="${low}">HP50%以下</button>
+   </div><p class="anote">血のかまど ・ ${x.cl<8?'突破4で解放':low?'炎元素ダメージ+33%':'未発動'}</p>`;
  }
  const s=fieldElements();
  if(s.size===3)html+='<p class="anote">3人同時は最後にオンにした付与が優先されます。</p>';
@@ -2216,7 +2228,7 @@ function weaponEffects(x,base,controls){
    if((label==='星反応後'||label===star)&&!canStar(x))return 0;
    if(label==='拡散反応後'&&!canDeal(x,'風'))return 0;
    const fixed={'導きの光の対象':'導きの光','夜を照らす鏡の対象':'夜を照らす鏡','次に登場するキャラ':'交代後の攻撃力アップ','唯識の葉を拾ったキャラ':'唯識の葉を取得','蘇生の葉を拾ったキャラ':'蘇生の葉を取得'}[label];
-   const v=fixed?Number(!!x.we?.[label]):x.we?.[label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;
+   const v=x.c==='胡桃'&&label==='HP50%未満'?+huLow(x):fixed?Number(!!x.we?.[label]):x.we?.[label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;
    if(controls)controls.push({label,max,choices,n,fixed});
    return n;
  }
@@ -2449,7 +2461,7 @@ function weaponPanel(x,w){
  const txt=weaponDescription(w,x.wr,controls);
  const rows=controls.map(({label,max,n,choices,fixed})=>{
    const key='data-we="'+esc(label)+'"';
-   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(fixed?fixed+'（出場者）':label)}</span></label>`;
+   if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(x.c==='胡桃'&&label==='HP50%未満'?'HP50%以下（胡桃と連動）':fixed?fixed+'（出場者）':label)}</span></label>`;
    if(WESEL.has(label))return `<label class="weCheck weSel"><span>${esc(label)}</span><select ${key}>${Array.from({length:max+1},(_,i)=>`<option value="${i}"${i===n?' selected':''}>${i}</option>`).join('')}</select></label>`;
    if(max>20)return `<label class="weCheck">${esc(label)}<input type="number" inputmode="numeric" ${key} min="0" max="${max}" value="${n}"></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}" ${s==='－'?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
@@ -2460,6 +2472,10 @@ function weaponPanel(x,w){
 function updateWeapon(t){
  const x=AS.s[AS.i],v=t.tagName==='SELECT'?+t.value:t.type==='checkbox'?+t.checked:t.dataset.choice!==undefined?+t.dataset.choice:Math.min(+t.max,Math.max(0,Math.round(+t.value||0)));
  (x.we??={})[t.dataset.we]=v;
+ if(x.c==='胡桃'&&x.w==='護摩の杖'&&t.dataset.we==='HP50%未満'){
+   (x.direct??={}).huHP=v?'low':'high';
+   enhancementPanel(x);
+ }
  // 千烈の日輪：焚光オフで夜魂の加護もオフ、夜魂の加護オンで焚光もオン（2026-12-20 ユーザー指定）
  if(x.w==='千烈の日輪'){if(t.dataset.we==='焚光'&&!v)x.we['夜魂の加護']=0;if(t.dataset.we==='夜魂の加護'&&v)x.we['焚光']=1}
  if(t.type==='number'){t.value=v;asv();return}
@@ -3034,6 +3050,14 @@ function reactionTalents(x,D,R){
 function setDirect(t,value){
  if(t.dataset.direct==='polar'){AS.polar=value;asv();return}
  const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;
+ if(t.dataset.direct==='huHP'){
+   if(x.w==='護摩の杖'){
+     (x.we??={})['HP50%未満']=+huLow(x);
+     refreshGearControls(x);
+   }
+   enhancementPanel(x);
+   $('enhance').querySelector('[data-direct="huHP"][aria-pressed="true"]')?.focus({preventScroll:true});
+ }
  if(t.dataset.direct==='mavBurst'&&value==='on'&&isFront(x)){
    const row=bRows(x).find(r=>r[7].id===293);
    if(row)x.b[bId(row)]??=bDefault(row);
@@ -3337,6 +3361,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
+      if(x.c==='胡桃'&&k==='b'&&idx<2&&idx!==+huLow(x))return;
       if(!alt&&direct.skip.has(k+idx))return;
       if(x.c==='ドゥリン'&&(k==='s'||k==='b')){
         if(/純白|白焔/.test(lbl)&&durinDark(x)||/漆黒|黒蝕/.test(lbl)&&!durinDark(x))return;
@@ -3583,7 +3608,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>modeBuffActive(x,r[7]?.id)&&![284,391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3848,7 +3873,7 @@ function bAct(x,limited=false){
      }
      // シロネン2凸（394〜397）はスキル発動中のみ。炎水氷（395〜397）は炎水氷雷が2種類以上のときだけ（2026-12-19 ユーザー指定）
      if(g.c==='シロネン'&&id>=394&&id<=397&&(!xilonenSkill(g)||id!==394&&xilonenTypes()<2))continue;
-     const v=passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
+     const v=id===325?(huLow(g)?bDefault(r):null):passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
      if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
      const src=(g===x?'':g.c+'・')+r[1]+'（'+r[0]+'）';
@@ -3922,6 +3947,7 @@ $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)re
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
+    if(g.c==='胡桃'&&!g.direct?.huHP)(g.direct??={}).huHP=huLow(g)?'low':'high';
     if(g.c==='ディシア'){
       const rows=bRows(g),main=rows.find(r=>r[7].id===310);
       for(const r of rows)if([311,312,313].includes(r[7].id)&&g.b[bId(r)]){
