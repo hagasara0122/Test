@@ -323,6 +323,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         assert sum(g==2 for g,_,_ in rows)==2
         for (g,v,c),(_,base,crit) in zip(rows,initial):
             assert v==base and abs(c-crit-(v*n*.15 if g==2 else 0))<1e-6
+    # 胡桃の自己強化欄に現在の攻撃力アップを表示（2026-12-20 ユーザー指定）
+    page.evaluate("()=>{const x=AS.s[0];x.c='胡桃';x.w=null;x.we={};x.b={};x.inf={};aRender()}")
+    page.locator('#enhance input[data-inf="on"]').check()
+    hu=page.evaluate("()=>Math.round(bAct(AS.s[0]).filter(r=>r[3]===323).reduce((a,r)=>a+r[1],0))")
+    assert hu>0 and page.locator('#huAtk').inner_text()=='現在の攻撃力アップ +'+format(hu,','),(hu,page.locator('#huAtk').inner_text())
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)

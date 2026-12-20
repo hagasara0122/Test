@@ -1911,6 +1911,8 @@ function enhancementPanel(x){
  if(boosted(x)){
    if(opt)html+=check('extra',opt[1]);
    // 命の契約のスライダーの左右に1%ずつ増減するボタン（2026-12-15 ユーザー指定）
+   // 胡桃：現在の攻撃力アップ（HP上限から加算、ID 323）を表示（2026-12-20 ユーザー指定）。数値は aStat ごとに huAtkNote で更新
+   if(x.c==='胡桃')html+='<p class="anote" id="huAtk"></p>';
    if(x.c==='アルレッキーノ')html+=`<div class="anote abond"><span>命の契約（HP上限比） <output>${v.bond??100}%</output></span><span class="asrw"><button type="button" class="asb abondb" data-d="-1" aria-label="命の契約を1%下げる">−</button><input style="accent-color:var(--gold)" type="range" min="30" max="200" value="${v.bond??100}" data-inf="bond" aria-label="命の契約（HP上限比）"><button type="button" class="asb abondb" data-d="1" aria-label="命の契約を1%上げる">＋</button></span></div>`;
  }
  const s=fieldElements();
@@ -1921,6 +1923,7 @@ function enhancementPanel(x){
    html+=`<p class="anote">通常攻撃：${infused(x,'na')||base}${boosted(x)&&replaceable.has(x.c)&&s.size?'（味方の付与が優先）':''}</p>`;
  }
  el.innerHTML=html?`<div class="abfg"><h4>元素付与・特殊強化</h4>${html}</div>`:'';
+ if(x.c==='胡桃'&&ABD)huAtkNote();
 }
 
 // 枠は表示中のタブと独立。tools/buff-targets.csv のIDで受け手を絞る。
@@ -2727,7 +2730,9 @@ const fV=(v,pct)=>pct?fP(v):fI(v);
   const RXG=name=>name.startsWith('月')?'月反応':name.startsWith('星')?'星反応':'';
   const rxKeys=(name,suffix)=>{const group=RXG(name);if(!suffix){const aliases={蒸発:['rxVap','rxAmp'],溶解:['rxMelt','rxAmp'],超激化:['rxAgg'],草激化:['rxSpr']};const k=[...(aliases[name]||[name,name+'ダメージバフ'])];if(group)k.push(group);return k}
     const k=[name+suffix];if(suffix==='会心ダメージ'){k.push(name+'会心');if(group)k.push(group+'会心')}return k};
-function aStat(){moonPanel();bRefresh();aEnRes();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)return;const x=AS.s[AS.i],R=aCalc(x);
+function huAtkNote(){const el=$('huAtk');if(!el)return;const x=AS.s[AS.i];if(x.c!=='胡桃'){el.textContent='';return}
+ const v=bAct(x).filter(r=>r[3]===323).reduce((a,r)=>a+r[1],0);el.innerHTML=`現在の攻撃力アップ <b class="huAtkV">+${Math.round(v).toLocaleString('ja-JP')}</b>`}
+function aStat(){moonPanel();huAtkNote();bRefresh();aEnRes();if($('weResult'))weaponSummary(AS.s[AS.i]);if(typeof aDmg==='function')aDmg();const el=$('aSt');if(!el)return;const x=AS.s[AS.i],R=aCalc(x);
   if(!R||R==='load'){el.innerHTML=`<p class="astn">${R?'キャラデータを読み込み中…':'キャラを選ぶと表示されます。'}</p>`;return}
   const src=(L,pct)=>L.length?`<ul class="astu">${L.map(([s,v])=>`<li><span>${esc(s)}</span><b>${typeof v==='string'?esc(fP(parseFloat(v))):fV(v,pct)}</b></li>`).join('')}</ul>`:'';
   const det=(id,sum,body)=>body?`<details class="astd" data-id="${id}"${ASO.has(id)?' open':''}><summary class="astr">${sum}</summary>${body}</details>`:`<div class="astr">${sum}</div>`;
