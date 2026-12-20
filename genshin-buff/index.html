@@ -264,10 +264,16 @@ select.ddn{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .resultDock button+button{border-left:1px solid #685339;padding-left:10px}
 .resultDock button:not(:only-child){flex-direction:column;font-size:12px}
 body:is(.vdmg,.vauto) .totop{bottom:calc(116px + env(safe-area-inset-bottom))}
+body.vauto:has(.scoreDock) .totop{bottom:calc(182px + env(safe-area-inset-bottom))}
+body.vauto:has(.dkRx) .totop{bottom:calc(214px + env(safe-area-inset-bottom))}
 :is(#s-auto,#s-dmg) :is(input,button,select,summary){scroll-margin-bottom:110px}
 .scoreDock{display:block;padding:7px 11px}
 /* 下部固定のダメージ（2026-12-15 ユーザー指定）：通常・スキル・爆発の3ページを横スライド */
 .dkDm{margin:0}
+#s-auto:has(.dkRx){padding-bottom:calc(226px + env(safe-area-inset-bottom))}
+.dkRx{margin-bottom:5px;color:var(--mute)}
+.scoreDock .dkRx button{justify-content:center;flex-direction:row}
+.dkRx button[aria-pressed=true]::before{content:"✓"}
 .dkWho{margin:0 0 4px;font-size:11px;color:var(--mute);text-align:center}
 .admr[data-fx],.dkR[data-fx]{cursor:pointer}.admr[data-fx]:hover,.admr[data-fx]:focus-visible,.dkR[data-fx]:hover,.dkR[data-fx]:focus-visible{background:rgba(226,176,124,.1);outline:none}
 .afx{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:13px}
@@ -1392,7 +1398,7 @@ matInit();
 {const L=document.createElement('div');L.className='ddl';L.hidden=true;L.setAttribute('role','listbox');document.body.appendChild(L);let cur=null;
  const close=f=>{if(!cur)return;L.hidden=true;cur.b.setAttribute('aria-expanded','false');if(f)cur.b.focus();cur=null};
  const refresh=()=>document.querySelectorAll('select.ddn').forEach(x=>{const b=x.nextElementSibling;if(b&&b.classList.contains('ddb'))b.textContent=x.options[x.selectedIndex]?x.options[x.selectedIndex].text:''});
- const open=(x,b)=>{cur={x,b};L.innerHTML=[...x.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===x.selectedIndex}"${o.disabled?' disabled aria-disabled="true"':''}>${esc(o.text)}</button>`).join('');
+ const open=(x,b)=>{cur={x,b,y:scrollY,x0:scrollX};L.innerHTML=[...x.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===x.selectedIndex}"${o.disabled?' disabled aria-disabled="true"':''}>${esc(o.text)}</button>`).join('');
    L.hidden=false;b.setAttribute('aria-expanded','true');const r=b.getBoundingClientRect(),w=Math.max(r.width,120);L.style.width=w+'px';
    L.style.left=Math.min(r.left,innerWidth-w-8)+'px';const h=L.offsetHeight,below=innerHeight-r.bottom-12;
    L.style.top=(below>=h||below>=r.top?r.bottom+4:Math.max(8,r.top-h-4))+'px';
@@ -1409,7 +1415,7 @@ matInit();
  L.addEventListener('keydown',e=>{const bs=[...L.querySelectorAll('button:not([disabled])')],i=bs.indexOf(document.activeElement);
    if(e.key==='ArrowDown'){e.preventDefault();(bs[i+1]||bs[i]).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(bs[i-1]||bs[0]).focus()}else if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab')close()});
  document.addEventListener('pointerdown',e=>{if(cur&&!L.contains(e.target)&&e.target!==cur.b)close()});
- addEventListener('scroll',()=>close(),{passive:true});addEventListener('resize',()=>close());
+ addEventListener('scroll',()=>{if(cur&&(cur.y!==scrollY||cur.x0!==scrollX))close()},{passive:true});addEventListener('resize',()=>close());
  refresh()}
 // 月・星反応を解放する固有天賦。手動の基礎ボーナスと自動の装備条件で共有。
 const BBL=[['フリンズ','固有天賦','月感電',14],['イネファ','固有天賦','月感電',14],['コロンビーナ','固有天賦','月感電|月開花|月結晶',7],
@@ -3285,6 +3291,8 @@ function fxClose(){const m=$('aFxM');if(!m||m.hidden)return;m.hidden=true;if(!AP
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fxClose()});
 $('aPan').addEventListener('click',e=>{const r=e.target.closest('[data-fx]');if(r&&!e.target.closest('button,input,label,a'))fxOpen(+r.dataset.fx)});
 $('aPan').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-fx]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fxOpen(+r.dataset.fx)}});
+const dmgReactions=[['amp1','蒸発',{炎:1.5,水:2}],['amp2','溶解',{炎:2,氷:1.5}],['agg','激化',{雷:1.15,草:1.25}]];
+const reactionRates=Object.fromEntries(dmgReactions.map(([key,,rates])=>[key,rates]));
 function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh()}
 // 探索時は指定した1ヒットだけを同じ式で計算。表示用の内訳・ページは更新しない。
 function aDmg0(probe=null){const real=$('aDm');if(!real)return;
@@ -3305,10 +3313,10 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-defDn(bike)/100)*(1-defIg(ty)/100));
   const defLine=(ty,bike)=>['防御補正',fxM(defFor(ty,bike)),`(キャラLv${cl}＋100) ÷ ((キャラLv${cl}＋100) ＋ (敵Lv${elv}＋100) × (1 − 防御ダウン ${fxP(defDn(bike))}) × (1 − 防御無視 ${fxP(defIg(ty))}))`];
   const SN={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};
-  const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP={amp1:{炎:1.5,水:2},amp2:{炎:2,氷:1.5}};
+  const rx=x.rx||'',em=S.em,rlv=parseFloat(RLV[cl<=90?cl-1:cl===95?90:91]),AMP=reactionRates;
   const rxF=el2=>{if(rx==='amp1'||rx==='amp2'){const m=AMP[rx][el2];if(!m)return null;const eb=2.78*em/(em+1400),rb=R.sum('rxAmp')+R.sum(rx==='amp1'?'rxVap':'rxMelt'),nm=rx==='amp1'?'蒸発':'溶解',mul=m*(1+eb+rb/100);
       return {mul,add:0,tag:nm+'×'+m,line:[nm+'の倍率',fxM(mul),`${m} × (1 ＋ 熟知ボーナス ${fxP(eb*100)} ＋ 反応バフ ${fxP(rb)})。熟知ボーナス＝2.78 × 元素熟知 ${fxN(em)} ÷ (元素熟知 ＋ 1400)`]}}
-    if(rx==='agg'&&(el2==='雷'||el2==='草')){const sp=el2==='草',k=sp?1.25:1.15,eb=5*em/(em+1200),rb=R.sum(sp?'rxSpr':'rxAgg'),add=k*rlv*(1+eb+rb/100),tag=sp?'草激化':'超激化';
+    if(rx==='agg'&&AMP.agg[el2]){const sp=el2==='草',k=AMP.agg[el2],eb=5*em/(em+1200),rb=R.sum(sp?'rxSpr':'rxAgg'),add=k*rlv*(1+eb+rb/100),tag=sp?'草激化':'超激化';
       return {mul:1,add,tag,line:[tag+'の加算',fxN(add),`${k} × 反応固有値 ${fxN(rlv)}（キャラLv${cl}） × (1 ＋ 熟知ボーナス ${fxP(eb*100)} ＋ 反応バフ ${fxP(rb)})。熟知ボーナス＝5 × 元素熟知 ${fxN(em)} ÷ (元素熟知 ＋ 1200)`]}}return null};
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
@@ -3374,7 +3382,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
     if(k==='x')A.unshift(...direct.rows.x);else A.push(...direct.rows[k]);
     for(const a of A)classifyAttack(x.c,k,a);
     const title=alt?'強化通常・重撃':x.c==='ドゥリン'&&k==='b'&&durinDark(x)?'元素爆発　漆黒の法則・燻る星':t.name;
-    const pg={g:gi,t:title,lv:level,r:[]};if(!probe)ADP.push(pg);
+    const pg={g:gi,t:title,lv:level,r:[],aura:new Set()};if(!probe)ADP.push(pg);
     const rows=A.map((a,index)=>{if(probe&&probe.index!==index)return '';const bowC=k==='n'&&c.wp==='弓'&&/狙い撃ち|矢/.test(a.n)&&!/落下/.test(a.n),ty=a.r?'reaction':a.ty?a.ty:k==='s'?'sk':k==='b'?'bu':/落下/.test(a.n)?'pl':bowC||/重撃/.test(a.n)?'ca':'na';
       if(a.shared){
         const [nc,cc]=a.shared;
@@ -3448,11 +3456,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
           ['基礎ダメージ',fxN(base),'ここまでの合計'],
           ['ダメージバフ',fxM(bon),`1 ＋ ${el2}ダメージ ${fxP(hitSum('d'+el2))} ＋ ${TYN[ty]}ダメージ ${fxP(hitSum('t'+ty))}${excludedBonus?` − 対象外 ${fxP(excludedBonus)}`:''}`],
           defLine(ty,bike),fxRes(el2,ER[el2],hitSum('rd'+el2)),...(rf&&rf.mul!==1?[rf.line]:[])],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(critD*100)}`});
+      if(!a.noAura)pg.aura.add(el2);
       pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
       return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${esc(title)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   if(probe)return probe.result;
-  const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],['amp1','蒸発'],['amp2','溶解'],['agg','激化']].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
+  const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],...dmgReactions].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「4 キャラのバフ」で元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
   el.innerHTML=direct.html+rxH+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「4 キャラのバフ」で選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
 
@@ -3462,11 +3471,24 @@ function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const f
   if(!ADP||!ADP.length){d.innerHTML='<p class="anote">ダメージはキャラデータの読み込み後に表示されます</p>';return}
   const pg=DKN.map((n,g)=>{const p=ADP.find(y=>y.g===g);
     return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)}${g===3?'':' Lv.'+p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2,,fx])=>`<div class="dkR"${fxA(fx)}><b>${ic(e2,12)}${esc(n2)}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):(g===3?'<p class="anote">凸・固有天賦の追撃はありません</p>':'<p class="anote">ダメージ倍率の行がありません</p>')}</div>`}).join('');
-  d.innerHTML=(AS.i!==0?`<p class="dkWho">オンフィールド：${esc(fc.n)}のダメージ</p>`:'')+`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
+  const options=dmgReactions.filter(([,,rates])=>ADP.some(p=>Object.keys(rates).some(e=>p.aura.has(e))));
+  const toggles=options.length?`<div class="dkTabs dkRx" role="group" aria-label="オンフィールドの元素反応">元素反応${options.map(([key,label])=>`<button type="button" data-rx="${key}" aria-pressed="${AS.s[0].rx===key}">${label}</button>`).join('')}</div>`:'';
+  d.innerHTML=(AS.i!==0?`<p class="dkWho">オンフィールド：${esc(fc.n)}のダメージ</p>`:'')+toggles+`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
   const tr=d.querySelector('.dkTr');tr.scrollLeft=DKP*tr.clientWidth;
   tr.addEventListener('scroll',()=>{const g=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(g!==DKP){DKP=g;d.querySelectorAll('[data-dkp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.dkp===g)))}},{passive:true})}
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-dkp]');if(!b)return;const tr=b.closest('.dkDm').querySelector('.dkTr');DKP=+b.dataset.dkp;tr.scrollTo({left:DKP*tr.clientWidth,behavior:'smooth'});b.parentNode.querySelectorAll('[data-dkp]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))});
-$('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if(xb){AS.s[AS.i].rx=xb.dataset.rx;asv();return}const b=e.target.closest('[data-en]');if(!b)return;AS.e.k=b.dataset.en;aEn();asv()});
+$('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if(xb){
+  const x=AS.s[0],key=xb.dataset.rx,quick=xb.closest('.dkRx');
+  const top=quick?.parentNode.querySelectorAll('.dkPg')[DKP]?.scrollTop;
+  x.rx=quick&&x.rx===key?'':key;
+  asv();
+  if(quick){
+    const page=$('aPan').querySelectorAll('.dkPg')[DKP];
+    if(page&&top)page.scrollTop=top;
+    $('aPan').querySelector(`.dkRx [data-rx="${key}"]`)?.focus({preventScroll:true});
+  }
+  return
+}const b=e.target.closest('[data-en]');if(!b)return;AS.e.k=b.dataset.en;aEn();asv()});
 // 敵Lv：スライダー（1〜120、2026-12-15 ユーザー指定）と−／＋。動かすたびにダメージ（防御補正）を再計算
 const aEnLv=v=>{v=Math.max(1,Math.min(120,Math.round(+v)||1));AS.e.lv=v;const r=document.querySelector('.aenlv');if(r)r.value=v;const o=$('aEnO');if(o)o.textContent=v;asv()};
 $('aPan').addEventListener('input',e=>{if(e.target.classList.contains('aenlv'))aEnLv(e.target.value)});

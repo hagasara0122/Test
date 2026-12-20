@@ -25,6 +25,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-auto')
     page.click('.apick[data-p="c"]')
     page.locator('#aPkG .apki[data-n="ドゥリン"]').click()
+    quick=page.locator('.dkRx button')
+    assert quick.all_text_contents()==['蒸発','溶解']
+    def selected_rx():
+        return page.locator('#aDm [data-rx][aria-pressed=true]').get_attribute('data-rx')
+    def burst_value():
+        return page.evaluate("()=>hits().find(p=>p.g===2).r[0][3]")
+    base=burst_value()
+    quick.first.click()
+    assert selected_rx()=='amp1' and burst_value()>base
+    page.locator('#aDm [data-rx=amp2]').click()
+    assert quick.last.get_attribute('aria-pressed')=='true'
+    quick.last.click()
+    assert selected_rx()=='' and burst_value()==base
+    page.evaluate("()=>{AS.i=1;aRender()}")
+    quick.first.click()
+    assert page.evaluate("()=>AS.s[0].rx==='amp1'&&!AS.s[1].rx")
+    quick.first.click()
+    page.evaluate("()=>{AS.i=0;aRender()}")
     result=page.evaluate("""()=>{
       const initial=structuredClone(AS.s);
       function run(name,id=0,rx='',support=null){
