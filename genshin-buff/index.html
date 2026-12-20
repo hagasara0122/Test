@@ -2840,6 +2840,8 @@ function classifyAttack(name,k,a){
  }
  if(k==='b'&&name==='ニコ'&&n.includes('ミステリウムの影'))a.ty='etc';
  if(k==='b'&&name==='エウルア'&&/光臨の剣|エネルギー1重/.test(n))a.el='物理';
+ // 辛炎の元素爆発の初撃（スキルダメージ）は物理ダメージ。継続ダメージは炎（2026-12-20 ユーザー指定）
+ if(k==='b'&&name==='辛炎'&&n==='スキルダメージ')a.el='物理';
  if(k==='s'){
    if(name==='フレミネ'&&/・物理|ランク4の高圧粉砕/.test(n))a.el='物理';
    if(name==='閑雲'&&n==='スキルダメージ')a.noAura=true;
@@ -2865,6 +2867,7 @@ function hitBonus(R,c,k,a,ty){
  switch(c){
  case 'ドゥリン':scope(/白焔の龍|黒蝕の龍/.test(n),285);break;
  case '閑雲':scope(n.includes('閑雲衝撃波'),35);break;
+ case '辛炎':scope(k==='b'&&n==='スキルダメージ',356);break;
  case '嘉明':scope(k==='s'&&n.includes('踏雲献瑞'),341,343,344);break;
  case '神里綾人':scope(k==='s'&&n.startsWith('瞬水剣'),672);scope(n.includes('瞬水剣'),674);break;
  case 'マーヴィカ':scope(k==='b'||k==='s'&&n.startsWith('双駆輪'),293,299);break;

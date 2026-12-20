@@ -400,6 +400,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # 辛炎の元素爆発の初撃は物理、継続ダメージは炎。物理バフは初撃だけに乗る（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='辛炎';x.cn=6;x.b={};aRender()}""");page.wait_for_timeout(200)
+    xb=lambda:page.evaluate("()=>hits().filter(p=>p.g===2).flatMap(p=>p.r).map(r=>[r[0],r[4],r[2]])")
+    b0=xb();assert [(n,e) for n,e,_ in b0]==[('スキルダメージ','物理'),('継続炎元素ダメージ','炎')],b0
+    page.evaluate("""()=>{const x=AS.s[0];for(const r of bRows(x))if(r[7].id===355)x.b[bId(r)]=bDefault(r);aRender()}""");page.wait_for_timeout(200)
+    b1=xb();assert b1[0][2]>b0[0][2] and abs(b1[1][2]-b0[1][2])<1e-6,(b0,b1)
     # 煙緋の重撃は基礎倍率の1行だけで、丹火の印は封蝋の印のバフで加える（二重加算しない。2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='煙緋';x.b={};aRender()}""");page.wait_for_timeout(200)
     ca=lambda:page.evaluate("()=>hits().filter(p=>p.g===0).flatMap(p=>p.r).filter(r=>r[0].startsWith('重撃')).map(r=>[r[0],r[2]])")
