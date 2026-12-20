@@ -220,7 +220,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           panel.innerHTML=weaponPanel(x,w);
           if(!panel.querySelector('.weCheck input[type=checkbox]'))continue;
           const txt=panel.querySelector('.weTxt');
-          if(!txt.querySelector('.bf')||txt.textContent!==w.e.replace(rankSeries,s=>s.split('/')[i-1]))
+          if(!txt.querySelector('.bf')||txt.textContent!==w.e.replace(/([\\d.]+%?(?:\\/[\\d.]+%?)+%)（精錬2：([^、）]+)、精錬3：([^、）]+)、精錬4：([^、）]+)、精錬5：([^、）]+)）/g,(m,r1,...r)=>i>1?r[i-2]:r1).replace(rankSeries,s=>s.split('/')[i-1]))
             throw Error(w.n+' R'+i);
         }
       }

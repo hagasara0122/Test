@@ -263,5 +263,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     sl.fill('150')
     assert arle()==[150,150],arle()
     assert page.locator('#enhance input[data-inf="bond"]').input_value()=='150'
+    # 武器説明の「（精錬2：…）」は選択中の精錬の数値だけ表示（2026-12-20 ユーザー指定：始まりの大魔術）
+    page.evaluate("()=>{const x=AS.s[0];x.c='リネ';x.w='始まりの大魔術';x.wr=3;x.we={};x.b={};aRender()}")
+    txt=page.locator('#wePanel .weTxt').inner_text()
+    assert '攻撃力がそれぞれ+24/48/72%' in txt and '移動速度がそれぞれ+8/11/14%' in txt and '精錬2' not in txt,txt
     assert not errors,errors
     print(result)

@@ -2408,7 +2408,8 @@ function weaponEffects(x,base,controls){
 }
 // 武器検索の強調文がない2本は、チェック欄の説明内だけで補う。
 function weaponDescription(w,rank,controls){
- const refine=s=>s.replace(rankSeries,v=>v.split('/')[rank-1]);
+ // 「+16/32/48%（精錬2：20/40/60%、…精錬5：…）」の形は選択中の精錬の数値だけを残す（2026-12-20 ユーザー指定）
+ const refine=s=>s.replace(/([\d.]+%?(?:\/[\d.]+%?)+%)(\}?)（精錬2：([^、）]+)、精錬3：([^、）]+)、精錬4：([^、）]+)、精錬5：([^、）]+)）/g,(m,r1,br,...r)=>(rank>1?r[rank-2]:r1)+br).replace(rankSeries,v=>v.split('/')[rank-1]);
  const checks=controls.filter(c=>c.max===1);
  if(!checks.length)return esc(refine(w.e));
  let text=w.em||w.e;
