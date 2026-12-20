@@ -163,5 +163,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     c2.check()
     check.uncheck()
     assert geo_res()==[] and c2_buffs()==[[],[],[],[]]
+    # ミステリウムの影：ニコがオンフィールドなら元素爆発の欄、ほかなら追撃欄（2026-12-20 ユーザー指定）
+    shadow=page.evaluate("""()=>{
+      const names=()=>Object.fromEntries((hits()||[]).map(p=>[p.g,p.r.map(r=>r[0])]));
+      const set=(...n)=>{AS.s.forEach((x,i)=>{x.c=n[i]||null;x.b={}});aDmg();return names()};
+      const a=set('ニコ','フィッシュル'),b=set('フィッシュル','ニコ');
+      const has=(L,t)=>(L||[]).some(n=>n.includes(t));
+      return [has(a[2],'ミステリウムの影・ダメージ'),has(a[2],'合性'),has(a[3],'ミステリウム'),has(b[3],'ニコ・ミステリウムの影'),has(b[3],'合性'),has(b[2],'ミステリウム')];
+    }""")
+    assert shadow==[True,True,False,True,True,False],shadow
     assert not errors,errors
     print(result)

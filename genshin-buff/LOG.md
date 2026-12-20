@@ -719,3 +719,7 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 ## 2026-12-20 / Claude（独自ドメインの準備）
 - ユーザーが komaniya.com を取得。tools/enka-worker.mjs を GitHub Pages と komaniya.com（www含む）の両方のOriginで使えるように変更。キャッシュはOrigin共通にし、返すときにCORSヘッダーを付け直す。Nodeの模擬環境で確認。
 - 残り：お名前.comのDNS設定、GitHubのCustom domain設定、Firebaseの承認済みドメイン追加、Workerの再デプロイ（いずれもユーザー操作）。
+
+## 2026-12-20 / Claude（ミステリウムの影の表示先）
+- ユーザー指定で、ニコがオンフィールドのときはミステリウムの影（1凸の合性を含む）を元素爆発の欄に表示し、追撃欄には出さない。ほかのキャラがオンフィールドなら従来どおり追撃欄。
+- test-kqm.py に表示先の確認を追加、test-buffs.py の追撃表示チェックはニコだけ爆発欄を確認。全7テスト通過。

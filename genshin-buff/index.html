@@ -3251,7 +3251,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   const direct=reactionTalents(x,D,R);
   const active=boosted(x),special=active&&['フリンズ','兹白'].includes(x.c);
   const specialRow=lbl=>x.c==='フリンズ'?/^(?:\d段|重撃)ダメージ/.test(lbl):lbl.startsWith('隙を過ぐる月(防御力)');
-  const XH=probe?(x.c==='ニコ'?nicoHits(x,c):[]):[...extraHits(x,R,direct),...nicoHits(x,c)];
+  // ミステリウムの影（1凸の合性を含む）：ニコがオンフィールドなら元素爆発の欄、ほかのキャラなら追撃欄（2026-12-20 ユーザー指定）
+  const NH=nicoHits(x,c),XH=probe?[]:[...extraHits(x,R,direct),...(x.c==='ニコ'?[]:NH)];
   const reactionHTML=probe?"":autoReactionPanel(x,R,ER,XH);
   const XT=XH.length||direct.rows.x.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
   const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}
@@ -3292,8 +3293,9 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       }else A.push(...parsed)
     });
     if(k==='b'&&x.c==='ニコ'){
-      const shadow=XH.find(a=>a.n.startsWith('ニコ・ミステリウムの影'));
+      const shadow=NH.find(a=>a.n.startsWith('ニコ・ミステリウムの影'));
       if(shadow)for(const a of A)if(a.n.startsWith('ミステリウムの影'))a.flat=shadow.flat;
+      A.push(...NH.filter(a=>a.n.includes('合性')).map(a=>({...a,n:a.n.replace(/^ニコ/,'')})));
     }
     if(k==='n'&&x.c==='セトス'){
       for(const a of A.filter(a=>/^\d段ダメージ/.test(a.n)))A.push({...a,n:'瞑弦の矢・'+a.n,el:'雷',ty:'ca'});

@@ -502,8 +502,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         x.c=c;y.c=c==='アイノ'?'イネファ':'アイノ';z.c=c==='胡桃'?'宵宮':'胡桃';
         x.direct={c1:true,c2:true,c4:true,c6:true,mode:['夢見月瑞希','ヴェスナ'].includes(c)?'星拡散':'星電導'};
         x.inf={on:true};aRender();
-        const p=document.querySelector('#extraDamage');
-        if(!p?.querySelector('.admr')||p.textContent.includes('NaN')||document.documentElement.scrollWidth>375)throw Error('追撃表示 '+c);
+        // ニコがオンフィールドのときのミステリウムの影は元素爆発の欄（2026-12-20 ユーザー指定）
+        const p=c==='ニコ'?document.querySelector('#aDm'):document.querySelector('#extraDamage');
+        if(!p?.querySelector('.admr')||p.textContent.includes('NaN')||c==='ニコ'&&(document.querySelector('#extraDamage')||!p.textContent.includes('合性'))||document.documentElement.scrollWidth>375)throw Error('追撃表示 '+c);
       }
     }""",roster)
     page.evaluate('''()=>{
