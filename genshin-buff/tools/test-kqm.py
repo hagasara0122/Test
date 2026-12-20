@@ -436,6 +436,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     top=pg0.evaluate('p=>p.scrollTop');assert top>0,top
     page.locator('#aBf input[type=checkbox]').first.click();page.wait_for_timeout(200)
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
+    # コロンビーナ1〜6凸の月反応ダメージ向上は凸バフ先頭に6つ。大きい凸オン→以下もオン、小さい凸オフ→以上もオフ（2026-12-20 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='コロンビーナ';x.cn=6;x.b={};AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    heads=page.locator('#aBf .abfg h4').all_inner_texts();ci=[i for i,h in enumerate(heads) if h.startswith('命ノ星座')]
+    assert heads[ci[0]].startswith('命ノ星座 月反応ダメージ向上'),heads
+    assert page.locator('#aBf .abfg').nth(ci[0]+(1 if heads[0].startswith('勲功') else 0)).locator('.abf').count()==6 or page.locator('#aBf .abfg').filter(has_text='月反応ダメージ向上').first.locator('.abf').count()==6
+    cst=lambda:page.evaluate("()=>{const x=AS.s[0];return [627,632,633,635,636,638].map(i=>x.b[bId(bRows(x).find(r=>r[7].id===i))]?1:0).join('')}")
+    cbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    cbox(635).check();page.wait_for_timeout(150);assert cst()=='111100',cst()
+    cbox(638).check();page.wait_for_timeout(150);assert cst()=='111111',cst()
+    cbox(632).uncheck();page.wait_for_timeout(150);assert cst()=='100000',cst()
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
