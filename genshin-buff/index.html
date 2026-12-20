@@ -1857,6 +1857,10 @@ const basicBuffKeys=new Set(['hpP','hpF','atkP','atkF','baseAtk','defP','defF','
 const buffsBasic=r=>r[7]?.keys?.some(k=>basicBuffKeys.has(k));
 // ドゥリンの本質変転。特殊状態に入らず爆発を使う場合は純白。
 const durinDark=x=>x.direct?.durinMode==='dark';
+// 漆黒の否では6凸の2効果（290・292）を連動してオンオフ（2026-12-20 ユーザー指定）。純白の正は個別
+function durinC6Link(x,from){if(x.c!=='ドゥリン'||!durinDark(x))return;
+ const rs=bRows(x),a=rs.find(r=>r[7]?.id===from),b=rs.find(r=>r[7]?.id===(from===290?292:290));if(!a||!b)return;
+ if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
 function durinBuffActive(x,id){
  if(x.c!=='ドゥリン')return true;
  if([282,286,291].includes(id))return !durinDark(x);
@@ -2997,6 +3001,7 @@ function setDirect(t,value){
  if(t.dataset.direct==='polar'){AS.polar=value;asv();return}
  const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;
  if(t.dataset.direct==='durinMode'){
+   if(value==='dark'&&x.c==='ドゥリン'){const on=bRows(x).find(r=>[290,292].includes(r[7]?.id)&&x.b[bId(r)]);if(on)durinC6Link(x,on[7].id)}
    aBf();
    $('enhance').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
  }
@@ -3836,7 +3841,8 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.six!=null){x.b[t.dataset.six][2].six=t.checked;aBf();asv();return}
   if(t.dataset.bc!=null){const id=t.dataset.bc;const r=bRows(x).find(r=>bId(r)===id);
     if(r?.[7]?.id===394)setXilonenC2(x,t.checked);
-    else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
+    else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];
+    if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;

@@ -189,5 +189,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     nb.click()
     sw=page.evaluate("()=>[AS.s.map(x=>x.c),AS.s[1].cl,AS.s[2].b.k[2].recipient,AS.s[3].b.k[2].recipient,AS.s[3].we['甘美なメロディーの治療対象'],AS.i]")
     assert sw==[['ドゥリン','ニコ','アルレッキーノ','マーヴィカ'],5,2,1,2,1],sw
+    # ドゥリン6凸：漆黒の否では290と292を連動、純白の正は個別（2026-12-20 ユーザー指定）
+    page.evaluate("()=>{AS.s.forEach((x,i)=>{x.c=['ドゥリン','ニコ',null,null][i];x.b={};x.direct={}});AS.i=0;aRender()}")
+    def c6():
+        return page.evaluate("()=>{const x=AS.s[0];return [290,292].map(i=>!!x.b[bId(bRows(x).find(r=>r[7].id===i))])}")
+    def box(i):
+        return page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    box(290).check()
+    assert c6()==[True,False],c6()
+    page.click('[data-direct="durinMode"][data-value="dark"]')
+    assert c6()==[True,True],c6()
+    box(292).uncheck()
+    assert c6()==[False,False],c6()
+    box(292).check()
+    assert c6()==[True,True],c6()
+    page.click('[data-direct="durinMode"][data-value="white"]')
+    box(290).uncheck()
+    assert c6()==[False,True],c6()
     assert not errors,errors
     print(result)
