@@ -206,5 +206,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('[data-direct="durinMode"][data-value="white"]')
     box(290).uncheck()
     assert c6()==[False,True],c6()
+    # ドゥリン固有天賦1：蒸発（283）・溶解（284）は1つのチェック（2026-12-20 ユーザー指定）
+    page.click('[data-direct="durinMode"][data-value="dark"]')
+    assert box(284).count()==0 and '蒸発・溶解反応によるダメージ+40%' in page.locator('#aBf').inner_text()
+    def a1():
+        return page.evaluate("()=>{const x=AS.s[0];return [283,284].map(i=>!!x.b[bId(bRows(x).find(r=>r[7].id===i))])}")
+    box(283).check()
+    assert a1()==[True,True],a1()
+    assert page.evaluate("()=>{const k=bAct(AS.s[0]).map(r=>r[0]);return k.includes('rxVap')&&k.includes('rxMelt')}")
+    box(283).uncheck()
+    assert a1()==[False,False],a1()
     assert not errors,errors
     print(result)

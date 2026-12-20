@@ -1863,6 +1863,9 @@ const durinDark=x=>x.direct?.durinMode==='dark';
 function durinC6Link(x,from){if(x.c!=='ドゥリン'||!durinDark(x))return;
  const rs=bRows(x),a=rs.find(r=>r[7]?.id===from),b=rs.find(r=>r[7]?.id===(from===290?292:290));if(!a||!b)return;
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
+// 固有天賦1の蒸発（283）・溶解（284）は1つのチェックにまとめる（2026-12-20 ユーザー指定）。284は表示せず283に連動
+function durinA1Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);if(!a||!b)return;
+ if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
 function durinBuffActive(x,id){
  if(x.c!=='ドゥリン')return true;
  if([282,286,291].includes(id))return !durinDark(x);
@@ -3520,7 +3523,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>durinBuffActive(x,r[7]?.id)&&![391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>durinBuffActive(x,r[7]?.id)&&![284,391,395,396,397].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -3535,7 +3538,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
       const effects=xilonenC2Rows(x).map(row=>row[7].id===394?'・岩元素<br>与えるダメージ+50%・岩元素耐性ダウン':esc(row[7].context)).join('<br>');
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span><span class="abfn">${xilonenSkill(x)?xilonenTypes()<2?'炎・水・氷・雷が2種類未満のため岩元素のみ有効':'':'元素スキルのチェック中のみ有効'}</span></span></label></div>`;
     }
-    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
+    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+r[5])}"><span class="abfm"><span class="abft">${r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(r[7]?.id===283?'蒸発・溶解反応によるダメージ+40%':r[5])}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
 function aBfLock(){const el=$('aBf');if(!el||!ABD)return;const x=AS.s[AS.i],R=new Map(bRows(x).map(r=>[bId(r),r]));let re=false;
@@ -3820,7 +3823,8 @@ function bRefresh(){
    const id=p.dataset.bsummary,r=bRows(x).find(z=>bId(z)===id),v=x.b[id];if(!r||v?.[0]!=='auto')return;
    const target=r[6]==='ally'?AS.s.find(y=>bApplies(r,x,y,v[2])):bEligible(r,x,x,v[2])?x:null;
    if(!target){p.textContent='現在の編成・選択では適用先がありません。';return}
-   const vals=bVal(r,x,target,v,get);
+   let vals=bVal(r,x,target,v,get);
+   if(r[7]?.id===283){const r2=bRows(x).find(z=>z[7]?.id===284),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    p.innerHTML=!vals.length?'対象を選択してください。':vals.map(([k,val])=>`<span>${esc(bName(k))}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${bPct(k)?'+'+(+val.toFixed(2))+'%':'+'+(+val.toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('');
  });
 }
@@ -3844,13 +3848,16 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.bc!=null){const id=t.dataset.bc;const r=bRows(x).find(r=>bId(r)===id);
     if(r?.[7]?.id===394)setXilonenC2(x,t.checked);
     else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];
-    if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
+    if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);
+    if(r?.[7]?.id===283)durinA1Link(x);aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
 fetch('buffs.json?v=catalog1254').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
     // シロネンの同一効果は先頭のチェックに統合。旧2件目だけがオンの保存も引き継ぐ。
+    if(g.c==='ドゥリン'){const rs=bRows(g),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);
+      if(a&&b&&g.b[bId(b)]&&!g.b[bId(a)])g.b[bId(a)]=bDefault(a);durinA1Link(g)}
     if(g.c==='シロネン'){
       if(xilonenC2Rows(g).some(r=>g.b[bId(r)]))setXilonenC2(g,true);
       const rows=bRows(g),first=rows.find(r=>r[7]?.id===390),second=rows.find(r=>r[7]?.id===391);
