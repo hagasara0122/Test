@@ -352,6 +352,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # HP区分ごとに冥蝶の舞による攻撃力の比と爆発ダメージの比が一致する。
     for on,off in [(high,high_off),(low,low_off)]:
         assert on[0]>off[0] and abs(on[1]/off[1]-on[0]/off[0])<1e-8,(on,off)
+    # 低HPの会心ダメージは攻撃力・天賦倍率・炎バフの比だけ変わる。
+    page.evaluate("""()=>{const x=AS.s[0];x.inf.on=true;x.tl[2]=10;x.rx='amp1';x.p[2].m='HP%';x.p[3].m='炎元素ダメージ';aRender()}""")
+    atk1,c1=hu_state(False)
+    bonus=page.evaluate("()=>aCalc(AS.s[0]).sum('d炎')+aCalc(AS.s[0]).sum('tbu')")
+    homa.check()
+    atk2,c2=hu_state(True)
+    assert abs(c2/c1-(atk2/atk1)*(617/494)*(133+bonus)/(100+bonus))<1e-6,(c1,c2,bonus)
+    assert page.evaluate("()=>optPlan({g:2,index:0},'crit').hit.refs")==['atk']
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)

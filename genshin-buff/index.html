@@ -3362,7 +3362,14 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
-      if(x.c==='胡桃'&&k==='b'&&idx<2&&idx!==+huLow(x))return;
+      // 安神秘法は両方とも攻撃力参照。HP条件で選ぶのは倍率だけ。
+      if(x.c==='胡桃'&&k==='b'){
+        if(idx===+huLow(x)){
+          const rate=parseFloat(v[level-1]);
+          if(Number.isFinite(rate))A.push({n:lbl,h:1,t:[['atk',rate]],el:'炎',ty:'bu'});
+        }
+        return;
+      }
       if(!alt&&direct.skip.has(k+idx))return;
       if(x.c==='ドゥリン'&&(k==='s'||k==='b')){
         if(/純白|白焔/.test(lbl)&&durinDark(x)||/漆黒|黒蝕/.test(lbl)&&!durinDark(x))return;
