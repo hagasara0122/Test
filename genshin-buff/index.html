@@ -3864,6 +3864,7 @@ const bChoices={
  611:[['炎','炎'],['水','水'],['雷','雷']],637:[['月感電','雷'],['月開花','草'],['月結晶','岩']],
  1076:swirlChoices.map(([,e])=>[e,e])
 };
+// コロンビーナ6凸（637）の水は反応を選んだときだけ対象（2026-12-21 ユーザー指定）
 const fixedElement={14:'風',282:'炎',288:'炎',470:'氷',637:'水'};
 const bLevels={12:[40,120],31:[4,6,8,10],35:[15,35,70],76:[8,12,16,20],147:[100,120,140,160],214:[60,90,120,200],330:[15,30,50],449:[8,12,16,20],460:[10,20,40],494:[10,20,40],495:[5,10,15,55],548:[5,10,15],549:[10,20,30],652:[10,20,30,40],658:[10,25,60],669:[6,12,18,30],1093:[5,10,15]};
 // 層数・段階は0から。人数・元素数・命の契約・戦意・消費HPは従来の下限を使う。
@@ -3959,7 +3960,7 @@ function bVal(r,g,x,v,get,limited=false){
    return key==='base'?R.atk.base:R[key]?R[key].base+R[key].add:R.sum(key);
  };
  const talent=(code,part)=>buffTalent(g,code,part);
- const selected=opt.choice||[],elements=new Set([...(i===288&&!selected.length?[]:[fixedElement[i]]),...(i===279?[]:selected)]);
+ const selected=opt.choice||[],elements=new Set([...((i===288||i===637)&&!selected.length?[]:[fixedElement[i]]),...(i===279?[]:selected)]);
  // ドゥリン2凸（288）の炎は反応を1つ以上選んだときだけ（常時は対象にしない。2026-12-15 ユーザー指定）
  // ニコ2凸（聖祝の導きの元素耐性ダウン）：対象元素は自動判定、選択欄なし（2026-12-15 ユーザー指定）。凸数の大きい効果を優先。
  //  6凸（281）がオン → チーム全員の元素。突破1（276）がオン → オンフィールド（1人目）の元素＋炎。どちらもオフ → 炎（ニコ本人）のみ。同じ元素は重ねない
@@ -4115,7 +4116,7 @@ function bOpts(r,x){
  const i=r[7].id,v=x.b[bId(r)],o=v[2],id=esc(bId(r));
  const choices=bChoices[i],max=bLevels[i]?.length||bStacks[i];
  const tag=choices?(i===611?'蓮光幻変':i===11?'対象元素':[603,1076,94,95].includes(i)?'元素変化':'反応を選択'):'';
- const buttons=choices?`<div class="bchoices"><span>${tag}${fixedElement[i]?(i===288?'（反応を選ぶと炎も対象）':'（'+fixedElement[i]+'は常時対象）'):''}</span>${choices.map(([name,e])=>`<button type="button" data-br="${id}" data-el="${e}" aria-pressed="${o.choice.includes(e)}">${name}</button>`).join('')}</div>`:'';
+ const buttons=choices?`<div class="bchoices"><span>${tag}${fixedElement[i]?(i===288?'（反応を選ぶと炎も対象）':i===637?'（反応を選ぶと水も対象）':'（'+fixedElement[i]+'は常時対象）'):''}</span>${choices.map(([name,e])=>`<button type="button" data-br="${id}" data-el="${e}" aria-pressed="${o.choice.includes(e)}">${name}</button>`).join('')}</div>`:'';
  const label=({316:"層数（1層ごとに会心ダメージ+15%）",30:'天梯昇り',68:'救命の理念',198:'命の契約（%）',293:'戦意',303:'命の契約（%）',585:'消費HP',586:'消費HP',653:'テンション',655:'超過ポイント',670:'経過秒数',659:'HP30%を超えた分（%）',295:'戦意',495:'氷・水の人数',76:'元素の種類',669:'元素の種類',239:'夜魂値',69:'救命の理念',70:'救命の理念',71:'救命の理念',505:'秘律カウント',506:'秘律カウント'})[i]||'層数・段階';
  const slider=max?`<label class="alv"><span>${label}<output class="alvo">${o.n} / ${max}</output></span><input type="range" data-bn="${id}" min="${bMin[i]??0}" max="${max}" value="${o.n}"></label>`:'';
  const eligible=AS.s.filter(y=>bEligible(r,x,y,o));

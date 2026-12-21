@@ -462,6 +462,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     cg.locator('[data-bto]').nth(1).click();page.wait_for_timeout(150)
     assert page.evaluate("()=>{const x=AS.s[0];return [...new Set([627,632,633,635,636,638].map(i=>x.b[bId(bRows(x).find(r=>r[7].id===i))][2].recipient))]}")==[1]
     cbox(632).uncheck();page.wait_for_timeout(150);assert cst()=='100000',cst()
+    # コロンビーナ6凸の会心ダメージは反応を選ぶまで水にも配らない（2026-12-21 ユーザー指定）
+    cbox(637).check();page.wait_for_timeout(150)
+    c6=lambda:sorted(page.evaluate("()=>bAct(AS.s[0]).filter(a=>a[3]===637).map(a=>a[0])"))
+    assert c6()==[],c6()
+    page.locator('#aBf [data-br][data-el="草"]').click();page.wait_for_timeout(150)
+    assert c6()==['cd水','cd草'],c6()
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
