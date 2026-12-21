@@ -2005,7 +2005,12 @@ function syncFurina(x,changed,checked){
  if(changed===656&&!checked)delete x.b[bId(extra)];
  else if(x.b[bId(extra)])on(base);
 }
-function aRender(){AS.s.forEach(g=>syncFurina(g));queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
+function migrateOmen(g){
+ if(g.c!=='モナ'||!g.b?.['元素爆発|星命定軌|2'])return;
+ g.b['元素爆発|星命定軌|1'] ||= g.b['元素爆発|星命定軌|2'];
+ delete g.b['元素爆発|星命定軌|2'];
+}
+function aRender(){AS.s.forEach(g=>{migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" ${k===AS.i?'aria-haspopup="dialog"':''} data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
   const x=AS.s[AS.i],c=x.c&&cBy(x.c),w=c&&x.w&&wB(x.w);
@@ -3701,7 +3706,7 @@ function bLock(r,x){
 // ヴォジャニーツァ突破4の616・617は615と同じ効果の分割行なので出さない（615が星拡散・水・氷をまとめて計算。2026-12-20 ユーザー指定）
 // ムアラニのビッグウェーブ（640）は639で3層を選んだときに自動加算するので出さない（2026-12-21 ユーザー指定）
 // 8・9（ファルカ疾風怒涛）・185（ヴァレサ猛烈パッション突進）・210（八重神子の階位）は強化後の倍率が天賦の表に別行であるので計算では使わない（2026-12-21 ChatGPT点検の指摘）
-const calcHiddenIDs=new Set([576,579,580,582,583,348,616,617,640,8,9,185,210]);
+const calcHiddenIDs=new Set([576,579,580,582,583,348,616,617,640,8,9,185,210,1101]);
 const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
@@ -3874,6 +3879,7 @@ function additionBrief(r,x){
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
  if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
+ if(i===1100)return '星異状態の敵へのダメージバフ+'+(+(buffTalent(x,'b2')??0).toFixed(2))+'%';
  if(i===639)return 'サメサメバイトのHP上限倍率に1層につき+'+(+buffTalent(x,'s1').toFixed(2))+'%を加算（3層はビッグウェーブの+'+(+buffTalent(x,'s2').toFixed(2))+'%も自動加算）';
  if(i===664&&x?.c==='ニィロウ')return '水元素耐性−35%・草元素耐性−35%';
  if(i===667&&x?.c==='ニィロウ')return 'HP上限1000ごとに会心率+0.6%・会心ダメージ+1.2%';

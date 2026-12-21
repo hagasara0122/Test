@@ -136,7 +136,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[726,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[725,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});

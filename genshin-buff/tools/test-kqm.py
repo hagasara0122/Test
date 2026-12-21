@@ -544,6 +544,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           for(const v of ids){const [i,n]=String(v).split(':'),r=bRows(x).find(r=>r[7].id===+i);const d=bDefault(r);if(n)d[2].n=+n;x.b[bId(r)]=d}eval(js);aRender();
           return Object.fromEntries(hits().flatMap(p=>p.r.map(r=>[p.g+'|'+r[0],[r[5],r[2]]])))}""",[c,cn,[str(i) for i in ids],js])
     acts=lambda:page.evaluate("()=>bAct(AS.s[0]).map(a=>a[3])")
+    # モナの星異は旧2件目のみ、両方オンでも1回分
+    for ids in ([],[1100]):
+        setc('モナ',0,ids,"x.b['元素爆発|星命定軌|2']=bDefault(bRows(x).find(r=>r[7].id===1100))")
+        omen=page.locator('#aBf [data-bc^="元素爆発|星命定軌|"]')
+        assert omen.count()==1 and omen.is_checked() and acts().count(1100)==1 and 1101 not in acts()
+        omen.uncheck()
+        assert 1100 not in acts()
     # 心海の突破4は保存済みの単独チェックを無視して爆発に連動
     for lv,ids,active in [(7,[676],False),(8,[676],True),(13,[677],False),(13,[676,677],True)]:
         setc('珊瑚宮心海',0,ids,f'x.cl={lv}')
