@@ -989,3 +989,6 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 ## 2026-12-21 / Claude（独自ドメインの共有を記録）
 - ユーザー共有の独自ドメイン設定（DNS・Pages・Firebase）を CLAUDE.md に記録。公開リンクは https://komaniya.com/ を使う。
 - 旧URLの転送先はまだ http://komaniya.com/（Enforce HTTPS がオフか、反映待ち）。
+
+## 2026-12-21 / Claude（UID取り込みの確認）
+- ユーザーが Worker を再デプロイ。komaniya.com・旧URLのOriginは許可、他は403を確認。実サイト https://komaniya.com/ で公開UIDの取り込みが成功（4人の聖遺物を取得）。
