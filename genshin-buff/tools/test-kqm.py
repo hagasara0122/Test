@@ -177,7 +177,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       for(const [name,id,count,pattern] of [
         ['マーヴィカ',299,8,/双駆輪|スキルダメージ/],['荒瀧一斗',415,3,/荒瀧逆袈裟|左一文字/],
         ['神里綾人',672,3,/瞬水剣/],['閑雲',35,3,/閑雲衝撃波/],
-        ['ニィロウ',663,1,/（水月）/],['ディシア',314,1,/領域/],
+        ['ニィロウ',663,1,/^剣舞のステップ・水月ダメージ$/],['ディシア',314,1,/領域/],
         ['キィニチ',119,2,/廻狩貫鱗砲/],['旅人・水',585,1,/飛散する激流/],
         ['旅人・水',1095,1,/露雫/],['旅人・雷',600,1,/威光の落雷/],
         ['アルベド',430,1,/^生滅の花/],['セトス',248,3,/瞑弦の矢/],
@@ -195,7 +195,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         check([0,1,2].every(g=>a.some(r=>r.g===g&&r.v>0)),name+'倍率');
       }
       check(!run('ディシア').some(r=>r.n.includes('カット')),'軽減');
-      check(run('ニィロウ').filter(r=>r.n.includes('ステップ')).length===4,'舞');
+      check(run('ニィロウ').filter(r=>r.n.includes('ステップ')).map(r=>r.n).join()==='剣舞のステップ・1段ダメージ,旋舞のステップ・1段ダメージ,剣舞のステップ・2段ダメージ,旋舞のステップ・2段ダメージ,剣舞のステップ・水月ダメージ,旋舞のステップ・水輪ダメージ','舞');
       check(run('セトス').filter(r=>r.n.includes('貫影の矢')).length===1,'貫影');
       for(const [name,rx] of [['クレー','amp1'],['クレー','amp2'],['リサ','agg']]){
         const base=run(name),test=run(name,0,rx);
