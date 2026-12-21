@@ -178,7 +178,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         ['マーヴィカ',299,8,/双駆輪|スキルダメージ/],['荒瀧一斗',415,3,/荒瀧逆袈裟|左一文字/],
         ['神里綾人',672,3,/瞬水剣/],['閑雲',35,3,/閑雲衝撃波/],
         ['ニィロウ',663,1,/（水月）/],['ディシア',314,1,/領域/],
-        ['キィニチ',119,1,/廻狩貫鱗砲/],['旅人・水',585,1,/飛散する激流/],
+        ['キィニチ',119,2,/廻狩貫鱗砲/],['旅人・水',585,1,/飛散する激流/],
         ['旅人・水',1095,1,/露雫/],['旅人・雷',600,1,/威光の落雷/],
         ['アルベド',430,1,/^生滅の花/],['セトス',248,3,/瞑弦の矢/],
         ['ムアラニ',639,1,/サメサメバイト/],['ナヴィア',403,1,/ロースラ晶弾/]]){
@@ -538,6 +538,56 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     sbox(647).check();sbox(648).check();page.wait_for_timeout(150);assert sst()==[1,1]
     sbox(647).uncheck();page.wait_for_timeout(150);assert sst()==[0,0],sst()
     page.evaluate("()=>{const [y,x]=AS.s;AS.s[0]=x;AS.s[1]=y;x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={};g.inf={}}AS.i=0;aRender()}")
+    # ChatGPT点検の指摘（2026-12-21）
+    def setc(c,cn=0,ids=(),js=''):
+        return page.evaluate("""([c,cn,ids,js])=>{const x=AS.s[0];x.c=c;x.cn=cn;x.b={};x.tl=[10,10,10];x.cl=13;for(const g of AS.s.slice(1)){g.c=null;g.b={}}AS.i=0;
+          for(const v of ids){const [i,n]=String(v).split(':'),r=bRows(x).find(r=>r[7].id===+i);const d=bDefault(r);if(n)d[2].n=+n;x.b[bId(r)]=d}eval(js);aRender();
+          return Object.fromEntries(hits().flatMap(p=>p.r.map(r=>[p.g+'|'+r[0],[r[5],r[2]]])))}""",[c,cn,[str(i) for i in ids],js])
+    acts=lambda:page.evaluate("()=>bAct(AS.s[0]).map(a=>a[3])")
+    # 雷電将軍：願力は一太刀に1つ目、一心の攻撃に2つ目の係数
+    r0,r1=setc('雷電将軍'),setc('雷電将軍',0,['220:60'])
+    atk=page.evaluate("()=>{const R=aCalc(AS.s[0]);return R.atk.base+R.atk.add}")
+    k1=r1['2|1段ダメージ'][1]/r0['2|1段ダメージ'][1];kt=r1['2|夢想の一太刀基礎ダメージ'][1]/r0['2|夢想の一太刀基礎ダメージ'][1]
+    m1,mt=79.8,721.0 # Lv10の一心1段・一太刀の倍率
+    assert abs(k1-(m1+78.6)/m1)<1e-3 and abs(kt-(mt+420)/mt)<1e-3,(k1,kt)
+    # 八重神子・ヴァレサ・ファルカ：表に強化済みの行があるので倍率アップの欄は出さない
+    for c,i in [('八重神子',210),('ヴァレサ',185),('ファルカ',8),('ファルカ',9)]:
+        setc(c);assert page.evaluate("i=>!bRows(AS.s[0]).some(r=>r[7].id===i)",i),(c,i)
+    # セノ：裁定は冥祭だけ
+    a0,a1=setc('セノ',6),setc('セノ',6,[202])
+    assert a1['1|冥祭ダメージ'][1]>a0['1|冥祭ダメージ'][1]*1.2 and a1['1|スキルダメージ']==a0['1|スキルダメージ'] and a1['3|6凸 渡荒の雷']==a0['3|6凸 渡荒の雷']
+    # ヴァレサ：着地加算は最大の1つだけ（通常行：1凸180%、猛烈パッション行：180%）
+    v0,v1,v2=setc('ヴァレサ',1),setc('ヴァレサ',1,[186]),setc('ヴァレサ',1,[186,187,189])
+    low='0|低空/高空落下攻撃ダメージ（低空）';ps=[k for k in v0 if k.startswith('0|猛烈パッション状態・低空')][0]
+    assert v1[ps]==v0[ps] and abs((v2[low][1]-v0[low][1])/(v1[low][1]-v0[low][1])-3.6)<1e-6
+    assert abs((v2[ps][1]-v0[ps][1])/(v1[low][1]-v0[low][1])-3.6)<1e-6
+    # キィニチ：狩人の心得は2層まで、6凸跳弾にも突破4・2凸
+    k0,k1=setc('キィニチ',6),setc('キィニチ',6,['116:2',119])
+    assert page.evaluate("()=>{const r=bRows(AS.s[0]).find(r=>r[7].id===116);return document.querySelector(`#aBf [data-bn=\"${CSS.escape(bId(r))}\"]`)?.max}")=='2'
+    assert k1['3|6凸 廻狩貫鱗砲・跳弾'][1]>k0['3|6凸 廻狩貫鱗砲・跳弾'][1]*2
+    # ファルカ：疾風怒涛の1〜5段は通常攻撃、重撃と蒼牙は重撃。突破1の特殊乗算は疾風怒涛中だけ
+    f0,f1=setc('ファルカ'),setc('ファルカ',0,[12])
+    assert f1['1|疾風怒涛・1段ダメージ'][0]=='na' and f1['1|疾風怒涛・重撃ダメージ'][0]=='ca' and f1['1|蒼牙ダメージ'][0]=='ca'
+    assert f1['0|1段ダメージ']==f0['0|1段ダメージ'] and abs(f1['1|疾風怒涛・1段ダメージ'][1]/f0['1|疾風怒涛・1段ダメージ'][1]-1.4)<1e-6
+    # 平蔵：正論は変格4層のときだけ。正論をオンで変格4層、変格を下げると正論オフ
+    setc('鹿野院平蔵',6,[83,86]);assert not {83,86}&set(acts())
+    hb=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    setc('鹿野院平蔵',6);hb(83).check();page.wait_for_timeout(150);assert {82,83}<=set(acts()) and page.evaluate("()=>{const x=AS.s[0];return x.b[bId(bRows(x).find(r=>r[7].id===82))][2].n}")==4
+    sl=page.locator('#aBf input[data-bn="'+page.evaluate("()=>bId(bRows(AS.s[0]).find(r=>r[7].id===82))")+'"]')
+    sl.fill('3');sl.dispatch_event('change');page.wait_for_timeout(150);assert 83 not in acts() and not hb(83).is_checked()
+    # 雲菫：突破4は飛雲旗陣と連動
+    setc('雲菫',0,[451]);assert 451 not in acts()
+    setc('雲菫');hb(451).check();page.wait_for_timeout(150);assert {450,451}<=set(acts())
+    hb(450).uncheck();page.wait_for_timeout(150);assert not {450,451}&set(acts())
+    # シロネン：突破1はブレードハントだけ、元素変化した音源2つ以上なら無効
+    x0,x1=setc('シロネン'),setc('シロネン',0,[392])
+    assert x1['0|1段ダメージ']==x0['0|1段ダメージ'] and x1['0|ブレードハントダメージ(防御力)・1段'][1]>x0['0|ブレードハントダメージ(防御力)・1段'][1]
+    x2=setc('シロネン',0,[392],"AS.s[1].c='ベネット';AS.s[2].c='行秋'");assert x2['0|ブレードハントダメージ(防御力)・1段']==x0['0|ブレードハントダメージ(防御力)・1段'],x2
+    # 固有天賦の追撃は突破前は出さない（魔導秘儀・異邦の共鳴は突破不要）
+    lo,hi=setc('フィッシュル',0,[],'x.cl=0'),setc('フィッシュル',0,[],'x.cl=13')
+    assert not any('固有' in k for k in lo) and {'3|固有 聖裁の雷','3|固有 断罪の雷影'}<=set(hi)
+    assert '3|固有 魔導秘儀・落雷' in setc('レザー',0,[],'x.cl=0')
+    page.evaluate("()=>{const x=AS.s[0];x.cl=13;x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={};g.inf={}}aRender()}")
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')

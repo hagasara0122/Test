@@ -2877,6 +2877,8 @@ function classifyAttack(name,k,a){
  if(k==='b'&&name==='ヴァレサ'&&n.includes('大火山おろし'))a.ty='pl';
  if(k==='s'&&name==='クロリンデ'&&/^(駆猟|穿夜)/.test(n))a.ty='na';
  if(k==='s'&&name==='チャスカ'&&n.startsWith('マルチ照準一回押し'))a.ty='na';
+ // ファルカの疾風怒涛の1〜5段・重撃、蒼牙は通常攻撃・重撃扱い（2026-12-21 ChatGPT点検の指摘）
+ if(k==='s'&&name==='ファルカ'){if(/^疾風怒涛・\d段/.test(n))a.ty='na';else if(n.startsWith('疾風怒涛・重撃')||n.startsWith('蒼牙'))a.ty='ca'}
  if(k==='b'&&name==='ニコ'&&n.includes('ミステリウムの影'))a.ty='etc';
  if(k==='b'&&name==='エウルア'&&/光臨の剣|エネルギー1重/.test(n))a.el='物理';
  // 辛炎の元素爆発の初撃（スキルダメージ）は物理ダメージ。継続ダメージは炎（2026-12-20 ユーザー指定）
@@ -2932,7 +2934,7 @@ function hitBonus(R,c,k,a,ty,el){
  case 'ヌヴィレット':scope(n.includes('衡平な裁量'),658,660);break;
  case '甘雨':scope(n.includes('霜華'),538);break;
  case 'リオセスリ':scope(k==='n'&&n.startsWith('5段'),511);scope(k==='n',512);break;
- case 'シロネン':scope(n.startsWith('ブレードハント'),399,400);break;
+ case 'シロネン':scope(n.startsWith('ブレードハント'),392,399,400);break;
  case 'ドゥリン':scope(/白焔の龍|黒蝕の龍/.test(n),285);break;
  case '閑雲':scope(n.includes('閑雲衝撃波'),35);break;
  case '辛炎':scope(k==='b'&&n==='スキルダメージ',356);break;
@@ -2940,16 +2942,26 @@ function hitBonus(R,c,k,a,ty,el){
  case '神里綾人':scope(k==='s'&&n.startsWith('瞬水剣'),672);scope(n.includes('瞬水剣'),674);break;
  case 'マーヴィカ':scope(k==='b'||k==='s'&&n.startsWith('双駆輪'),293,299);break;
  case 'スカーク':scope(k==='s',491,492);break;
- case 'セノ':scope(k==='b',203,204);scope(n.endsWith('渡荒の雷'),205);scope(false,206);break;
+ case 'セノ':scope(k==='s'&&n.startsWith('冥祭'),202);scope(k==='b',203,204);scope(n.endsWith('渡荒の雷'),205);scope(false,206);break;
  case 'セトス':scope(n.includes('瞑弦の矢'),248);scope(n.includes('貫影の矢'),249,250);break;
  case 'ディシア':scope(n.startsWith('領域のダメージ'),314);break;
- case 'キィニチ':scope(n.startsWith('廻狩貫鱗砲'),116,117,119);break;
+ // 6凸の跳弾も突破4（116）と2凸（119）の強化を受ける（2026-12-21 ChatGPT点検の指摘）
+ case 'キィニチ':scope(n.startsWith('廻狩貫鱗砲'),117);scope(n.includes('廻狩貫鱗砲'),116,119);break;
  case '旅人・水':scope(n.startsWith('飛散する激流'),585,586);scope(n.startsWith('露雫'),1095);break;
  case '旅人・雷':scope(n.includes('威光の落雷'),600);break;
  case 'ナヴィア':scope(n.includes('ロースラ晶弾'),403,404,405,410);break;
  case 'シグウィン':scope(n.includes('ヒーリングバブル'),645);break;
  case 'ニィロウ':scope(n.endsWith('（水月）'),663);break;
  case 'アルベド':scope(n.includes('刹那の花'),416,417);scope(n==='生滅の花ダメージ',430);break;
+ // ファルカ突破1の特殊乗算（12）は疾風怒涛中の攻撃だけ。突破4（13）は最初のスキル攻撃には乗らない
+ case 'ファルカ':{const sd=k==='s'&&n!=='スキルダメージ'||k==='x'&&/出づる四風|蒼牙/.test(n);scope(sd,12);scope(!(k==='s'&&n==='スキルダメージ'),13);break}
+ // ヴァレサの着地加算は突破1（通常50%・猛烈パッション180%）と1凸（180%）のうち最大の1つだけ（2026-12-21 ChatGPT点検の指摘）
+ case 'ヴァレサ':if(ty==='pl'&&!n.includes('落下期間')){
+   const ps=/猛烈パッション|大火山/.test(n),ok=ps?[187,189]:[186,189],v=id=>R.effects.filter(e=>e[0]===id).reduce((t,e)=>t+e[2],0);
+   const best=ok.reduce((b,id)=>v(id)>v(b)?id:b,ok[0]);scope(false,...[186,187,189].filter(id=>id!==best||!v(id)))
+ }break;
+ // 雷電将軍：願力の2つ目の係数は夢想の一心の攻撃用（ratio は1つ目に対する比）
+ case '雷電将軍':if(k==='b'&&!n.startsWith('夢想の一太刀')&&a.raiden!=null)for(const [id,key,v] of R.effects)if(id===220)delta[key]=(delta[key]||0)-v*(1-a.raiden);break;
  case 'ムアラニ':
    scope(k==='s'&&ty==='na',639,640,641,643);
    break;
@@ -3259,7 +3271,10 @@ function extraHits(x,R,direct){
    return Number(String(v).match(/[\d.]+(?=[%％])/g)?.[j]??NaN);
  };
  const N=(i,j)=>rate('n',i,j),S=(i,j)=>rate('s',i,j),B=i=>rate('b',i);
+ // 固有天賦の追撃は突破前は出さない（2026-12-21 ChatGPT点検の指摘。魔導秘儀・異邦の〜は突破不要）。[名前に含む語, 必要な突破（cl 2＝突破1、8＝突破4）]
+ const XASC={フィッシュル:[['固有 聖裁',2],['固有 断罪',8]],オロルン:[['顕象超感覚',2]],エミリエ:[['固有 清露',2]],コレイ:[['固有 芽生え',2]],放浪者:[['夢跡一風',8]],楓原万葉:[['固有 乱れ嵐',2]],チャスカ:[['固有 流紅',8]],'旅人・風':[['固有 風の刃',2]],藍硯:[['固有 翦月輪',2]],プルーネ:[['固有 ハンマー',2]],千織:[['固有 織錦',2]],'旅人・岩':[['固有 岩崩れ',8]]}[name]||[];
  function hit(n,m,ty='etc',h=1,el=own,bonus=0){
+   if(XASC.some(([w,c])=>n.includes(w)&&x.cl<c))return;
    const t=typeof m==='number'?[['atk',m]]:Object.entries(m);
    if(h>0&&t.every(([,a])=>Number.isFinite(a)))out.push({n,t,ty,h,el,bonus});
  }
@@ -3555,6 +3570,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         pg.r.push([r+'・'+a.n,a.h,nc,cc,el2,r,fxi]);
         return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
+      // 雷電将軍の願力（220）は夢想の一太刀に1つ目、夢想の一心の攻撃に2つ目の係数（2026-12-21 ChatGPT点検の指摘）
+      if(x.c==='雷電将軍'&&k==='b'){const p=String(D.tl.b.rows[1]?.[1]?.[lv-1]||'').split('/').map(parseFloat);if(p[0]>0&&p[1]>=0)a={...a,raiden:p[1]/p[0]}}
       const hitSum=hitBonus(R,x.c,k,a,ty,el2);
       const skillBonus=a.bonus||0;
       // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
@@ -3657,7 +3674,8 @@ function bLock(r,x){
 // シュヴルーズ6凸の雷元素ダメージ（348）は炎元素ダメージ（347）の行に統合（2026-12-20 ユーザー指定。読み込み時に347へ d雷 を追加）
 // ヴォジャニーツァ突破4の616・617は615と同じ効果の分割行なので出さない（615が星拡散・水・氷をまとめて計算。2026-12-20 ユーザー指定）
 // ムアラニのビッグウェーブ（640）は639で3層を選んだときに自動加算するので出さない（2026-12-21 ユーザー指定）
-const calcHiddenIDs=new Set([576,579,580,582,583,348,616,617,640]);
+// 8・9（ファルカ疾風怒涛）・185（ヴァレサ猛烈パッション突進）・210（八重神子の階位）は強化後の倍率が天賦の表に別行であるので計算では使わない（2026-12-21 ChatGPT点検の指摘）
+const calcHiddenIDs=new Set([576,579,580,582,583,348,616,617,640,8,9,185,210]);
 const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
@@ -3690,6 +3708,20 @@ function refreshGearControls(x){
  const ae=$('aePanel'),we=$('wePanel');
  if(ae)ae.innerHTML=artifactPanel(x);
  if(we&&x.w){we.innerHTML=weaponPanel(x,wB(x.w));weaponSummary(x)}
+}
+const bRow=(x,id)=>bRows(x).find(r=>r[7]?.id===id),bOn=(x,id)=>{const r=bRow(x,id);return !!(r&&x.b[bId(r)])};
+const heizouStacks=x=>{const r=bRow(x,82),v=r&&x.b[bId(r)];return v?v[2]?.n??1:0};
+// 平蔵：正論（83・86）をオンにすると変格（82）を4層に、変格をオフか4層未満にすると正論をオフ。雲菫：突破4（451）は飛雲旗陣（450）と連動
+function prereqLink(x,id,on){
+  const set=(i,f)=>{const r=bRow(x,i);if(r)f(r)};
+  if(x.c==='鹿野院平蔵'){
+    if(on&&(id===83||id===86))set(82,r=>{const v=x.b[bId(r)]||(x.b[bId(r)]=bDefault(r));v[2].n=4});
+    if(id===82&&!(on&&heizouStacks(x)>=4))for(const i of [83,86])set(i,r=>delete x.b[bId(r)]);
+  }
+  if(x.c==='雲菫'){
+    if(on&&id===451)set(450,r=>{if(!x.b[bId(r)])x.b[bId(r)]=bDefault(r)});
+    if(!on&&id===450)set(451,r=>delete x.b[bId(r)]);
+  }
 }
 const xilonenC2Rows=x=>bRows(x).filter(r=>[394,395,396,397].includes(r[7]?.id));
 const xilonenGeoActive=x=>x.c==='シロネン'&&bRows(x).some(r=>r[7]?.id===394&&x.b[bId(r)]);
@@ -3903,7 +3935,7 @@ const fixedElement={14:'風',282:'炎',288:'炎',470:'氷',637:'水'};
 const bLevels={641:[0,-14,-28],12:[40,120],31:[4,6,8,10],35:[15,35,70],76:[8,12,16,20],147:[100,120,140,160],214:[60,90,120,200],330:[15,30,50],449:[8,12,16,20],460:[10,20,40],494:[10,20,40],495:[5,10,15,55],548:[5,10,15],549:[10,20,30],652:[10,20,30,40],658:[10,25,60],669:[6,12,18,30],1093:[5,10,15]};
 // 層数・段階は0から。人数・元素数・命の契約・戦意・消費HPは従来の下限を使う。
 const bMin={641:1,76:1,198:1,293:1,295:1,303:30,495:1,548:1,585:1,586:1,669:1,1093:1};
-const bStacks={621:3,
+const bStacks={116:2,621:3,
  47:3,158:4,164:4,188:2,195:3,197:3,208:5,209:5,237:2,247:3,251:2,318:10,338:3,347:3,348:3,554:2,555:3,556:3,624:3,30:3,68:150,82:4,96:3,194:2,198:100,210:3,260:2,263:2,293:200,303:200,306:5,351:4,424:4,425:4,490:12,492:3,585:11112,586:11112,589:8,639:3,642:3,13:4,15:4,39:50,46:4,69:150,70:150,71:150,85:4,88:20,134:4,135:3,136:3,163:3,196:2,199:100,220:60,239:41,295:200,308:3,316:4,320:10,353:4,389:30,405:3,408:3,410:3,466:3,469:3,482:100,483:100,484:100,505:40,506:40,509:5,513:5,524:7,525:3,529:10,534:2,541:5,606:10,653:400,655:400,659:70,660:3,670:15,671:4,672:4,681:3,690:3,1086:3};
 const bTalent={82:'s1',83:'s2',96:'b2',220:'b1',260:'s2',263:'s2',482:'s11',483:'s11',484:'b1',589:'b1',613:'b1',44:'b0',79:'b3',80:'b1',104:'s6',157:'b2',233:'s4',352:'b2',390:'s1',391:'s1',454:'s1',455:'s2',465:'b2',519:'b1',526:'s5',534:'s3',535:'s5',612:'s6',673:'b1',696:'b2',1086:'s2',1096:'s2',1100:'b2',1101:'b2'};
 const bScale={
@@ -4133,6 +4165,10 @@ function bAct(x,limited=false){
      if(g.c==='シロネン'&&id>=394&&id<=397&&(!xilonenSkill(g)||id!==394&&xilonenTypes()<2))continue;
      // シグウィンの静養カウント（突破1 647・1凸 648）はシグウィンがオンフィールドのときは表示・計算しない（2026-12-21 ユーザー指定）
      if(g.c==='シグウィン'&&(id===647||id===648)&&isFront(g))continue;
+     // 前提のある効果（2026-12-21 ChatGPT点検の指摘）：平蔵の正論（83・6凸86）は変格4層、雲菫の突破4（451）は飛雲旗陣（450）、シロネンの突破1（392）は元素変化した音源2つ未満
+     if(g.c==='鹿野院平蔵'&&(id===83||id===86)&&!(heizouStacks(g)>=4))continue;
+     if(g.c==='雲菫'&&id===451&&!bOn(g,450))continue;
+     if(g.c==='シロネン'&&id===392&&xilonenTypes()>=2)continue;
      const v=id===325?(huLow(g)?bDefault(r):null):passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
      if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
@@ -4207,6 +4243,7 @@ $('aPan').addEventListener('input',e=>{
  asv();
 });
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
+  if(t.dataset.bn!=null&&x.c==='鹿野院平蔵'&&bRows(x).find(r=>bId(r)===t.dataset.bn)?.[7]?.id===82){prereqLink(x,82,true);aBf();asv();return}
   if(t.dataset.six!=null){x.b[t.dataset.six][2].six=t.checked;aBf();asv();return}
   if(t.dataset.bc!=null){const id=t.dataset.bc;const r=bRows(x).find(r=>bId(r)===id);
     if(r?.[7]?.id===394)setXilonenC2(x,t.checked);
@@ -4216,6 +4253,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     if(r?.[7]?.id===283)durinA1Link(x);
     if(r?.[7]?.id===623)vojC6Link(x);
     if(COLUP[r?.[7]?.id])colUpLink(x,r[7].id,t.checked);
+    prereqLink(x,r?.[7]?.id,t.checked);
     // シグウィン：突破1（647）をオフにすると1凸（648）もオフ
     if(x.c==='シグウィン'&&r?.[7]?.id===647&&!t.checked){const c1=bRows(x).find(z=>z[7]?.id===648);if(c1)delete x.b[bId(c1)]}
     if([359,1090].includes(r?.[7]?.id)){bennettLink(x,r[7].id,t.checked);if(r[7].id===359&&!t.checked){enhancementPanel(x);refreshGearControls(x)}}
