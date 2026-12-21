@@ -505,6 +505,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     esl.fill('3');page.wait_for_timeout(150);d3=mdm();esl.fill('1');page.wait_for_timeout(150);d1=mdm()
     assert abs(d3/d1-0.72)<1e-6,(d1,d3)
     assert any('HP78.11%' in t for t in page.locator('#aDm .admr').all_inner_texts())
+    # シグウィン：突破1（647）・1凸（648）の加算はオンフィールドでは表示・計算しない。突破1オフで1凸もオフ（2026-12-21 ユーザー指定）
+    page.evaluate("""()=>{const [x,y]=AS.s;x.c='シグウィン';x.cn=6;x.b={};y.c='フリーナ';y.b={};for(const g of AS.s.slice(2)){g.c=null;g.b={}}AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    assert 'HP上限30,000' not in page.locator('#aBf').inner_text()
+    page.evaluate("""()=>{const x=AS.s[0];for(const r of bRows(x))if([647,648].includes(r[7].id))x.b[bId(r)]=bDefault(r);aRender()}""");page.wait_for_timeout(150)
+    assert page.evaluate("()=>AS.s.flatMap(y=>y.c?bAct(y):[]).filter(a=>[647,648].includes(a[3])).length")==0
+    page.evaluate("""()=>{const [x,y]=AS.s;AS.s[0]=y;AS.s[1]=x;x.b={};AS.i=1;aRender()}""");page.wait_for_timeout(200)
+    assert page.locator('#aBf').inner_text().count('HP上限30,000')==2
+    sbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[1]).find(r=>r[7].id===i))",i)+'"]')
+    sst=lambda:page.evaluate("()=>{const x=AS.s[1];return [647,648].map(i=>x.b[bId(bRows(x).find(r=>r[7].id===i))]?1:0)}")
+    sbox(647).check();sbox(648).check();page.wait_for_timeout(150);assert sst()==[1,1]
+    sbox(647).uncheck();page.wait_for_timeout(150);assert sst()==[0,0],sst()
+    page.evaluate("()=>{const [y,x]=AS.s;AS.s[0]=x;AS.s[1]=y;x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={};g.inf={}}AS.i=0;aRender()}")
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
