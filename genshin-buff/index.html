@@ -1817,7 +1817,6 @@ const enhancements={
  荒瀧一斗:['元素爆発｜岩付与＋防御力から攻撃力加算',[411]],
  ノエル:['元素爆発｜岩付与＋防御力から攻撃力加算',[461]],
  アルレッキーノ:['赤死の宴｜炎付与＋命の契約で通常を強化',[]],
- フリーナ:['6凸・万民のまなざし｜水付与＋HP上限の18%加算',[]],
  エミリエ:['6凸・留まる香り｜通常・重撃を草化＋攻撃力の300%加算',[]],
  魈:['元素爆発｜風付与＋通常・重撃・落下を強化',[44]],
  ディルック:['黎明｜炎付与＋突破4で炎ダメージ強化',[336]],
@@ -1842,7 +1841,7 @@ const enhancements={
 };
 const fields={ベネット:'炎',キャンディス:'水',重雲:'氷'};
 const replaceable=new Set(['刻晴','神里綾華','楓原万葉','リネット','千織','ドリー']);
-const extraChecks={アルレッキーノ:[1088,'1凸・赤死の宴の係数に100%加算'],フリーナ:[657,'プネウマの追加分（HP上限の25%）'],ノエル:[463,'6凸・防御力の50%を追加']};
+const extraChecks={アルレッキーノ:[1088,'1凸・赤死の宴の係数に100%加算'],ノエル:[463,'6凸・防御力の50%を追加']};
 // 常時発動でチェック欄に出さず aCalc で直接反映するもの：678＝珊瑚宮心海の固有天賦・会心率-100%（2026-12-15 ユーザー指定）
 const alwaysIDs=new Set([678]);
 // 常時効果も通常の対象・突破・重複判定を通す。以前の手動選択は参照しない。
@@ -1863,6 +1862,7 @@ function fieldElement(){
 }
 function infused(x,ty){
  const c=cBy(x.c),n=x.c,team=isFront(x)&&['片手剣','両手剣','長柄武器'].includes(c.wp)?fieldElement():'';
+ if(n==='フリーナ'&&furinaC6(x))return '水';
  if(!boosted(x)||fields[n]||team&&replaceable.has(n))return team;
  if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return team;
  return n==='ドール'?x.inf.el||'炎':c.el;
@@ -1979,7 +1979,22 @@ try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSour
     if(Array.isArray(x.p))x.p.slice(0,5).forEach((q,j)=>{if(!q)return;if([1,2,3,4,5].includes(q.r))y.p[j].r=q.r;if(q.off===true)y.p[j].off=true;if(typeof q.set==='string')y.p[j].set=q.set.slice(0,60);const l=+q.l;if(l>=0&&l<=20)y.p[j].l=l|0;if(MAIN[j].includes(q.m))y.p[j].m=q.m;if(Array.isArray(q.s))q.s.slice(0,4).forEach((z,r)=>{if(Array.isArray(z)&&sTy(z[0])&&z[0]!==y.p[j].m&&!y.p[j].s.some(w=>w[0]===z[0]))y.p[j].s[r]=[z[0],Math.max(+z[1]||0,0)]})});
     if(aNeed(y.st)>aEq(y))y.p.forEach(p=>p.off=false);aTrim(y.st,aEq(y))}})}catch(_){}
 const asv=()=>{if(AS.moonSource&&!moonSources().some(y=>y.c===AS.moonSource))AS.moonSource="";try{persistInput('gauto',JSON.stringify(AS))}catch(_){}if(typeof aBfLock==='function')aBfLock();if(typeof aStat==='function')aStat()};
-function aRender(){queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
+function furinaC6(x){
+ return bRows(x).some(r=>r[7].id===656&&x.b?.[bId(r)]);
+}
+function syncFurina(x,changed,checked){
+ if(!ABD||x.c!=='フリーナ')return;
+ const rows=bRows(x),base=rows.find(r=>r[7].id===656),extra=rows.find(r=>r[7].id===657);
+ const on=r=>x.b[bId(r)]??=bDefault(r);
+ if(x.inf?.on){
+   on(base);
+   if(x.inf.extra)on(extra);
+   x.inf.on=x.inf.extra=false;
+ }
+ if(changed===656&&!checked)delete x.b[bId(extra)];
+ else if(x.b[bId(extra)])on(base);
+}
+function aRender(){AS.s.forEach(g=>syncFurina(g));queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" ${k===AS.i?'aria-haspopup="dialog"':''} data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
   const x=AS.s[AS.i],c=x.c&&cBy(x.c),w=c&&x.w&&wB(x.w);
@@ -2749,7 +2764,6 @@ function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.
       const values=D.tl.n.rows[0][1],rate=parseFloat(values[Math.min(talentLevel(x,0),values.length)-1]);
       flat(['na'],total('atk')*(x.inf.bond??100)/100*(rate/100+(x.inf.extra?1:0)));
     }
-    if(x.c==='フリーナ')flat(['na','ca','pl'],total('hp')*.18);
     if(x.c==='エミリエ')flat(['na','ca'],total('atk')*3);
     if(x.c==='旅人・氷')flat(['na','ca','pl'],total('atk')*.8);
   }
@@ -2908,7 +2922,7 @@ function hitBonus(R,c,k,a,ty,el){
  case 'フレミネ':scope(n.includes('高圧粉砕'),552,553);break;
  case 'レイラ':scope(n.includes('飛星'),558,560);scope(n.includes('星光弾'),561);break;
  case '旅人・氷':scope(false,589,592);break; // 強化分は専用式
- case 'フリーナ':scope(!n.includes('ウーシア'),654);break;
+ case 'フリーナ':scope(!n.includes('ウーシア'),654);scope(!n.includes('落下期間'),657);break;
  case 'クロリンデ':scope(el==='雷',195,197);break;
  case 'チャスカ':
    scope(k==='s'&&n.startsWith('シャドウチェイサー弾・光輝'),28);
@@ -3499,7 +3513,6 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         pg.r.push([a.n,1,nc,cc,a.el,'月反応',a.fx]);
         return `<div class="admr" data-reaction="${esc(a.n)}"${fxA(a.fx)}><div class="admn"><b>${esc(a.n)}</b><small>${esc(a.desc)}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
-      const plume=active&&x.c==='フリーナ'&&x.inf.extra&&k==='n'&&standardHits.has(ty)&&!a.n.includes('落下期間')?S.hp*.25:0;
       const el2=a.el||((k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理'));
       if(a.r){
         const r=a.r,coeff=r==='星電導'?direct.kc:directCoeff[r];
@@ -3544,7 +3557,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       if(muaF)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+muaF/S.hp*100]:[q,m])};
       const mulP=hitSum('mul'+ty);
       const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
-      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)+skillBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       if(probe){probe.result=optHit(a,el2,ty,nc,cc,hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2),rf?.tag);return ''}
@@ -3716,6 +3729,8 @@ const buffBriefs={
  615:'HP上限40,000超過分の26%を星拡散に、14%を水・氷元素の通常攻撃・重撃・落下攻撃・元素スキル・元素爆発に実数加算（最大6,500／3,500）',
  616:'星拡散にHP上限40,000超過分の26%を実数加算（最大6,500）',
  617:'水・氷元素ダメージにHP上限40,000超過分の14%を実数加算（最大3,500）',
+ 656:'万民のまなざし｜水元素付与＋通常攻撃・重撃・落下攻撃にHP上限の18%を実数加算',
+ 657:'プネウマ｜通常攻撃・重撃・着地時の落下攻撃にHP上限の25%を追加加算',
  637:'選択した月反応に関わる元素のキャラの会心ダメージ+80%（物理を含む全攻撃・重複なし）',
  647:'控えの元素スキルにHP上限30,000超過分の8%を実数加算（最大2,800）',
  648:'控えの元素スキルにHP上限30,000超過分の10%を実数加算（最大3,500）',
@@ -4187,6 +4202,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.bc!=null){const id=t.dataset.bc;const r=bRows(x).find(r=>bId(r)===id);
     if(r?.[7]?.id===394)setXilonenC2(x,t.checked);
     else if(t.checked){x.b[id]=r?.[7]?bDefault(r):['',0]}else delete x.b[id];
+    if(x.c==='フリーナ')syncFurina(x,r?.[7]?.id,t.checked);
     if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);
     if(r?.[7]?.id===283)durinA1Link(x);
     if(r?.[7]?.id===623)vojC6Link(x);
@@ -4236,6 +4252,7 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
         delete g.b[bId(second)];
       }
     }
+    syncFurina(g);
     const old=bRows(g).filter(r=>managedIDs.has(r[7]?.id)&&g.b[bId(r)]);
     if(!old.length)continue;
     if(!g.inf&&old.some(r=>![589,592].includes(r[7].id))){

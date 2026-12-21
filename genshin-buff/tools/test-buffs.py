@@ -198,14 +198,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       const near=(a,b)=>Math.abs(a-b)<.001;
       const normal=()=>document.querySelector('#aDm .admr').innerText;
       const toggle=()=>document.querySelector('[data-inf=on]').click();
-      assert(Object.keys(enhancements).length===29,'対象数');
+      assert(Object.keys(enhancements).length===28,'対象数');
       for(const g of [y,z,u])set(g,null);for(const n in enhancements){
         set(x,n);aRender();
         const before=normal(),prev=aCalc(x);toggle();
         const r=aCalc(x);
         assert(x.inf.on&&normal()!==before&&!document.querySelector('#aDm').textContent.includes('NaN'),n+' ON '+normal());
         assert(document.documentElement.scrollWidth===375,n+' layout');
-        const check={宵宮:['mulna',61.7],放浪者:['mulca',43],リオセスリ:['mulna',70.3],胡桃:['atkF',Math.min((r.hp.base+r.hp.add)*.0626,4*r.atk.base)],荒瀧一斗:['atkF',(r.def.base+r.def.add)*1.037],ノエル:['atkF',(r.def.base+r.def.add)*.72],魈:['tna',95.2],ナヴィア:['tna',40],フリーナ:['fna',(r.hp.base+r.hp.add)*.18],エミリエ:['fna',(r.atk.base+r.atk.add)*3],アルレッキーノ:['fna',(r.atk.base+r.atk.add)*2.38]}[n];
+        const check={宵宮:['mulna',61.7],放浪者:['mulca',43],リオセスリ:['mulna',70.3],胡桃:['atkF',Math.min((r.hp.base+r.hp.add)*.0626,4*r.atk.base)],荒瀧一斗:['atkF',(r.def.base+r.def.add)*1.037],ノエル:['atkF',(r.def.base+r.def.add)*.72],魈:['tna',95.2],ナヴィア:['tna',40],エミリエ:['fna',(r.atk.base+r.atk.add)*3],アルレッキーノ:['fna',(r.atk.base+r.atk.add)*2.38]}[n];
         if(check)assert(near(r.sum(check[0])-prev.sum(check[0]),check[1]),n+' '+r.sum(check[0])+' vs '+check[1]);
         if(n==='ドール'){
           document.querySelector('.adoll [data-el="水"]').click();assert(!document.querySelector('#enhance [data-infsel]'),'ドールの元素は天賦Lvの下');
@@ -219,6 +219,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(n==='ベネット'){const r=bRows(x).find(r=>r[7].id===359);assert(x.b[bId(r)],'ベネット爆発連動');toggle();delete x.b[bId(r)];aRender();assert(normal()===before,n+' OFF')}
         else toggle();assert(normal()===before,n+' OFF');
       }
+      set(x,'フリーナ');x.inf={on:true,extra:true};aRender();
+      const furBox=id=>document.querySelector('[data-bc="'+bId(bRows(x).find(r=>r[7].id===id))+'"]');
+      function furCheck(ratio){
+        const R=aCalc(x),hp=R.hp.base+R.hp.add;
+        assert(!document.querySelector('#enhance [data-inf]')&&!!furBox(656).checked===!!ratio&&furBox(657).checked===(ratio===.43),'フリーナ完凸表示');
+        assert(infused(x,'na')===(ratio?'水':''),'水付与');
+        for(const k of ['fna','fca','fpl'])assert(near(R.sum(k),hp*ratio),'フリーナ加算 '+k);
+        return hits().find(r=>r[0].includes('落下期間'))[2];
+      }
+      const during=furCheck(.43);furBox(657).click();assert(near(furCheck(.18),during),'落下期間');
+      furBox(656).click();furCheck(0);furBox(657).click();furCheck(.43);furBox(656).click();furCheck(0);
       set(x,'刻晴');set(y,'ベネット');set(z,'キャンディス');set(u,'重雲');
       function flip(i){AS.i=i;aRender();toggle();AS.i=0;aRender()}
       const initial=aCalc(x).sum('atkF');flip(0);assert(normal().includes('雷'),'刻晴');
