@@ -607,6 +607,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert sorted(acts())==[667,668] and '星天の花雨' not in page.locator('#aBf').inner_text()
     nb(667).uncheck();page.wait_for_timeout(120);assert acts()==[]
     page.evaluate("()=>{const x=AS.s[0];x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={}}aRender()}")
+    # 夜蘭6凸・打破の矢＝打破の矢×特殊乗算1.56（2026-12-21 ユーザー指定）
+    y=setc('夜蘭',6)
+    assert y['3|6凸・打破の矢'][0]=='ca' and abs(y['3|6凸・打破の矢'][1]/y['0|打破の矢ダメージ(HP上限)'][1]-1.56)<1e-9,y
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
