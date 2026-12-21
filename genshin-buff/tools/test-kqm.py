@@ -467,7 +467,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     c6=lambda:sorted(page.evaluate("()=>bAct(AS.s[0]).filter(a=>a[3]===637).map(a=>a[0])"))
     assert c6()==[],c6()
     page.locator('#aBf [data-br][data-el="草"]').click();page.wait_for_timeout(150)
-    assert c6()==['cd水','cd草'],c6()
+    assert c6()==['cd'],c6()
+    data=page.evaluate("""()=>{
+      const saved=structuredClone(AS.s);
+      try{
+        const [g,x,y,z]=AS.s;
+        AS.s=[x,g,y,z];
+        for(const [slot,c] of [[x,'行秋'],[y,'ナヒーダ'],[z,'フィッシュル']])Object.assign(slot,{c,w:null,b:{},inf:{},direct:{},rx:''});
+        const row=bRows(g).find(r=>r[7].id===637),o=g.b[bId(row)][2];
+        const buffs=()=>AS.s.map(s=>aCalc(s).byId(637,'cd'));
+        function crit(choice){
+          o.choice=choice;aDmg();
+          return hits().slice(0,2).map(p=>Math.round(100*(p.r[0][3]/p.r[0][2]-1)));
+        }
+        const bloom=buffs(),base=crit([]),on=crit(['草','雷']);
+        return [bloom,buffs(),on.map((v,i)=>v-base[i])];
+      }finally{AS.s=saved;aRender()}
+    }""")
+    assert data==[[80,80,80,0],[80,80,80,80],[80,80]],data
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')

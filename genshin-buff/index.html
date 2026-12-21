@@ -3710,6 +3710,7 @@ const buffBriefs={
  615:'HP上限40,000超過分の26%を星拡散に、14%を水・氷元素の通常攻撃・重撃・落下攻撃・元素スキル・元素爆発に実数加算（最大6,500／3,500）',
  616:'星拡散にHP上限40,000超過分の26%を実数加算（最大6,500）',
  617:'水・氷元素ダメージにHP上限40,000超過分の14%を実数加算（最大3,500）',
+ 637:'選択した月反応に関わる元素のキャラの会心ダメージ+80%（物理を含む全攻撃・重複なし）',
  647:'控えの元素スキルにHP上限30,000超過分の8%を実数加算（最大2,800）',
  648:'控えの元素スキルにHP上限30,000超過分の10%を実数加算（最大3,500）',
  662:'豊穣の核のダメージバフ　HP上限30,000超過分1,000につき+9%（最大400%）',
@@ -3929,6 +3930,7 @@ function bEligible(r,g,x,opt={}){
  if([66,67].includes(i)&&!moons.has(x.c))return false;
  if([466,469,472].includes(i)&&!self&&isFront(g))return false;
  const c=cBy(x.c);
+ if(i===637)return bChoices[i].some(([,e])=>opt.choice?.includes(e)&&(c.el==='水'||c.el===e));
  if(bRecipients[i]&&!bRecipients[i].includes(c.el))return false;
  if(i===360&&!AE_MELEE.includes(c.wp))return false;
  if(i===90&&!opt.choice?.includes(c.el))return false;
@@ -3960,7 +3962,9 @@ function bVal(r,g,x,v,get,limited=false){
    return key==='base'?R.atk.base:R[key]?R[key].base+R[key].add:R.sum(key);
  };
  const talent=(code,part)=>buffTalent(g,code,part);
- const selected=opt.choice||[],elements=new Set([...((i===288||i===637)&&!selected.length?[]:[fixedElement[i]]),...(i===279?[]:selected)]);
+ // 637はbEligibleでキャラの元素を判定済み。反応数によらず共通会心ダメージに一度だけ加える。
+ if(i===637)return [['cd',value]];
+ const selected=opt.choice||[],elements=new Set([...(i===288&&!selected.length?[]:[fixedElement[i]]),...(i===279?[]:selected)]);
  // ドゥリン2凸（288）の炎は反応を1つ以上選んだときだけ（常時は対象にしない。2026-12-15 ユーザー指定）
  // ニコ2凸（聖祝の導きの元素耐性ダウン）：対象元素は自動判定、選択欄なし（2026-12-15 ユーザー指定）。凸数の大きい効果を優先。
  //  6凸（281）がオン → チーム全員の元素。突破1（276）がオン → オンフィールド（1人目）の元素＋炎。どちらもオフ → 炎（ニコ本人）のみ。同じ元素は重ねない
