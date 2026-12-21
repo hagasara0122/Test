@@ -1276,7 +1276,7 @@ function updStat(){const c=chars[st.sel],D=c&&DATA[c.n];if(!D)return;
   $('lvO').textContent='Lv.'+LV[st.lv][1];
   $('lvB').innerHTML=`<div class="sb" role="button" tabindex="0" data-j="0"><b>${esc(typeof s[0]==='number'?s[0].toLocaleString():s[0])}</b><span>基礎HP</span>${pl(0)}</div><div class="sb" role="button" tabindex="0" data-j="1"><b>${esc(s[1])}</b><span>基礎攻撃力</span>${pl(1)}</div><div class="sb" role="button" tabindex="0" data-j="2"><b>${esc(s[2])}</b><span>基礎防御力</span>${pl(2)}</div><div><b>${esc(s[3])}</b><span>${esc(D.bonus)}</span></div>`+(D.extra||[]).map((n,j)=>`<div><b>${esc(s[4+j])}</b><span>${esc(n)}</span>${pl(4+j)}</div>`).join('');
   for(const k of Object.keys(D.tl)){if(!$('o_'+k))continue;const t=D.tl[k],l=Math.min(st.tv[k],t.max);$('o_'+k).textContent='Lv.'+l;
-    $('kv_'+k).innerHTML=t.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1][l-1])}</dd>`).join('')}}
+    $('kv_'+k).innerHTML=t.rows.map(r=>`<dt>${esc(dmgCell(r[0],r[0]))}</dt><dd>${esc(dmgCell(r[0],r[1][l-1]))}</dd>`).join('')}}
 $('stat').addEventListener('change',e=>{const i=e.target,k=i.dataset.q;if(!k)return;
   const m=k.match(/^sk(\d)$/);
   if(m){const n=+m[1];for(let j=1;j<=3;j++){if(i.checked&&j<=n)st.q.add('sk'+j);if(!i.checked&&j>=n)st.q.delete('sk'+j)}
@@ -1289,7 +1289,7 @@ const TK=t=>t==='通常攻撃'?'n':t==='元素スキル'?'s':t==='元素爆発'?
 document.addEventListener('click',e=>{const b=e.target.closest('.jump,.tlink');if(!b)return;e.preventDefault();const el=$(b.dataset.go);if(!el)return;
   const sm=!matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:el.getBoundingClientRect().top+scrollY-10-TBH(),behavior:sm?'smooth':'auto'})});
 const FLP=new Set();
-function kvHTML(t,l){return t.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1][l-1])}</dd>`).join('')}
+function kvHTML(t,l){return t.rows.map(r=>`<dt>${esc(dmgCell(r[0],r[0]))}</dt><dd>${esc(dmgCell(r[0],r[1][l-1]))}</dd>`).join('')}
 function tblHTML(D,k){const t=D.tl[k],l=Math.min(st.tv[k],t.max);
   return `<div class="sc scb" data-k="${k}"><h3>${esc(t.name)}<output>Lv.${l}</output></h3>${t.max>1?`<input type="range" data-t="${k}" min="1" max="${t.max}" step="1" value="${l}" aria-label="${esc(t.name)}のレベル">`:''}<dl class="kv">${kvHTML(t,l)}</dl></div>`}
 $('tal').addEventListener('input',e=>{const r=e.target.closest('.scb input[type=range]');if(!r)return;const k=r.dataset.t,c=chars[st.sel],D=c&&DATA[c.n];if(!D)return;const t=D.tl[k];
@@ -2853,12 +2853,15 @@ const resM=r=>r<0?1-r/2:r<0.75?1-r:1/(1+4*r);
 // 天賦倍率の行を攻撃に分解：[{n:名前, t:[[参照ステ,倍率%]], h:段数}]
 const TRX=/(星電導|星拡散|月感電|月結晶|月開花|星反応|月反応)/;
 // 倍率表の所属と、実際に参照するダメージバフは別。追撃の明示指定は優先する。
+// 攻撃名は計算・保存の識別にも使うため、表示するときだけ整形する。
+function dmgLabel(v){return String(v).replace(/(HP上限|最大HP|防御力|元素熟知|攻撃力)(?=[%％+＋)）/・×]|$)/g,(_,q)=>(q.includes('HP')?'HP':q)+'参照').replace(/参照%([+＋)）])/g,'参照$1')}
+function dmgCell(label,v){return /ダメージ|狙い撃ち/.test(label)&&!/カット|軽減/.test(label)?dmgLabel(v):v}
 // 天賦Lvスライダーの下の攻撃倍率表（2026-12-20 ユーザー指定。初期は閉じた状態。開閉は ATLO で再描画後も保持）
 var ATLO=new Set();
 function atlLevel(x,gi,lv){const t=DATA[x.c]?.tl?.[['n','s','b'][gi]];return Math.min(lv+(gi===0&&AS.s.some(g=>g.c==='タルタリヤ')?1:0),t?t.max:15)}
 function atlTable(name,k,lv){const t=DATA[name]?.tl?.[k];if(!t)return '<p class="anote">倍率データの読み込み後に表示します</p>';
  const rows=t.rows.filter(([l,v])=>/ダメージ|狙い撃ち/.test(l)&&!/カット|軽減/.test(l)&&/%/.test(String(v[lv-1]??'')));
- return rows.length?`<table>${rows.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${esc(String(v[lv-1]))}</td></tr>`).join('')}</table>`:'<p class="anote">攻撃倍率の行がありません</p>'}
+ return rows.length?`<table>${rows.map(([l,v])=>`<tr><td>${esc(dmgLabel(l))}</td><td>${esc(dmgLabel(v[lv-1]))}</td></tr>`).join('')}</table>`:'<p class="anote">攻撃倍率の行がありません</p>'}
 function atlRefresh(gi,lv){const d=$('aPan').querySelector(`.atlT[data-atlt="${gi}"]`),x=AS.s[AS.i];if(!d||!x.c)return;const L=atlLevel(x,gi,lv);
  d.querySelector('summary').textContent='Lv.'+L+'の攻撃倍率';const old=d.querySelector('table,.anote');if(old)old.outerHTML=atlTable(x.c,['n','s','b'][gi],L)}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('atlT')){if(d.open)ATLO.add(+d.dataset.atlt);else ATLO.delete(+d.dataset.atlt)}},true);
@@ -3426,7 +3429,7 @@ function fxRes(e,b,dn){const r=(b-dn)/100;return [`耐性補正（${e}）`,fxM(r
 function fxOpen(i){const o=AFX[i];if(!o)return;let m=$('aFxM');
   if(!m){document.body.insertAdjacentHTML('beforeend','<div class="apk" id="aFxM" hidden><div class="apkb" role="dialog" aria-modal="true" aria-labelledby="aFxT"><div class="apkh"><h3 id="aFxT"></h3><button type="button" class="apkx" id="aFxX" aria-label="閉じる">×</button></div><div class="afx" id="aFx"></div></div></div>');m=$('aFxM');
     m.addEventListener('click',e=>{if(e.target===m||e.target.closest('#aFxX'))fxClose()})}
-  $('aFxT').textContent=o.t;
+  $('aFxT').textContent=dmgLabel(o.t);
   $('aFx').innerHTML=(o.sub?`<p class="afxs">${esc(o.sub)}</p>`:'')+`<p class="afxf">${esc(o.f)}</p>`+o.s.map(([n,v,d])=>`<div class="afxr"><b>${esc(n)}</b><span>${esc(String(v))}</span>${d?`<small>${esc(d)}</small>`:''}</div>`).join('')
     +`<div class="afxo"><div><b>非会心</b><span>${fI(o.nc)}</span></div>${o.cc!=null?`<div><b>会心</b><span>${fI(o.cc)}</span><small>${esc(o.cdT.startsWith('1')?`非会心 × (${o.cdT})`:o.cdT)}</small></div>`:''}</div>`;
   FXR=document.activeElement;m.hidden=false;document.body.classList.add('apkon');$('aFxX').focus()}
@@ -3540,7 +3543,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       if(a.shared){
         const [nc,cc]=a.shared;
         pg.r.push([a.n,1,nc,cc,a.el,'月反応',a.fx]);
-        return `<div class="admr" data-reaction="${esc(a.n)}"${fxA(a.fx)}><div class="admn"><b>${esc(a.n)}</b><small>${esc(a.desc)}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
+        return `<div class="admr" data-reaction="${esc(a.n)}"${fxA(a.fx)}><div class="admn"><b>${esc(dmgLabel(a.n))}</b><small>${esc(a.desc)}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
       const el2=a.el||((k==='n'&&infused(x,ty))|| (k!=='n'||c.wp==='法器'||(bowC&&a.n!=='狙い撃ち')?(c.n==='ドール'?x.inf?.el||'炎':AEL.includes(c.el)?c.el:'物理'):'物理'));
       if(a.r){
@@ -3575,7 +3578,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
             ...(odette?[['誠実なる者の悲しき歌',fxM(1+odette/100),'星反応の追加ダメージ '+fxP(odette)]]:[]),
             fxRes(el2,ER[el2],R.sum('rd'+el2))],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(cdv)}`});
         pg.r.push([r+'・'+a.n,a.h,nc,cc,el2,r,fxi]);
-        return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
+        return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(dmgLabel(a.n))}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${SN[a.t[0][0]]}${+a.t[0][1].toFixed(4)}%・${el2}・<em class="admx">${r}</em></small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`;
       }
       // 雷電将軍の願力（220）は夢想の一太刀に1つ目、夢想の一心の攻撃に2つ目の係数（2026-12-21 ChatGPT点検の指摘）
       if(x.c==='雷電将軍'&&k==='b'){const p=String(D.tl.b.rows[1]?.[1]?.[lv-1]||'').split('/').map(parseFloat);if(p[0]>0&&p[1]>=0)a={...a,raiden:p[1]/p[0]}}
@@ -3604,7 +3607,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
           defLine(ty,bike),fxRes(el2,ER[el2],hitSum('rd'+el2)),...(rf&&rf.mul!==1?[rf.line]:[])],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(critD*100)}`});
       if(!a.noAura)pg.aura.add(el2);
       pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
-      return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(a.n)}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
+      return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${esc(dmgLabel(a.n))}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${esc(title)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   if(probe)return probe.result;
   const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],...dmgReactions].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
@@ -3616,7 +3619,7 @@ function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const f
   if(!fc){d.innerHTML='<p class="anote">オンフィールド（左端のタブ）のキャラを選ぶとダメージを表示します</p>';return}
   if(!ADP||!ADP.length){d.innerHTML='<p class="anote">ダメージはキャラデータの読み込み後に表示されます</p>';return}
   const pg=DKN.map((n,g)=>{const p=ADP.find(y=>y.g===g);
-    return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)}${g===3?'':' Lv.'+p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2,,fx])=>`<div class="dkR"${fxA(fx)}><b>${ic(e2,12)}${esc(n2)}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):(g===3?'<p class="anote">凸・固有天賦の追撃はありません</p>':'<p class="anote">ダメージ倍率の行がありません</p>')}</div>`}).join('');
+    return `<div class="dkPg" role="group" aria-label="${n}のダメージ">${p&&p.r.length?`<div class="dkH"><span>${esc(p.t)}${g===3?'':' Lv.'+p.lv}</span><span>非会心</span><span>会心</span></div>`+p.r.map(([n2,h,nc,cc,e2,,fx])=>`<div class="dkR"${fxA(fx)}><b>${ic(e2,12)}${esc(dmgLabel(n2))}${h>1?`×${h}`:''}</b><span>${fI(nc)}</span><span>${fI(cc)}</span></div>`).join(''):(g===3?'<p class="anote">凸・固有天賦の追撃はありません</p>':'<p class="anote">ダメージ倍率の行がありません</p>')}</div>`}).join('');
   const options=dmgReactions.filter(([,,rates])=>ADP.some(p=>Object.keys(rates).some(e=>p.aura.has(e))));
   const toggles=options.length?`<div class="dkTabs dkRx" role="group" aria-label="オンフィールドの元素反応">元素反応${options.map(([key,label])=>`<button type="button" data-rx="${key}" aria-pressed="${AS.s[0].rx===key}">${label}</button>`).join('')}</div>`:'';
   d.innerHTML=(AS.i!==0?`<p class="dkWho">オンフィールド：${esc(fc.n)}のダメージ</p>`:'')+toggles+`<div class="dkTabs" role="group" aria-label="ダメージのページ">${DKN.map((n,g)=>`<button type="button" data-dkp="${g}" aria-pressed="${g===DKP}">${n.replace('元素','')}</button>`).join('')}</div><div class="dkTr">${pg}</div>`;
