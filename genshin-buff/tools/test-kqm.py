@@ -617,6 +617,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # 夜蘭6凸・打破の矢＝打破の矢×特殊乗算1.56（2026-12-21 ユーザー指定）
     y=setc('夜蘭',6)
     assert y['3|6凸・打破の矢'][0]=='ca' and abs(y['3|6凸・打破の矢'][1]/y['0|打破の矢ダメージ(HP上限)'][1]-1.56)<1e-9,y
+    # 流浪楽章：選択中のテーマ曲を本文で強調（2026-12-21 ユーザー指定）
+    page.evaluate("()=>{const x=AS.s[0];x.c='モナ';x.w='流浪楽章';x.wr=1;x.we={'テーマ曲':3};x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={}}AS.i=0;aRender()}");page.wait_for_timeout(200)
+    assert page.evaluate("()=>[...document.querySelectorAll('.weTxt .weName')].map(e=>e.textContent+(e.classList.contains('on')?'*':'')).join()")=='叙唱,詠唱,間奏曲*'
+    page.evaluate("()=>{const x=AS.s[0];x.w=null;x.we={};aRender()}")
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')

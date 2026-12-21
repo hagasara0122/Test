@@ -2477,6 +2477,8 @@ function weaponDescription(w,rank,controls){
  const rv=v=>'\uE000'+v+'\uE001',paint=h=>h.replace(/\uE000/g,'<span class="rv">').replace(/\uE001/g,'</span>');
  const refine=s=>s.replace(/([\d.]+%?(?:\/[\d.]+%?)+%)(\}?)（精錬2：([^、）]+)、精錬3：([^、）]+)、精錬4：([^、）]+)、精錬5：([^、）]+)）/g,(m,r1,br,...r)=>rv(rank>1?r[rank-2]:r1)+br).replace(rankSeries,v=>rv(v.split('/')[rank-1]));
  const checks=controls.filter(c=>c.max===1);
+ // 流浪楽章：選択中のテーマ曲（叙唱・詠唱・間奏曲）を本文で強調（2026-12-21 ユーザー指定）
+ if(w.n==='流浪楽章'){const c=controls.find(c=>c.label==='テーマ曲');if(c)c.choices.slice(1).forEach((label,i)=>checks.push({label,n:c.n===i+1?1:0}))}
  if(!checks.length)return paint(esc(refine(w.e)));
  let text=w.em||w.e;
  if(!w.em&&w.n==='飛天御剣')text=text.replace(/攻撃力と移動速度[^、]+/,'{atk|n|$&}');
