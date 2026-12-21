@@ -301,6 +301,7 @@
 - 手入力とEnka.NetworkのUID・API応答JSONから個別部位を追加。gart v1のpに任意のset、owner（装備元のメモ）、meta（サブ名→[初期含む回数,推定フラグ]）を追加。旧データも読める。登録時の重複判定はセット・部位・レア度・Lv・メイン・サブ内部値（順不同）。UIDとAPI応答全体は永続保存しない。
 - gaRestoreはappendPropIdListの段階をSUBで合算。履歴なしは表示丸めとLv上限から候補を列挙し、複数なら推定。伸び順は初期付与を除く。セットごとの絞り込みと有効サブ複数選択に対応。ダメ計へは既存の部位呼び出しを使用し、セット効果は別途指定。
 - enka.jsonはEnkaNetwork/API-docsのstore/characters.json・loc.jsonから抽出した日本語名。未登録セットはID表示。GitHub PagesからAPIを直接読めない場合はtools/enka-worker.mjsをCloudflare Workersに配置し、index.htmlのgaApiを公開先の https://ホスト/api/uid/ に変更する。Workerは指定Origin・数字UIDだけ許可し、上流TTLに合わせてキャッシュ。公開前にレート制限を設定する。未配置でもJSON貼り付け可。
+- 2026-12-21 ユーザー指定：UID取得でキャラが0人のとき、ラインナップにキャラがいれば「キャラ詳細が非表示」、いなければ「ラインナップにキャラ未設定」と案内。Worker は shown（playerInfo.showAvatarInfoList の人数）を返す（要再デプロイ）。貼り付けJSONは playerInfo から数える。shown がない旧Workerでは両方の設定を確認する案内。
 - 2026-12-19 gaApiを https://genshin-enka.kadohiroto6.workers.dev/api/uid/ に設定。Workerは別途Cloudflare上で更新が必要。
 - 聖遺物保存タブ上部にUID検索を常設。取得後にキャラを選択し、保存ボタンで追加する。
 - 2026-12-19 enka.jsonのsetIdsはtheBowja/genshin-dbのsrc/data/Japanese/artifactsとサイトの63セットを照合。新規はflat.setId優先、setsに旧保存の名前ハッシュも保持。gaResolveは保存データの読み込み時に未解決の名前を補完（自動名以外は維持、補完だけでクラウドへ書き込まない）。avatarsは同Japanese/charactersで補完、10000149は氷弓・基礎値からアナスターシャと推定。

@@ -222,6 +222,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     k0=nk();page.click('.gaks');assert '聖遺物一式を保存しますか' in page.inner_text('dialog.siteCfm')
     page.click('dialog.siteCfm [data-cfm="no"]');page.wait_for_timeout(150);assert nk()==k0 and '保存をやめました' in page.inner_text('.gakb+.gamsg')
     page.click('.gaks');page.click('dialog.siteCfm [data-cfm="ok"]');page.wait_for_timeout(150);assert nk()==k0+1
+    # 詳細非表示とキャラ未設定はそれぞれの案内を出す（2026-12-21 ユーザー指定）
+    page.click('#vt-art');page.wait_for_timeout(200)
+    if not page.is_visible('#gaJson'):page.click('#gaAlt summary')
+    for data,want in [({'playerInfo':{'showAvatarInfoList':[{'avatarId':10000002}]*12},'uid':'800000000'},'キャラ詳細が非表示です（ラインナップ12人）'),
+                      ({'playerInfo':{'nickname':'x'},'uid':'800000000'},'ラインナップにキャラが設定されていません'),
+                      ({'avatarInfoList':[],'shown':3},'キャラ詳細が非表示です（ラインナップ3人）')]:
+        page.fill('#gaJson',json.dumps(data));page.click('#gaRead');page.wait_for_timeout(150)
+        assert want in page.inner_text('#gaErr'),page.inner_text('#gaErr')
     assert page.evaluate('document.documentElement.scrollWidth')==375
     assert not errors,errors
     print('artifact box OK')

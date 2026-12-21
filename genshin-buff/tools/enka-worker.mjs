@@ -31,7 +31,9 @@ export default {
         avatarId,equipList:(equipList||[]).filter(e=>e.reliquary)
       }));
       headers['Cache-Control']='public, max-age='+ttl;
-      const res = Response.json({avatarInfoList,ttl},{headers});
+      // shown：プロフィールのラインナップの人数（詳細非表示とキャラ未設定の区別に使う。2026-12-21）
+      const shown = (data.playerInfo?.showAvatarInfoList||[]).length;
+      const res = Response.json({avatarInfoList,ttl,shown},{headers});
       const store = new Response(res.clone().body, res); store.headers.delete('Access-Control-Allow-Origin');
       ctx.waitUntil(cache.put(key,store));
       return res;

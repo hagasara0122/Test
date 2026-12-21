@@ -4855,7 +4855,13 @@ function gaFetchForm(){
          data=await res.json();gaCache={id,data,until:Date.now()+1000*Math.max(1,Number(data.ttl)||60)}
        }
      }
-     if(!Array.isArray(data?.avatarInfoList)||!data.avatarInfoList.length)throw Error('公開キャラがありません。プロフィールの詳細公開設定を確認してください。');
+     // 詳細非表示とキャラ未設定を区別（2026-12-21 ユーザー指定）。shown は Worker が返すラインナップの人数。貼り付けたJSONは playerInfo から数える
+     if(!Array.isArray(data?.avatarInfoList)||!data.avatarInfoList.length){
+       const shown=Number.isFinite(data?.shown)?data.shown:Array.isArray(data?.playerInfo?.showAvatarInfoList)?data.playerInfo.showAvatarInfoList.length:data?.playerInfo?0:null;
+       throw Error(shown>0?`キャラ詳細が非表示です（ラインナップ${shown}人）。ゲームのプロフィール編集で「キャラ詳細を表示」をオンにし、数分後にもう一度取得してください。`
+         :shown===0?'キャラクターラインナップにキャラが設定されていません。ゲームのプロフィール編集でキャラを設定し、「キャラ詳細を表示」をオンにしてください。'
+         :'公開キャラがありません。プロフィールのキャラクターラインナップと「キャラ詳細を表示」の設定を確認してください。')
+     }
      const dict=await gaNames,groups=[];let skipped=0;
      if(!dict)throw Error('名称データの取得に失敗しました。ページを再読み込みしてください。');
      for(const a of data.avatarInfoList){
