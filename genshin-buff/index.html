@@ -3712,6 +3712,13 @@ function refreshGearControls(x){
 const bRow=(x,id)=>bRows(x).find(r=>r[7]?.id===id),bOn=(x,id)=>{const r=bRow(x,id);return !!(r&&x.b[bId(r)])};
 const heizouStacks=x=>{const r=bRow(x,82),v=r&&x.b[bId(r)];return v?v[2]?.n??1:0};
 // 平蔵：正論（83・86）をオンにすると変格（82）を4層に、変格をオフか4層未満にすると正論をオフ。雲菫：突破4（451）は飛雲旗陣（450）と連動
+// ヌヴィレット：突破1（658）と2凸（660）の「遺龍の栄光」の層数は共有（2026-12-21 ユーザー指定）。from の層数をもう一方へ写す
+function neuvLink(x,from){
+  if(x.c!=='ヌヴィレット'||![658,660].includes(from))return;
+  const a=bRow(x,from),b=bRow(x,from===658?660:658),va=a&&x.b[bId(a)],vb=b&&x.b[bId(b)];
+  if(!va||!vb)return;vb[2].n=va[2].n;
+  const sl=$('aBf')?.querySelector(`[data-bn="${CSS.escape(bId(b))}"]`);if(sl){sl.value=vb[2].n;sl.closest('label').querySelector('output').textContent=vb[2].n+' / '+sl.max}
+}
 function prereqLink(x,id,on){
   const set=(i,f)=>{const r=bRow(x,i);if(r)f(r)};
   if(x.c==='鹿野院平蔵'){
@@ -4239,7 +4246,7 @@ $('aPan').addEventListener('input',e=>{
  const t=e.target,id=t.dataset.bn;if(!id)return;
  const o=AS.s[AS.i].b[id][2];
  o.n=+t.value;t.closest('label').querySelector('output').textContent=o.n+' / '+t.max;
- const x=AS.s[AS.i];if(arleC6(x)===o){(x.inf??={}).bond=arleBond({inf:{bond:o.n}});const b=$('enhance').querySelector('[data-inf="bond"]');if(b){b.value=x.inf.bond;$('enhance').querySelector('output').textContent=x.inf.bond+'%'}}
+ const x=AS.s[AS.i];neuvLink(x,bRows(x).find(r=>bId(r)===id)?.[7]?.id);if(arleC6(x)===o){(x.inf??={}).bond=arleBond({inf:{bond:o.n}});const b=$('enhance').querySelector('[data-inf="bond"]');if(b){b.value=x.inf.bond;$('enhance').querySelector('output').textContent=x.inf.bond+'%'}}
  asv();
 });
 $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
@@ -4254,6 +4261,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     if(r?.[7]?.id===623)vojC6Link(x);
     if(COLUP[r?.[7]?.id])colUpLink(x,r[7].id,t.checked);
     prereqLink(x,r?.[7]?.id,t.checked);
+    if(t.checked&&[658,660].includes(r?.[7]?.id))neuvLink(x,r[7].id===658?660:658);
     // シグウィン：突破1（647）をオフにすると1凸（648）もオフ
     if(x.c==='シグウィン'&&r?.[7]?.id===647&&!t.checked){const c1=bRows(x).find(z=>z[7]?.id===648);if(c1)delete x.b[bId(c1)]}
     if([359,1090].includes(r?.[7]?.id)){bennettLink(x,r[7].id,t.checked);if(r[7].id===359&&!t.checked){enhancementPanel(x);refreshGearControls(x)}}
@@ -4264,6 +4272,7 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
+    neuvLink(g,658);
     if(g.c==='胡桃'&&!g.direct?.huHP)(g.direct??={}).huHP=huLow(g)?'low':'high';
     if(g.c==='ディシア'){
       const rows=bRows(g),main=rows.find(r=>r[7].id===310);

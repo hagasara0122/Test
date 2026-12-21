@@ -588,6 +588,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert not any('固有' in k for k in lo) and {'3|固有 聖裁の雷','3|固有 断罪の雷影'}<=set(hi)
     assert '3|固有 魔導秘儀・落雷' in setc('レザー',0,[],'x.cl=0')
     page.evaluate("()=>{const x=AS.s[0];x.cl=13;x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={};g.inf={}}aRender()}")
+    # ヌヴィレット：突破1（658）と2凸（660）の層数は共有（2026-12-21 ユーザー指定）
+    setc('ヌヴィレット',2)
+    nb=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    ns=lambda i:page.locator('#aBf input[data-bn="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    nn=lambda:page.evaluate("()=>{const x=AS.s[0];return [658,660].map(i=>x.b[bId(bRows(x).find(r=>r[7].id===i))]?.[2].n)}")
+    nb(658).check();page.wait_for_timeout(150);ns(658).fill('3');page.wait_for_timeout(100)
+    nb(660).check();page.wait_for_timeout(150);assert nn()==[3,3],nn()
+    ns(660).fill('2');page.wait_for_timeout(100);assert nn()==[2,2] and ns(658).input_value()=='2',nn()
+    ns(658).fill('1');page.wait_for_timeout(100);assert nn()==[1,1] and ns(660).input_value()=='1',nn()
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
