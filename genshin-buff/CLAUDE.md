@@ -23,6 +23,7 @@
   - 2026-12-19 ユーザー指定：上部のタブは表示中のタブで幅いっぱいを均等に分ける（.vtab に flex:1 1 0）。
 - 2026-12-20 ユーザーがお名前.comで独自ドメイン komaniya.com を取得。GitHub Pages のカスタムドメインに設定予定（DNS：A 185.199.108〜111.153、www は CNAME hagasara0122.github.io。Pages は Actions 配信なので CNAME ファイルは不要で Settings → Pages で設定）。移行時は Firebase の承認済みドメインに komaniya.com を追加（ユーザー操作）、tools/enka-worker.mjs は両方のOriginを許可済みで Cloudflare への再デプロイはユーザー操作。
 - 2026-12-21 確認：komaniya.com で最新版が配信されている（GitHub Pages のカスタムドメイン設定済み、旧URL https://hagasara0122.github.io/Test/ は http://komaniya.com/ へ301転送）。www.komaniya.com はユーザーの判断で登録していない（使わない）。Firebase の承認済みドメインには komaniya.com 登録済み（2026-12-21 ユーザー確認）。
+- 2026-12-21 ユーザー共有：公開リンクは今後 https://komaniya.com/ を使う。DNS はお名前.comのネームサーバー 01〜04.dnsv.jp、ドメイン直下に GitHub Pages の A レコード4件（185.199.108〜111.153）、www は未設定。Firebase 承認済みドメインに komaniya.com 追加済みで新URLのGoogleログインは確認済み。保存データの復元と Enka の UID 取り込みは未確認。
 - 公開先は https://komaniya.com/ 。main の genshin-buff/ を編集し、main に push すると GitHub Actions が自動公開する。
 - 2026-12-14 ユーザーとの合意：今後の変更は、ユーザーが「公開しないで」と言ったとき以外、確認なしで main に反映して公開してよい（claude.ai アーティファクトの更新も含む）。
 - 公開対象は index.html、直下の JSON、icons/、fonts/。開発メモ、tools/、Excel は Pages に含めない。

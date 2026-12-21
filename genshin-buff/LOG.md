@@ -985,3 +985,7 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 ## 2026-12-21 / Claude（独自ドメインの確認・続き）
 - ユーザー確認：www.komaniya.com は登録しない方針。Firebase の承認済みドメインは登録済み。
 - 残り：旧URLの転送先が http（Enforce HTTPS）、Worker の Cloudflare 再デプロイは未確認。
+
+## 2026-12-21 / Claude（独自ドメインの共有を記録）
+- ユーザー共有の独自ドメイン設定（DNS・Pages・Firebase）を CLAUDE.md に記録。公開リンクは https://komaniya.com/ を使う。
+- 旧URLの転送先はまだ http://komaniya.com/（Enforce HTTPS がオフか、反映待ち）。
