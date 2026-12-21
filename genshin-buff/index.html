@@ -1886,6 +1886,13 @@ function durinC6Link(x,from){if(x.c!=='ドゥリン'||!durinDark(x))return;
 function durinA1Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===283),b=rs.find(r=>r[7]?.id===284);if(!a||!b)return;
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
 // ヴォジャニーツァ6凸：星拡散ダメージ向上（622）は表示せず、水・氷元素ダメージ（623）のチェックに連動（2026-12-20 ユーザー指定）
+// ニィロウ（2026-12-21 ユーザー指定）：金盃の豊穣に紐づく効果（突破1 661・突破4 662・2凸 664/665）はチームが水と草だけ（各1人以上）のときだけ表示・計算。
+// 2凸（664＋665）・6凸（667＋668）は1つのチェックに統合（2件目は1件目に連動し、欄には出さない）
+const nilouBounty=()=>{const e=bTeam();return e.includes('水')&&e.includes('草')&&e.every(v=>v==='水'||v==='草')};
+const nilouBountyIDs=new Set([661,662,664,665]),nilouPair={664:665,667:668};
+function nilouLink(x){if(x.c!=='ニィロウ')return;const rs=bRows(x);
+ for(const [a,b] of Object.entries(nilouPair)){const ra=rs.find(r=>r[7]?.id===+a),rb=rs.find(r=>r[7]?.id===b);if(!ra||!rb)continue;
+  if(x.b[bId(ra)])x.b[bId(rb)]=bDefault(rb);else delete x.b[bId(rb)]}}
 function vojC6Link(x){const rs=bRows(x),a=rs.find(r=>r[7]?.id===623),b=rs.find(r=>r[7]?.id===622);if(!a||!b)return;
  if(x.b[bId(a)])x.b[bId(b)]=bDefault(b);else delete x.b[bId(b)]}
 const mavBurstIDs=[293,297,298,299,301];
@@ -3850,6 +3857,8 @@ function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
  if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
  if(i===639)return 'サメサメバイトのHP上限倍率に1層につき+'+(+buffTalent(x,'s1').toFixed(2))+'%を加算（3層はビッグウェーブの+'+(+buffTalent(x,'s2').toFixed(2))+'%も自動加算）';
+ if(i===664&&x?.c==='ニィロウ')return '水元素耐性−35%・草元素耐性−35%';
+ if(i===667&&x?.c==='ニィロウ')return 'HP上限1000ごとに会心率+0.6%・会心ダメージ+1.2%';
  if(i===613)return '元素爆発のHP上限倍率に+'+(+buffTalent(x,'b1').toFixed(1))+'%を加算（悠久の歌）';
  if(buffBriefs[i])return buffBriefs[i];
  if(keys.some(k=>k.startsWith('f')||k.endsWith('実数ダメージ加算')||['atkF','hpF','defF'].includes(k))){
@@ -3899,7 +3908,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397,622].includes(r[7]?.id)&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397,622,665,668].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -4175,6 +4184,7 @@ function bAct(x,limited=false){
      // 前提のある効果（2026-12-21 ChatGPT点検の指摘）：平蔵の正論（83・6凸86）は変格4層、雲菫の突破4（451）は飛雲旗陣（450）、シロネンの突破1（392）は元素変化した音源2つ未満
      if(g.c==='鹿野院平蔵'&&(id===83||id===86)&&!(heizouStacks(g)>=4))continue;
      if(g.c==='雲菫'&&id===451&&!bOn(g,450))continue;
+     if(g.c==='ニィロウ'&&nilouBountyIDs.has(id)&&!nilouBounty())continue;
      if(g.c==='シロネン'&&id===392&&xilonenTypes()>=2)continue;
      const v=id===325?(huLow(g)?bDefault(r):null):passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
@@ -4228,6 +4238,7 @@ function bRefresh(){
    if(!target){p.textContent='現在の編成・選択では適用先がありません。';return}
    let vals=bVal(r,x,target,v,get);
    if(r[7]?.id===283){const r2=bRows(x).find(z=>z[7]?.id===284),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
+   if(x.c==='ニィロウ'&&nilouPair[r[7]?.id]){const r2=bRows(x).find(z=>z[7]?.id===nilouPair[r[7].id]),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    if(r[7]?.id===623){const r2=bRows(x).find(z=>z[7]?.id===622),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    if(COLUP[r[7]?.id]&&x.c==='コロンビーナ'){const sum=new Map();for(const z of colUpRows(x))for(const [k,val] of bVal(z,x,target,x.b[bId(z)],get))sum.set(k,(sum.get(k)||0)+(val||0));vals=[...sum]}
    p.innerHTML=!vals.length?'対象を選択してください。':vals.map(([k,val])=>`<span>${esc(bName(k))}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${val<0?'−':'+'}${bPct(k)?(+Math.abs(val).toFixed(2))+'%':(+Math.abs(val).toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('');
@@ -4259,6 +4270,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     if([290,292].includes(r?.[7]?.id))durinC6Link(x,r[7].id);
     if(r?.[7]?.id===283)durinA1Link(x);
     if(r?.[7]?.id===623)vojC6Link(x);
+    if(nilouPair[r?.[7]?.id])nilouLink(x);
     if(COLUP[r?.[7]?.id])colUpLink(x,r[7].id,t.checked);
     prereqLink(x,r?.[7]?.id,t.checked);
     if(t.checked&&[658,660].includes(r?.[7]?.id))neuvLink(x,r[7].id===658?660:658);
@@ -4269,6 +4281,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
 fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
+  for(const r of d.c?.['ニィロウ']||[]){if(r[7]?.id===664)r[5]='敵の水元素・草元素耐性-35%';if(r[7]?.id===667)r[5]='HP上限1000ごとにニィロウの会心率+0.6%・会心ダメージ+1.2%'}
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
@@ -4289,6 +4302,8 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
     // ベネット：旧保存で6凸（自己強化）がオンなら、以前まとめていた爆発の攻撃力と1凸もオンにする
     if(g.c==='ベネット'&&g.inf?.on&&!g.bennettSplit){const rs=bRows(g);for(const r of rs)if([359,1090].includes(r[7]?.id))g.b[bId(r)] ||= bDefault(r)}
     if(g.c==='ベネット')g.bennettSplit=1;
+    // ニィロウ：旧保存で2件目（665・668）だけオンなら統合後の行へ引き継ぐ
+    if(g.c==='ニィロウ'){for(const [a,b] of Object.entries(nilouPair)){const ra=bRows(g).find(r=>r[7]?.id===+a),rb=bRows(g).find(r=>r[7]?.id===b);if(ra&&rb&&g.b[bId(rb)]&&!g.b[bId(ra)])g.b[bId(ra)]=bDefault(ra)}nilouLink(g)}
     // ヴォジャニーツァ：旧保存の分割行（突破4の616・617、6凸の622）を統合後の行へ引き継ぐ
     if(g.c==='ヴォジャニーツァ'){const rs=bRows(g),find=i=>rs.find(r=>r[7]?.id===i),old=i=>Object.keys(g.b).some(k=>k===bId(ABD.c[g.c].find(r=>r[7]?.id===i)||[]));
       const a4=find(615),c6=find(623),c6b=find(622);

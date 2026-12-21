@@ -597,6 +597,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     nb(660).check();page.wait_for_timeout(150);assert nn()==[3,3],nn()
     ns(660).fill('2');page.wait_for_timeout(100);assert nn()==[2,2] and ns(658).input_value()=='2',nn()
     ns(658).fill('1');page.wait_for_timeout(100);assert nn()==[1,1] and ns(660).input_value()=='1',nn()
+    # ニィロウ：金盃の豊穣の効果は水と草だけの編成のときだけ。2凸・6凸は1つのチェック（2026-12-21 ユーザー指定）
+    page.evaluate("""()=>{const [x,y,z,w]=AS.s;x.c='ニィロウ';x.cn=6;x.b={};y.c='ナヒーダ';y.b={};z.c=null;w.c=null;AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    nb=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    assert nb(665).count()==0 and nb(668).count()==0
+    for i in (661,664,667):nb(i).check();page.wait_for_timeout(120)
+    assert sorted(acts())==[661,664,665,667,668],acts()
+    page.evaluate("()=>{AS.s[2].c='ベネット';AS.s[2].b={};aRender()}");page.wait_for_timeout(150)
+    assert sorted(acts())==[667,668] and '星天の花雨' not in page.locator('#aBf').inner_text()
+    nb(667).uncheck();page.wait_for_timeout(120);assert acts()==[]
+    page.evaluate("()=>{const x=AS.s[0];x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={}}aRender()}")
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
