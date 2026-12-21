@@ -388,6 +388,24 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       }
       const buff=id=>g=>aCalc(g).byId(id);
       const src=(name,key)=>g=>(aCalc(g).S[key]||[]).filter(([s])=>s.includes(name)).reduce((v,r)=>v+r[1],0);
+      AS.i=0;
+      init(x,'行秋');init(y,'リンネア',377);init(z,'九条裟羅',257);init(u,'重雲');
+      check('水岩キャラの会心',buff(377),[40,40,0,0]);
+      const critOf=r=>Math.round((r[3]/r[2]-1)*100);
+      const normal=()=>critOf(hits().find(r=>r[0]==='1段ダメージ'));
+      aRender();
+      const physical=normal();
+      u.inf.on=true;asv();
+      if(normal()!==physical)throw Error('氷付与でキャラ対象の会心が変化');
+      init(z,'申鶴',523);asv();
+      if(normal()!==physical+15)throw Error('氷付与への申鶴2凸');
+      u.inf.on=false;asv();
+      if(normal()!==physical)throw Error('物理に申鶴2凸');
+      init(x,'コロンビーナ');x.direct={};init(z,'九条裟羅');aRender();
+      const moonCrit=()=>hits().filter(r=>r[0].startsWith('新月の法則')).map(r=>[r[4],critOf(r)]);
+      const base=moonCrit();
+      init(z,'九条裟羅',257);asv();
+      if(base.length!==2||moonCrit().some(([e,v],i)=>v!==base[i][1]+(e==='雷'?60:0)))throw Error('裟羅6凸 '+JSON.stringify([base,moonCrit()]));
       AS.i=0;init(x,'行秋');init(y,'ベネット');init(z,'七七');init(u,'北斗');aRender();
       const names=()=>Array.from(document.querySelectorAll('[data-reaction]'),b=>b.dataset.reaction);
       if(names().length!==5||names().includes('過負荷'))throw Error('water '+names());

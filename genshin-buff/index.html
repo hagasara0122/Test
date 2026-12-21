@@ -3206,7 +3206,8 @@ function autoReactionPanel(x,R,ER,extras){
          if(amp){const am=amp*(1+2.78*em/(em+1400)+(R.sum('rxAmp')+R.sum(x.rx==='amp1'?'rxVap':'rxMelt'))/100);raw*=am;ampT=` × ${x.rx==='amp1'?'蒸発':'溶解'}の倍率 ${fxM(am)}（${amp} × (1 ＋ 2.78×熟知÷(熟知＋1400) ＋ 反応バフ)）`}
          if(e==='雷'&&x.rx==='agg'){const ag=1.15*lm*(1+5*em/(em+1200)+R.sum('rxAgg')/100);raw+=ag;aggT=` ＋ 超激化 ${fxN(ag)}（1.15 × 反応固有値 × (1 ＋ 5×熟知÷(熟知＋1200) ＋ 反応バフ)）`}
        }
-       const a=raw*up*res,cd=(shared?v.sum('cd'):0)+sum(v,r,'会心ダメージ');
+       // キャラ対象の共通会心と、反応が与える元素の会心を参加者ごとに合算。
+       const a=raw*up*res,cd=(shared?v.sum('cd')+v.sum('cd'+e):0)+sum(v,r,'会心ダメージ');
        const emB=shared?directEM(em):16*em/(em+2000);
        values.set(g,[a,a*(1+cd/100),`(${k} × 反応固有値 ${fxN(lm)}（Lv${lv}）${shared?` × 基礎ボーナス ${fxM(bb)}`:''} × 反応ボーナス ${fxM(bonus)} ＋ 実数加算 ${fxN(flat)})${ampT}${aggT}${shared?` × ダメージ向上 ${fxM(up)}`:''} × 耐性補正 ${fxM(res)}。反応ボーナス＝1 ＋ 熟知ボーナス ${fxP(emB*100)}（元素熟知 ${fxN(em)}：${shared?'6×熟知÷(熟知＋2000)':'16×熟知÷(熟知＋2000)'}） ＋ 反応バフ ${fxP(sum(v,r))}。会心ダメージ ${fxP(cd)}`]);
      }
