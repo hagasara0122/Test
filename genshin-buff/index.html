@@ -2005,7 +2005,18 @@ function syncFurina(x,changed,checked){
  if(changed===656&&!checked)delete x.b[bId(extra)];
  else if(x.b[bId(extra)])on(base);
 }
+const monaGroups=[[682,683,684,685,686],[688,689]];
+function syncMona(g,changed){
+ if(g.c!=='モナ'||!ABD)return;
+ for(const ids of monaGroups){
+   if(changed!=null&&changed!==ids[0])continue;
+   const keys=ids.map(i=>bId(bRow(g,i)));
+   const value=changed==null?keys.map(k=>g.b[k]).find(Boolean):g.b[keys[0]];
+   for(const k of keys)if(value)g.b[k]=value;else delete g.b[k];
+ }
+}
 function migrateOmen(g){
+ syncMona(g);
  if(g.c!=='モナ'||!g.b?.['元素爆発|星命定軌|2'])return;
  g.b['元素爆発|星命定軌|1'] ||= g.b['元素爆発|星命定軌|2'];
  delete g.b['元素爆発|星命定軌|2'];
@@ -3256,7 +3267,7 @@ function autoReactionPanel(x,R,ER,extras){
        if(!cache.has(g))cache.set(g,aCalc(g,false,false,true));
        const v=cache.get(g);if(!v||v==='load')continue;
        const lv=lvN(g.cl),lm=+RLV[RLL.indexOf(lv)],em=v.sum('em');
-       const bonus=1+(shared?directEM(em):16*em/(em+2000))+sum(v,r)/100;
+       const bonus=1+(shared?directEM(em):16*em/(em+2000))+(sum(v,r)-(swirl&&e!=='水'?v.byId(685):0))/100;
        const bb=shared?1+sum(R,r,'基礎ダメージボーナス')/100:1;
        const up=shared?(1+sum(v,r,'ダメージ向上')/100)*(1+odetteBonus(g,v,r)/100):1;
        let raw=k*lm*bb*bonus+flat,ampT='',aggT='';
@@ -3899,6 +3910,8 @@ function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
  if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
  if(i===278)return '攻撃力+300（スキルの上限外）・聖祝の導きを持つキャラの元素に対応する敵の元素耐性-25%';
+ if(i===682)return '感電・月感電・蒸発・水元素の拡散・月結晶のダメージ+15%（待機中の発動は+24%）・凍結時間+15%';
+ if(i===688)return '星異状態の敵への会心率+15%・魔導キャラはさらに会心ダメージ+15%';
  if(i===1100)return '星異状態の敵へのダメージバフ+'+(+(buffTalent(x,'b2')??0).toFixed(2))+'%';
  if(i===639)return 'サメサメバイトのHP上限倍率に1層につき+'+(+buffTalent(x,'s1').toFixed(2))+'%を加算（3層はビッグウェーブの+'+(+buffTalent(x,'s2').toFixed(2))+'%も自動加算）';
  if(i===664&&x?.c==='ニィロウ')return '水元素耐性−35%・草元素耐性−35%';
@@ -3952,7 +3965,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![279,284,325,391,395,396,397,622,665,668,677].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![683,684,685,686,689,279,284,325,391,395,396,397,622,665,668,677].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -4285,6 +4298,11 @@ function bRefresh(){
    const target=r[6]==='ally'?AS.s.find(y=>bApplies(r,x,y,v[2])):bEligible(r,x,x,v[2])?x:null;
    if(!target){p.textContent='現在の編成・選択では適用先がありません。';return}
    let vals=bVal(r,x,target,v,get);
+   const group=monaGroups.find(ids=>ids[0]===r[7]?.id);
+   if(group)for(const i of group.slice(1)){
+     const z=bRow(x,i);
+     if(bApplies(z,x,target,v[2]))vals.push(...bVal(z,x,target,v,get));
+   }
    if(r[7]?.id===283){const r2=bRows(x).find(z=>z[7]?.id===284),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    if(x.c==='ニィロウ'&&nilouPair[r[7]?.id]){const r2=bRows(x).find(z=>z[7]?.id===nilouPair[r[7].id]),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    if(r[7]?.id===623){const r2=bRows(x).find(z=>z[7]?.id===622),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
@@ -4320,6 +4338,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     if(r?.[7]?.id===623)vojC6Link(x);
     if(nilouPair[r?.[7]?.id])nilouLink(x);
     if(COLUP[r?.[7]?.id])colUpLink(x,r[7].id,t.checked);
+    syncMona(x,r?.[7]?.id);
     prereqLink(x,r?.[7]?.id,t.checked);
     if(t.checked&&[658,660].includes(r?.[7]?.id))neuvLink(x,r[7].id===658?660:658);
     // シグウィン：突破1（647）をオフにすると1凸（648）もオフ
@@ -4333,7 +4352,7 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
-    restoreNico(g);neuvLink(g,658);
+    restoreNico(g);syncMona(g);neuvLink(g,658);
     if(g.c==='胡桃'&&!g.direct?.huHP)(g.direct??={}).huHP=huLow(g)?'low':'high';
     if(g.c==='ディシア'){
       const rows=bRows(g),main=rows.find(r=>r[7].id===310);

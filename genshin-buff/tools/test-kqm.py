@@ -575,6 +575,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert 275 in acts() and 276 in acts()
     setc('ニコ',6,[279])
     assert all(i in acts() for i in [275,278,279])
+    setc('モナ',4,[684,689],"AS.s[1].c='ベネット'")
+    for n in (1,4):
+        assert page.locator(f'#aBf [data-bc^="命ノ星座 第{n}重|"]').count()==1
+    assert all(i in acts() for i in [682,683,684,685,686,688,689]),acts()
+    assert page.evaluate("()=>{const a=bAct(AS.s[1]);return a.some(r=>r[3]===688)&&!a.some(r=>r[3]===689)&&a.some(r=>r[3]===684&&r[1]===24)}")
+    page.locator('#aBf [data-bc^="命ノ星座 第1重|"]').uncheck()
+    assert 688 in acts() and not set(acts()).intersection(range(682,687))
+    page.locator('#aBf [data-bc^="命ノ星座 第4重|"]').uncheck()
+    assert 688 not in acts() and 689 not in acts()
     # モナの星異は旧2件目のみ、両方オンでも1回分
     for ids in ([],[1100]):
         setc('モナ',0,ids,"x.b['元素爆発|星命定軌|2']=bDefault(bRows(x).find(r=>r[7].id===1100))")
