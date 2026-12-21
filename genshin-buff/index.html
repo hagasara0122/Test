@@ -2013,7 +2013,7 @@ function migrateOmen(g){
 function restoreNico(g){
  if(!ABD||g.c!=='ニコ')return;
  if(bOn(g,281))prereqLink(g,281,true);
- else if(bOn(g,278))prereqLink(g,278,true);
+ else if(bOn(g,278)||bOn(g,279))prereqLink(g,278,true);
 }
 function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" ${k===AS.i?'aria-haspopup="dialog"':''} data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
@@ -3761,7 +3761,7 @@ function prereqLink(x,id,on){
     const enable=i=>set(i,r=>{x.b[bId(r)] ||= bDefault(r)});
     const disable=i=>set(i,r=>delete x.b[bId(r)]);
     if(!on&&id===275)[276,278,279,281].forEach(disable);
-    if(on&&id===278)enable(275);
+    if(id===278){if(on)[275,278,279].forEach(enable);else disable(279)}
     if(on&&id===281)[275,276,278,279].forEach(enable);
     if(!on&&[276,278,279].includes(id))disable(281);
   }
@@ -3892,6 +3892,7 @@ function additionBrief(r,x){
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
  if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
+ if(i===278)return '攻撃力+300（スキルの上限外）・聖祝の導きを持つキャラの元素に対応する敵の元素耐性-25%';
  if(i===1100)return '星異状態の敵へのダメージバフ+'+(+(buffTalent(x,'b2')??0).toFixed(2))+'%';
  if(i===639)return 'サメサメバイトのHP上限倍率に1層につき+'+(+buffTalent(x,'s1').toFixed(2))+'%を加算（3層はビッグウェーブの+'+(+buffTalent(x,'s2').toFixed(2))+'%も自動加算）';
  if(i===664&&x?.c==='ニィロウ')return '水元素耐性−35%・草元素耐性−35%';
@@ -3945,7 +3946,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397,622,665,668,677].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![279,284,325,391,395,396,397,622,665,668,677].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
