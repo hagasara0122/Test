@@ -1964,7 +1964,7 @@ function enhancementPanel(x){
 const isFront=x=>x===AS.s[0];
 const witches=new Set('フィッシュル レザー ローエン モナ ニコ ドゥリン クレー ファルカ ウェンティ プルーネ スクロース アルベド'.split(' '));
 const moons=new Set('ネフェル ラウマ フリンズ イネファ コロンビーナ アイノ ヤフォダ リンネア 兹白 イルーガ'.split(' '));
-const frontOnly=new Set([32,34,42,44,49,53,64,65,140,160,166,169,180,194,207,209,214,220,233,236,237,238,239,240,242,243,247,248,255,256,257,258,259,266,276,286,293,295,300,308,317,323,333,351,352,355,359,360,361,370,371,379,411,427,428,429,436,437,441,442,443,449,454,455,464,482,483,497,501,507,520,523,539,547,551,556,557,567,569,570,571,577,578,595,596,605,606,610,611,615,619,620,629,630,631,670,672,673,676,693,694,695,696,697,702,1083,1084,1090,1094,1096,1097]);
+const frontOnly=new Set([32,34,42,44,49,53,64,65,140,160,166,169,180,194,207,209,214,220,233,236,237,238,239,240,242,243,247,248,255,256,257,258,259,266,276,286,293,295,300,308,317,323,333,351,352,355,359,360,361,370,371,379,411,427,428,429,436,437,441,442,443,449,454,455,464,482,483,497,501,507,520,523,539,547,551,556,557,567,569,570,571,577,578,595,596,605,606,610,611,615,619,620,629,630,631,670,672,673,676,677,693,694,695,696,697,702,1083,1084,1090,1094,1096,1097]);
 const backOnly=new Set([647,648,1075,1081]);
 const ownerAlso=new Set([53,64,180,214,258,259,379,693]);
 const excludeOwner=new Set([21,58,59,61,84,90,91,135,162,223,242,276,286,319,320,324,327,334,438,439,440,444,445,446,471,487,497,501,503,528,547,563,597,647,648,681]);
@@ -3853,8 +3853,7 @@ function additionBrief(r,x){
  case 492:return '虚境の裂け目1/2/3個で通常攻撃に攻撃力の'+[1,2,3].map(j=>pct(rate('b3',j)-rate('b3'))).join('/')+'を実数加算（追加分）';
  case 585:case 586:return '飛散する激流に消費HPの45%を実数加算（最大5,000）';
  case 634:return '月感電・月開花・月結晶にHP上限の12.5%・2.5%・12.5%をそれぞれ実数加算';
- case 676:return '通常・重撃・スキルにHP上限の'+['b1','b2','b3'].map(c=>pct(rate(c))).join('・')+'をそれぞれ実数加算';
- case 677:return '通常・重撃に与える治療効果1%につきHP上限の0.15%を実数加算';
+ case 676:return '通常・重撃・スキルにHP上限の'+['b1','b2','b3'].map(c=>pct(rate(c))).join('・')+'をそれぞれ実数加算'+(x.cl>=8?'。真珠の御唄（突破4）で通常・重撃に与える治療効果1%につきHP上限の0.15%を追加加算':'');
  }
  if(!source||!stat[source]||factor==null)return '';
  const per=({227:'衝撃エネルギー1消費につき',228:'衝撃エネルギー1消費につき',303:'命の契約1%につき',490:'余剰の蛇の狡智1につき'})[id]||(bStacks[id]?'1層につき':'');
@@ -3918,7 +3917,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
-  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397,622,665,668].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
+  const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![284,325,391,395,396,397,622,665,668,677].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
   if(!R.length){
     el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
@@ -4196,7 +4195,7 @@ function bAct(x,limited=false){
      if(g.c==='雲菫'&&id===451&&!bOn(g,450))continue;
      if(g.c==='ニィロウ'&&nilouBountyIDs.has(id)&&!nilouBounty())continue;
      if(g.c==='シロネン'&&id===392&&xilonenTypes()>=2)continue;
-     const v=id===325?(huLow(g)?bDefault(r):null):passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
+     const v=id===677?(bOn(g,676)?bDefault(r):null):id===325?(huLow(g)?bDefault(r):null):passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
      if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
      const src=(g===x?'':g.c+'・')+r[1]+'（'+r[0]+'）';
