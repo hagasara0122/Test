@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このリポジトリは原神キャラ検索サイト（GitHub Pages: https://hagasara0122.github.io/Test/ ）。
+このリポジトリは原神キャラ検索サイト（GitHub Pages・独自ドメイン: https://komaniya.com/ 。旧URL https://hagasara0122.github.io/Test/ は komaniya.com へ転送）。
 ClaudeとChatGPTの両方で編集している。
 
 詳しい仕様・決まりごと・未確認の点は **genshin-buff/CLAUDE.md** にまとめてあるので、作業前に必ず読むこと。

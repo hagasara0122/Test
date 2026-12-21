@@ -976,3 +976,8 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 
 ## 2026-12-21 / Claude（モナのアイコンを256pxに）
 - ユーザー提供の元画像（256×256 PNG）で icons/ch/mona.webp を差し替え（縮小なし・可逆WebP、約86KB）。他キャラは128pxのまま。
+
+## 2026-12-21 / Claude（独自ドメインの確認）
+- https://komaniya.com/ が GitHub Pages から最新版（index.html・weapons.json・アイコン・フォント）を配信していることを確認。旧URLは http://komaniya.com/ へ301転送。
+- AGENTS.md・CLAUDE.md の公開先を komaniya.com に更新。
+- 残り：www.komaniya.com が名前解決できない（お名前.comで www の CNAME 未設定の可能性）。旧URLからの転送先が http（GitHub の Enforce HTTPS 未設定の可能性）。Firebase の承認済みドメイン追加と Worker の再デプロイは未確認（ユーザー操作）。
