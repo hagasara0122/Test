@@ -500,6 +500,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert esl.get_attribute('min')=='1' and esl.get_attribute('max')=='3'
     for n,v in [('1',0),('2',-14),('3',-28)]:
         esl.fill(n);page.wait_for_timeout(150);assert mval(641)==v,(n,mval(641))
+    # 加算は天賦のHP倍率への加算として扱い、敵の数の特殊乗算も掛かる（2026-12-21 ユーザー指定）
+    mdm=lambda:page.evaluate("()=>hits().filter(p=>p.g===1).flatMap(p=>p.r)[0][2]")
+    esl.fill('3');page.wait_for_timeout(150);d3=mdm();esl.fill('1');page.wait_for_timeout(150);d1=mdm()
+    assert abs(d3/d1-0.72)<1e-6,(d1,d3)
+    assert any('HP78.11%' in t for t in page.locator('#aDm .admr').all_inner_texts())
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')

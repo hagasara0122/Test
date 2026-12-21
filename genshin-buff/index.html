@@ -3539,9 +3539,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
       const vojB=x.c==='ヴォジャニーツァ'&&k==='b'?R.byId(613):0;
       if(vojB)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+vojB]:[q,m])};
+      // ムアラニのサメサメバイトの加算（639 ウェーブチャージ・643 1凸）は天賦のHP倍率への加算として扱い、敵の数の特殊乗算も掛ける（2026-12-21 ユーザー指定）
+      const muaF=x.c==='ムアラニ'&&k==='s'&&ty==='na'&&S.hp?R.byId(639)+R.byId(643):0;
+      if(muaF)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+muaF/S.hp*100]:[q,m])};
       const mulP=hitSum('mul'+ty);
       const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
-      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],['フリーナの加算',plume],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)+skillBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       if(probe){probe.result=optHit(a,el2,ty,nc,cc,hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2),rf?.tag);return ''}
@@ -3697,7 +3700,7 @@ const buffBriefs={
  512:'天輝・ヴォールティングアッパーへのダメージバフ+50%',
  513:'抵罪の赦免1層につき、ガンメタル・ウルフバイトへのダメージバフ+40%',
  641:'サメサメバイト・ロケットの特殊乗算（敵1体100%・2体86%・3体以上72%）',
- 639:'サメサメバイトにHP上限×ウェーブチャージ層数の倍率を加算（3層はビッグウェーブの追加分も自動加算）',
+ 643:'サメサメバイト・ロケットのHP上限倍率に66%を加算',
  658:'重撃・衡平な裁量の特殊乗算（1・2・3層で110%・125%・160%）',
  1:'氷・風元素キャラ1人につき攻撃力+6%',2:'氷・風以外のキャラ1人につき元素熟知+25',1074:'氷・風1人につき攻撃力+12%、他元素1人につき元素熟知+50（固有天賦への追加分）',
  26:'元素熟知500超過分100につき会心率+4%（最大20%）',27:'元素熟知500超過分100につき会心ダメージ+16%（最大80%）',
@@ -3782,6 +3785,7 @@ function additionBrief(r,x){
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
  if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
+ if(i===639)return 'サメサメバイトのHP上限倍率に1層につき+'+(+buffTalent(x,'s1').toFixed(2))+'%を加算（3層はビッグウェーブの+'+(+buffTalent(x,'s2').toFixed(2))+'%も自動加算）';
  if(i===613)return '元素爆発のHP上限倍率に+'+(+buffTalent(x,'b1').toFixed(1))+'%を加算（悠久の歌）';
  if(buffBriefs[i])return buffBriefs[i];
  if(keys.some(k=>k.startsWith('f')||k.endsWith('実数ダメージ加算')||['atkF','hpF','defF'].includes(k))){
