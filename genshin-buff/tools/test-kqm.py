@@ -456,6 +456,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     cbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
     cbox(635).check();page.wait_for_timeout(150);assert cst()=='111100',cst()
     cbox(638).check();page.wait_for_timeout(150);assert cst()=='111111',cst()
+    # 適用先・数値は1つにまとめる（2026-12-21 ユーザー指定）
+    cg=page.locator('#aBf .abfg').filter(has_text='月反応ダメージ向上').first
+    assert cg.locator('.bopts').count()==1 and cg.locator('.bvals').inner_text().count('+20%')==3,cg.locator('.bvals').inner_text()
+    cg.locator('[data-bto]').nth(1).click();page.wait_for_timeout(150)
+    assert page.evaluate("()=>{const x=AS.s[0];return [...new Set([627,632,633,635,636,638].map(i=>x.b[bId(bRows(x).find(r=>r[7].id===i))][2].recipient))]}")==[1]
     cbox(632).uncheck();page.wait_for_timeout(150);assert cst()=='100000',cst()
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)

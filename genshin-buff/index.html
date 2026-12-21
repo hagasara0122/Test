@@ -3777,6 +3777,7 @@ function additionBrief(r,x){
 }
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
+ if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
  if(i===613)return '元素爆発のHP上限倍率に+'+(+buffTalent(x,'b1').toFixed(1))+'%を加算（悠久の歌）';
  if(buffBriefs[i])return buffBriefs[i];
  if(keys.some(k=>k.startsWith('f')||k.endsWith('実数ダメージ加算')||['atkF','hpF','defF'].includes(k))){
@@ -3813,9 +3814,15 @@ function briefEffect(r,x,get){
 // コロンビーナの月反応ダメージ向上：ID→凸数。大きい凸をオン→それ以下もオン、小さい凸をオフ→それ以上もオフ（2026-12-20 ユーザー指定）
 const COLUP={627:1,632:2,633:3,635:4,636:5,638:6};
 function colUpLink(x,id,on){if(x.c!=='コロンビーナ'||!COLUP[id])return;const n=COLUP[id];
+ const src=bRows(x).find(r=>COLUP[r[7]?.id]&&r[7].id!==id&&x.b[bId(r)]),rec=src?x.b[bId(src)][2].recipient||0:null;
  for(const r of bRows(x)){const m=COLUP[r[7]?.id];if(!m||m===n)continue;
   if(on&&m<n&&!bLock(r,x))x.b[bId(r)] ||= bDefault(r);
-  if(!on&&m>n)delete x.b[bId(r)]}}
+  if(!on&&m>n)delete x.b[bId(r)]}
+ if(on&&rec!=null)for(const r of bRows(x))if(COLUP[r[7]?.id]&&x.b[bId(r)])x.b[bId(r)][2].recipient=rec}
+// 1〜6凸の向上は適用先・数値の表示を1つにまとめる（2026-12-21 ユーザー指定）。代表はチェック中で最大の凸の行
+const colUpRows=x=>bRows(x).filter(r=>COLUP[r[7]?.id]&&x.b[bId(r)]&&!bLock(r,x)).sort((a,b)=>COLUP[a[7].id]-COLUP[b[7].id]);
+function colUpOpts(x){const on=colUpRows(x);if(!on.length)return '';const r=on[on.length-1];
+ return bOpts(r,x).replace(`<p class="anote">${esc(r[7].context)}</p>`,`<p class="anote">チェックした凸（${on.map(z=>COLUP[z[7].id]).join('・')}凸）の月反応ダメージ向上を合計して適用します。</p>`)}
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
@@ -3834,13 +3841,13 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   // コロンビーナ1〜6凸の月反応ダメージ向上は凸バフの先頭に6つまとめる（2026-12-20 ユーザー指定）
   if(x.c==='コロンビーナ'){const K='命ノ星座 月反応ダメージ向上',M=new Map();for(const [k,v] of G){if(k.startsWith('命ノ星座')&&!M.has(K))M.set(K,[]);M.set(k,v)}if(!M.has(K))M.set(K,[]);G.clear();for(const [k,v] of M)G.set(k,v)}
   R.forEach(r=>{const k=COLUP[r[7]?.id]&&x.c==='コロンビーナ'?'命ノ星座 月反応ダメージ向上':r[0];if(!G.has(k))G.set(k,[]);G.get(k).push(r)});
-  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${s==='命ノ星座 月反応ダメージ向上'?'':esc(L[0][1])}</small></h4>${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
+  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${s==='命ノ星座 月反応ダメージ向上'?'':esc(L[0][1])}</small></h4>${s==='命ノ星座 月反応ダメージ向上'?`<p class="anote">月感電・月開花・月結晶のダメージ向上（味方）。チェックした凸の合計を適用します。</p>`:''}${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[r[3]]||'#888',sc=BSC[r[6]]||['',''];
     if(r[7]?.id===394){
       const effects='岩：全ダメージバフ+50%・スキルによる岩耐性ダウン<br>炎：攻撃力+45%<br>水：HP上限+45%<br>氷：会心ダメージ+60%';
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span><span class="abfn">${xilonenSkill(x)?xilonenTypes()<2?'炎・水・氷・雷が2種類未満のため岩元素のみ有効':'':'元素スキルのチェック中のみ有効'}</span></span></label></div>`;
     }
     const brief=briefEffect(r,x,preview);
-    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+brief)}"><span class="abfm"><span class="abft">${COLUP[r[7]?.id]&&x.c==='コロンビーナ'?`<b>${COLUP[r[7].id]}凸</b>`:r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:''}<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(brief)}</span></span></label>${v&&!lk?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}</div>`).join('');
+    return `<div class="abf${lk?' lk':''}" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''}${lk?' disabled':''} aria-label="${esc(r[1]+'：'+brief)}"><span class="abfm"><span class="abft">${COLUP[r[7]?.id]&&x.c==='コロンビーナ'?`<b>${COLUP[r[7].id]}凸</b>`:(r[1]!==L[0][1]?`<b>${esc(r[1])}</b>`:'')+`<i style="--c:${c}">${esc(KN[r[3]]||r[3])}</i><i style="--c:${sc[1]}">${sc[0]}</i>`}${lk?`<span class="abfn">${lk}</span>`:''}${r[7]?.id===390&&xilonenTypes()<2?`<span class="abfn">炎・水・氷・雷が2種類未満のため${xilonenGeoActive(x)?'岩元素のみ有効（2凸）':'無効'}</span>`:''}</span><span class="abfx" style="--c:${c}">${esc(brief)}</span></span></label>${v&&!lk&&!(COLUP[r[7]?.id]&&x.c==='コロンビーナ')?(v[0]==='auto'?bOpts(r,x):bCtl(id,v)):''}</div>`}).join('')}${s==='命ノ星座 月反応ダメージ向上'?colUpOpts(x):''}</div>`).join('');
   ddScan(el)}
 // 凸数・Lvの変更で解放状態だけ更新（入力中の欄を作り直さない）
 function aBfLock(){const el=$('aBf');if(!el||!ABD)return;const x=AS.s[AS.i],R=new Map(bRows(x).map(r=>[bId(r),r]));let re=false;
@@ -4139,6 +4146,7 @@ function bRefresh(){
    let vals=bVal(r,x,target,v,get);
    if(r[7]?.id===283){const r2=bRows(x).find(z=>z[7]?.id===284),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
    if(r[7]?.id===623){const r2=bRows(x).find(z=>z[7]?.id===622),v2=r2&&x.b[bId(r2)];if(v2)vals=[...vals,...bVal(r2,x,target,v2,get)]}
+   if(COLUP[r[7]?.id]&&x.c==='コロンビーナ'){const sum=new Map();for(const z of colUpRows(x))for(const [k,val] of bVal(z,x,target,x.b[bId(z)],get))sum.set(k,(sum.get(k)||0)+(val||0));vals=[...sum]}
    p.innerHTML=!vals.length?'対象を選択してください。':vals.map(([k,val])=>`<span>${esc(bName(k))}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${bPct(k)?'+'+(+val.toFixed(2))+'%':'+'+(+val.toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('');
  });
 }
@@ -4148,7 +4156,7 @@ $('aPan').addEventListener('click',e=>{
  if(t.dataset.br){
    const el=t.dataset.el;
    o.choice=o.choice.includes(el)?o.choice.filter(k=>k!==el):[11,94,95,603,611,1076].includes(r[7].id)?[el]:[...o.choice,el];
- }else o.recipient=+t.dataset.slot;
+ }else{o.recipient=+t.dataset.slot;if(COLUP[r[7]?.id]&&x.c==='コロンビーナ')for(const z of colUpRows(x))x.b[bId(z)][2].recipient=o.recipient}
  aBf();asv();
 });
 $('aPan').addEventListener('input',e=>{
