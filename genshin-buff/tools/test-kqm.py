@@ -485,6 +485,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       }finally{AS.s=saved;aRender()}
     }""")
     assert data==[[80,80,80,0],[80,80,80,80],[80,80]],data
+    # ムアラニ：ウェーブチャージ3層でビッグウェーブ分を自動加算。敵の数1〜3体で特殊乗算100%・86%・72%（2026-12-21 ユーザー指定）
+    page.evaluate("""()=>{const x=AS.s[0];x.c='ムアラニ';x.cn=0;x.b={};x.tl=[10,10,10];AS.i=0;for(const g of AS.s.slice(1)){g.c=null;g.b={}}aRender()}""");page.wait_for_timeout(200)
+    assert page.evaluate("()=>bRows(AS.s[0]).some(r=>r[7].id===640)")==False
+    mbox=lambda i:page.locator('#aBf [data-bc="'+page.evaluate("i=>bId(bRows(AS.s[0]).find(r=>r[7].id===i))",i)+'"]')
+    mval=lambda i:sum(a[1] for a in page.evaluate("i=>bAct(AS.s[0]).filter(a=>a[3]===i)",i))
+    mhp=page.evaluate("()=>{const R=aCalc(AS.s[0]);return R.hp.base+R.hp.add}")
+    mbox(639).check();page.wait_for_timeout(150)
+    wsl=page.locator('#aBf input[data-bn^="元素スキル|サメサメウェーブブレイカー|1"]')
+    wsl.fill('2');page.wait_for_timeout(150);assert abs(mval(639)-mhp*0.0781*2)<1,(mval(639),mhp)
+    wsl.fill('3');page.wait_for_timeout(150);assert abs(mval(639)-mhp*(0.0781*3+0.3906))<1,(mval(639),mhp)
+    mbox(641).check();page.wait_for_timeout(150)
+    esl=page.locator('#aBf input[data-bn^="元素スキル|サメサメウェーブブレイカー|3"]')
+    assert esl.get_attribute('min')=='1' and esl.get_attribute('max')=='3'
+    for n,v in [('1',0),('2',-14),('3',-28)]:
+        esl.fill(n);page.wait_for_timeout(150);assert mval(641)==v,(n,mval(641))
     # 天賦Lvスライダーの下に攻撃倍率の表。初期は閉じ、Lvに合わせて更新、再描画でも開閉を保持（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='胡桃';x.b={};x.tl=[10,10,10];AS.i=0;aRender()}""");page.wait_for_timeout(200)
     at=page.locator('.atlT')
