@@ -2023,7 +2023,6 @@ function migrateOmen(g){
 }
 function restoreNico(g){
  if(!ABD||g.c!=='ニコ')return;
- if(bOn(g,280))prereqLink(g,280,true);
  if(bOn(g,281))prereqLink(g,281,true);
  else if(bOn(g,278)||bOn(g,279))prereqLink(g,278,true);
  else if(bOn(g,276)&&g.cl>=2)prereqLink(g,276,true);
@@ -3773,13 +3772,10 @@ function prereqLink(x,id,on){
   if(x.c==='ニコ'){
     const enable=i=>set(i,r=>{x.b[bId(r)] ||= bDefault(r)});
     const disable=i=>set(i,r=>delete x.b[bId(r)]);
-    if(!on&&id===275)[276,278,279,280,281].forEach(disable);
+    if(!on&&id===275)[276,278,279,281].forEach(disable);
     if(on&&id===276)enable(275);
     if(id===278){if(on)[275,278,279].forEach(enable);else disable(279)}
     if(on&&id===281)[275,276,278,279].forEach(enable);
-    // 4凸（280）オンでスキル（275）と突破1（276）も強制オン、どちらかをオフにすると4凸もオフ（2026-12-21 ユーザー指定）
-    if(on&&id===280)[275,276].forEach(enable);
-    if(!on&&id===276)disable(280);
     if(!on&&[276,278,279].includes(id))disable(281);
   }
   if(x.c==='鹿野院平蔵'){
