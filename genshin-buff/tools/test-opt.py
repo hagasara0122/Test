@@ -108,18 +108,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate('Math.round(optPlan({g:0,index:0},"expected").hit.expected)')==int(result.replace(',',''))
     assert page.evaluate('localStorage.gart')==saved
     equipped=page.evaluate('JSON.stringify(AS.s[0])')
-    page.once('dialog',lambda d:d.dismiss())
     page.click('.aoffall')
+    assert 'すべて外しますか' in page.inner_text('dialog.siteCfm')
+    page.click('dialog.siteCfm [data-cfm="no"]')
+    page.wait_for_timeout(150)
     assert page.evaluate('JSON.stringify(AS.s[0])')==equipped
-    page.once('dialog',lambda d:d.accept())
     page.click('.aoffall')
+    page.click('dialog.siteCfm [data-cfm="ok"]')
+    page.wait_for_timeout(150)
     assert page.evaluate('AS.s[0].p.every(p=>p.off)&&!AS.s[0].st.f&&!AS.s[0].st.t.length&&!AS.s[0].st.o.length')
     page.click('[data-equip]')
     assert page.evaluate('AS.s[0].p')==json.loads(equipped)['p']
     page.evaluate('AS.s[0].p[0].off=true;aRender()')
     assert page.evaluate('document.documentElement.scrollWidth')==375
-    page.once('dialog',lambda d:d.accept())
     page.click('.aoffall:not([data-equip])')
+    page.click('dialog.siteCfm [data-cfm="ok"]')
+    page.wait_for_timeout(150)
     assert page.evaluate('AS.s[0].p.every(p=>p.off)')
     assert page.evaluate('localStorage.gart')==saved
     assert not errors,errors

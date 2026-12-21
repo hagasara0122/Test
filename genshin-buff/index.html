@@ -2126,14 +2126,14 @@ const aPd=(j,sel)=>{$('aPd').innerHTML=pdH(AS.s[AS.i],j);aTile(j);if(window.ddSc
 $('aPan').addEventListener('click',e=>{
   const b=e.target.closest('.aoffall');if(!b)return;
   const x=AS.s[AS.i],on=b.hasAttribute('data-equip');
-  if(!on){
-    if(!confirm('装備中の聖遺物をすべて外し、セット効果を解除しますか？部位ごとの入力内容は残ります。'))return;
+  const done=()=>{x.p.forEach(p=>p.off=!on);syncParts(x);asv();aRender();$('aPan').querySelector('.aoffall')?.focus()};
+  if(on)return done();
+  siteAsk('聖遺物をすべて外しますか？','装備中の聖遺物をすべて外し、セット効果を解除します。部位ごとの入力内容は残ります。','すべて外す').then(ok=>{if(!ok)return;
     // セット由来の自動レア度が変わる場合も入力値を維持する。
     const next=nST();
     for(const p of x.p)if(!p.r&&p.rank!==defaultRank(next))p.r=p.rank;
-    x.st=next
-  }
-  x.p.forEach(p=>p.off=!on);syncParts(x);asv();aRender();$('aPan').querySelector('.aoffall')?.focus()
+    x.st=next;done()
+  })
 });
 // 部位の設定はポップアップ（2026-12-15 ユーザー指定）。APO：開いているか（再描画しても開いたまま）
 let APO=false,APR=null;
@@ -4402,15 +4402,15 @@ $('aPan').addEventListener('click',e=>{
     // サブステ数の確認と保存前の確認（2026-12-19 ユーザー指定）
     const bad=gaSubRule(p);if(bad){msg.textContent=bad;return}
     const q={id:gaId(),n:gaName([c.set,ASL[j][1]].filter(Boolean).join('・'),G.p),...c};
-    if(!confirm(`「${q.n}」（★${c.r} +${c.l} ${c.m}）を保存しますか？`)){msg.textContent='保存をやめました。';return}
+    siteAsk('この聖遺物を保存しますか？',`「${q.n}」（★${c.r} +${c.l} ${c.m}）`,'保存する').then(ok=>{if(!ok){msg.textContent='保存をやめました。';return}
     G.p.push(q);gaSave();
-    msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`保存済み聖遺物を選択（${G.p.filter(y=>y.j===j).length}）`;return}
+    msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`保存済み聖遺物を選択（${G.p.filter(y=>y.j===j).length}）`});return}
   if(b.classList.contains('gaks')){const bad=x.p.map((p,j)=>!p.off&&p.m&&gaSubRule(p)?ASL[j][1]:'').filter(Boolean);
     if(bad.length){msg.textContent=`${bad.join('・')}のサブステータスの数がレベルに合わないため保存できません。`;return}
     const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};
-    if(!confirm(`「${k.n}」として聖遺物一式を保存しますか？`)){msg.textContent='保存をやめました。';return}
+    siteAsk('聖遺物一式を保存しますか？',`「${k.n}」として保存します。`,'保存する').then(ok=>{if(!ok){msg.textContent='保存をやめました。';return}
     G.k.push(k);gaSave();
-    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.pr.length+G.k.length}）`;return}
+    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.pr.length+G.k.length}）`});return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
     list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}">${aImg(q.set,q.j,44,'gaiimg')}<span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
       :gaPrPick(G,x)+(G.k.length?`<p class="gapkh">保存した聖遺物一式</p>`+G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join(''):'');return}
@@ -4529,17 +4529,20 @@ function gaAppend(items,presets=null){
    +(presets?.length?` プリセットを${pr.length}件追加（登録済み${presets.length-pr.length}件）。`:'')
 }
 // サイト共通の確認ダイアログ（プリセット登録の確認と同じ見た目。2026-12-21 ユーザー指定）
-function siteConfirm(title,text,ok,onOk){
- const d=document.createElement('dialog');
+// 標準の confirm は使わない（2026-12-21 ユーザー指定）。siteAsk は決定で true、キャンセル・Esc で false を返す Promise
+function siteAsk(title,text='',ok='OK'){return new Promise(done=>{
+ const back=document.activeElement,d=document.createElement('dialog');let yes=false;
  d.className='siteCfm';d.setAttribute('aria-label',title);
- d.innerHTML=`<b>${esc(title)}</b><p class="anote">${esc(text)}</p>
+ d.innerHTML=`<b>${esc(title)}</b>${text?`<p class="anote">${esc(text)}</p>`:''}
  <div class="gaio"><button class="gaPrBig" type="button" data-cfm="ok">${esc(ok)}</button><button type="button" data-cfm="no">キャンセル</button></div>`;
  document.body.append(d);
- d.onclose=()=>d.remove();
+ d.onclose=()=>{d.remove();if(back?.isConnected)back.focus?.({preventScroll:true});done(yes)};
  d.querySelector('[data-cfm="no"]').onclick=()=>d.close();
- d.querySelector('[data-cfm="ok"]').onclick=()=>{d.close();onOk()};
+ d.querySelector('[data-cfm="ok"]').onclick=()=>{yes=true;d.close()};
  d.showModal();d.querySelector('[data-cfm="ok"]').focus()
-}
+})}
+function siteConfirm(title,text,ok,onOk){siteAsk(title,text,ok).then(y=>{if(y)onOk()})}
+window.siteAsk=siteAsk;
 function gaConfirmPresets(groups,save){
  const d=document.createElement('dialog');
  d.id='gaConfirmPr';d.setAttribute('aria-labelledby','gaConfirmTitle');
@@ -5020,7 +5023,8 @@ $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');
     $('gaPrCB').textContent=GPC.c.length?'装備キャラ：'+GPC.c.join('・'):'装備キャラ：なし';return}
   if(b.id==='gaPrMake'){const G=gaLoad();if(!GPC.p.some(Boolean))return;const x={id:gaId(),n:GPC.n.trim().slice(0,40)||gaName('プリセット',G.pr),p:GPC.p.slice(),c:GPC.c.slice()};
     G.pr.push(x);gaSave();GPC=null;gaRender();$('gaNotice').textContent=`「${x.n}」を作成しました。`;return}
-  if(b.dataset.gadpr){const G=gaLoad(),i=G.pr.findIndex(y=>y.id===b.dataset.gadpr);if(i<0||!confirm(`「${G.pr[i].n}」を削除しますか？`))return;G.pr.splice(i,1);gaSave();gaRender();return}
+  if(b.dataset.gadpr){const G=gaLoad(),y=G.pr.find(y=>y.id===b.dataset.gadpr);if(!y)return;
+    siteAsk('プリセットを削除しますか？',`「${y.n}」を削除します。`,'削除する').then(ok=>{const i=G.pr.indexOf(y);if(!ok||i<0)return;G.pr.splice(i,1);gaSave();gaRender()});return}
 });
 $('gaPan').addEventListener('input',e=>{if(e.target.id==='gaPrName'&&GPC)GPC.n=e.target.value});
 $('gaPan').addEventListener('change',e=>{const t=e.target;if(!t.dataset.gapn)return;const y=gaLoad().pr.find(z=>z.id===t.dataset.gapn),n=t.value.trim().slice(0,40);if(y&&n){y.n=n;gaSave()}else t.value=y?y.n:''});
@@ -5159,9 +5163,10 @@ function gaImport(text,seq=++gaReadSeq){
   gaSave();GAO='';gaRender();document.querySelector('#gaPan .gaiom').textContent=`部位${np}件・一式${nk}件・プリセット${npr}件を追加しました（重複は除外）。`}
 $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const G=gaLoad();
   if(b.dataset.gaf!=null){GAF=+b.dataset.gaf;gaRender();$('gaPan').querySelector(`[data-gaf="${GAF}"]`)?.focus();return}
-  if(b.dataset.gadp||b.dataset.gadk){const L=b.dataset.gadp?G.p:G.k,i=L.findIndex(y=>y.id===(b.dataset.gadp||b.dataset.gadk));if(i<0||!confirm(`「${L[i].n}」を削除しますか？`))return;const gone=L[i].id;L.splice(i,1);
-    if(b.dataset.gadp){G.pr.forEach(x=>{x.p=x.p.map(v=>v===gone?null:v)});if(GPC)GPC.p=GPC.p.map(v=>v===gone?null:v)}
-    gaSave();gaRender();return}
+  if(b.dataset.gadp||b.dataset.gadk){const piece=!!b.dataset.gadp,L=piece?G.p:G.k,y=L.find(y=>y.id===(b.dataset.gadp||b.dataset.gadk));if(!y)return;
+    siteAsk(piece?'聖遺物を削除しますか？':'聖遺物一式を削除しますか？',`「${y.n}」を削除します。`,'削除する').then(ok=>{const i=L.indexOf(y);if(!ok||i<0)return;const gone=y.id;L.splice(i,1);
+    if(piece){G.pr.forEach(x=>{x.p=x.p.map(v=>v===gone?null:v)});if(GPC)GPC.p=GPC.p.map(v=>v===gone?null:v)}
+    gaSave();gaRender()});return}
   const io=b.dataset.gaio;
   if(io==='out'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G,null,1)],{type:'application/json'}));a.download='genshin-artifacts.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
   if(io==='text'){GAO=GAO==='text'?'':'text';gaRender();if(GAO){const t=$('gaTx');t.focus();t.select()}return}
@@ -5229,7 +5234,7 @@ function button(label,handler){
 function controls(){
  actions.replaceChildren();
  if(user)button('ログアウト',async()=>{
-   if(base!==snapshot()&&!confirm('未同期の入力は端末にだけ残ります。ログアウトしますか？'))return;
+   if(base!==snapshot()&&!await window.siteAsk('ログアウトしますか？','未同期の入力は端末にだけ残ります。','ログアウト'))return;
    ready=false;clearTimeout(timer);
    try{await login.signOut(auth);localStorage.removeItem(enabled);localStorage.removeItem(baseKey)}
    catch(e){fail(e)}
@@ -5277,7 +5282,7 @@ function choose(){
  ready=false;controls();box.open=true;
  status('要確認',remote?'端末とクラウドの内容が異なります。残す方を選んでください。':'このアカウントに端末の入力を保存しますか？');
  if(remote)button('クラウドから復元',async()=>{
-   if(!confirm('端末の入力をクラウドの保存内容で置き換えますか？'))return;
+   if(!await window.siteAsk('クラウドから復元しますか？','端末の入力をクラウドの保存内容で置き換えます。','復元する'))return;
    const id=epoch,local=snapshot();busy=true;
    try{
      const latest=await fs.getDoc(ref);
@@ -5288,7 +5293,8 @@ function choose(){
    }catch(e){if(id===epoch)fail(e)}
  });
  button(remote?'端末の内容で上書き':'自動保存を開始',()=>{
-   if(!remote||confirm('クラウドの保存内容をこの端末の入力で置き換えますか？'))upload();
+   if(!remote){upload();return}
+   window.siteAsk('端末の内容で上書きしますか？','クラウドの保存内容をこの端末の入力で置き換えます。','上書きする').then(ok=>{if(ok)upload()});
  });
 }
 async function connect(u){

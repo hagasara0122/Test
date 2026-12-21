@@ -47,8 +47,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-art')
     page.get_by_text('クラウドから復元').wait_for()
     assert page.evaluate("JSON.parse(cloud.payload)[5]")== 'wpn'
-    page.on('dialog',lambda d:d.accept())
     page.get_by_text('クラウドから復元').click()
+    assert '復元しますか' in page.inner_text('dialog.siteCfm')
+    page.click('dialog.siteCfm [data-cfm="ok"]')
     page.wait_for_function("localStorage.gview==='wpn'")
     page.wait_for_function("document.body.classList.contains('vwpn')")
     assert not errors,errors

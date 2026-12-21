@@ -64,8 +64,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#gaWithPr')
     assert page.evaluate("JSON.parse(localStorage.gart).pr")==pr
     page.click('[data-gat="preset"]')
-    page.once('dialog',lambda d:d.accept())
     page.click('[data-gadpr]')
+    page.click('dialog.siteCfm [data-cfm="ok"]')
     import json
     page.click('#gaAlt summary')
     page.fill('#gaJson',json.dumps({'avatarInfoList':[{'avatarId':i,'equipList':[item]} for i in (10000002,10000003)]}))
@@ -75,8 +75,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#gaWithPr')
     pr=page.evaluate("JSON.parse(localStorage.gart).pr")
     assert len(pr)==1 and pr[0]['c']==['ジン'] and pr[0]['n']=='ジン'
-    page.once('dialog',lambda d:d.accept())
     page.click('[data-gadpr]')
+    page.click('dialog.siteCfm [data-cfm="ok"]')
     page.click('[data-gat="list"]')
     assert len(saved())==2 and saved()[1]['meta']['会心率']==[2,False]
     # 自動の名前は「セット・部位」でメインステ名を含めない（2026-12-19 ユーザー指定）
@@ -215,6 +215,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     x=page.evaluate("JSON.parse(localStorage.gauto).s[0]")
     assert x['p'][j]['m']==q['m'] and [z[0] for z in x['p'][j]['s']]==[z[0] for z in q['s']],x['p'][j]
     assert 'を装備しました' in page.inner_text('.gakb+.gamsg')
+    # 保存の確認もサイト共通のダイアログ（2026-12-21 ユーザー指定）
+    nk=lambda:len(page.evaluate("JSON.parse(localStorage.gart).k"))
+    page.evaluate("localStorage.gauto=JSON.stringify({s:[{c:'フィッシュル',p:[{l:20,off:true},{l:20,off:true},{l:20,off:true},{l:20,off:true},{l:20,off:true}]}]})")
+    page.reload(wait_until='networkidle');page.click('#vt-auto')
+    k0=nk();page.click('.gaks');assert '聖遺物一式を保存しますか' in page.inner_text('dialog.siteCfm')
+    page.click('dialog.siteCfm [data-cfm="no"]');page.wait_for_timeout(150);assert nk()==k0 and '保存をやめました' in page.inner_text('.gakb+.gamsg')
+    page.click('.gaks');page.click('dialog.siteCfm [data-cfm="ok"]');page.wait_for_timeout(150);assert nk()==k0+1
     assert page.evaluate('document.documentElement.scrollWidth')==375
     assert not errors,errors
     print('artifact box OK')
