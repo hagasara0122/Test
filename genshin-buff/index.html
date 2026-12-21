@@ -2010,7 +2010,12 @@ function migrateOmen(g){
  g.b['元素爆発|星命定軌|1'] ||= g.b['元素爆発|星命定軌|2'];
  delete g.b['元素爆発|星命定軌|2'];
 }
-function aRender(){AS.s.forEach(g=>{migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
+function restoreNico(g){
+ if(!ABD||g.c!=='ニコ')return;
+ if(bOn(g,281))prereqLink(g,281,true);
+ else if(bOn(g,278))prereqLink(g,278,true);
+}
+function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" ${k===AS.i?'aria-haspopup="dialog"':''} data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
   const x=AS.s[AS.i],c=x.c&&cBy(x.c),w=c&&x.w&&wB(x.w);
@@ -3752,6 +3757,14 @@ function neuvLink(x,from){
 }
 function prereqLink(x,id,on){
   const set=(i,f)=>{const r=bRow(x,i);if(r)f(r)};
+  if(x.c==='ニコ'){
+    const enable=i=>set(i,r=>{x.b[bId(r)] ||= bDefault(r)});
+    const disable=i=>set(i,r=>delete x.b[bId(r)]);
+    if(!on&&id===275)[276,278,279,281].forEach(disable);
+    if(on&&id===278)enable(275);
+    if(on&&id===281)[275,276,278,279].forEach(enable);
+    if(!on&&[276,278,279].includes(id))disable(281);
+  }
   if(x.c==='鹿野院平蔵'){
     if(on&&(id===83||id===86))set(82,r=>{const v=x.b[bId(r)]||(x.b[bId(r)]=bDefault(r));v[2].n=4});
     if(id===82&&!(on&&heizouStacks(x)>=4))for(const i of [83,86])set(i,r=>delete x.b[bId(r)]);
@@ -4018,7 +4031,8 @@ function bEligible(r,g,x,opt={}){
  if(r[6]==='debuff')return true;
  if(r[6]==='self'&&!self)return false;
  // 凸による適用範囲の拡大。味方対象のチェックと独立した判定。
- if([276,619,620].includes(i)&&(opt.six||sixthActive(g,i)))return true;
+ if(i===276&&sixthActive(g,i))return true;
+ if([619,620].includes(i)&&(opt.six||sixthActive(g,i)))return true;
  // ニコ突破1（276）はニコ本人にはチェックだけで付与（出場・待機を問わない。2026-12-20 ユーザー指定）
  if(i===276&&self)return true;
  if(excludeOwner.has(i)&&self)return false;
@@ -4042,11 +4056,14 @@ function bEligible(r,g,x,opt={}){
  // 元素通常攻撃の条件は付与状態ではなく各ヒットの最終元素で判定する。
  return true;
 }
+function nicoTeamEffect(g,i){
+ return g.c==='ニコ'&&(i===281||([275,278,280].includes(i)&&bOn(g,281)));
+}
 function bApplies(r,g,x,opt={}){
  if(!bEligible(r,g,x,opt))return false;
  // 限定先として選択できるのは対象者だけ。固定対象の旧保存には従わない。
  const i=r[7].id;
- if(r[6]!=='ally'||frontOnly.has(i)||i===370||i===378||!opt.recipient)return true;
+ if(nicoTeamEffect(g,i)||r[6]!=='ally'||frontOnly.has(i)||i===370||i===378||!opt.recipient)return true;
  if(i===485&&x===g)return true;
  return AS.s[opt.recipient-1]===x;
 }
@@ -4236,8 +4253,8 @@ function bOpts(r,x){
  const label=({641:'敵の数',639:'ウェーブチャージ',316:"層数（1層ごとに会心ダメージ+15%）",30:'天梯昇り',68:'救命の理念',198:'命の契約（%）',293:'戦意',303:'命の契約（%）',585:'消費HP',586:'消費HP',653:'テンション',655:'超過ポイント',670:'経過秒数',659:'HP30%を超えた分（%）',295:'戦意',495:'氷・水の人数',76:'元素の種類',669:'元素の種類',239:'夜魂値',69:'救命の理念',70:'救命の理念',71:'救命の理念',505:'秘律カウント',506:'秘律カウント'})[i]||'層数・段階';
  const slider=max?`<label class="alv"><span>${label}<output class="alvo">${o.n} / ${max}</output></span><input type="range" data-bn="${id}" min="${bMin[i]??0}" max="${max}" value="${o.n}"></label>`:'';
  const eligible=AS.s.filter(y=>bEligible(r,x,y,o));
- const extend=[276,619,620].includes(i)&&!sixthActive(x,i)?`<label class="weCheck"><input type="checkbox" data-six="${id}" ${o.six?'checked':''}><span>6凸・全員に適用</span></label>`:'';
- const fixed=frontOnly.has(i)||i===378||!eligible.length;
+ const extend=[619,620].includes(i)&&!sixthActive(x,i)?`<label class="weCheck"><input type="checkbox" data-six="${id}" ${o.six?'checked':''}><span>6凸・全員に適用</span></label>`:'';
+ const fixed=nicoTeamEffect(x,i)||frontOnly.has(i)||i===378||!eligible.length;
  const target=r[6]!=='ally'?'':fixed?`<p class="anote">適用先　${eligible.map(y=>esc(y.c)).join('・')||'該当なし'}</p>`:`<div class="bchoices"><span>適用先</span>${['対象全員',...AS.s.map(y=>eligible.includes(y)?y.c:'')].map((name,j)=>name?`<button type="button" data-bto="${id}" data-slot="${j}" aria-pressed="${(o.recipient||0)===j}">${esc(name)}</button>`:'').join('')}</div>`;
  const note=({1252:'栄光の加護中',1253:'慈愛の加護中',1254:'栄光の加護中'})[i]||'';
  const detail=i===28?`チームの炎・水・雷・氷の種類数で自動判定（現在${chascaTypes()}種類）。`:i===641?'敵の数を選んでください（1体：100%、2体：86%、3体以上：72%）。':i===219?'表示は先頭の対象者の例です。各対象者の元素エネルギーで再計算します。':i>=682&&i<=686?'待機者が発動すると効果は元の160%です。':'';
@@ -4309,7 +4326,7 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
-    neuvLink(g,658);
+    restoreNico(g);neuvLink(g,658);
     if(g.c==='胡桃'&&!g.direct?.huHP)(g.direct??={}).huHP=huLow(g)?'low':'high';
     if(g.c==='ディシア'){
       const rows=bRows(g),main=rows.find(r=>r[7].id===310);

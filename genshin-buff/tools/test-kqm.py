@@ -544,6 +544,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           for(const v of ids){const [i,n]=String(v).split(':'),r=bRows(x).find(r=>r[7].id===+i);const d=bDefault(r);if(n)d[2].n=+n;x.b[bId(r)]=d}eval(js);aRender();
           return Object.fromEntries(hits().flatMap(p=>p.r.map(r=>[p.g+'|'+r[0],[r[5],r[2]]])))}""",[c,cn,[str(i) for i in ids],js])
     acts=lambda:page.evaluate("()=>bAct(AS.s[0]).map(a=>a[3])")
+    # ニコの連動と完凸時の控え・同元素重複
+    setc('ニコ',6,[],"AS.s[1].c='モナ';AS.s[2].c='刻晴';AS.s[3].c='ベネット'")
+    def nico_toggle(i):
+        return page.evaluate('''i=>{const x=AS.s[0],key=i=>bId(bRows(x).find(r=>r[7].id===i));
+          Array.from(document.querySelectorAll('#aBf [data-bc]')).find(t=>t.dataset.bc===key(i)).click();
+          return [275,276,278,279,280,281].filter(i=>x.b[key(i)])}''',i)
+    assert nico_toggle(278)==[275,278]
+    assert nico_toggle(275)==[]
+    assert nico_toggle(281)==[275,276,278,279,281]
+    assert page.evaluate('''()=>AS.s.every(x=>{const a=bAct(x);
+      return [275,276,278,281].every(i=>a.some(r=>r[3]===i))&&a.filter(r=>r[3]===279).length===3})''')
+    assert nico_toggle(275)==[]
     # モナの星異は旧2件目のみ、両方オンでも1回分
     for ids in ([],[1100]):
         setc('モナ',0,ids,"x.b['元素爆発|星命定軌|2']=bDefault(bRows(x).find(r=>r[7].id===1100))")
