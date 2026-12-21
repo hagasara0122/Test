@@ -557,10 +557,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert 278 not in acts() and 279 not in acts()
     assert nico_toggle(278)==[275,278,279]
     assert nico_toggle(275)==[]
+    assert nico_toggle(276)==[275,276]
+    assert 275 in acts() and 276 in acts()
+    assert nico_toggle(275)==[]
     assert nico_toggle(281)==[275,276,278,279,281]
     assert page.evaluate('''()=>AS.s.every(x=>{const a=bAct(x);
       return [275,276,278,281].every(i=>a.some(r=>r[3]===i))&&a.filter(r=>r[3]===279).length===3})''')
     assert nico_toggle(275)==[]
+    setc('ニコ',0,[276])
+    assert 275 in acts() and 276 in acts()
     setc('ニコ',6,[279])
     assert all(i in acts() for i in [275,278,279])
     # モナの星異は旧2件目のみ、両方オンでも1回分

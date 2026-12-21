@@ -2014,6 +2014,7 @@ function restoreNico(g){
  if(!ABD||g.c!=='ニコ')return;
  if(bOn(g,281))prereqLink(g,281,true);
  else if(bOn(g,278)||bOn(g,279))prereqLink(g,278,true);
+ else if(bOn(g,276)&&g.cl>=2)prereqLink(g,276,true);
 }
 function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" ${k===AS.i?'aria-haspopup="dialog"':''} data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
@@ -3761,6 +3762,7 @@ function prereqLink(x,id,on){
     const enable=i=>set(i,r=>{x.b[bId(r)] ||= bDefault(r)});
     const disable=i=>set(i,r=>delete x.b[bId(r)]);
     if(!on&&id===275)[276,278,279,281].forEach(disable);
+    if(on&&id===276)enable(275);
     if(id===278){if(on)[275,278,279].forEach(enable);else disable(279)}
     if(on&&id===281)[275,276,278,279].forEach(enable);
     if(!on&&[276,278,279].includes(id))disable(281);
