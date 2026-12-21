@@ -438,6 +438,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.locator('.dkDm .dkPg').first.evaluate('p=>p.scrollTop')==top
     # コロンビーナ1〜6凸の月反応ダメージ向上は凸バフ先頭に6つ。大きい凸オン→以下もオン、小さい凸オフ→以上もオフ（2026-12-20 ユーザー指定）
     page.evaluate("""()=>{const x=AS.s[0];x.c='コロンビーナ';x.cn=6;x.b={};AS.i=0;aRender()}""");page.wait_for_timeout(200)
+    # 旧保存で1種類が選択済みでも、引力の干渉を全種類表示。月開花は1凸も5ヒット。
+    page.evaluate("""()=>{AS.s[0].direct={gravity:'月感電'};aDmg()}""")
+    gravity=lambda:page.evaluate("""()=>hits().flatMap(p=>p.r.filter(r=>r[0].includes('引力の干渉')).map(r=>[p.g,r[5],r[4],r[1],r[2],r[3]]))""")
+    skill=gravity()
+    assert [r[:4] for r in skill]==[[1,'月感電','雷',1],[1,'月開花','草',5],[1,'月結晶','岩',1]],skill
+    assert all(0<r[4]<r[5] for r in skill)
+    assert page.locator('.dkPg').nth(1).locator('.dkR').filter(has_text='引力の干渉').count()==3
+    page.locator('#aDm input[data-direct="c1"]').check()
+    assert gravity()==skill+[[3,*r[1:]] for r in skill],gravity()
+    page.locator('#aDm input[data-direct="c1"]').uncheck()
+    assert gravity()==skill
     heads=page.locator('#aBf .abfg h4').all_inner_texts();ci=[i for i,h in enumerate(heads) if h.startswith('命ノ星座')]
     assert heads[ci[0]].startswith('命ノ星座 月反応ダメージ向上'),heads
     assert page.locator('#aBf .abfg').nth(ci[0]+(1 if heads[0].startswith('勲功') else 0)).locator('.abf').count()==6 or page.locator('#aBf .abfg').filter(has_text='月反応ダメージ向上').first.locator('.abf').count()==6

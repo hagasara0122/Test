@@ -2984,9 +2984,10 @@ function reactionTalents(x,D,R){
  }
  // x は「凸・固有天賦の追撃」欄。表示位置から攻撃種を推定しない。
  function follow(n,r,m,q='atk',h=1,ty='etc'){add('x',n,r,m,q,h,'',ty)}
+ const hitsAt=(k,i)=>+(val(k,i).match(/×(\d+)/)?.[1]||1);
  function use(k,i,r,n,q='atk',multiple=1,part=0,h){
    omit(k,i);
-   add(k,n,r,rate(k,i,part)*multiple,q,h||+(val(k,i).match(/×(\d+)/)?.[1]||1));
+   add(k,n,r,rate(k,i,part)*multiple,q,h||hitsAt(k,i));
  }
  switch(name){
  case 'フリンズ':{
@@ -3004,11 +3005,13 @@ function reactionTalents(x,D,R){
  case 'コロンビーナ':{
    check('domain','月の領域・チームの月反応強化');
    use('n',5,B,'月露浄化','hp');
-   const list=[L,B,C],r=list.includes(o.gravity)?o.gravity:L;
-   buttons('gravity','引力の干渉',list,r);
-   const i=list.indexOf(r)+2;
-   use('s',i,r,'引力の干渉','hp');
-   if(check('c1','1凸・スキル発動時にも発動'))follow('1凸・引力の干渉',r,rate('s',i),'hp');
+   // 3種類は比較用。実際の発動は引力値が最も多い1種類だけ。
+   ui.push('<p class="anote">引力の干渉は、引力値を最も多く溜めた月反応が1種類だけ発動します。</p>');
+   const c1=check('c1','1凸・スキル発動時にも発動');
+   for(const [i,r] of [[2,L],[3,B],[4,C]]){
+     use('s',i,r,'引力の干渉','hp');
+     if(c1)follow('1凸・引力の干渉',r,rate('s',i),'hp',hitsAt('s',i));
+   }
    break}
  case 'ネフェル':
    for(let i=3;i<=5;i++)use('s',i,B,'幻の戯・虚ろな影'+(i-2)+'段','em');
