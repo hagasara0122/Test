@@ -549,6 +549,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         setc('珊瑚宮心海',0,ids,f'x.cl={lv}')
         assert acts().count(677)==(2 if active else 0),acts()
         assert ('真珠の御唄' in page.locator('#aBf').inner_text())==(lv>=8)
+    assert page.locator(".adm .critWarn").count()>0 and page.locator(".dkPg .critWarn").count()>0
+    assert page.evaluate("()=>!critWarning([0,5,99]) && critWarning([-1,1]).includes('※') && ADP[0].r[0][3]>0")
     # 雷電将軍：願力は一太刀に1つ目、一心の攻撃に2つ目の係数
     r0,r1=setc('雷電将軍'),setc('雷電将軍',0,['220:60'])
     atk=page.evaluate("()=>{const R=aCalc(AS.s[0]);return R.atk.base+R.atk.add}")
