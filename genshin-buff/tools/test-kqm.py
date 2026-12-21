@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{aCalc,bAct,optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+        'Object.assign(window,{bLock,odetteBonus,aCalc,bAct,optPlan,bDefault,bRows,bId,AS,aDmg,hits:()=>ADP,aRender});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     page.goto('http://127.0.0.1:'+str(server.server_port),wait_until='networkidle')
     page.click('#vt-auto')
@@ -59,6 +59,27 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return hits().flatMap(p=>p.r.map(([n,h,v,cc,e,t])=>({g:p.g,n,v,cc,e,t,lv:p.lv})));
       }
       function check(ok,msg){if(!ok)throw Error(msg)}
+      for(const [name,gate,ids] of [
+        ['セノ',2,[202]],['セノ',8,[203,204,205,206]],['ロサリア',2,[562]],['ロサリア',8,[563]],
+        ['重雲',8,[572]],['アルベド',2,[416,417]],['アルベド',8,[418]],['凝光',8,[464]],
+        ['カーヴェ',8,[158]],['ローエン',8,[485]],['兹白',2,[381]]]){
+        run(name);
+        const x=AS.s[0];
+        for(const id of ids){
+          const row=bRows(x).find(r=>r[7].id===id);
+          x.b[bId(row)]=bDefault(row);
+          for(const cl of [gate-1,gate,13,gate-1]){
+            x.cl=cl;
+            check(!!bLock(row,x)===(cl<gate),name+id+' 解放 '+cl);
+            if(cl<gate)check(!aCalc(x).byId(id),name+id+' 保存値');
+          }
+        }
+      }
+      run('オデット');
+      for(const [cl,atk,want] of [[7,3000,0],[8,990,0],[8,2000,15],[13,4000,30],[7,4000,0]]){
+        AS.s[0].cl=cl;
+        for(const r of ['星電導','星拡散','月感電'])check(odetteBonus(AS.s[0],{atk:{base:900,add:atk-900}},r)===(r==='月感電'?0:want),'オデット'+cl+r);
+      }
       for(const name of ['バーバラ','リオセスリ','フリーナ']){
         run(name);
         const [x,g,n]=AS.s;
