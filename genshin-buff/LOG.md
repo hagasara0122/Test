@@ -981,3 +981,7 @@ ClaudeとChatGPTが交互に記録する。新しい記録は末尾に追記す�
 - https://komaniya.com/ が GitHub Pages から最新版（index.html・weapons.json・アイコン・フォント）を配信していることを確認。旧URLは http://komaniya.com/ へ301転送。
 - AGENTS.md・CLAUDE.md の公開先を komaniya.com に更新。
 - 残り：www.komaniya.com が名前解決できない（お名前.comで www の CNAME 未設定の可能性）。旧URLからの転送先が http（GitHub の Enforce HTTPS 未設定の可能性）。Firebase の承認済みドメイン追加と Worker の再デプロイは未確認（ユーザー操作）。
+
+## 2026-12-21 / Claude（独自ドメインの確認・続き）
+- ユーザー確認：www.komaniya.com は登録しない方針。Firebase の承認済みドメインは登録済み。
+- 残り：旧URLの転送先が http（Enforce HTTPS）、Worker の Cloudflare 再デプロイは未確認。
