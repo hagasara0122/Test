@@ -95,8 +95,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert before==page.evaluate('JSON.stringify(AS)')
     assert page.locator('.optRank').count()==3
     result=page.locator('.optRank summary b').first.inner_text()
-    page.once('dialog',lambda d:d.accept())
+    # 反映の確認はサイト共通のダイアログ（キャンセルで変更なし）
     page.locator('[data-opt-apply="0"]').click()
+    cf=page.locator('dialog.siteCfm');assert cf.is_visible() and 'この聖遺物セットに変更しますか？' in cf.inner_text()
+    box=cf.bounding_box();assert box['x']>=0 and box['x']+box['width']<=375,box
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/cfm.png')
+    cf.locator('[data-cfm="no"]').click();page.wait_for_timeout(100)
+    assert page.locator('dialog.siteCfm').count()==0 and before==page.evaluate('JSON.stringify(AS)')
+    page.locator('[data-opt-apply="0"]').click()
+    page.locator('dialog.siteCfm [data-cfm="ok"]').click()
     page.wait_for_timeout(200)
     assert page.evaluate('Math.round(optPlan({g:0,index:0},"expected").hit.expected)')==int(result.replace(',',''))
     assert page.evaluate('localStorage.gart')==saved

@@ -781,12 +781,12 @@ body.apkon{overflow:hidden}
 /* 手入力ボタンはUID検索の見出しと同じ色・大きさ（2026-12-19 ユーザー指定） */
 .gaio #gaManual{color:var(--gold2);font-weight:700;font-size:16px;min-height:40px;padding:0 14px}#gaSearch small{color:var(--mute);font-size:12px;margin-left:6px}
 #gaUid{font-size:16px;height:44px;box-sizing:border-box}#gaFetch{background:var(--gold2);color:#19140f;font-weight:700;min-height:44px}#gaFetch:disabled{opacity:.6}
-#gaConfirmPr{width:min(400px,92vw);box-sizing:border-box;max-height:85dvh;overflow:auto;margin:auto;padding:18px;border:1px solid var(--line);border-radius:16px;background:#18171c;color:var(--ink)}
-#gaConfirmPr::backdrop{background:#000a}
-#gaConfirmTitle{color:var(--gold2)}
+#gaConfirmPr,.siteCfm{width:min(400px,92vw);box-sizing:border-box;max-height:85dvh;overflow:auto;margin:auto;padding:18px;border:1px solid var(--line);border-radius:16px;background:#18171c;color:var(--ink)}
+#gaConfirmPr::backdrop,.siteCfm::backdrop{background:#000a}
+#gaConfirmTitle,.siteCfm>b{color:var(--gold2)}
 .gaConfirmList{max-height:34dvh;overflow:auto}
 .gaConfirmList label{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
-#gaConfirmPr button{min-height:44px;flex:1;padding:4px;font-size:14px}
+#gaConfirmPr button,.siteCfm button{justify-content:center;min-height:44px;flex:1;padding:4px;font-size:14px}
 #gaGood summary{color:var(--gold2);cursor:pointer;font-weight:700;line-height:1.6}
 #gaGoodStatus{font-size:14px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
 #gaGood .gaf{position:relative;min-height:42px;font-size:14px}
@@ -4528,6 +4528,18 @@ function gaAppend(items,presets=null){
  $('gaNotice').textContent=n+'件を追加しました。重複 '+(items.length-n)+'件を除外。'
    +(presets?.length?` プリセットを${pr.length}件追加（登録済み${presets.length-pr.length}件）。`:'')
 }
+// サイト共通の確認ダイアログ（プリセット登録の確認と同じ見た目。2026-12-21 ユーザー指定）
+function siteConfirm(title,text,ok,onOk){
+ const d=document.createElement('dialog');
+ d.className='siteCfm';d.setAttribute('aria-label',title);
+ d.innerHTML=`<b>${esc(title)}</b><p class="anote">${esc(text)}</p>
+ <div class="gaio"><button class="gaPrBig" type="button" data-cfm="ok">${esc(ok)}</button><button type="button" data-cfm="no">キャンセル</button></div>`;
+ document.body.append(d);
+ d.onclose=()=>d.remove();
+ d.querySelector('[data-cfm="no"]').onclick=()=>d.close();
+ d.querySelector('[data-cfm="ok"]').onclick=()=>{d.close();onOk()};
+ d.showModal();d.querySelector('[data-cfm="ok"]').focus()
+}
 function gaConfirmPresets(groups,save){
  const d=document.createElement('dialog');
  d.id='gaConfirmPr';d.setAttribute('aria-labelledby','gaConfirmTitle');
@@ -4703,10 +4715,11 @@ function optResults(host,top,current){
     <button type="button" data-opt-apply="${i}">この5部位を計算に反映</button></details>`
  }).join('');
  out.querySelectorAll('[data-opt-apply]').forEach(b=>b.onclick=()=>{
-   if(!confirm('現在の5部位とセット効果の設定を置き換えますか？'))return;
+   siteConfirm('この聖遺物セットに変更しますか？','現在の5部位とセット効果の設定を置き換えます。','変更する',()=>{
    const {p,st,ae}=top[+b.dataset.optApply],x=AS.s[0];
    Object.assign(x,structuredClone({p,st,ae:{...x.ae,...ae}}));
    asv();aRender();$('aPan').querySelector('.apts')?.scrollIntoView({block:'center'})
+   })
  })
 }
 function optRefresh(){
