@@ -699,6 +699,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     el.scroll_into_view_if_needed();y0=page.evaluate('scrollY');el.click();page.wait_for_timeout(300)
     assert page.evaluate('scrollY')>y0-200 and page.locator('#pop').is_visible(),(y0,page.evaluate('scrollY'))
     page.keyboard.press('Escape')
+    # 天賦倍率表を裏返した状態は、キャラを切り替えると表に戻る（2026-12-21 ユーザー指定）
+    page.evaluate("document.querySelector('#tal .flb').click()");page.wait_for_timeout(500)
+    assert page.locator('#tal .flb[aria-pressed="true"]').count()==1
+    page.fill('#q','胡桃');page.locator('#sug li').filter(has_text='胡桃').first.click();page.wait_for_timeout(300)
+    assert page.locator('#tal .flb').count()>0 and page.locator('#tal .flb[aria-pressed="true"]').count()==0
     # 別タブへ移って戻ると元のスクロール位置のまま。初めて開くタブは先頭（2026-12-20 ユーザー指定）
     page.wait_for_timeout(1200);page.evaluate('scrollTo({top:600,behavior:"instant"})');page.wait_for_timeout(300);y0=page.evaluate('scrollY');assert y0==600,y0
     # Playwright の click は固定タブを見える位置へスクロールしてしまうので、JS でクリックする

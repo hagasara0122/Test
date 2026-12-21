@@ -1288,7 +1288,7 @@ function renderRes(){renderTal()}
 const TK=t=>t==='通常攻撃'?'n':t==='元素スキル'?'s':t==='元素爆発'?'b':/^(固有天賦|命ノ星座)/.test(t)?null:'x';
 document.addEventListener('click',e=>{const b=e.target.closest('.jump,.tlink');if(!b)return;e.preventDefault();const el=$(b.dataset.go);if(!el)return;
   const sm=!matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:el.getBoundingClientRect().top+scrollY-10-TBH(),behavior:sm?'smooth':'auto'})});
-const FLP=new Set();
+const FLP=new Set();let FLPC=null; // 裏返した天賦倍率表。キャラを切り替えたら表に戻す（2026-12-21 ユーザー指定）
 function kvHTML(t,l){return t.rows.map(r=>`<dt>${esc(dmgCell(r[0],r[0]))}</dt><dd>${esc(dmgCell(r[0],r[1][l-1]))}</dd>`).join('')}
 function tblHTML(D,k){const t=D.tl[k],l=Math.min(st.tv[k],t.max);
   return `<div class="sc scb" data-k="${k}"><h3>${esc(t.name)}<output>Lv.${l}</output></h3>${t.max>1?`<input type="range" data-t="${k}" min="1" max="${t.max}" step="1" value="${l}" aria-label="${esc(t.name)}のレベル">`:''}<dl class="kv">${kvHTML(t,l)}</dl></div>`}
@@ -1302,6 +1302,7 @@ function flipCard(btn){const a=btn.closest('.tl'),k=btn.dataset.tk,y=a.getBoundi
   setTimeout(()=>{const n=go();if(!n)return;n.style.transform='perspective(900px) rotateY(-90deg)';n.getBoundingClientRect();n.style.transition='transform .18s ease-out';n.style.transform='perspective(900px) rotateY(0deg)';
     setTimeout(()=>{n.style.transition='';n.style.transform=''},200)},160)}
 function renderTal(){const c=chars[st.sel];
+  if(FLPC!==(c?.n??null)){FLP.clear();FLPC=c?.n??null}
   if(!c){$('tal').innerHTML='';curList=[];updAll();buildNav();return}
   const D=DATA[c.n],d=D&&D.tal;const list=d||(loaded?SAMPLE:[]);curList=list;const sub=curSub=s=>D?s.replace(/@([nsbx])(\d+)@/g,(m,k,i)=>{const t=D.tl[k];return t.rows[+i][1][Math.min(st.tv[k],t.max)-1]}):s;
   closePop();$('tal').innerHTML=(d?'':loaded?`<p class="sample">${esc(c.n)}の天賦文はまだ登録されていません。下は表示確認用の架空サンプルです。</p>`:'')+
