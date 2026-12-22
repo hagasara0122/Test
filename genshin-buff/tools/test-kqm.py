@@ -773,6 +773,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('#aPkX').tap()
     assert picker.is_hidden() and page.evaluate("document.activeElement.id==='at0'")
     # 天賦リンクの中の強調を押してもページ先頭へ飛ばない。リンク自体は移動できる（2026-12-20 ユーザー報告）
+    assert page.locator('.vtabs .vtab:visible').all_inner_texts()==['ダメージ計算','聖遺物登録','キャラ武器検索']
+    page.click('#vt-search')
+    page.click('#vt-wpn')
+    page.click('#vt-art')
+    assert page.locator('#searchTabs').is_hidden()
+    page.click('#vt-search')
+    assert page.locator('#s-wpn').is_visible()
     page.click('#vt-main')
     page.fill('#q','ディシア');page.locator('#sug li').filter(has_text='ディシア').first.click();page.wait_for_timeout(300)
     el=page.locator('#tal .bf .tlink, #tal .tlink .bf').first

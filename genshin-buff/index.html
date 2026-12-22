@@ -78,7 +78,11 @@ h1 small{display:block;font:13px/1.4 "GenEiLateGo","Hiragino Sans","Noto Sans JP
 </style>
 <style>
 html{scroll-padding-top:52px;background:#0b0b0d;overscroll-behavior-y:none}
-.vtabs{position:sticky;top:0;z-index:16;display:flex;gap:4px;padding:8px max(12px,env(safe-area-inset-left)) 0;background:rgba(11,11,13,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#pageTabs{position:sticky;top:0;z-index:16;background:var(--bg)}
+#searchTabs:not([hidden]){display:flex;max-width:540px;margin:auto;padding:8px 12px;gap:6px}
+#searchTabs .vtab{font-size:14px;padding:7px;border:1px solid var(--line);border-radius:8px;margin:0}
+#searchTabs .vtab[aria-selected=true]{border-color:var(--gold2);background:#30271a;box-shadow:none}
+.vtabs{display:flex;gap:4px;padding:8px max(12px,env(safe-area-inset-left)) 0;background:rgba(11,11,13,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .vtab{appearance:none;border:1px solid transparent;border-bottom:0;margin-bottom:-1px;background:transparent;color:var(--mute);font:inherit;font-size:15px;font-weight:700;padding:10px 18px 11px;border-radius:10px 10px 0 0;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .vtab svg{width:17px;height:17px;flex:none}
 .vtab{white-space:nowrap}
@@ -129,14 +133,19 @@ body.vauto #s-auto{padding-top:22px}
   <div id="syncActions"></div>
  </section>
 </details>
+<nav id="pageTabs" aria-label="サイト内メニュー">
 <div class="vtabs" role="tablist" aria-label="ページ切り替え">
-  <button type="button" class="vtab" role="tab" id="vt-main" aria-controls="s-top" aria-selected="true" data-v="main"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>キャラ検索</button>
-  <button type="button" class="vtab" role="tab" id="vt-wpn" aria-controls="s-wpn" aria-selected="false" data-v="wpn" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 2.5l2 2-9.5 9.5-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 11.5l4 4M3 17l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>武器検索</button>
+  <button type="button" class="vtab" role="tab" id="vt-auto" aria-controls="s-auto" aria-selected="true" data-v="auto"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ダメージ計算</button>
+  <button type="button" class="vtab" role="tab" id="vt-art" aria-controls="s-art" aria-selected="false" data-v="art" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>聖遺物登録</button>
+  <button type="button" class="vtab" role="tab" id="vt-search" aria-controls="searchTabs" aria-selected="false" tabindex="-1" data-v="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>キャラ武器検索</button>
   <button type="button" class="vtab" role="tab" id="vt-mat" aria-controls="s-mat" aria-selected="false" data-v="mat" tabindex="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h6M7 10.5h6M7 14h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>育成計算</button>
   <button type="button" class="vtab" role="tab" id="vt-dmg" aria-controls="s-dmg" aria-selected="false" data-v="dmg" tabindex="-1" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5h14M5.5 16.5V11M10 16.5V6M14.5 16.5V3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="vlb">ダメージ計算<span class="vsub">(手動)</span></span></button>
-  <button type="button" class="vtab" role="tab" id="vt-auto" aria-controls="s-auto" aria-selected="false" data-v="auto" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="vlb">ダメージ計算<span class="vsub">(自動)</span></span></button>
-  <button type="button" class="vtab" role="tab" id="vt-art" aria-controls="s-art" aria-selected="false" data-v="art" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="vlb">聖遺物<span class="vsub">保存</span></span></button>
 </div>
+<div id="searchTabs" role="tablist" aria-label="検索対象" hidden>
+  <button type="button" class="vtab" role="tab" id="vt-main" aria-controls="s-top" aria-selected="true" data-v="main"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>キャラ検索</button>
+  <button type="button" class="vtab" role="tab" id="vt-wpn" aria-controls="s-wpn" aria-selected="false" data-v="wpn" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 2.5l2 2-9.5 9.5-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 11.5l4 4M3 17l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>武器検索</button>
+</div>
+</nav>
 <header class="band" id="s-top">
   <div class="top">
     <h1><span class="gs">原神</span>キャラ検索<small>キャラを選択して天賦やバフを確認できます。</small></h1>
@@ -933,7 +942,7 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 #aPan .astc>h4:first-child,#aPan .weHead{border-bottom:1px solid #48454a;padding-bottom:7px;margin-bottom:7px}
 </style>
 <section class="band" id="s-auto" aria-labelledby="auT">
-  <h2 class="t" id="auT">ダメージ計算(自動)</h2>
+  <h2 class="t" id="auT">ダメージ計算</h2>
   <div class="ahead"><div class="atabs" id="aTabs" role="tablist" aria-label="キャラ枠"></div><div class="asecs" id="aSubs" role="group" aria-label="表示する項目"></div></div>
   <div id="aPan" role="tabpanel"></div>
 </section>
@@ -945,7 +954,7 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
   <div class="apkg" id="aPkG"></div>
 </div></div>
 <section class="band" id="s-art" aria-labelledby="gaT">
-  <h2 class="t" id="gaT">聖遺物保存</h2>
+  <h2 class="t" id="gaT">聖遺物登録</h2>
   <div id="gaSearch"></div>
   <details class="gac" id="gaGood">
     <summary>Genshin Optimizer から読み込む</summary>
@@ -1731,7 +1740,7 @@ const directEM=e=>6*e/(e+2000);
  $('dK').addEventListener('change',e=>{if(e.target.name==='dk'){ds.k=e.target.value;sv();dRender()}});
  $('dR').addEventListener('change',e=>{if(e.target.name==='dr'){ds.r[ds.k]=e.target.value;sv();dRender()}});
  dRender()}
-/* ===== ダメージ計算(自動) ===== */
+/* ===== ダメージ計算 ===== */
 {
 const AN=4,ASL=[['花','生の花'],['羽','死の羽'],['砂','時の砂'],['杯','空の杯'],['冠','理の冠']];
 // tools/artifact-substats.csv の1回分。種類、%表示、★1→5の伸び幅（100倍の整数）
@@ -4532,7 +4541,7 @@ fetch('artifacts.json?v=rank1').then(r=>r.ok?r.json():Promise.reject()).then(d=>
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
 // ===== 聖遺物保存（2026-12-18 ユーザー指定。2026-12-15 に相談した案①ボックス＋②書き出し・読み込み） =====
 // localStorage の gart＝{v:1,p:[部位],k:[装備一式]}。部位＝{id,n:名前,j:部位番号,r:レア度,l:Lv,m:メインオプ,s:[[サブオプ,合計値]×4]}
-// 一式＝{id,n,c:保存したキャラ,st:セット選択,p:[5部位（未装備は {j,off:true}）]}。ダメージ計算(自動)の部位ポップアップ・部位欄から保存／呼び出し
+// 一式＝{id,n,c:保存したキャラ,st:セット選択,p:[5部位（未装備は {j,off:true}）]}。ダメージ計算の部位ポップアップ・部位欄から保存／呼び出し
 var GA=null,GAF=-1,GAO='';
 function gaOkPiece(q,j=q&&q.j){
   return q&&Number.isInteger(j)&&j>=0&&j<5&&(q.off===true||[1,2,3,4,5].includes(q.r)&&Number.isFinite(q.l)&&q.l>=0&&q.l<=maxLevel(q.r)&&(q.m===null||MAIN[j].includes(q.m))
@@ -4600,17 +4609,17 @@ $('aPan').addEventListener('click',e=>{
     const q={id:gaId(),n:gaName([c.set,ASL[j][1]].filter(Boolean).join('・'),G.p),...c};
     siteAsk('この聖遺物を保存しますか？',`「${q.n}」（★${c.r} +${c.l} ${c.m}）`,'保存する').then(ok=>{if(!ok){msg.textContent='保存をやめました。';return}
     G.p.push(q);gaSave();
-    msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`保存済み聖遺物を選択（${G.p.filter(y=>y.j===j).length}）`});return}
+    msg.textContent=`「${q.n}」を保存しました${c.set?'':'（セット未指定）'}。名前は聖遺物登録タブで変更できます。`;const l=wrap.querySelector('.gabl');l.disabled=false;l.textContent=`保存済み聖遺物を選択（${G.p.filter(y=>y.j===j).length}）`});return}
   if(b.classList.contains('gaks')){const bad=x.p.map((p,j)=>!p.off&&p.m&&gaSubRule(p)?ASL[j][1]:'').filter(Boolean);
     if(bad.length){msg.textContent=`${bad.join('・')}のサブステータスの数がレベルに合わないため保存できません。`;return}
     const k={id:gaId(),n:gaName((x.c||'キャラ')+'の装備',G.k),c:x.c,st:JSON.parse(JSON.stringify(x.st)),p:x.p.map(gaCopy)};
     siteAsk('聖遺物一式を保存しますか？',`「${k.n}」として保存します。`,'保存する').then(ok=>{if(!ok){msg.textContent='保存をやめました。';return}
     G.k.push(k);gaSave();
-    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物保存タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.pr.length+G.k.length}）`});return}
+    msg.textContent=`「${k.n}」を保存しました。名前は聖遺物登録タブで変更できます。`;const l=wrap.querySelector('.gakl');l.disabled=false;l.textContent=`プリセットを選択（${G.pr.length+G.k.length}）`});return}
   if(b.classList.contains('gabl')||b.classList.contains('gakl')){const open=list.hidden;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(!open)return;
     list.innerHTML=b.classList.contains('gabl')?G.p.filter(q=>q.j===+b.dataset.j).map(q=>`<button type="button" class="gai" data-gapick="${esc(q.id)}">${aImg(q.set,q.j,44,'gaiimg')}<span class="gain">${esc(q.n)}</span>${gaPieceLine(q)}</button>`).join('')
       :gaPrPick(G,x)+(G.k.length?`<p class="gapkh">保存した聖遺物一式</p>`+G.k.map(k=>`<button type="button" class="gai" data-gakit="${esc(k.id)}">${gaKitLine(k)}</button>`).join(''):'');return}
-  // 聖遺物保存タブのプリセットを装備（2026-12-19 ユーザー指定）。空き枠は今の装備のまま、セットは部位のセットから決め直す
+  // 聖遺物登録タブのプリセットを装備（2026-12-19 ユーザー指定）。空き枠は今の装備のまま、セットは部位のセットから決め直す
   if(b.dataset.gapr){const r=G.pr.find(y=>y.id===b.dataset.gapr);if(!r)return;
     const byId=id=>id&&G.p.find(y=>y.id===id);let n=0;
     r.p.forEach((id,j)=>{const q=byId(id);if(q&&q.j===j){x.p[j].off=false;gaPutPiece(x,j,q);n++}});
@@ -4953,7 +4962,7 @@ function optRefresh(){
      info.innerHTML=`<b>現在　${fI(hit[mode])}</b>　${esc(hit.element)}${hit.reaction?' ・ '+esc(hit.reaction):''}
        <p class="anote">砂・杯・冠のメイン候補<br>${[...mains].slice(2).map(m=>'<span>'+mSh(m)+'</span>').join(' ／ ')}</p>
        <div class="optCounts">${pools.map((a,j)=>`<span>${ASL[j][0]} <b>${a.length}</b></span>`).join('')}</div>
-       ${missing.length?`<p>「${missing.join('・')}」の候補がありません。聖遺物保存で該当する聖遺物を保存してください。</p>`:`<p>絞り込み後　${fI(count)} 通り${$('optSpeed').value==='all'&&count>10000?'（長時間かかります）':''}</p>`}`;
+       ${missing.length?`<p>「${missing.join('・')}」の候補がありません。聖遺物登録で該当する聖遺物を保存してください。</p>`:`<p>絞り込み後　${fI(count)} 通り${$('optSpeed').value==='all'&&count>10000?'（長時間かかります）':''}</p>`}`;
      start.disabled=!!missing.length
    }catch(e){info.textContent=e.message;console.error(e)}
  }
@@ -5238,7 +5247,7 @@ function gaRender(){const el=$('gaPan');if(!el)return;const G=gaLoad();
   <div id="gaEntry"></div><p id="gaNotice" class="anote" role="status"></p>
   <div class="aseg gaTabs" role="group" aria-label="表示の切り替え"><button type="button" data-gat="list" aria-pressed="${GAT==='list'}">聖遺物一覧</button><button type="button" data-gat="preset" aria-pressed="${GAT==='preset'}">プリセット</button></div>
   ${GAT==='preset'?gaPresetH(G):`${gaGrid(G)}
-  <p class="anote">ダメージ計算(自動)の各部位で保存済みの聖遺物を選択できます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>
+  <p class="anote">ダメージ計算の各部位で保存済みの聖遺物を選択できます。セット効果は計算画面で別途選択してください。ログイン中はクラウド保存の対象です。</p>
   <div class="gaio"><button type="button" data-gaio="out">ファイルに書き出す</button><label class="gaf">ファイルから読み込む<input type="file" accept="application/json,.json,.txt" data-gaio="file"></label><button type="button" data-gaio="text" aria-expanded="${GAO==='text'}">テキストで書き出し・読み込み</button></div>
   <div class="gatx"${GAO==='text'?'':' hidden'}><textarea id="gaTx" rows="5" aria-label="聖遺物保存のテキスト">${GAO==='text'?esc(JSON.stringify(G)):''}</textarea><p class="anote">このサイトの保存データまたはGOOD形式のJSONを貼り付けてください。</p><button type="button" data-gaio="in">貼り付けたテキストを読み込む</button></div>
   <p class="anote gaiom" role="status"></p>
@@ -5384,18 +5393,45 @@ document.addEventListener('click',e=>{if(GAPO&&!e.target.closest('.gapri')){gaTo
 document.addEventListener('keydown',e=>{if(GAPO&&e.key==='Escape'){gaTogglePriority(false);$('gaPriB')?.focus({preventScroll:true})}});
 window.gaRender=gaRender;
 }
-function TBH(){const t=document.querySelector('.vtabs');return t?t.offsetHeight:0}
+function TBH(){const t=$('pageTabs');return t?t.offsetHeight:0}
 
-// 2026-12-18 ユーザー指定：ダメージ計算(手動)・育成計算のタブは非表示（hidden。中身と保存データは残す）。聖遺物保存タブを追加
-{const T=[...document.querySelectorAll('.vtab')].filter(b=>!b.hidden);
- const setV=(v,focus)=>{if(!T.some(b=>b.dataset.v===v))v='main';document.body.classList.toggle('vmat',v==='mat');document.body.classList.toggle('vwpn',v==='wpn');document.body.classList.toggle('vdmg',v==='dmg');document.body.classList.toggle('vauto',v==='auto');document.body.classList.toggle('vart',v==='art');if(v==='art'&&window.gaRender)window.gaRender();T.forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
-   if(typeof closePop==='function')closePop();try{persistInput('gview',v)}catch(_){}};
- // タブごとの縦スクロール位置を覚え、戻ったときに元の位置へ（2026-12-20 ユーザー指定。初めて開くタブは先頭）
- const VY={},curV=()=>T.find(b=>b.getAttribute('aria-selected')==='true')?.dataset.v||'main';
- const go=(v,focus)=>{const c=curV();if(v===c)return;VY[c]=scrollY;setV(v,focus);scrollTo({top:VY[v]||0})};
- T.forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
- document.querySelector('.vtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=T.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];go(n.dataset.v,true)});
- let v0='main';try{v0=localStorage.getItem('gview')||'main'}catch(_){}setV(v0)}
+// 2026-12-18 ユーザー指定：ダメージ計算(手動)・育成計算のタブは非表示（hidden。中身と保存データは残す）。聖遺物登録タブを追加
+{
+ const tabs=document.querySelector('.vtabs'),sub=$('searchTabs'),VY={};
+ const buttons=bar=>[...bar.querySelectorAll('.vtab:not([hidden])')];
+ let current='',search='main';
+ const select=(bar,v)=>buttons(bar).forEach(b=>{
+   const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
+ });
+ function go(v){
+   if(v==='search')v=search;
+   if(!['auto','art','main','wpn'].includes(v))v='auto';
+   if(current===v)return;
+   if(current)VY[current]=scrollY;
+   const searching=v==='main'||v==='wpn';
+   if(searching)search=v;
+   sub.hidden=!searching;
+   select(tabs,searching?'search':v);select(sub,search);
+   for(const k of ['auto','art','wpn'])document.body.classList.toggle('v'+k,k===v);
+   if(v==='art'&&window.gaRender)window.gaRender();
+   if(typeof closePop==='function')closePop();
+   try{persistInput('gview',v)}catch(_){}
+   if(current)scrollTo({top:VY[v]||0});
+   current=v;
+ }
+ for(const bar of [tabs,sub]){
+   const list=buttons(bar);
+   list.forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+   bar.addEventListener('keydown',e=>{
+     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+     e.preventDefault();
+     const i=list.indexOf(e.target),next=list[(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length];
+     go(next.dataset.v);next.focus({preventScroll:true});
+   });
+ }
+ let saved;try{saved=localStorage.getItem('gview')}catch(_){}
+ go(saved);
+}
 let navS=[];
 function buildNav(){const S=secs(),has=S.some(x=>x[0]==='buff');navS=[];
   if(has){const tal=S.filter(x=>x[2]&&x[0]!=='stat');const nrm=tal.find(x=>x[1]!=='固有天賦'&&x[1]!=='命ノ星座');
