@@ -15,6 +15,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     threading.Thread(target=server.serve_forever,daemon=True).start()
     browser=pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
     page=browser.new_page(has_touch=True,viewport={'width':375,'height':812})
+    # 項目タブで隠れた欄も操作できるよう、既存の検証では全欄を表示する（項目タブ自体は test-kqm.py で確認）
+    page.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.id='allsec';s.textContent='#aPan[data-sec] .asec{display:block!important}';document.head.append(s)})")
     errors=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
@@ -795,5 +797,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       on(AS.s[1],501);on(AS.s[2],90,d=>d[2].choice=['氷']);AS.s[1].we={'壮大な詩篇':3,'3層到達後の全員強化':true};aRender();
       return [bAct(AS.s[0]).find(a=>a[3]===501&&a[0]==='fna')[1],aCalc(AS.s[1]).sum('em')]}""")
     assert abs(c1[0]-c1[1]*2)<1e-6 and c1[1]>300,c1
+    # ダメージ計算(自動)の項目タブ（2026-12-22 ユーザー指定）：1つの欄だけを表示し、選択は再読み込み後も保持
+    page.evaluate("document.getElementById('allsec').remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
+    names=page.locator('#aSubs button').all_inner_texts()
+    assert names==['ステータス','天賦・凸','武器','聖遺物','敵','追加バフ','ダメージ'],names
+    want={'stat':['aSt'],'tal':['aBf','resoPanel'],'wpn':['wePanel'],'art':['aePanel'],'enemy':['aEn'],'add':[],'dmg':['aDm']}
+    for k,ids in want.items():
+        page.evaluate(f"document.querySelector('#aSubs [data-sec={k}]').click()");page.wait_for_timeout(150)
+        vis=page.evaluate("[...document.querySelectorAll('#aPan .asec')].filter(e=>e.offsetParent).map(e=>e.dataset.sec)")
+        assert vis==[k],(k,vis)
+        for i in ids:assert page.evaluate(f"(()=>{{const e=document.getElementById('{i}');return !!e&&e.closest('.asec').dataset.sec}})()")==k,(k,i)
+    assert page.evaluate("document.querySelector('#aSubs [data-sec=dmg]').getAttribute('aria-pressed')")=='true'
+    page.reload(wait_until='networkidle');page.evaluate("document.getElementById('allsec')?.remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
+    assert page.evaluate("document.getElementById('aPan').dataset.sec")=='dmg'
     assert not errors,errors
     print(result)

@@ -15,6 +15,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     threading.Thread(target=server.serve_forever,daemon=True).start()
     browser=pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
     page=browser.new_page(has_touch=True,viewport={'width':375,'height':812})
+    # 項目タブで隠れた欄も操作できるよう、既存の検証では全欄を表示する（項目タブ自体は test-kqm.py で確認）
+    page.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.id='allsec';s.textContent='#aPan[data-sec] .asec{display:block!important}';document.head.append(s)})")
     errors=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.

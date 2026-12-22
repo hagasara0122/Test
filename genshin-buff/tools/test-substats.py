@@ -27,6 +27,8 @@ for stats in tables.values():
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
     page = browser.new_page(viewport={'width':375,'height':812},has_touch=True)
+    # 項目タブで隠れた欄も操作できるよう、既存の検証では全欄を表示する（項目タブ自体は test-kqm.py で確認）
+    page.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.id='allsec';s.textContent='#aPan[data-sec] .asec{display:block!important}';document.head.append(s)})")
     errors = []
     page.on('pageerror',lambda e: errors.append(str(e)))
     html = Path('index.html').read_text().replace('function sRowH(','''
