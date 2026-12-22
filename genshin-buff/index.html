@@ -2015,6 +2015,13 @@ function syncMona(g,changed){
    for(const k of keys)if(value)g.b[k]=value;else delete g.b[k];
  }
 }
+function migrateClearWaters(g){
+ if(g.c!=='旅人・水')return;
+ const key='固有天賦（突破4）|澄明の浄水|',a=g.b[key+1],b=g.b[key+2];
+ if(!b)return;
+ if(!a||b[2]?.n>a[2]?.n)g.b[key+1]=b;
+ delete g.b[key+2];
+}
 function migrateOmen(g){
  syncMona(g);
  if(g.c!=='モナ'||!g.b?.['元素爆発|星命定軌|2'])return;
@@ -2027,7 +2034,7 @@ function restoreNico(g){
  else if(bOn(g,278)||bOn(g,279))prereqLink(g,278,true);
  else if(bOn(g,276)&&g.cl>=2)prereqLink(g,276,true);
 }
-function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
+function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrateOmen(g);syncFurina(g)});queueMicrotask(()=>{if(APO&&!AS.s[AS.i].c)aPdClose();else if(APO)document.body.classList.add('apkon');refreshScore()});
   $('aTabs').innerHTML=AS.s.map((x,k)=>{const c=x.c&&cBy(x.c);return `<button type="button" role="tab" class="atab" id="at${k}" ${k===AS.i?'aria-haspopup="dialog"':''} data-k="${k}" aria-controls="aPan" aria-selected="${k===AS.i}" tabindex="${k===AS.i?0:-1}" aria-label="${k+1}人目（${k?'オフフィールド':'オンフィールド'}）：${c?esc(c.n):'未選択'}"><span class="atn">${k?'オフフィールド':'オンフィールド'}</span>${c?cIc(c,48):'<span class="atsp">未選択</span>'}</button>`}).join('');
   $('aPan').setAttribute('aria-labelledby','at'+AS.i);
   const x=AS.s[AS.i],c=x.c&&cBy(x.c),w=c&&x.w&&wB(x.w);
@@ -3723,7 +3730,7 @@ function bLock(r,x){
 // ヴォジャニーツァ突破4の616・617は615と同じ効果の分割行なので出さない（615が星拡散・水・氷をまとめて計算。2026-12-20 ユーザー指定）
 // ムアラニのビッグウェーブ（640）は639で3層を選んだときに自動加算するので出さない（2026-12-21 ユーザー指定）
 // 8・9（ファルカ疾風怒涛）・185（ヴァレサ猛烈パッション突進）・210（八重神子の階位）は強化後の倍率が天賦の表に別行であるので計算では使わない（2026-12-21 ChatGPT点検の指摘）
-const calcHiddenIDs=new Set([576,579,580,582,583,348,616,617,640,8,9,185,210,1101]);
+const calcHiddenIDs=new Set([586,576,579,580,582,583,348,616,617,640,8,9,185,210,1101]);
 const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
@@ -4348,7 +4355,7 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
-    restoreNico(g);syncMona(g);neuvLink(g,658);
+    restoreNico(g);migrateClearWaters(g);syncMona(g);neuvLink(g,658);
     if(g.c==='胡桃'&&!g.direct?.huHP)(g.direct??={}).huHP=huLow(g)?'low':'high';
     if(g.c==='ディシア'){
       const rows=bRows(g),main=rows.find(r=>r[7].id===310);

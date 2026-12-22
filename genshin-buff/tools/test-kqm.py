@@ -577,6 +577,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert 688 in acts() and not set(acts()).intersection(range(682,687))
     page.locator('#aBf [data-bc^="命ノ星座 第4重|"]').uncheck()
     assert 688 not in acts() and 689 not in acts()
+    for ids in ([],['585:1000']):
+        setc('旅人・水',0,ids,"x.b['固有天賦（突破4）|澄明の浄水|2']=['auto',0,{n:2000}]")
+        clear=page.locator('#aBf [data-bc*="澄明の浄水"]')
+        assert clear.count()==1 and clear.is_checked()
+        assert page.locator('#aBf [data-bn*="澄明の浄水"]').count()==1
+        assert page.evaluate("()=>aCalc(AS.s[0]).byId(585)")==900
+        clear.uncheck()
+        assert 585 not in acts() and 586 not in acts()
     # モナの星異は旧2件目のみ、両方オンでも1回分
     for ids in ([],[1100]):
         setc('モナ',0,ids,"x.b['元素爆発|星命定軌|2']=bDefault(bRows(x).find(r=>r[7].id===1100))")
