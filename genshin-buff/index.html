@@ -2821,14 +2821,13 @@ function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.
   const sum=k=>(S[k]||[]).reduce((a,b)=>a+b[1],0);
   const tot=(b,P,F)=>({base:base[b],add:base[b]*sum(P)/100+sum(F),src:[...bsrc[b].map(([s,v])=>[s+'（基礎）',v]),...(S[P]||[]).map(([s,v])=>[s,v+'%']),...(S[F]||[]).map(([s,v])=>[s,v])]});
   if(boosted(x)){
-    const total=k=>{const o=tot(k,k+'P',k+'F');return o.base+o.add};
-    const flat=(types,value)=>types.forEach(t=>add('f'+t,value,x.c+'・特殊強化'));
+    const rateUp=(types,value)=>types.forEach(t=>add('rate'+t,value,x.c+'・特殊強化'));
     if(x.c==='アルレッキーノ'){
       const values=D.tl.n.rows[0][1],rate=parseFloat(values[Math.min(talentLevel(x,0),values.length)-1]);
-      flat(['na'],total('atk')*(x.inf.bond??100)/100*(rate/100+(x.inf.extra?1:0)));
+      rateUp(['na'],(x.inf.bond??100)*(rate/100+(x.inf.extra?1:0)));
     }
-    if(x.c==='エミリエ')flat(['na','ca'],total('atk')*3);
-    if(x.c==='旅人・氷')flat(['na','ca','pl'],total('atk')*.8);
+    if(x.c==='エミリエ')rateUp(['na','ca'],300);
+    if(x.c==='旅人・氷')rateUp(['na','ca','pl'],80);
   }
   if(!preliminary&&!limited&&!solo){const T=teamEnemy();for(const k of Object.keys(S))if(ENK(k))delete S[k];Object.assign(S,JSON.parse(JSON.stringify(T)))}
   const byId=(id,key)=>effects.find(([i,k])=>i===id&&(!key||key===k))?.[2]||0;
@@ -2965,6 +2964,10 @@ function classifyAttack(name,k,a){
 const standardHits=new Set(['na','ca','pl','sk','bu']);
 // 全ダメージ：8つの元素・物理すべてに同じ出所・同じ値で入っている分（ステータス一覧と計算式の表示用）
 const allDList=S=>(S['d'+AEP[0]]||[]).filter(([s0,v0],i,a)=>a.findIndex(([s1,v1])=>s1===s0&&v1===v0)===i&&AEP.every(e=>{const n=(S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length;return n>0})).flatMap(([s0,v0])=>{const n=Math.min(...AEP.map(e=>(S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length));return Array(n).fill([s0,v0])});
+// 同一ステータスの複数項（例：重撃の合計）でも加算は1回。元の天賦行は変更しない。
+function addHitRate(a,pct){
+ return {...a,t:[[a.t[0][0],a.t.reduce((total,t)=>total+t[1],pct)]]};
+}
 function hitBonus(R,c,k,a,ty,el){
  const n=a.n,delta={};
  function scope(ok,...ids){
@@ -3007,14 +3010,15 @@ function hitBonus(R,c,k,a,ty,el){
  case '嘉明':scope(k==='s'&&n.includes('踏雲献瑞'),341,343,344);break;
  case '神里綾人':scope(k==='s'&&n.startsWith('瞬水剣'),672);scope(n.includes('瞬水剣'),674);break;
  case 'マーヴィカ':scope(k==='b'||k==='s'&&n.startsWith('双駆輪'),293,299);break;
- case 'スカーク':scope(k==='s',491,492);break;
+ case 'スカーク':scope(k==='b',490);scope(k==='s',491,492);break;
  case 'セノ':scope(k==='s'&&n.startsWith('冥祭'),202);scope(k==='b',203,204);scope(n.endsWith('渡荒の雷'),205);scope(false,206);break;
  case 'セトス':scope(n.includes('瞑弦の矢'),248);scope(n.includes('貫影の矢'),249,250);break;
  case 'ディシア':scope(n.startsWith('領域のダメージ'),314);break;
  // 6凸の跳弾も突破4（116）と2凸（119）の強化を受ける（2026-12-21 ChatGPT点検の指摘）
  case 'キィニチ':scope(n.startsWith('廻狩貫鱗砲'),117);scope(n.includes('廻狩貫鱗砲'),116,119);break;
+ case '旅人・風':case '旅人・草':scope(k==='n',601,609);break;
  case '旅人・水':scope(n.startsWith('飛散する激流'),585,586);scope(n.startsWith('露雫'),1095);break;
- case '旅人・雷':scope(n.includes('威光の落雷'),600);break;
+ case '旅人・雷':scope(k==='n',598);scope(n.includes('威光の落雷'),600);break;
  case 'ナヴィア':scope(n.includes('ロースラ晶弾'),403,404,405,410);break;
  case 'シグウィン':scope(n.includes('ヒーリングバブル'),645);break;
  case 'ニィロウ':scope(n.endsWith('水月ダメージ'),663);break;
@@ -3620,9 +3624,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         const bb=1+sum('基礎ダメージボーナス')/100,up=1+sum('ダメージ向上')/100;
         const bonus=1+directEM(em)+(sum('')-(x.c==='兹白'&&!a.n.startsWith('翔ける霊駒')?R.byId(386):0))/100;
         let flat=sum('実数ダメージ加算'),extraCD=0;
-        if(a.n==='月露浄化')flat-=R.byId(634,'月開花実数ダメージ加算');
-        if(a.n.startsWith('翔ける霊駒'))flat+=R.byId(381)+R.byId(388);
-        if(a.n==='100万トンハンマー'){flat+=R.byId(376);extraCD+=R.byId(378)}
+        // 月反応の本人倍率は反応係数を掛ける前に一度だけ加算する。
+        const directRate=a.n.includes('引力の干渉')?R.sum('gravity'+r):
+          a.n.startsWith('翔ける霊駒')?R.byId(381)+R.byId(388):
+          a.n==='100万トンハンマー'?R.byId(376):0;
+        if(directRate)a=addHitRate(a,directRate);
+        if(a.n==='100万トンハンマー')extraCD+=R.byId(378);
         if(a.n.endsWith('渡荒の雷・伴星'))flat+=R.byId(206);
         if(x.c==='リオセスリ')extraCD+=R.byId(517);
         if(a.n.includes('冷却ビーム'))extraCD+=R.byId(479)+R.byId(480);
@@ -3659,12 +3666,17 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // ムアラニのサメサメバイトの加算（639 ウェーブチャージ・643 1凸）は天賦のHP倍率への加算として扱い、敵の数の特殊乗算も掛ける（2026-12-21 ユーザー指定）
       const muaF=x.c==='ムアラニ'&&k==='s'&&ty==='na'&&S.hp?R.byId(639)+R.byId(643):0;
       if(muaF)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+muaF/S.hp*100]:[q,m])};
-      // マーヴィカの戦意（293）と2凸（299）の加算は双駆輪の通常・重撃と墜陽斬の攻撃力倍率に直接加算（2026-12-22 ユーザー指定。特殊乗算も加算分に掛かる）
-      const mavRate=mav&&['na','ca','bu'].includes(ty)&&(k==='b'||k==='s'&&a.n.startsWith('双駆輪'))?R.byId(293,'rate'+ty)+R.byId(299,'rate'+ty):0;
-      if(mavRate)a={...a,t:a.t.map(([q,m])=>[q,q==='atk'?m+mavRate:m])};
       const mulP=hitSum('mul'+ty);
-      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100)*(a.mulx||1),rateP=hitSum('rate'+ty)-mavRate-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
-      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      let rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0);
+      if(x.c==='旅人・氷'&&a.n.startsWith('重撃・凝結')&&active)rateP-=80;
+      const defP=hitSum('defRate'+ty),hpP=hitSum('hpRate'+ty);
+      const single=a.t.every(([q])=>q===a.t[0][0])&&!(mulP||a.mulx);
+      const ref=single?a.t[0][0]:null;
+      if(ref==='atk'&&rateP){a=addHitRate(a,rateP);rateP=0}
+      if(ref==='def'&&defP)a=addHitRate(a,defP);
+      if(ref==='hp'&&hpP)a=addHitRate(a,hpP);
+      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100)*(a.mulx||1),rateV=S.atk*rateP/100;
+      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],[el2+'の実数加算',hitSum('flat'+el2)],['防御力の加算',ref==='def'?0:S.def*defP/100],['HPの加算',ref==='hp'?0:S.hp*hpP/100],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)+skillBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       const rate=hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2);
@@ -3924,7 +3936,7 @@ function additionBrief(r,x){
  case 436:case 437:return target+'にイルーガの元素熟知の'+pct(rate(id===436?'b1':'b2'))+'を実数加算';
  case 441:case 442:return '水・岩キャラ1/2/3人で'+target+'にイルーガの元素熟知の'+(id===441?'7/14/24%':'48/96/160%')+'を実数加算';
  case 451:return '元素1/2/3/4種類で通常攻撃に雲菫の防御力の2.5/5/7.5/11.5%を実数加算';
- case 457:return 'スキル・爆発に防御力の156%・15.6%をそれぞれ実数加算';
+ case 457:return 'スキルに防御力の156%を実数加算、爆発の防御力倍率に15.6%加算';
  case 491:return '凋落中の通常攻撃に攻撃力の'+pct(rate('b3'))+'を実数加算';
  case 492:return '虚境の裂け目1/2/3個で通常攻撃に攻撃力の'+[1,2,3].map(j=>pct(rate('b3',j)-rate('b3'))).join('/')+'を実数加算（追加分）';
  case 585:case 586:return '飛散する激流に消費HPの45%を実数加算（最大5,000）';
@@ -3949,6 +3961,10 @@ function briefEffect(r,x,get){
  if(i===664&&x?.c==='ニィロウ')return '水元素耐性−35%・草元素耐性−35%';
  if(i===667&&x?.c==='ニィロウ')return 'HP上限1000ごとに会心率+0.6%・会心ダメージ+1.2%';
  if(i===613)return '元素爆発のHP上限倍率に+'+(+buffTalent(x,'b1').toFixed(1))+'%を加算（悠久の歌）';
+ if(selfRates.has(i)){
+   const brief=buffBriefs[i]||additionBrief(r,x);
+   if(brief)return brief.replaceAll('実数加算','倍率加算');
+ }
  if(buffBriefs[i])return buffBriefs[i];
  if(keys.some(k=>k.startsWith('f')||k.endsWith('実数ダメージ加算')||['atkF','hpF','defF'].includes(k))){
    const brief=additionBrief(r,x);
@@ -3994,7 +4010,7 @@ const colUpRows=x=>bRows(x).filter(r=>COLUP[r[7]?.id]&&x.b[bId(r)]&&!bLock(r,x))
 function colUpOpts(x){const on=colUpRows(x);if(!on.length)return '';const r=on[on.length-1];
  return bOpts(r,x).replace(`<p class="anote">${esc(r[7].context)}</p>`,`<p class="anote">チェックした凸（${on.map(z=>COLUP[z[7].id]).join('・')}凸）の月反応ダメージ向上を合計して適用します。</p>`)}
 // バフ欄の種類タグ。マーヴィカの戦意（293）・2凸（299）は攻撃力倍率への加算なので天賦倍率アップとして表示（2026-12-22 ユーザー指定）
-const bType=r=>[293,299].includes(r[7]?.id)?'tmul':r[3];
+const bType=r=>(selfRates.has(r[7]?.id)||[293,299].includes(r[7]?.id))?'tmul':r[3];
 function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;const x=AS.s[AS.i];
   if(!x.c){el.innerHTML='<p class="abfe">キャラを選ぶと表示されます。</p>';return}
   if(!ABD){el.innerHTML='<p class="abfe">バフのデータを読み込み中…</p>';return}
@@ -4131,6 +4147,19 @@ function bDefault(r){
  const count={76:new Set(els).size,495:els.filter(e=>'水氷'.includes(e)).length,669:new Set(els).size}[id];
  return ['auto',0,{choice:id===11&&first?[first]:[],n:count||({653:300,670:0,293:200,295:200,659:70}[id]??1),manual:{}}]
 }
+// 本人の単一参照攻撃用。上限付き・支援・特殊乗算のある攻撃は登録しない。
+// 数値を攻撃力等に変換せず、天賦表と同じ百分率で集計する。
+const selfRates=new Set([116,186,187,189,212,267,303,306,376,381,388,399,400,417,448,459,490,491,492,575,587,588,598,601,604,609,634,642]);
+function selfRate(r,k,j,talent,n){
+ const {id,ref,ratio}=r[7];
+ if(id===457&&k==='fbu')return ['defRatebu',15.6];
+ if(!selfRates.has(id))return null;
+ if(id===634)return ['gravity'+k.replace('実数ダメージ加算',''),[12.5,2.5,12.5][j]];
+ if(id===491||id===492)return ['ratena',id===491?talent('b3'):talent('b3',n)-talent('b3')];
+ const [stat,f]=bScale[id]||[ref,ratio];
+ const prefix=stat==='atk'?'rate':stat+'Rate';
+ return [prefix+k.slice(1),typeof f==='string'?talent(f):f*100];
+}
 function bVal(r,g,x,v,get,limited=false){
  const {id:i,keys,value}=r[7],opt=v[2],party=bTeam();
  const stat=(key,y=g)=>{
@@ -4160,6 +4189,12 @@ function bVal(r,g,x,v,get,limited=false){
      if(!selected.includes(k.includes('拡散')?'風':'雷'))continue;
    }else if((bChoices[i]||i===279||i===390||i===391)&&i!==90&&!elements.has(k.slice(-1)))continue;
    if(i===90&&!selected.length)continue;
+   const converted=selfRate(r,k,j,talent,n);
+   if(converted){
+     const [key,pct]=converted;
+     out.push([key,zeroStack?0:pct==null?null:pct*(bStacks[i]&&i!==492?n:1)]);
+     continue;
+   }
    let val=Array.isArray(value)?value[j]:value;
    if(zeroStack)val=0;
    else if(i===1246)val=parseFloat(DATA[g.c].tl.b.rows[1][1][g.tl[2]-1])||0;
@@ -4194,13 +4229,11 @@ function bVal(r,g,x,v,get,limited=false){
    else if(i===432)val=limited?null:stat('hp')*(k==='fbu'?.33:k==='fsk'?.019:.0139);
    else if(i===441||i===442)val=limited?null:stat('em')*(i===441?[0,.07,.14,.24]:[0,.48,.96,1.6])[Math.min(3,party.filter(e=>'水岩'.includes(e)).length)];
    else if(i===451)val=limited?null:stat('def')*[0,.025,.05,.075,.115][new Set(party).size];
-   else if(i===457)val=limited?null:stat('def')*(j?.156:1.56);
+   else if(i===457)val=limited?null:stat('def')*1.56;
    else if(i===471)val=talent('b2')/2;
    else if(i===488)val=talent('b1')*100;
-   else if(i===491||i===492)val=limited?null:stat('atk')*(i===491?talent('b3'):talent('b3',n)-talent('b3'))/100;
    else if(i===585||i===586)val=Math.min(5000,n*.45);
    else if(i===615)val=limited?null:Math.max(0,Math.min(25000,stat('hp')-40000))*(j?.14:.26);
-   else if(i===634)val=limited?null:stat('hp')*[.125,.025,.125][j];
    else if(i===677)val=limited?null:stat('hp')*stat('heal')*.0015;
    else if(scale){
      if(limited)continue;
@@ -4306,7 +4339,12 @@ function bAct(x,limited=false){
  }
  return out;
 }
-const bName=k=>ABD?.labels?.[k]||weaponName(k);
+function bName(k){
+ const match=/^(defRate|hpRate|rate)(na|ca|pl|sk|bu)$/.exec(k);
+ if(match)return TYN[match[2]]+'の'+({defRate:'防御力',hpRate:'HP',rate:'攻撃力'})[match[1]]+'倍率';
+ if(k.startsWith('gravity'))return k.slice(7)+'のHP倍率';
+ return ABD?.labels?.[k]||weaponName(k)
+}
 const bPct=k=>BTK[k]?!!BTK[k][2]:k!=='baseAtk'&&!k.startsWith('f')&&!bName(k).includes('実数');
 function bOpts(r,x){
  const i=r[7].id,v=x.b[bId(r)],o=v[2],id=esc(bId(r));

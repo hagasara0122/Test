@@ -544,6 +544,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           for(const v of ids){const [i,n]=String(v).split(':'),r=bRows(x).find(r=>r[7].id===+i);const d=bDefault(r);if(n)d[2].n=+n;x.b[bId(r)]=d}eval(js);aRender();
           return Object.fromEntries(hits().flatMap(p=>p.r.map(r=>[p.g+'|'+r[0],[r[5],r[2]]])))}""",[c,cn,[str(i) for i in ids],js])
     acts=lambda:page.evaluate("()=>bAct(AS.s[0]).map(a=>a[3])")
+    # 同一参照の加算は表示と計算で一度だけ。上限・複合参照・独立追撃は維持
+    def rates():
+        return page.locator('#aDm .admn small').all_text_contents()
+    for c,i,label in [('キィニチ',116,'攻撃力1557.4%'),('雷電将軍',220,'攻撃力728%'),
+                      ('アルベド',417,'防御力480%'),('ムアラニ',642,'HP120.2%'),
+                      ('兹白',381,'防御力313.7%'),('リンネア',376,'防御力870%'),
+                      ('コロンビーナ',634,'HP20.97%')]:
+        setc(c,6,[i])
+        assert any(label in t for t in rates()),(c,rates())
+    for c,i in [('クロリンデ',195),('セトス',249),('ヴァレサ',190)]:
+        base=setc(c,6);before=rates()
+        assert setc(c,6,[i])!=base and before==rates(),c
+    for c,i in [('スカーク',490),('旅人・雷',598),('旅人・風',601),('旅人・草',609)]:
+        base=setc(c,6);after=setc(c,6,[i])
+        assert base!=after and all(base[k]==v for k,v in after.items() if k.startswith('3|')),c
     # 戦意200の倍率は2凸の基礎攻撃力や外部攻撃力バフに依存しない
     for ids,pct in [(['293:200'],1625.2),(['293:200',297,299],1745.2),(['293:100',297,299],1405.2)]:
         setc('マーヴィカ',3,ids,"x.tl[2]=13;x.direct={mavBurst:'on'}")

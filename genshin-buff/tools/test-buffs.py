@@ -205,7 +205,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         const r=aCalc(x);
         assert(x.inf.on&&normal()!==before&&!document.querySelector('#aDm').textContent.includes('NaN'),n+' ON '+normal());
         assert(document.documentElement.scrollWidth===375,n+' layout');
-        const check={宵宮:['mulna',61.7],放浪者:['mulca',43],リオセスリ:['mulna',70.3],胡桃:['atkF',Math.min((r.hp.base+r.hp.add)*.0626,4*r.atk.base)],荒瀧一斗:['atkF',(r.def.base+r.def.add)*1.037],ノエル:['atkF',(r.def.base+r.def.add)*.72],魈:['tna',95.2],ナヴィア:['tna',40],エミリエ:['fna',(r.atk.base+r.atk.add)*3],アルレッキーノ:['fna',(r.atk.base+r.atk.add)*2.38]}[n];
+        const check={宵宮:['mulna',61.7],放浪者:['mulca',43],リオセスリ:['mulna',70.3],胡桃:['atkF',Math.min((r.hp.base+r.hp.add)*.0626,4*r.atk.base)],荒瀧一斗:['atkF',(r.def.base+r.def.add)*1.037],ノエル:['atkF',(r.def.base+r.def.add)*.72],魈:['tna',95.2],ナヴィア:['tna',40],エミリエ:['ratena',300],アルレッキーノ:['ratena',238]}[n];
         if(check)assert(near(r.sum(check[0])-prev.sum(check[0]),check[1]),n+' '+r.sum(check[0])+' vs '+check[1]);
         if(n==='ドール'){
           document.querySelector('.adoll [data-el="水"]').click();assert(!document.querySelector('#enhance [data-infsel]'),'ドールの元素は天賦Lvの下');
@@ -213,7 +213,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         }
         if(n==='アルレッキーノ'){
           document.querySelector('[data-inf=extra]').click();
-          assert(near(aCalc(x).sum('fna'),(r.atk.base+r.atk.add)*3.38),'命の契約');
+          assert(near(aCalc(x).sum('ratena'),338),'命の契約');
         }
         // ベネットは6凸オンで爆発の攻撃力（359）も連動オン。6凸だけ切っても爆発は残るので、比較前に外す（2026-12-20 ユーザー指定）
         if(n==='ベネット'){const r=bRows(x).find(r=>r[7].id===359);assert(x.b[bId(r)],'ベネット爆発連動');toggle();delete x.b[bId(r)];aRender();assert(normal()===before,n+' OFF')}
