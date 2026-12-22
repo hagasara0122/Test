@@ -840,13 +840,19 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("document.querySelector('#aSubs [data-sec=dmg]').getAttribute('aria-pressed')")=='true'
     page.reload(wait_until='networkidle');page.evaluate("document.getElementById('allsec')?.remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
     assert page.evaluate("document.getElementById('aPan').dataset.sec")=='dmg'
-    # 料理・薬剤（2026-12-22 ユーザー指定）：攻撃系・防御系は1つずつ、薬剤はチーム全員
-    page.evaluate("""()=>{const x=AS.s[0];x.c='フィッシュル';x.cl=13;x.b={};x.food={};AS.oil='';AS.s[1].c='ベネット';AS.s[1].food={};AS.i=0;aRender()}""")
+    # 料理・薬剤（2026-12-22 ユーザー指定）：3種類を各1つまで、チーム全員に掛かる。手入力は枠ごと
+    page.evaluate("""()=>{const x=AS.s[0];x.c='フィッシュル';x.cl=13;x.b={};x.man={};AS.food={};AS.oil='';AS.s[1].c='ベネット';AS.s[1].man={};AS.i=0;aRender()}""")
     page.wait_for_function("()=>aCalc(AS.s[0])!=='load'&&aCalc(AS.s[1])!=='load'")
-    f0=page.evaluate("[aCalc(AS.s[0]).sum('atkF'),aCalc(AS.s[0]).sum('cr'),aCalc(AS.s[1]).sum('d雷')]")
+    q="[0,1].flatMap(i=>{const R=aCalc(AS.s[i]);return [R.sum('atkF'),R.sum('cr'),R.sum('d雷'),R.sum('rxAgg'),R.sum('rd雷')]})"
+    f0=page.evaluate(q)
     page.evaluate("document.querySelector('#aSubs [data-sec=add]').click()");page.wait_for_timeout(150)
-    page.evaluate("document.querySelector('[data-food=\"atk|仙跳牆\"]').click();document.querySelector('[data-food=\"atk|モンドの過去\"]').click();document.querySelector('[data-oil=雷]').click()")
-    f1=page.evaluate("[aCalc(AS.s[0]).sum('atkF'),aCalc(AS.s[0]).sum('cr'),aCalc(AS.s[1]).sum('d雷'),aCalc(AS.s[1]).sum('cr')-aCalc(AS.s[1],false,false,true).sum('cr')]")
-    assert f1[0]==f0[0] and abs(f1[1]-f0[1]-20)<1e-9 and f1[2]-f0[2]==25,(f0,f1)
+    page.locator('.afcb[data-fdg=atk]').click();page.locator('#fPkG [data-fdv="仙跳牆"]').click()
+    page.locator('.afcb[data-fdg=atk]').click();page.locator('#fPkG [data-fdv="モンドの過去"]').click()
+    page.locator('.afcb[data-fdg=oil]').click();page.locator('#fPkG [data-fdv="雷"]').click()
+    assert page.locator('#fPk').is_hidden() and page.locator('.afcb').count()==3
+    page.fill('[data-man=agg]','15');page.fill('[data-man=res]','10');page.wait_for_timeout(200)
+    f1=page.evaluate(q)
+    d=[round(b-a,6) for a,b in zip(f0,f1)]
+    assert d==[0,20,25,15,10, 0,20,25,0,10],(f0,f1,d)
     assert not errors,errors
     print(result)
