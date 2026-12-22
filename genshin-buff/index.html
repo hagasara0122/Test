@@ -65,6 +65,9 @@ button,input{font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;border-bottom:1px solid var(--line);padding-bottom:18px}
 h1{font-size:clamp(30px,5vw,46px);letter-spacing:.02em}
 h1 .gs{font-size:1.2em}
+/* キャラ・武器検索の白字見出しは削除（2026-12-22 ユーザー指定）。検索欄を上へ詰める */
+#s-top,#s-wpn{padding-top:8px}
+#s-top .search,#s-wpn .search{margin-top:0}
 h1 small{display:block;font:13px/1.4 "GenEiLateGo","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--mute);margin-top:10px;letter-spacing:0;opacity:.85}
 .search{position:relative;flex:1 1 320px;max-width:520px;margin-top:34px}
 .search input{width:100%;height:58px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 50px 0 18px;font-size:17px}
@@ -146,9 +149,8 @@ body.vauto #s-auto{padding-top:0}
   <button type="button" class="vtab" role="tab" id="vt-wpn" aria-controls="s-wpn" aria-selected="false" data-v="wpn" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 2.5l2 2-9.5 9.5-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 11.5l4 4M3 17l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>武器検索</button>
 </div>
 </nav>
-<header class="band" id="s-top">
+<header class="band" id="s-top" aria-label="キャラ検索">
   <div class="top">
-    <h1><span class="gs">原神</span>キャラ検索<small>キャラを選択して天賦やバフを確認できます。</small></h1>
     <div class="search">
       <input id="q" type="text" placeholder="キャラ名を入力（例：フリーナ）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="キャラ名で検索">
       <button class="clr" id="clr" aria-label="入力を消す" hidden>×</button>
@@ -561,9 +563,8 @@ foot{display:block}
 .weff .rall i{font-style:normal;color:var(--mute)}
 .wnote{color:var(--mute);font-size:12.5px;margin:10px 0 0}
 </style>
-<section class="band" id="s-wpn">
+<section class="band" id="s-wpn" aria-label="武器検索">
   <div class="top">
-    <h1><span class="gs">原神</span>武器検索<small>武器を選択して、ステータスと武器効果を確認できます。</small></h1>
     <div class="search">
       <input id="wq" type="text" placeholder="武器名を入力（例：霧切の廻光）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wsug" aria-label="武器名で検索">
       <button class="clr" id="wclr" aria-label="入力を消す" hidden>×</button>
