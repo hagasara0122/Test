@@ -4335,7 +4335,7 @@ $('aPan').addEventListener('click',e=>{
  const x=AS.s[AS.i],id=t.dataset.br||t.dataset.bto,r=bRows(x).find(z=>bId(z)===id),o=x.b[id][2];
  if(t.dataset.br){
    const el=t.dataset.el;
-   o.choice=o.choice.includes(el)?o.choice.filter(k=>k!==el):[11,94,95,603,611,1076].includes(r[7].id)?[el]:[...o.choice,el];
+   o.choice=o.choice.includes(el)?o.choice.filter(k=>k!==el):[11,90,94,95,603,611,1076].includes(r[7].id)?[el]:[...o.choice,el];
  }else{o.recipient=+t.dataset.slot;if(COLUP[r[7]?.id]&&x.c==='コロンビーナ')for(const z of colUpRows(x))x.b[bId(z)][2].recipient=o.recipient}
  aBf();asv();
 });
@@ -4425,6 +4425,8 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
     if(v[0]==='auto'){
       const opt=v[2]||{},defaults=bDefault(r)[2];
       v[2]={...defaults,...opt,choice:Array.isArray(opt.choice)?opt.choice:[],manual:opt.manual||{}};
+      // スクロース突破1（90）は1元素だけ（2026-12-22 ユーザー指定）。旧保存で複数あれば最初の1つ
+      if(r[7].id===90&&v[2].choice.length>1)v[2].choice=v[2].choice.slice(0,1);
     }else if(!v[0]||v[0]===old[0]&&v[1]===old[1])g.b[id]=bDefault(r);
     else if(bChoices[r[7].id]&&r[7].keys.includes(v[0])){
       const fresh=bDefault(r),o=fresh[2],el=v[0].slice(-1);
