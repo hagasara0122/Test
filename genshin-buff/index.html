@@ -636,6 +636,8 @@ foot{display:block}
 .asecs button{appearance:none;flex:1 1 auto;min-width:0;padding:7px 2px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 .asecs button[aria-pressed=true]{color:var(--gold2);border-color:var(--gold2);background:#1f1a14}
 #aPan[data-sec] .asec{display:none}
+#talTop .weBox{margin-bottom:12px}
+#talTop .apol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#talTop .apol button{min-width:0;padding-left:0;padding-right:0}
 .afc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .afcb{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:9px 8px;border:1px solid var(--line);border-radius:12px;background:#16161a;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .afcb small{color:var(--mute);font-size:11px}.afcb b{font-size:13px;color:var(--gold2);line-height:1.3;word-break:break-all}.afcb span{font-size:10.5px;color:var(--mute);line-height:1.35}
@@ -2091,7 +2093,7 @@ function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrate
   // 項目タブ（2026-12-22 ユーザー指定）：キャラ枠タブの下の「ステータス／天賦・凸／武器／聖遺物／敵／追加バフ／ダメージ」で表示する欄を切り替える（ASEC）
   const sec=(k,h)=>`<div class="asec" data-sec="${k}">${h}</div>`;
   $('aPan').innerHTML=sec('stat',`<div class="dstep"><h3>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3>ステータス一覧</h3><div class="ast" id="aSt"></div></div>`)
-    +sec('tal',`<div class="dstep"><h3>天賦・凸のバフ</h3><div id="resoPanel"></div><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div>`)
+    +sec('tal',`<div class="dstep"><h3>天賦・凸のバフ</h3><div id="talTop"></div><div id="resoPanel"></div><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div>`)
     +sec('wpn',`<div class="dstep"><h3>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`)
     +sec('art',`<div class="dstep"><h3>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`)
     +sec('enemy',`<div class="dstep"><h3>敵</h3><div id="aEn"></div></div>`)
@@ -2909,7 +2911,12 @@ function manPanel(x){
 }
 $('aPan').addEventListener('input',e=>{const t=e.target.closest('[data-man]');if(!t)return;const x=AS.s[AS.i];x.man={...(x.man||{})};const v=t.value.trim();if(v===''||!Number.isFinite(+v))delete x.man[t.dataset.man];else x.man[t.dataset.man]=+v;const c=$('aPan').querySelector('[data-manclr]');if(c)c.disabled=!Object.keys(x.man).length;asv()});
 $('aPan').addEventListener('click',e=>{if(!e.target.closest('[data-manclr]'))return;const x=AS.s[AS.i];x.man={};$('manPanel').innerHTML=manPanel(x);asv()});
-function moonPanel(){resoPanel();
+// 「天賦・凸」タブ上部：元素反応（オンフィールドの攻撃に適用）と極星フィールド（チーム共通）（2026-12-22 ユーザー指定。以前はダメージ欄）
+function talTop(){const el=$('talTop');if(!el)return;const x=AS.s[0],rx=x.rx||'',field=polarField(AS.polar);
+ el.innerHTML=`<div class="weBox"><span>元素反応（オンフィールド${x.c?'：'+esc(x.c):''}の攻撃）</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],...dmgReactions].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`
+  +`<div class="weBox"><span>極星フィールドのカウント（チーム共通）</span><div class="aseg apol" role="group" aria-label="極星フィールドのカウント">${polarOptions.map(([key,label])=>`<button type="button" data-direct="polar" data-value="${key}" aria-pressed="${AS.polar===key}">${label}</button>`).join('')}</div><p class="anote">${polarNote(field)}</p></div>`;
+}
+function moonPanel(){talTop();resoPanel();
  const el=$('moonPanel');if(!el)return;
  const list=moonSources(),g=list.find(y=>y.c===AS.moonSource),level=moonLevel();
  el.innerHTML=level?`<div class="weBox"><span>月兆・${level===2?'満照':'初照'}</span>${list.length?`<p class="anote">直近20秒で最後に元素スキル・元素爆発を発動した非月兆キャラ</p><div class="aseg" role="group" aria-label="月兆の祝福">${['',...list.map(y=>y.c)].map(n=>`<button type="button" data-moon="${esc(n)}" aria-pressed="${n===(g?.c||'')}">${esc(n||'なし')}</button>`).join('')}</div><p class="anote">全員の月反応ダメージ +${fP(moonBonus(g))}（最大36%・重複不可）</p>`:''}</div>`:'';
@@ -3340,9 +3347,7 @@ function reactionTalents(x,D,R){
    if(check('c1','1凸・二十三夜待ち'))follow('1凸 二十三夜待ち・追撃',mode,mode?400:1000,'em');break;
  }
  const field=polarField(AS.polar),kc=field.kc;
- if(field.buff||modes.includes(E)||name==='ミティヤ'||AS.s.some(g=>['氷','雷'].includes(g.c&&cBy(g.c)?.el))||name==='ドール'){
-   ui.push('<div class="aopt arx"><span>極星フィールドのカウント（チーム共通）</span><div class="aseg" role="group" aria-label="極星フィールドのカウント">'+polarOptions.map(([key,label])=>`<button type="button" data-direct="polar" data-value="${key}" aria-pressed="${AS.polar===key}">${label}</button>`).join('')+'</div></div><p class="anote">'+polarNote(field)+'</p>');
- }
+ // 極星フィールドの選択は「天賦・凸」タブの上部（talTop）に移動（2026-12-22 ユーザー指定）
  return {rows,skip,kc,mode,html:ui.length?'<div class="astc directOpts"><h4>天賦の発動条件</h4>'+ui.join('')+'<p class="anote">攻撃の条件を選び、バフは「天賦・凸」タブで設定してください。</p></div>':''};
 }
 
@@ -3638,7 +3643,7 @@ $('aPan').addEventListener('click',e=>{const r=e.target.closest('[data-fx]');if(
 $('aPan').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-fx]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fxOpen(+r.dataset.fx)}});
 const dmgReactions=[['amp1','蒸発',{炎:1.5,水:2}],['amp2','溶解',{炎:2,氷:1.5}],['agg','激化',{雷:1.15,草:1.25}]];
 const reactionRates=Object.fromEntries(dmgReactions.map(([key,,rates])=>[key,rates]));
-function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh();
+function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh();talTop();
  // オフフィールドの枠を表示中でも、ダメージタブにはオンフィールド（1人目）のキャラのダメージを表示（2026-12-22 ユーザー指定）
  const f=AS.s[0].c,el=$('aDm');if(AS.i!==0&&f&&el)el.insertAdjacentHTML('afterbegin',`<p class="anote admOn">オンフィールド：<b>${esc(f)}</b>のダメージ（設定の変更は1人目に反映）</p>`)}
 // 探索時は指定した1ヒットだけを同じ式で計算。表示用の内訳・ページは更新しない。
@@ -3827,9 +3832,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${rate<0?"※":""}${esc(dmgLabel(a.n))}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${esc(title)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${critWarning(pg.r.map(r=>AFX[r[6]]?.rate))}${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   if(probe)return probe.result;
-  const rxH=`<div class="aopt arx"><span>元素反応</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],...dmgReactions].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`;
   const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「天賦・凸」タブで元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
-  el.innerHTML=direct.html+rxH+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「天賦・凸」タブで選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
+  el.innerHTML=direct.html+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「天賦・凸」タブで選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
 
 // 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの4ページ（通常・スキル・爆発・凸/固有天賦の追撃。追撃は2026-12-15 ユーザー指定）に。表示中のページは DKP で保持
 function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const fc=AS.s[0].c&&cBy(AS.s[0].c);

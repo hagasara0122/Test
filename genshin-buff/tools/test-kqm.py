@@ -30,13 +30,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     quick=page.locator('.dkRx button')
     assert quick.all_text_contents()==['蒸発','溶解']
     def selected_rx():
-        return page.locator('#aDm [data-rx][aria-pressed=true]').get_attribute('data-rx')
+        return page.locator('#talTop [data-rx][aria-pressed=true]').get_attribute('data-rx')
     def burst_value():
         return page.evaluate("()=>hits().find(p=>p.g===2).r[0][3]")
     base=burst_value()
     quick.first.click()
     assert selected_rx()=='amp1' and burst_value()>base
-    page.locator('#aDm [data-rx=amp2]').click()
+    page.locator('#talTop [data-rx=amp2]').click()
     assert quick.last.get_attribute('aria-pressed')=='true'
     quick.last.click()
     assert selected_rx()=='' and burst_value()==base
@@ -858,7 +858,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("AS.s[0].rx='';AS.i=1;aRender();document.querySelector('#aSubs [data-sec=dmg]').click()");page.wait_for_timeout(300)
     t=page.locator('#aDm').inner_text()
     assert 'オンフィールド：フィッシュルのダメージ' in t and page.locator('#aDm .admr').count()>3,t[:200]
-    rx=page.locator('#aDm [data-rx]').first
+    page.evaluate("document.querySelector('#aSubs [data-sec=tal]').click()");page.wait_for_timeout(200)
+    assert 'オンフィールド：フィッシュル' in page.locator('#talTop').inner_text() and page.locator('#talTop [data-direct=polar]').count()==14
+    assert page.locator('#aDm [data-rx],#aDm [data-direct=polar]').count()==0
+    rx=page.locator('#talTop [data-rx]').first
     if rx.count():
         rx.click();page.wait_for_timeout(200);assert page.evaluate("AS.s[1].rx||''")=='' 
     assert not errors,errors
