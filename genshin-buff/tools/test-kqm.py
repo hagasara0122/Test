@@ -806,6 +806,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         page.evaluate(f"document.querySelector('#aSubs [data-sec={k}]').click()");page.wait_for_timeout(150)
         vis=page.evaluate("[...document.querySelectorAll('#aPan .asec')].filter(e=>e.offsetParent).map(e=>e.dataset.sec)")
         assert vis==[k],(k,vis)
+        assert page.locator('.scoreDock').is_visible()==(k!='dmg'),k
         for i in ids:assert page.evaluate(f"(()=>{{const e=document.getElementById('{i}');return !!e&&e.closest('.asec').dataset.sec}})()")==k,(k,i)
     assert page.evaluate("document.querySelector('#aSubs [data-sec=dmg]').getAttribute('aria-pressed')")=='true'
     page.reload(wait_until='networkidle');page.evaluate("document.getElementById('allsec')?.remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
