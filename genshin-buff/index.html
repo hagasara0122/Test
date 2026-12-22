@@ -105,9 +105,9 @@ body:not(.vauto) #s-auto{display:none}
 .vtab[hidden]{display:none!important}
 body:not(.vart) #s-art{display:none}
 body.vart #s-top,body.vart #s-flt,body.vart #s-list,body.vart #buff,body.vart #s-mat{display:none}
-body.vart #s-art{padding-top:22px}
+body.vart #s-art{padding-top:8px}
 body.vauto #s-top,body.vauto #s-flt,body.vauto #s-list,body.vauto #buff,body.vauto #s-mat{display:none}
-body.vauto #s-auto{padding-top:22px}
+body.vauto #s-auto{padding-top:0}
 @media(max-width:440px){.vtabs{padding-left:2px;padding-right:2px}.vtab{padding:7px 5px 8px;font-size:12px;flex:0 1 auto}.vtab svg{display:none}.vlb{display:flex;flex-direction:column;align-items:center;line-height:1.2}.vsub{font-size:11px}}
 /* 上部タブは幅いっぱいに均等に広げる（2026-12-19 ユーザー指定） */
 .vtab{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
@@ -941,8 +941,7 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
 #aPan #aePanel .weBox+.weBox{margin-top:14px}
 #aPan .astc>h4:first-child,#aPan .weHead{border-bottom:1px solid #48454a;padding-bottom:7px;margin-bottom:7px}
 </style>
-<section class="band" id="s-auto" aria-labelledby="auT">
-  <h2 class="t" id="auT">ダメージ計算</h2>
+<section class="band" id="s-auto" aria-label="ダメージ計算">
   <div class="ahead"><div class="atabs" id="aTabs" role="tablist" aria-label="キャラ枠"></div><div class="asecs" id="aSubs" role="group" aria-label="表示する項目"></div></div>
   <div id="aPan" role="tabpanel"></div>
 </section>
@@ -953,8 +952,7 @@ details.astd>summary:focus-visible{outline:2px solid var(--gold2);outline-offset
   <div class="apkf" id="aPkW" role="group" aria-label="武器種で絞り込み"></div>
   <div class="apkg" id="aPkG"></div>
 </div></div>
-<section class="band" id="s-art" aria-labelledby="gaT">
-  <h2 class="t" id="gaT">聖遺物登録</h2>
+<section class="band" id="s-art" aria-label="聖遺物登録">
   <div id="gaSearch"></div>
   <details class="gac" id="gaGood">
     <summary>Genshin Optimizer から読み込む</summary>
