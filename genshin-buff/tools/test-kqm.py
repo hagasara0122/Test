@@ -544,6 +544,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
           for(const v of ids){const [i,n]=String(v).split(':'),r=bRows(x).find(r=>r[7].id===+i);const d=bDefault(r);if(n)d[2].n=+n;x.b[bId(r)]=d}eval(js);aRender();
           return Object.fromEntries(hits().flatMap(p=>p.r.map(r=>[p.g+'|'+r[0],[r[5],r[2]]])))}""",[c,cn,[str(i) for i in ids],js])
     acts=lambda:page.evaluate("()=>bAct(AS.s[0]).map(a=>a[3])")
+    # 戦意200の倍率は2凸の基礎攻撃力や外部攻撃力バフに依存しない
+    for ids,pct in [(['293:200'],1625.2),(['293:200',297,299],1745.2),(['293:100',297,299],1405.2)]:
+        setc('マーヴィカ',3,ids,"x.tl[2]=13;x.direct={mavBurst:'on'}")
+        assert str(pct)+'%' in ' '.join(page.locator('.adm').all_text_contents()),pct
     # ニコの連動と完凸時の控え・同元素重複
     setc('ニコ',6,[],"AS.s[1].c='モナ';AS.s[2].c='刻晴';AS.s[3].c='ベネット'")
     def nico_toggle(i):

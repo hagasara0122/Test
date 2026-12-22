@@ -3660,11 +3660,11 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       const muaF=x.c==='ムアラニ'&&k==='s'&&ty==='na'&&S.hp?R.byId(639)+R.byId(643):0;
       if(muaF)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+muaF/S.hp*100]:[q,m])};
       // マーヴィカの戦意（293）と2凸（299）の加算は双駆輪の通常・重撃と墜陽斬の攻撃力倍率に直接加算（2026-12-22 ユーザー指定。特殊乗算も加算分に掛かる）
-      const mavF=x.c==='マーヴィカ'&&['na','ca','bu'].includes(ty)&&(k==='b'||k==='s'&&a.n.startsWith('双駆輪'))&&S.atk?R.byId(293,'f'+ty)+R.byId(299,'f'+ty):0;
-      if(mavF)a={...a,t:a.t.some(([q])=>q==='atk')?a.t.map(([q,m])=>q==='atk'?[q,m+mavF/S.atk*100]:[q,m]):[...a.t,['atk',mavF/S.atk*100]]};
+      const mavRate=mav&&['na','ca','bu'].includes(ty)&&(k==='b'||k==='s'&&a.n.startsWith('双駆輪'))?R.byId(293,'rate'+ty)+R.byId(299,'rate'+ty):0;
+      if(mavRate)a={...a,t:a.t.map(([q,m])=>[q,q==='atk'?m+mavRate:m])};
       const mulP=hitSum('mul'+ty);
-      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100)*(a.mulx||1),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
-      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF-mavF],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100)*(a.mulx||1),rateP=hitSum('rate'+ty)-mavRate-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
+      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)+skillBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       const rate=hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2);
@@ -4187,7 +4187,7 @@ function bVal(r,g,x,v,get,limited=false){
    else if(i===198)val=2;
    else if(i===210)val=talent('s'+n)-talent('s0');
    else if(i===261)val=talent('s2')*2;
-   else if(i===293)val=limited?null:stat('atk')*talent(['b3','b4','b2'][j])/100;
+   else if(i===293)val=talent(['b3','b4','b2'][j]);
    else if(i===311)val=limited?null:stat('hp')*(j?.06:.036);
    else if(i===317||i===507)val=talent('s0')-100;
    else if(i===351)val=talent('n3',n)-talent('n3');
@@ -4226,7 +4226,7 @@ function bVal(r,g,x,v,get,limited=false){
    }else if(i===238||i===239||i===240)val=limited?null:Math.min(talent('b3'),stat('atk')*talent(i===239?'b2':'b1')/100);
    // ニコのスキル（虚己の恵み）：ニコの攻撃力×上昇率（上限あり）。参照する攻撃力からは、ニコ自身のスキル・突破1（276）・2凸（278）の攻撃力アップを除く（2026-12-15 ユーザー指定）
    else if(i===275){const R=limited?null:get(g);val=limited?null:Math.min(talent('s4'),(stat('atk')-(R?R.byId(276,'atkF')+R.byId(278,'atkF'):0))*talent('s3')/100)}
-   else if(i===299)val=limited?null:stat('atk')*[.6,.9,1.2][j];
+   else if(i===299)val=[60,90,120][j];
    else if(i===382)val=15*Math.max(0,party.filter(e=>e==='岩').length-1);
    else if(i===383)val=60*party.filter(e=>e==='水').length;
    else if(i===407)val=20*Math.min(2,party.filter(e=>'炎水雷氷'.includes(e)).length);
@@ -4241,7 +4241,7 @@ function bVal(r,g,x,v,get,limited=false){
    if(i>=682&&i<=686&&!isFront(x))val*=1.6;
    if(i===195||i===197)val=Math.min(val,i===195?1800:2700);
    // ローエンの闘争心によるスキル・爆発のダメージアップはダメージバフではなく特殊乗算（2026-12-15 ユーザー指定）
-   const key=[482,483,484,488].includes(i)?{tsk:'mulsk',tbu:'mulbu'}[k]||k:k;
+   const key=i===293||i===299?'rate'+k.slice(1):[482,483,484,488].includes(i)?{tsk:'mulsk',tbu:'mulbu'}[k]||k:k;
    out.push([key,Number.isFinite(val)?val:null]);
  }
  // HP参照用の再計算ではHP+20%だけを残し、加算の再帰を防ぐ。
@@ -4352,8 +4352,8 @@ function bRefresh(){
    if(COLUP[r[7]?.id]&&x.c==='コロンビーナ'){const sum=new Map();for(const z of colUpRows(x))for(const [k,val] of bVal(z,x,target,x.b[bId(z)],get))sum.set(k,(sum.get(k)||0)+(val||0));vals=[...sum]}
    let rows=vals.map(([k,val])=>[bName(k),val,bPct(k)]);
    // マーヴィカの戦意（293）・2凸（299）は攻撃力倍率への加算として表示（2026-12-22 ユーザー指定。計算も倍率に直接加算）
-   if(x.c==='マーヴィカ'&&[293,299].includes(r[7]?.id)){const R=get(x),atk=R&&R.atk.base+R.atk.add;
-     if(atk)rows=vals.map(([k,val])=>[({fna:'双駆輪の通常攻撃',fca:'双駆輪の重撃',fbu:'墜陽斬'}[k]||bName(k))+'の攻撃力倍率',val==null?null:val/atk*100,true])}
+   if(x.c==='マーヴィカ'&&[293,299].includes(r[7]?.id))
+     rows=vals.map(([k,val])=>[({ratena:'双駆輪の通常攻撃',rateca:'双駆輪の重撃',ratebu:'墜陽斬'}[k]||bName(k))+'の攻撃力倍率',val,true]);
    p.innerHTML=!rows.length?'対象を選択してください。':rows.map(([name,val,pc])=>`<span>${esc(name)}${val==null?'<b class="z">数値なし（計算に入りません）</b>':`<b>${val<0?'−':'+'}${pc?(+Math.abs(val).toFixed(2))+'%':(+Math.abs(val).toFixed(1)).toLocaleString('ja-JP')}</b>`}</span>`).join('');
  });
 }
