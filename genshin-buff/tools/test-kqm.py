@@ -809,6 +809,28 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     names=page.locator('#aSubs button').all_inner_texts()
     assert names==['ステータス','天賦・凸','武器','聖遺物','敵','追加バフ','ダメージ'],names
     want={'stat':['aSt'],'tal':['aBf','resoPanel'],'wpn':['wePanel'],'art':['aePanel'],'enemy':['aEn'],'add':[],'dmg':['aDm']}
+    page.click('#aSubs [data-sec=stat]')
+    touch=page.context.new_cdp_session(page)
+    def swipe(dx,dy=0,y=310):
+        for i in range(7):
+            touch.send('Input.dispatchTouchEvent',{'type':'touchStart' if not i else 'touchMove','touchPoints':[{'x':188+dx*i/6,'y':y+dy*i/6}]})
+        touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        page.wait_for_timeout(200)
+    sec=lambda:page.locator('#aPan').get_attribute('data-sec')
+    page.evaluate("window.scrollTo(0,0)")
+    swipe(110)
+    assert sec()=='stat'
+    for key in list(want)[1:]:
+        swipe(-110)
+        assert sec()==key,(sec(),key)
+    swipe(-110)
+    assert sec()=='dmg'
+    swipe(110)
+    assert sec()=='add'
+    swipe(-25)
+    assert sec()=='add'
+    swipe(-110)
+    assert sec()=='dmg'
     for k,ids in want.items():
         page.evaluate(f"document.querySelector('#aSubs [data-sec={k}]').click()");page.wait_for_timeout(150)
         vis=page.evaluate("[...document.querySelectorAll('#aPan .asec')].filter(e=>e.offsetParent).map(e=>e.dataset.sec)")
