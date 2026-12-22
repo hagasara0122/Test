@@ -3633,9 +3633,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // ムアラニのサメサメバイトの加算（639 ウェーブチャージ・643 1凸）は天賦のHP倍率への加算として扱い、敵の数の特殊乗算も掛ける（2026-12-21 ユーザー指定）
       const muaF=x.c==='ムアラニ'&&k==='s'&&ty==='na'&&S.hp?R.byId(639)+R.byId(643):0;
       if(muaF)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+muaF/S.hp*100]:[q,m])};
+      // マーヴィカの戦意（293）と2凸（299）の加算は双駆輪の通常・重撃と墜陽斬の攻撃力倍率に直接加算（2026-12-22 ユーザー指定。特殊乗算も加算分に掛かる）
+      const mavF=x.c==='マーヴィカ'&&['na','ca','bu'].includes(ty)&&(k==='b'||k==='s'&&a.n.startsWith('双駆輪'))&&S.atk?R.byId(293,'f'+ty)+R.byId(299,'f'+ty):0;
+      if(mavF)a={...a,t:a.t.some(([q])=>q==='atk')?a.t.map(([q,m])=>q==='atk'?[q,m+mavF/S.atk*100]:[q,m]):[...a.t,['atk',mavF/S.atk*100]]};
       const mulP=hitSum('mul'+ty);
       const rf=a.noAura?null:rxF(el2),statV=a.t.reduce((s,[q,m])=>s+S[q]*m/100,0)*(1+mulP/100)*(a.mulx||1),rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0),rateV=S.atk*rateP/100;
-      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
+      const flatP=[['攻撃種の実数加算',hitSum('f'+ty)-muaF-mavF],[el2+'の実数加算',hitSum('flat'+el2)],['凝結の調整',-(a.n.startsWith('重撃・凝結')&&active?S.atk*.8:0)],['追加分',a.flat||0]].filter(v=>v[1]),flatV=flatP.reduce((t,v)=>t+v[1],0);
       const base=statV+rateV+flatV+(rf?rf.add:0),bon=1+(hitSum('d'+el2)+hitSum('t'+ty)+skillBonus)/100,res=resM((ER[el2]-hitSum('rd'+el2))/100);
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       const rate=hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2);
@@ -3848,7 +3851,7 @@ const buffBriefs={
  647:'控えの元素スキルにHP上限30,000超過分の8%を実数加算（最大2,800）',
  648:'控えの元素スキルにHP上限30,000超過分の10%を実数加算（最大3,500）',
  662:'豊穣の核のダメージバフ　HP上限30,000超過分1,000につき+9%（最大400%）',
- 283:'蒸発・溶解反応によるダメージ+40%',299:'双駆輪の通常攻撃・重撃・墜陽斬に攻撃力の60%・90%・120%をそれぞれ実数加算',
+ 283:'蒸発・溶解反応によるダメージ+40%',299:'双駆輪の通常攻撃・重撃・墜陽斬の攻撃力倍率に60%・90%・120%をそれぞれ加算',
  310:dehyaC1Label,329:'ポンポン轟撃へのダメージバフ+50%',330:'ポンポン轟撃の特殊乗算（勲章1・2・3枚で115%・130%・150%）',
  332:'敵の防御力−23%（元素スキル命中後10秒）',333:'一触即発へのダメージバフ+100%（クレー出場中）',334:'クレー以外の味方の炎元素ダメージバフ+10%',335:'クレーの炎元素ダメージバフ+50%',
  670:'出場キャラの全ダメージバフ+1%から毎秒+3.5%（最大50%）'
@@ -3890,7 +3893,7 @@ function additionBrief(r,x){
  case 238:case 239:case 240:return (id===239?'夜魂値1につき':'')+'出場キャラの攻撃力にイアンサの攻撃力の'+pct(rate(id===239?'b2':'b1'))+'を加算（上限'+rate('b3')+'）';
  case 277:return '魔導キャラのミステリウムの影にニコの攻撃力の300%を実数加算';
  case 275:return '攻撃力にニコの攻撃力の'+pct(rate('s3'))+'を加算（上限'+rate('s4')+'）';
- case 293:return '戦意1につき双駆輪の通常・重撃・墜陽斬に攻撃力の'+['b3','b4','b2'].map(c=>pct(rate(c))).join('・')+'をそれぞれ実数加算';
+ case 293:return '戦意1につき双駆輪の通常・重撃・墜陽斬の攻撃力倍率に'+['b3','b4','b2'].map(c=>pct(rate(c))).join('・')+'をそれぞれ加算';
  case 432:return '通常・重撃・落下にHP上限の1.39%、スキルに1.9%、爆発に33%を実数加算';
  case 436:case 437:return target+'にイルーガの元素熟知の'+pct(rate(id===436?'b1':'b2'))+'を実数加算';
  case 441:case 442:return '水・岩キャラ1/2/3人で'+target+'にイルーガの元素熟知の'+(id===441?'7/14/24%':'48/96/160%')+'を実数加算';
