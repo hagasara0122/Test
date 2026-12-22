@@ -636,6 +636,11 @@ foot{display:block}
 .asecs button{appearance:none;flex:1 1 auto;min-width:0;padding:7px 2px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 .asecs button[aria-pressed=true]{color:var(--gold2);border-color:var(--gold2);background:#1f1a14}
 #aPan[data-sec] .asec{display:none}
+#foodPanel .weBox+.weBox{margin-top:14px}
+.afl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}
+.afl button{appearance:none;display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.afl button small{color:var(--mute);font-size:11px;line-height:1.35}
+.afl button[aria-pressed=true]{border-color:var(--gold2);background:#1f1a14;color:var(--gold2)}
 /* ダメージタブでは下部固定のダメージ表示を出さない（2026-12-22 ユーザー指定） */
 #aPan[data-sec=dmg] .scoreDock{display:none}
 #s-auto:has(#aPan[data-sec=dmg]){padding-bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -1999,8 +2004,8 @@ const wB=n=>AW&&AW.w.find(x=>x.n===n);
 const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px">${cimg(c.n,s,'')}</span>`;
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120)}
-  (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩'].includes(o.oil))AS.oil=o.oil;if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120)}
+  (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.food&&typeof x.food==='object'){y.food={};for(const g of ['atk','def'])if(typeof x.food[g]==='string')y.food[g]=x.food[g]}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(x.ae&&typeof x.ae==="object")y.ae={...x.ae};
     const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(x.direct&&typeof x.direct==="object")y.direct={...x.direct};if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(y.c==='アナスターシャ')y.cl=Math.min(y.cl,10);if(['amp1','amp2','agg'].includes(x.rx))y.rx=x.rx;if(Array.isArray(x.tl))x.tl.slice(0,3).forEach((v,i)=>{if(iv(v,1,15))y.tl[i]=v});if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;if(x.b&&typeof x.b==='object')Object.entries(x.b).forEach(([id,v])=>{if(Array.isArray(v)&&typeof v[0]==='string'&&isFinite(+v[1]))y.b[id]=[v[0],+v[1],v[2]]});
@@ -2080,7 +2085,7 @@ function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrate
     +sec('wpn',`<div class="dstep"><h3>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`)
     +sec('art',`<div class="dstep"><h3>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`)
     +sec('enemy',`<div class="dstep"><h3>敵</h3><div id="aEn"></div></div>`)
-    +sec('add',`<div class="dstep"><h3>追加バフ</h3><p class="anote">料理バフ・手入力の追加バフは準備中です。</p></div>`)
+    +sec('add',`<div class="dstep"><h3>料理・薬剤</h3><div id="foodPanel">${foodPanel(x)}</div></div><div class="dstep"><h3>手入力の追加バフ</h3><p class="anote">準備中です。</p></div>`)
     +sec('dmg',`<div class="dstep"><h3>ダメージ</h3><div class="ast" id="aDm"></div></div>`)
     +`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`;aSubs();aBf();queueMicrotask(()=>aEn());aStat()}
 // eq：装備中の部位数（未装備を除く。2026-12-15）
@@ -2848,6 +2853,29 @@ $('aPan').addEventListener('change',e=>{
  const t=e.target.closest('[data-reso]');if(!t)return;
  AS.reso={...(AS.reso||{}),[t.dataset.reso]:t.checked};asv();
 });
+// 料理・薬剤（2026-12-22 ユーザー指定）：攻撃系・防御系の料理は枠ごとに1つずつ（x.food）、薬剤（オイル）はチーム全員に1つ（AS.oil）
+const FOODS={atk:[['仙跳牆',[['atkF',372],['cr',12]]],['モンドの過去',[['cr',20],['cd',20]]],['ドゥボールケーキ・デラックス',[['atkF',384],['cr',14]]],['黄金のホワイエ',[['atkF',372],['cd',24]]]],
+ def:[['パステル・デ・ハイバ',[['hpP',30],['er',20]]],['フォカロルスのために',[['hpP',25]]],['プル・ラ・ジャスティス',[['hpP',30]]],['黄金ガニ',[['defF',308],['heal',10]]]]};
+const OILS=[['炎','烈火のオイル'],['水','激流のオイル'],['氷','霜劫のオイル'],['風','狂風のオイル'],['雷','驚雷のオイル'],['岩','磐石のオイル']];
+const FOODN={atkF:'攻撃力',hpP:'HP',defF:'防御力',cr:'会心率',cd:'会心ダメージ',er:'元素チャージ効率',heal:'与える治療効果'};
+const foodTxt=L=>L.map(([k,v])=>FOODN[k]+'+'+v+(['atkF','defF'].includes(k)?'':'%')).join('・');
+function foodAdd(x,add){
+ for(const g of ['atk','def']){const f=FOODS[g].find(a=>a[0]===x.food?.[g]);if(f)f[1].forEach(([k,v])=>add(k,v,'料理：'+f[0]))}
+ const o=OILS.find(a=>a[0]===AS.oil);if(o)add('d'+o[0],25,'薬剤：'+o[1]);
+}
+function foodPanel(x){
+ const btn=(attr,val,on,name,sub)=>`<button type="button" ${attr}="${esc(val)}" aria-pressed="${on}"><b>${esc(name)}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+ const grp=(g,t)=>`<div class="weBox"><span>${t}（1つまで）</span><div class="afl">${btn('data-food',g+'|',!x.food?.[g],'なし','')}${FOODS[g].map(([n,L])=>btn('data-food',g+'|'+n,x.food?.[g]===n,n,foodTxt(L))).join('')}</div></div>`;
+ return (x.c?grp('atk','攻撃系料理')+grp('def','防御系料理'):'<p class="abfe">キャラを選ぶと料理を選べます。</p>')
+  +`<div class="weBox"><span>薬剤（チーム全員・1つまで）</span><div class="afl">${btn('data-oil','',!AS.oil,'なし','')}${OILS.map(([e,n])=>btn('data-oil',e,AS.oil===e,n,ic(e,14)+e+'元素ダメージ+25%')).join('')}</div></div>`;
+}
+$('aPan').addEventListener('click',e=>{
+ const f=e.target.closest('[data-food]'),o=e.target.closest('[data-oil]');if(!f&&!o)return;
+ const x=AS.s[AS.i];
+ if(f){const [g,n]=f.dataset.food.split('|');x.food={...(x.food||{}),[g]:n||undefined};if(!n)delete x.food[g]}
+ else AS.oil=o.dataset.oil;
+ $('foodPanel').innerHTML=foodPanel(x);asv();
+});
 function moonPanel(){resoPanel();
  const el=$('moonPanel');if(!el)return;
  const list=moonSources(),g=list.find(y=>y.c===AS.moonSource),level=moonLevel();
@@ -2881,6 +2909,7 @@ function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.
     if(g)add('月反応',moonBonus(g),'月兆の祝福・'+g.c);
   }
   resoAdd(add);
+  foodAdd(x,add);
   const fieldBuff=polarField(AS.polar).buff;
   if(fieldBuff)for(const e of ['氷','雷'])add('d'+e,fieldBuff,'極星フィールド（'+AS.polar+'）');
   applyWeapons(x,add,preliminary);

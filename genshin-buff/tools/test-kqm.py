@@ -840,5 +840,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("document.querySelector('#aSubs [data-sec=dmg]').getAttribute('aria-pressed')")=='true'
     page.reload(wait_until='networkidle');page.evaluate("document.getElementById('allsec')?.remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
     assert page.evaluate("document.getElementById('aPan').dataset.sec")=='dmg'
+    # 料理・薬剤（2026-12-22 ユーザー指定）：攻撃系・防御系は1つずつ、薬剤はチーム全員
+    page.evaluate("""()=>{const x=AS.s[0];x.c='フィッシュル';x.cl=13;x.b={};x.food={};AS.oil='';AS.s[1].c='ベネット';AS.s[1].food={};AS.i=0;aRender()}""")
+    page.wait_for_function("()=>aCalc(AS.s[0])!=='load'&&aCalc(AS.s[1])!=='load'")
+    f0=page.evaluate("[aCalc(AS.s[0]).sum('atkF'),aCalc(AS.s[0]).sum('cr'),aCalc(AS.s[1]).sum('d雷')]")
+    page.evaluate("document.querySelector('#aSubs [data-sec=add]').click()");page.wait_for_timeout(150)
+    page.evaluate("document.querySelector('[data-food=\"atk|仙跳牆\"]').click();document.querySelector('[data-food=\"atk|モンドの過去\"]').click();document.querySelector('[data-oil=雷]').click()")
+    f1=page.evaluate("[aCalc(AS.s[0]).sum('atkF'),aCalc(AS.s[0]).sum('cr'),aCalc(AS.s[1]).sum('d雷'),aCalc(AS.s[1]).sum('cr')-aCalc(AS.s[1],false,false,true).sum('cr')]")
+    assert f1[0]==f0[0] and abs(f1[1]-f0[1]-20)<1e-9 and f1[2]-f0[2]==25,(f0,f1)
     assert not errors,errors
     print(result)
