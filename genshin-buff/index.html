@@ -3348,7 +3348,7 @@ function reactionTalents(x,D,R){
 
 function setDirect(t,value){
  if(t.dataset.direct==='polar'){AS.polar=value;asv();return}
- const x=AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;
+ const x=t.closest('#aDm')?AS.s[0]:AS.s[AS.i];(x.direct??={})[t.dataset.direct]=value;
  if(t.dataset.direct==='huHP'){
    if(x.w==='護摩の杖'){
      (x.we??={})['HP50%未満']=+huLow(x);
@@ -3638,16 +3638,16 @@ $('aPan').addEventListener('click',e=>{const r=e.target.closest('[data-fx]');if(
 $('aPan').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-fx]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fxOpen(+r.dataset.fx)}});
 const dmgReactions=[['amp1','蒸発',{炎:1.5,水:2}],['amp2','溶解',{炎:2,氷:1.5}],['agg','激化',{雷:1.15,草:1.25}]];
 const reactionRates=Object.fromEntries(dmgReactions.map(([key,,rates])=>[key,rates]));
-function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh()}
+function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh();
+ // オフフィールドの枠を表示中でも、ダメージタブにはオンフィールド（1人目）のキャラのダメージを表示（2026-12-22 ユーザー指定）
+ const f=AS.s[0].c,el=$('aDm');if(AS.i!==0&&f&&el)el.insertAdjacentHTML('afterbegin',`<p class="anote admOn">オンフィールド：<b>${esc(f)}</b>のダメージ（設定の変更は1人目に反映）</p>`)}
 // 探索時は指定した1ヒットだけを同じ式で計算。表示用の内訳・ページは更新しない。
 function aDmg0(probe=null){const real=$('aDm');if(!real)return;
-  // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。待機中の枠を表示中は「7 ダメージ」に注記だけ出し、
-  // 計算結果は下部固定のダメージ表示（ADP）にだけ使う（同日ユーザー指定：他キャラのタブでも下部固定を表示）
-  const off=!probe&&AS.i!==0,el=off?document.createElement('div'):real;
-  if(off)real.innerHTML='<p class="astn">待機中（オフフィールド）のキャラはダメージを表示しません。画面下にはオンフィールド（1人目）のキャラのダメージを表示しています。</p>';
+  // ダメージは常にオンフィールド（1人目）のキャラで計算（2026-12-15 ユーザー指定）。2026-12-22 から待機中の枠を表示中もダメージタブに1人目のダメージを表示（aDmg が見出しを付ける）
+  const el=real;
   const x=AS.s[0],c=x.c&&cBy(x.c),D=c&&DATA[c.n];if(probe&&(!c||!D))return;
   if(!probe){ADP=[];AFX=[]}
-  if(!c){el.innerHTML='<p class="astn">キャラを選ぶと表示されます。</p>';return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
+  if(!c){el.innerHTML=`<p class="astn">${AS.i?'オンフィールド（1人目）の':''}キャラを選ぶと表示されます。</p>`;return}if(!D){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const R=aCalc(x);if(probe&&(!R||R==='load'))return;if(!R||R==='load'){el.innerHTML='<p class="astn">キャラデータを読み込み中…</p>';return}
   const S={atk:R.atk.base+R.atk.add,hp:R.hp.base+R.hp.add,def:R.def.base+R.def.add,em:R.sum('em')};
   const cd=R.sum('cd')/100,cl=lvN(x.cl),elv=AS.e.lv,ER=enR(AS.e);
@@ -3670,7 +3670,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   const NH=nicoHits(x,c),XH=probe?[]:[...extraHits(x,R,direct),...(x.c==='ニコ'?NH.filter(a=>a.n.includes('合性')):NH)];
   const reactionHTML=probe?"":autoReactionPanel(x,R,ER,XH);
   const XT=XH.length||direct.rows.x.length?{name:'凸・固有天賦の追撃',max:1,rows:[]}:null;
-  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=off||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}if(sl&&k!=='x')atlRefresh(gi,+sl.value)
+  const grp=[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発'],['x','追撃']].map(([k,gn],gi)=>{if(probe&&gi!==probe.g)return '';const t=k==='x'?XT:D.tl&&D.tl[k];if(!t)return '';const lv=k==='x'?1:Math.min(talentLevel(x,gi),t.max),A=k==='x'?[...XH]:[];const sl=AS.i!==0||probe?null:$('aPan').querySelector(`.atlv[data-g="${gi}"]`);if(sl&&+sl.max!==t.max){sl.max=t.max;sl.value=Math.min(x.tl[gi],t.max);sl.closest('.alv').querySelector('.alvo').textContent='Lv.'+sl.value}if(sl&&k!=='x')atlRefresh(gi,+sl.value)
     const alt=special&&k==='n',source=alt?D.tl.s:t,level=alt?Math.min(x.tl[1],source.max):lv;
     source.rows.forEach(([lbl,v],idx)=>{
       // 安神秘法は両方とも攻撃力参照。HP条件で選ぶのは倍率だけ。

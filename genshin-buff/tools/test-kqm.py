@@ -854,5 +854,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     f1=page.evaluate(q)
     d=[round(b-a,6) for a,b in zip(f0,f1)]
     assert d==[0,20,25,15,10, 0,20,25,0,10],(f0,f1,d)
+    # オフフィールドの枠を表示中でもダメージタブには1人目のダメージ（2026-12-22 ユーザー指定）
+    page.evaluate("AS.s[0].rx='';AS.i=1;aRender();document.querySelector('#aSubs [data-sec=dmg]').click()");page.wait_for_timeout(300)
+    t=page.locator('#aDm').inner_text()
+    assert 'オンフィールド：フィッシュルのダメージ' in t and page.locator('#aDm .admr').count()>3,t[:200]
+    rx=page.locator('#aDm [data-rx]').first
+    if rx.count():
+        rx.click();page.wait_for_timeout(200);assert page.evaluate("AS.s[1].rx||''")=='' 
     assert not errors,errors
     print(result)
