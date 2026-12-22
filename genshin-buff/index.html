@@ -4152,6 +4152,8 @@ function bVal(r,g,x,v,get,limited=false){
      val=limited?null:stat('em')*factor/100;
    }
    else if(i===20)val=limited?null:stat('em')*(j?5.5:11);
+   // シトラリ1凸（501）は変換系・味方の熟知バフ（スクロース、聖顕の鍵など）を含めた最終的な元素熟知を参照（2026-12-22 ユーザー指定）
+   else if(i===501)val=limited?null:fullEM(g,()=>stat('em'))*2;
    else if(i===30)val=talent('s1',n-1)-talent('s1');
    else if(i===36)val=talent(j?'s2':'s1')-100;
    else if(i===68)val=k==='星拡散'?.24:k==='月感電'?.2:1.5;
@@ -4236,6 +4238,13 @@ function bRefs(){
    }
    return cache.get(y);
  };
+}
+// 付与者の最終的な元素熟知（全バフ込み）。計算中に同じ効果へ戻ってきたときは fallback（変換前の値）を使い、循環を防ぐ
+let FEML=false;
+function fullEM(g,fallback){
+ if(FEML)return fallback();
+ FEML=true;
+ try{const R=aCalc(g);return R&&R!=='load'?R.sum('em'):fallback()}finally{FEML=false}
 }
 function bAct(x,limited=false){
  if(!ABD)return [];const out=[],get=bRefs();

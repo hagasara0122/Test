@@ -768,5 +768,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # Playwright の click は固定タブを見える位置へスクロールしてしまうので、JS でクリックする
     page.evaluate("document.getElementById('vt-wpn').click()");page.wait_for_timeout(100);assert page.evaluate('scrollY')==0
     page.evaluate("document.getElementById('vt-main').click()");page.wait_for_timeout(100);assert abs(page.evaluate('scrollY')-y0)<2,(y0,page.evaluate('scrollY'))
+    # シトラリ1凸（501）は味方・変換系を含む最終的な元素熟知の200%（2026-12-22 ユーザー指定）
+    page.evaluate("""()=>{const set=(i,c,w)=>{const x=AS.s[i];x.c=c;x.cl=13;x.tl=[10,10,10];x.b={};x.we={};x.w=w||null;x.wl=13;x.wr=1};
+      set(0,'フィッシュル');set(1,'シトラリ','聖顕の鍵');set(2,'スクロース');AS.s[3].c=null;AS.s[3].b={};AS.i=0;aRender()}""")
+    page.wait_for_function("()=>AS.s.slice(0,3).every(x=>aCalc(x)!=='load')")
+    c1=page.evaluate("""()=>{const on=(g,id,f)=>{const r=bRows(g).find(r=>r[7].id===id);const d=bDefault(r);if(f)f(d);g.b[bId(r)]=d};
+      on(AS.s[1],501);on(AS.s[2],90,d=>d[2].choice=['氷']);AS.s[1].we={'壮大な詩篇':3,'3層到達後の全員強化':true};aRender();
+      return [bAct(AS.s[0]).find(a=>a[3]===501&&a[0]==='fna')[1],aCalc(AS.s[1]).sum('em')]}""")
+    assert abs(c1[0]-c1[1]*2)<1e-6 and c1[1]>300,c1
     assert not errors,errors
     print(result)
