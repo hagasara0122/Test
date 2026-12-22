@@ -107,7 +107,7 @@ body:not(.vart) #s-art{display:none}
 body.vart #s-top,body.vart #s-flt,body.vart #s-list,body.vart #buff,body.vart #s-mat{display:none}
 body.vart #s-art{padding-top:8px}
 body.vauto #s-top,body.vauto #s-flt,body.vauto #s-list,body.vauto #buff,body.vauto #s-mat{display:none}
-body.vauto #s-auto{padding-top:0}
+body.vauto #s-auto{padding-top:0;min-height:calc(100svh - var(--vth,44px))}
 @media(max-width:440px){.vtabs{padding-left:2px;padding-right:2px}.vtab{padding:7px 5px 8px;font-size:12px;flex:0 1 auto}.vtab svg{display:none}.vlb{display:flex;flex-direction:column;align-items:center;line-height:1.2}.vsub{font-size:11px}}
 /* 上部タブは幅いっぱいに均等に広げる（2026-12-19 ユーザー指定） */
 .vtab{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
@@ -2180,7 +2180,7 @@ $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(!b)
   const k=+b.dataset.k;
   if(k!==AS.i)aSel(k);
   else pOpen('c',b)});
-{const vth=()=>document.documentElement.style.setProperty('--vth',TBH()+'px');vth();addEventListener('resize',vth);addEventListener('load',vth)}
+{const vth=()=>document.documentElement.style.setProperty('--vth',document.querySelector('.vtabs').offsetHeight+'px');vth();addEventListener('resize',vth);addEventListener('load',vth)}
 const ASECS=[['stat','ステータス'],['tal','天賦・凸'],['wpn','武器'],['art','聖遺物'],['enemy','敵'],['add','追加バフ'],['dmg','ダメージ']];
 let ASEC=(()=>{try{const v=localStorage.getItem('gsec');return ASECS.some(a=>a[0]===v)?v:'stat'}catch(_){return 'stat'}})();
 function aSubs(){$('aSubs').innerHTML=ASECS.map(([k,n])=>`<button type="button" data-sec="${k}" aria-pressed="${k===ASEC}">${n}</button>`).join('');$('aPan').dataset.sec=ASEC}
@@ -2189,6 +2189,39 @@ function aSec(k){if(!ASECS.some(a=>a[0]===k))return;ASEC=k;try{localStorage.setI
  const top=$('aPan').getBoundingClientRect().top+scrollY-$('s-auto').querySelector('.ahead').offsetHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vth'))||0);
  if(scrollY>top)scrollTo({top,behavior:'instant'})}
 $('aSubs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)aSec(b.dataset.sec)});
+// 項目タブの左右スワイプ。縦スクロールと横に動く部品の操作はブラウザに任せる。
+{
+ const area=$('s-auto'),opts={passive:true};
+ let start=null;
+ area.addEventListener('touchstart',e=>{
+   start=null;
+   if(e.touches.length!==1||e.target.closest('.scoreDock,input,textarea,select,[role=slider],[role=dialog],[contenteditable]'))return;
+   const t=e.touches[0];
+   if(t.clientX<22||t.clientX>innerWidth-22)return;
+   for(let el=e.target;el&&el!==area;el=el.parentElement){
+     if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return;
+   }
+   start={x:t.clientX,y:t.clientY,top:scrollY,sec:ASEC};
+ },opts);
+ area.addEventListener('touchmove',e=>{
+   if(!start)return;
+   const t=e.touches[0],dy=Math.abs(t.clientY-start.y);
+   if(e.touches.length!==1||dy>10&&dy>=Math.abs(t.clientX-start.x))start=null;
+ },opts);
+ area.addEventListener('touchcancel',()=>{start=null},opts);
+ area.addEventListener('touchend',e=>{
+   const p=start;start=null;
+   if(!p||e.touches.length||p.sec!==ASEC||Math.abs(scrollY-p.top)>8)return;
+   const t=e.changedTouches[0],dx=t.clientX-p.x,dy=t.clientY-p.y;
+   if(Math.abs(dx)<52||Math.abs(dx)<Math.abs(dy)*1.8)return;
+   const next=ASECS[ASECS.findIndex(([k])=>k===ASEC)+(dx<0?1:-1)];
+   if(!next)return;
+   aSec(next[0]);
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+     $('aPan').querySelector('.asec[data-sec="'+ASEC+'"]')?.animate(
+       [{transform:'translateX('+(dx<0?20:-20)+'px)',opacity:.65},{transform:'none',opacity:1}],{duration:160,easing:'ease-out'});
+ },opts);
+}
 $('aTabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:AN-1}[e.key];if(d==null)return;e.preventDefault();e.stopPropagation();aSel((AS.i+d)%AN)});
 // 初回の描画はスクリプト全体の読み込み後に行う（月兆2人の保存データで、後ろで定義される fP などを先に使って読み込みが止まっていた）
 queueMicrotask(aRender);
