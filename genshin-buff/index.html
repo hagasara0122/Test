@@ -2829,7 +2829,7 @@ function aStat(){moonPanel();huAtkNote();bRefresh();aEnRes();if($('weResult'))we
   if(!isFront(x)){el.innerHTML=basic;return}
   const grid=(pre,L)=>`<div class="astg">${L.map(e=>{const v=R.sum(pre+e);return `<div><span>${ic(e,15)}${e}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('')}</div>`;
   // 全ダメージ（2026-12-15 ユーザー指定で表示を追加）：計算では8つの元素・物理に足し込んでいるので、8つすべてに同じ出所・同じ値で入っている分を集めて表示する（計算には使わない）
-  const allD=(R.S['d'+AEP[0]]||[]).filter(([s0,v0],i,a)=>a.findIndex(([s1,v1])=>s1===s0&&v1===v0)===i&&AEP.every(e=>{const n=(R.S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length;return n>0})).flatMap(([s0,v0])=>{const n=Math.min(...AEP.map(e=>(R.S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length));return Array(n).fill([s0,v0])});
+  const allD=allDList(R.S);
   const tyGrid=()=>{const T=[['全ダメージ',allD],...[['na','通常攻撃'],['ca','重撃'],['pl','落下攻撃'],['sk','元素スキル'],['bu','元素爆発']].map(([k,n])=>[n,R.S['t'+k]||[]])];
     const cells=T.map(([n,L])=>{const v=L.reduce((a,b)=>a+b[1],0);return `<div><span>${n}</span><b class="${v?'':'z'}">${fP(v)}</b></div>`}).join('');
     const body=T.filter(([,L])=>L.length).map(([n,L])=>`<h5>${n}</h5>${src(L,true)}`).join('');
@@ -2942,6 +2942,8 @@ function classifyAttack(name,k,a){
 // 攻撃種全体に集計されたバフから、対象外の効果だけを引く。
 // バフ一覧や他のヒットの集計値を変更しない。
 const standardHits=new Set(['na','ca','pl','sk','bu']);
+// 全ダメージ：8つの元素・物理すべてに同じ出所・同じ値で入っている分（ステータス一覧と計算式の表示用）
+const allDList=S=>(S['d'+AEP[0]]||[]).filter(([s0,v0],i,a)=>a.findIndex(([s1,v1])=>s1===s0&&v1===v0)===i&&AEP.every(e=>{const n=(S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length;return n>0})).flatMap(([s0,v0])=>{const n=Math.min(...AEP.map(e=>(S['d'+e]||[]).filter(([s1,v1])=>s1===s0&&v1===v0).length));return Array(n).fill([s0,v0])});
 function hitBonus(R,c,k,a,ty,el){
  const n=a.n,delta={};
  function scope(ok,...ids){
@@ -3010,7 +3012,10 @@ function hitBonus(R,c,k,a,ty,el){
    break;
  }
  // 元素別実数加算は通常・重撃・落下・スキル・爆発のみ。元素バフ、反応専用加算は別枠。
- return key=>key.startsWith('flat')&&!standardHits.has(ty)?0:R.sum(key)+(delta[key]||0);
+ // 全ダメージ（dAll）の効果を攻撃で絞った分は各元素・物理のダメージバフからも除く。.all はそのうち全ダメージの分（計算式の表示用）
+ const f=key=>key.startsWith('flat')&&!standardHits.has(ty)?0:R.sum(key)+(delta[key]||0)+(/^d(炎|水|氷|雷|風|岩|草|物理)$/.test(key)?delta.dAll||0:0);
+ f.all=allDList(R.S).reduce((t,v)=>t+v[1],0)+(delta.dAll||0);
+ return f;
 }
 function tParse(lbl,val){if(!/ダメージ|狙い撃ち/.test(lbl)||!/%/.test(val)||/(アップ|ボーナス|軽減|上昇|増加|耐性|ダウン|向上)/.test(lbl)||TRX.test(lbl))return [];
   // 胡桃の「低HP時」は倍率の発動条件。明記されたHP倍率のみHPを参照する。
@@ -3651,7 +3656,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
           ...(flatV?[['実数ダメージ加算',fxN(flatV),flatP.map(([n2,v])=>n2+' '+fxN(v)).join('、')]]:[]),
           ...(rf&&rf.add?[rf.line]:[]),
           ['基礎ダメージ',fxN(base),'ここまでの合計'],
-          ['ダメージバフ',fxM(bon),`1 ＋ ${el2}ダメージ ${fxP(hitSum('d'+el2))} ＋ ${TYN[ty]}ダメージ ${fxP(hitSum('t'+ty))}${skillBonus?` ＋ 固有効果 ${fxP(skillBonus)}`:''}`],
+          ['ダメージバフ',fxM(bon),`1 ＋ ${hitSum.all?`全ダメージ ${fxP(hitSum.all)} ＋ `:''}${el2}ダメージ ${fxP(hitSum('d'+el2)-hitSum.all)} ＋ ${TYN[ty]}ダメージ ${fxP(hitSum('t'+ty))}${skillBonus?` ＋ 固有効果 ${fxP(skillBonus)}`:''}`],
           defLine(ty,bike),fxRes(el2,ER[el2],hitSum('rd'+el2)),...(rf&&rf.mul!==1?[rf.line]:[])],nc,cc,cdT:`1 ＋ 会心ダメージ ${fxP(critD*100)}`});
       if(!a.noAura)pg.aura.add(el2);
       pg.r.push([a.n,a.h,nc,cc,el2,ty,fxi]);
