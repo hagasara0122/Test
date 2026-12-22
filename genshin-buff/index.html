@@ -2763,11 +2763,10 @@ function moonBonus(g){
 // 元素共鳴（2026-12-22 ユーザー指定）：4人そろっていて、同じ元素のキャラが2人以上いる元素ごとに発動。岩と草の条件付き効果は AS.reso のチェックで切り替え
 function resoEl(y){const c=cBy(y.c);return y.c==='ドール'?y.inf?.el||'炎':c&&c.el}
 function resonances(){const L=AS.s.filter(y=>y.c);if(L.length<4)return [];const n={};L.forEach(y=>{const e=resoEl(y);if(e)n[e]=(n[e]||0)+1});return AEL.filter(e=>n[e]>=2)}
-const RESO={炎:'攻撃力+25%',水:'HP上限+25%',風:'計算に関わる効果なし',雷:'計算に関わる効果なし',氷:'会心率+15%（氷元素付着・凍結状態の敵）',岩:'シールド強化+15%',草:'元素熟知+50'};
+const RESO={炎:'攻撃力+25%',水:'HP上限+25%',風:'計算に関わる効果なし',雷:'計算に関わる効果なし',氷:'氷元素付着・凍結状態の敵への会心率+15%（ステータス・計算には反映しない）',岩:'シールド強化+15%',草:'元素熟知+50'};
 function resoAdd(add){const R=resonances(),o=AS.reso||{};
  if(R.includes('炎'))add('atkP',25,'元素共鳴・炎');
  if(R.includes('水'))add('hpP',25,'元素共鳴・水');
- if(R.includes('氷'))add('cr',15,'元素共鳴・氷');
  if(R.includes('岩')){add('shield',15,'元素共鳴・岩');if(o.geo){AEP.forEach(e=>add('d'+e,15,'元素共鳴・岩'));add('rd岩',20,'元素共鳴・岩')}}
  if(R.includes('草')){add('em',50,'元素共鳴・草');if(o.d30)add('em',30,'元素共鳴・草（燃焼・原激化・開花・月開花）');if(o.d20)add('em',20,'元素共鳴・草（超激化・草激化・超開花・烈開花）')}
 }
