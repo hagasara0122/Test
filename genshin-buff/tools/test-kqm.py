@@ -870,10 +870,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert sl.get_attribute('min')=='-200' and sl.get_attribute('max')=='400' and sl.input_value()=='10'
     g=lambda:page.evaluate("enR(AS.e)['雷']")
     sl.fill('-50');page.wait_for_timeout(150);assert g()==-50 and page.locator('#aEnRO').inner_text()=='-50%'
-    page.locator('.aenrb[data-d="1"]').click();assert g()==-49
+    page.locator('.aenrb[data-d="5"]').click();assert g()==-45
     page.locator('[data-en=ichi]').click();assert page.locator('.aenr').count()==0 and page.evaluate("enR(AS.e)['雷']")==10
     page.reload(wait_until='networkidle');page.wait_for_function("()=>typeof AS!=='undefined'")
-    assert page.evaluate("AS.e.r")==-49
+    assert page.evaluate("AS.e.r")==-45
     page.evaluate("AS.e.k='normal';AS.e.r=10;asv()")
     assert not errors,errors
     print(result)
