@@ -2016,7 +2016,7 @@ const wB=n=>AW&&AW.w.find(x=>x.n===n);
 const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px">${cimg(c.n,s,'')}</span>`;
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120)}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(x.ae&&typeof x.ae==="object")y.ae={...x.ae};
@@ -3026,10 +3026,13 @@ window.aStatR=aStat;
 // 敵：[キー, 名前, 元素・物理耐性(%)（null は未確認で仮に全10%）]
 const AEN=[['normal','普通敵',{}],['ichi','イチカウイピリの庇護',{草:50}],['scara','週ボス スカラマシュ',{炎:-140,水:-140,氷:-140,雷:-80,風:-140,岩:-140,草:-140,物理:-140}]];
 // 耐性は基準10%から：イチカウイピリは草+40%、スカラマシュは雷−90%・ほか（物理含む）−150%（2026-12-15 ユーザー指定）
-const enR=e=>{const d=AEN.find(y=>y[0]===e.k)||AEN[0];return Object.fromEntries(AEP.map(k=>[k,(d[2]&&d[2][k]!=null)?d[2][k]:10]))};
+// 普通敵の基準耐性は AS.e.r（既定10%、−200〜400%。2026-12-22 ユーザー指定）。全元素・物理に同じ値
+const enBase=e=>Number.isFinite(e.r)?e.r:10;
+const enR=e=>{const d=AEN.find(y=>y[0]===e.k)||AEN[0],b=d[0]==='normal'?enBase(e):10;return Object.fromEntries(AEP.map(k=>[k,(d[2]&&d[2][k]!=null)?d[2][k]:b]))};
 function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]===e.k)||AEN[0];
   el.innerHTML=`<p class="anote">敵の設定とデバフは全員共通です（どのキャラのタブでも同じ表示）。</p><div class="aseg aens" role="radiogroup" aria-label="敵">${AEN.map(([k,n])=>`<button type="button" role="radio" data-en="${k}" aria-checked="${k===d[0]}" aria-pressed="${k===d[0]}">${n}</button>`).join('')}</div>`
    +`<div class="acfg"><div class="alv"><span>敵Lv <output class="alvo" id="aEnO">${e.lv}</output></span><span class="asrw"><button type="button" class="asb aenb" data-d="-1" aria-label="敵Lvを1下げる">−</button><input type="range" class="aenlv" min="1" max="120" step="1" value="${e.lv}" aria-label="敵Lv"><button type="button" class="asb aenb" data-d="1" aria-label="敵Lvを1上げる">+</button></span></div>`
+   +(d[0]==='normal'?`<div class="alv"><span>基準耐性（全元素・物理） <output class="alvo" id="aEnRO">${enBase(e)}%</output></span><span class="asrw"><button type="button" class="asb aenrb" data-d="-1" aria-label="基準耐性を1%下げる">−</button><input type="range" class="aenr" min="-200" max="400" step="1" value="${enBase(e)}" aria-label="基準耐性"><button type="button" class="asb aenrb" data-d="1" aria-label="基準耐性を1%上げる">+</button></span></div>`:'')
    +`<div id="aEnR"></div>`
    +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>';aEnRes()}
 // 敵の防御ダウン・耐性（デバフ後）。チーム共通（teamEnemy）。aStat のたびに更新（スライダーは作り直さない）
@@ -3863,6 +3866,9 @@ $('aPan').addEventListener('click',e=>{const xb=e.target.closest('[data-rx]');if
   return
 }const b=e.target.closest('[data-en]');if(!b)return;AS.e.k=b.dataset.en;aEn();asv()});
 // 敵Lv：スライダー（1〜120、2026-12-15 ユーザー指定）と−／＋。動かすたびにダメージ（防御補正）を再計算
+const aEnRv=v=>{v=Math.max(-200,Math.min(400,Math.round(+v)||0));AS.e.r=v;const r=document.querySelector('.aenr');if(r)r.value=v;const o=$('aEnRO');if(o)o.textContent=v+'%';asv()};
+$('aPan').addEventListener('input',e=>{if(e.target.classList.contains('aenr'))aEnRv(e.target.value)});
+$('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenrb');if(b)aEnRv(enBase(AS.e)+(+b.dataset.d))});
 const aEnLv=v=>{v=Math.max(1,Math.min(120,Math.round(+v)||1));AS.e.lv=v;const r=document.querySelector('.aenlv');if(r)r.value=v;const o=$('aEnO');if(o)o.textContent=v;asv()};
 $('aPan').addEventListener('input',e=>{if(e.target.classList.contains('aenlv'))aEnLv(e.target.value)});
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenb');if(b)aEnLv(AS.e.lv+(+b.dataset.d))});
