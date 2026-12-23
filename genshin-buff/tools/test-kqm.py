@@ -807,7 +807,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # ダメージ計算(自動)の項目タブ（2026-12-22 ユーザー指定）：1つの欄だけを表示し、選択は再読み込み後も保持
     page.evaluate("document.getElementById('allsec').remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
     names=page.locator('#aSubs button').all_inner_texts()
-    assert names==['ステータス・天賦','武器・聖遺物','敵','追加バフ','ダメージ'],names
+    assert names==['キャラ','装備','敵','追加バフ','ダメージ'],names
     want={'stat':['aSt','aBf','resoPanel'],'wpn':['wePanel','aePanel'],'enemy':['aEn'],'add':[],'dmg':['aDm']}
     page.click('#aSubs [data-sec=stat]')
     touch=page.context.new_cdp_session(page)
