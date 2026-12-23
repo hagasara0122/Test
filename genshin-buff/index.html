@@ -2096,12 +2096,12 @@ function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrate
   const wl=w?Math.min(x.wl,aWL(w).length-1):0;
   const wX=w?`<div class="acfg"><label class="alv"><span>武器Lv <output class="alvo" id="aWlO">${aLvT(aWL(w)[wl])}</output></span><input type="range" class="awlv" min="0" max="${aWL(w).length-1}" step="1" value="${wl}" aria-label="武器Lv"></label>`
     +(w.r>=3?`<div class="aopt"><span>精錬ランク</span>${seg('wr',1,5,x.wr,n=>'R'+n,'精錬ランク')}</div>`:'')+'</div>':'';
-  // 項目タブ（2026-12-22 ユーザー指定）：キャラ枠タブの下の「ステータス／天賦・凸／武器／聖遺物／敵／追加バフ／ダメージ」で表示する欄を切り替える（ASEC）
+  // 項目タブ（2026-12-22 ユーザー指定）：キャラ枠タブの下の「ステータス・天賦／武器・聖遺物／敵／追加バフ／ダメージ」で表示する欄を切り替える（ASEC）
   const sec=(k,h)=>`<div class="asec" data-sec="${k}">${h}</div>`;
   $('aPan').innerHTML=sec('stat',`<div class="dstep"><h3>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3>ステータス一覧</h3><div class="ast" id="aSt"></div></div>`)
-    +sec('tal',`<div class="dstep"><h3>天賦・凸のバフ</h3><div id="talTop"></div><div id="resoPanel"></div><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div>`)
+    +sec('stat',`<div class="dstep"><h3>天賦・凸のバフ</h3><div id="talTop"></div><div id="resoPanel"></div><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div>`)
     +sec('wpn',`<div class="dstep"><h3>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`)
-    +sec('art',`<div class="dstep"><h3>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`)
+    +sec('wpn',`<div class="dstep"><h3>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`)
     +sec('enemy',`<div class="dstep"><h3>敵</h3><div id="aEn"></div></div>`)
     +sec('add',`<div class="dstep"><h3>料理・薬剤</h3><div id="foodPanel">${foodPanel()}</div></div><div class="dstep"><h3>手入力の追加バフ</h3><div id="manPanel">${manPanel(x)}</div></div>`)
     +sec('dmg',`<div class="dstep"><h3>ダメージ</h3><div class="ast" id="aDm"></div></div>`)
@@ -2205,8 +2205,9 @@ $('aTabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(!b)
   if(k!==AS.i)aSel(k);
   else pOpen('c',b)});
 {const vth=()=>document.documentElement.style.setProperty('--vth',document.querySelector('.vtabs').offsetHeight+'px');vth();addEventListener('resize',vth);addEventListener('load',vth)}
-const ASECS=[['stat','ステータス'],['tal','天賦・凸'],['wpn','武器'],['art','聖遺物'],['enemy','敵'],['add','追加バフ'],['dmg','ダメージ']];
-let ASEC=(()=>{try{const v=localStorage.getItem('gsec');return ASECS.some(a=>a[0]===v)?v:'stat'}catch(_){return 'stat'}})();
+// 2026-12-23 ユーザー指定：ステータスと天賦・凸、武器と聖遺物をそれぞれ1つのタブにまとめた（旧 tal→stat、art→wpn）
+const ASECS=[['stat','ステータス・天賦'],['wpn','武器・聖遺物'],['enemy','敵'],['add','追加バフ'],['dmg','ダメージ']];
+let ASEC=(()=>{try{let v=localStorage.getItem('gsec');v={tal:'stat',art:'wpn'}[v]||v;return ASECS.some(a=>a[0]===v)?v:'stat'}catch(_){return 'stat'}})();
 function aSubs(){$('aSubs').innerHTML=ASECS.map(([k,n])=>`<button type="button" data-sec="${k}" aria-pressed="${k===ASEC}">${n}</button>`).join('');$('aPan').dataset.sec=ASEC}
 function aSec(k){if(!ASECS.some(a=>a[0]===k))return;ASEC=k;try{localStorage.setItem('gsec',k)}catch(_){}aSubs();
  // 下にスクロールしていたら、切り替えた欄の先頭（固定タブの直下）へ戻す
@@ -2917,7 +2918,7 @@ function manPanel(x){
 }
 $('aPan').addEventListener('input',e=>{const t=e.target.closest('[data-man]');if(!t)return;const x=AS.s[AS.i];x.man={...(x.man||{})};const v=t.value.trim();if(v===''||!Number.isFinite(+v))delete x.man[t.dataset.man];else x.man[t.dataset.man]=+v;const c=$('aPan').querySelector('[data-manclr]');if(c)c.disabled=!Object.keys(x.man).length;asv()});
 $('aPan').addEventListener('click',e=>{if(!e.target.closest('[data-manclr]'))return;const x=AS.s[AS.i];x.man={};$('manPanel').innerHTML=manPanel(x);asv()});
-// 「天賦・凸」タブ上部：元素反応（オンフィールドの攻撃に適用）と極星フィールド（チーム共通）（2026-12-22 ユーザー指定。以前はダメージ欄）
+// 「ステータス・天賦」タブ上部：元素反応（オンフィールドの攻撃に適用）と極星フィールド（チーム共通）（2026-12-22 ユーザー指定。以前はダメージ欄）
 function talTop(){const el=$('talTop');if(!el)return;const x=AS.s[0],rx=x.rx||'',field=polarField(AS.polar);
  el.innerHTML=`<div class="weBox"><span>元素反応（オンフィールド${x.c?'：'+esc(x.c):''}の攻撃）</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],...dmgReactions].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`
   +`<div class="weBox"><span>極星フィールドのカウント（チーム共通）</span><div class="aseg apol" role="group" aria-label="極星フィールドのカウント">${polarOptions.map(([key,label])=>`<button type="button" data-direct="polar" data-value="${key}" aria-pressed="${AS.polar===key}">${label}</button>`).join('')}</div><p class="anote">${polarNote(field)}</p></div>`;
@@ -3020,7 +3021,7 @@ function aStat(){moonPanel();huAtkNote();bRefresh();aEnRes();if($('weResult'))we
     +rxGrid('rxu','反応のダメージ向上','ダメージ向上',[...lunar,...RXN.filter(n=>!lunar.includes(n)&&has(n,'ダメージ向上'))])
     +(rxOther?`<div class="astc"><h4>その他の反応補正</h4>${rxOther}${det('rxo','<span class="astk">内訳</span>',src(oL,true))}</div>`:'');
   const extra=Object.keys(R.S).filter(k=>!reactionKeys.has(k)&&!BTK[k]&&k!=='baseAtk'&&(ABD?.labels?.[k]||weaponLabels[k]||/^[一-龠]/.test(k)));
-  el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、聖遺物効果（常時分とチェックしたもの）、「天賦・凸」タブでチェックしたバフを合計しています。他の3人がチェックした「味方」バフと「敵」へのデバフも加算します。対象や発動条件は手動で確認してください。武器欄の反映中の効果を含みます。4セット効果は未反映です。行をタップすると内訳が出ます。</p>`
+  el.innerHTML=`<p class="astn">キャラ基礎・突破、武器（基礎攻撃力・サブステ）、聖遺物（メイン・サブ）、常時の2セット効果、聖遺物効果（常時分とチェックしたもの）、「ステータス・天賦」タブでチェックしたバフを合計しています。他の3人がチェックした「味方」バフと「敵」へのデバフも加算します。対象や発動条件は手動で確認してください。武器欄の反映中の効果を含みます。4セット効果は未反映です。行をタップすると内訳が出ます。</p>`
    +basic
    +`<div class="astc"><h4>ダメージバフ</h4><h5>元素・物理ダメージ</h5>${grid('d',AEP)}<h5>全ダメージ・攻撃の種類</h5>${tyGrid()}</div>`
    +`<div id="aReactionBonuses">${reactions}</div>`
@@ -3356,8 +3357,8 @@ function reactionTalents(x,D,R){
    if(check('c1','1凸・二十三夜待ち'))follow('1凸 二十三夜待ち・追撃',mode,mode?400:1000,'em');break;
  }
  const field=polarField(AS.polar),kc=field.kc;
- // 極星フィールドの選択は「天賦・凸」タブの上部（talTop）に移動（2026-12-22 ユーザー指定）
- return {rows,skip,kc,mode,html:ui.length?'<div class="astc directOpts"><h4>天賦の発動条件</h4>'+ui.join('')+'<p class="anote">攻撃の条件を選び、バフは「天賦・凸」タブで設定してください。</p></div>':''};
+ // 極星フィールドの選択は「ステータス・天賦」タブの上部（talTop）に移動（2026-12-22 ユーザー指定）
+ return {rows,skip,kc,mode,html:ui.length?'<div class="astc directOpts"><h4>天賦の発動条件</h4>'+ui.join('')+'<p class="anote">攻撃の条件を選び、バフは「ステータス・天賦」タブで設定してください。</p></div>':''};
 }
 
 function setDirect(t,value){
@@ -3841,8 +3842,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       return `<div class="admr"${fxA(fxi)}><div class="admn"><b>${rate<0?"※":""}${esc(dmgLabel(a.n))}${a.h>1?`<i>×${a.h}</i>`:''}</b><small>${a.t.map(([q,m])=>`${SN[q]}${+m.toFixed(5)}%`).join('＋')}・${el2==='物理'?'物理':el2}${k==='x'||a.ty?'・'+({na:'通常攻撃',ca:'重撃',pl:'落下攻撃',sk:'元素スキル',bu:'元素爆発',etc:'分類なし'})[ty]:''}${rf?`・<em class="admx">${rf.tag}</em>`:''}</small></div><span class="admv">${fI(nc)}</span><span class="admv">${fI(cc)}</span></div>`}).join('');
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${esc(title)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${critWarning(pg.r.map(r=>AFX[r[6]]?.rate))}${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   if(probe)return probe.result;
-  const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「天賦・凸」タブで元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
-  el.innerHTML=direct.html+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「天賦・凸」タブで選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
+  const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「ステータス・天賦」タブで元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
+  el.innerHTML=direct.html+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「ステータス・天賦」タブで選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
 
 // 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの4ページ（通常・スキル・爆発・凸/固有天賦の追撃。追撃は2026-12-15 ユーザー指定）に。表示中のページは DKP で保持
 function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const fc=AS.s[0].c&&cBy(AS.s[0].c);

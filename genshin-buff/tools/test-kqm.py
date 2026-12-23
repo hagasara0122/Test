@@ -807,8 +807,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # ダメージ計算(自動)の項目タブ（2026-12-22 ユーザー指定）：1つの欄だけを表示し、選択は再読み込み後も保持
     page.evaluate("document.getElementById('allsec').remove();document.getElementById('vt-auto').click()");page.wait_for_timeout(300)
     names=page.locator('#aSubs button').all_inner_texts()
-    assert names==['ステータス','天賦・凸','武器','聖遺物','敵','追加バフ','ダメージ'],names
-    want={'stat':['aSt'],'tal':['aBf','resoPanel'],'wpn':['wePanel'],'art':['aePanel'],'enemy':['aEn'],'add':[],'dmg':['aDm']}
+    assert names==['ステータス・天賦','武器・聖遺物','敵','追加バフ','ダメージ'],names
+    want={'stat':['aSt','aBf','resoPanel'],'wpn':['wePanel','aePanel'],'enemy':['aEn'],'add':[],'dmg':['aDm']}
     page.click('#aSubs [data-sec=stat]')
     touch=page.context.new_cdp_session(page)
     def swipe(dx,dy=0,y=310):
@@ -834,7 +834,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     for k,ids in want.items():
         page.evaluate(f"document.querySelector('#aSubs [data-sec={k}]').click()");page.wait_for_timeout(150)
         vis=page.evaluate("[...document.querySelectorAll('#aPan .asec')].filter(e=>e.offsetParent).map(e=>e.dataset.sec)")
-        assert vis==[k],(k,vis)
+        assert vis and set(vis)=={k},(k,vis)
         assert page.locator('.scoreDock').is_visible()==(k!='dmg'),k
         for i in ids:assert page.evaluate(f"(()=>{{const e=document.getElementById('{i}');return !!e&&e.closest('.asec').dataset.sec}})()")==k,(k,i)
     assert page.evaluate("document.querySelector('#aSubs [data-sec=dmg]').getAttribute('aria-pressed')")=='true'
@@ -858,7 +858,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("AS.s[0].rx='';AS.i=1;aRender();document.querySelector('#aSubs [data-sec=dmg]').click()");page.wait_for_timeout(300)
     t=page.locator('#aDm').inner_text()
     assert 'オンフィールド：フィッシュルのダメージ' in t and page.locator('#aDm .admr').count()>3,t[:200]
-    page.evaluate("document.querySelector('#aSubs [data-sec=tal]').click()");page.wait_for_timeout(200)
+    page.evaluate("document.querySelector('#aSubs [data-sec=stat]').click()");page.wait_for_timeout(200)
     assert 'オンフィールド：フィッシュル' in page.locator('#talTop').inner_text() and page.locator('#talTop [data-direct=polar]').count()==14
     assert page.locator('#aDm [data-rx],#aDm [data-direct=polar]').count()==0
     rx=page.locator('#talTop [data-rx]').first
