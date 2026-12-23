@@ -875,5 +875,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.reload(wait_until='networkidle');page.wait_for_function("()=>typeof AS!=='undefined'")
     assert page.evaluate("AS.e.r")==-45
     page.evaluate("AS.e.k='normal';AS.e.r=10;asv()")
+    page.evaluate("document.getElementById('allsec')?.remove();AS.i=1;AS.s[1].c='胡桃';aRender()")
+    page.click('#aSubs [data-sec=stat]')
+    page.emulate_media(reduced_motion='reduce')
+    for key,name in zip('nsb',['通常攻撃','元素スキル','元素爆発']):
+        btn=page.locator(f'.atlJump[data-talent="{key}"]')
+        btn.click()
+        assert '胡桃の「'+name+'」' in page.locator('.siteCfm').inner_text()
+        page.click('[data-cfm=no]')
+        assert btn.is_visible()
+        btn.click()
+        page.click('[data-cfm=ok]')
+        page.wait_for_selector('#ta-'+key+':focus')
+        assert page.input_value('#q')=='胡桃'
+        assert abs(page.locator('#ta-'+key).bounding_box()['y']-page.locator('#pageTabs').bounding_box()['height']-10)<5
+        page.click('#vt-auto')
     assert not errors,errors
     print(result)

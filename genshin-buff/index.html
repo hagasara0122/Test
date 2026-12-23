@@ -772,6 +772,7 @@ body.apkon{overflow:hidden}
 .adm{padding:6px 10px 4px}.admh{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:end;gap:4px;padding:0 0 3px}.admh h4{margin:0;display:flex;align-items:baseline;gap:6px}.admh h4 small{font-size:11px;color:var(--mute);font-weight:400}.admh>span{text-align:right;font-size:10.5px;color:var(--mute)}
 .admr{display:grid;grid-template-columns:1fr 4.6em 4.6em;align-items:center;gap:4px;padding:4px 0;border-top:1px solid var(--line)}.admn{min-width:0;display:flex;flex-direction:column;line-height:1.3}.admn b{font-size:12.5px}.admn b i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);margin-left:4px}.admn small{font-size:10.5px;color:var(--mute)}
 .admv{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.atlJump{display:block;margin:10px 0 0 auto;padding:7px 11px;color:var(--gold);background:transparent;border:1px solid currentColor;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}
 .acfg .atl{margin-top:4px}
 .atlT{margin:2px 0 4px;font-size:12px}.atlT summary{cursor:pointer;color:var(--mute);padding:4px 0;list-style-position:inside}.atlT summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .atlT table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.atlT td{padding:3px 0;border-top:1px solid var(--line);vertical-align:top}.atlT td:last-child{text-align:right;color:var(--ink);font-weight:700;padding-left:8px;overflow-wrap:anywhere}.atlT td:first-child{color:var(--mute);overflow-wrap:anywhere}
@@ -1368,11 +1369,16 @@ function renderSel(){const c=chars[st.sel],b=$('sel');
   if(!c){b.removeAttribute('tabindex');b.removeAttribute('role');b.removeAttribute('aria-label');b.className='sel empty';b.textContent='キャラを上の一覧から選ぶか、名前を入力してください';return}
   const hp=!!PROF[c.n];b.className='sel nc '+rc(c)+(hp?' hasp':'');if(hp){b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',c.n+'のプロフィールを表示')}else{b.removeAttribute('tabindex');b.removeAttribute('role');b.removeAttribute('aria-label')}
   b.innerHTML=`<div class="badge ${rc(c)}">${CI[c.n]?cimg(c.n,104,'bi'):esc(c.n[0])}</div><div><h2>${esc(c.n)}</h2><div class="meta mic"><span class="mi" title="${c.el==='全'?'旅人と同じ元素':c.el+'元素'}">${ic(c.el,28)}<i class="vh">${c.el==='全'?'旅人と同じ元素':c.el+'元素'}</i></span><span class="mi" title="${c.wp}">${WF[c.wp]?wic(c.wp,28):''}<i class="vh">${c.wp}</i></span><span class="mst mbr" aria-hidden="true">${'★'.repeat(c.rr)}</span><i class="vh">星${c.rr}</i></div></div>`}
-function choose(id){st.sel=id;save();$('q').value=chars[id].n;$('clr').hidden=false;closeSug();
+function choose(id,talent){st.sel=id;save();$('q').value=chars[id].n;$('clr').hidden=false;closeSug();
   document.querySelectorAll('.card').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.id===id));renderSel();
   $('q').blur();
   const sm=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  requestAnimationFrame(()=>$('buff').scrollIntoView({behavior:sm?'smooth':'auto',block:'start'}))}
+  requestAnimationFrame(()=>{
+    const el=talent&&$('ta-'+talent);
+    if(!el)return $('buff').scrollIntoView({behavior:sm?'smooth':'auto',block:'start'});
+    el.tabIndex=-1;el.focus({preventScroll:true});
+    window.scrollTo({top:el.getBoundingClientRect().top+scrollY-10-TBH(),behavior:sm?'smooth':'auto'})
+  })}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.id)});
 const kata=s=>s.replace(/[ぁ-ゖ]/g,x=>String.fromCharCode(x.charCodeAt(0)+96)).toLowerCase();
 let hits=[],hi=-1;
@@ -2083,7 +2089,7 @@ function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrate
   const seg=(k,a,b,v,f,lab)=>`<div class="aseg" role="group" aria-label="${lab}">${[...Array(b-a+1)].map((_,i)=>a+i).map(n=>`<button type="button" data-${k}="${n}" aria-pressed="${n===v}">${f(n)}</button>`).join('')}</div>`;
   const incomplete=c?.n==='アナスターシャ';
   const cX=c?`<div class="acfg"><label class="alv"><span>キャラLv <output class="alvo" id="aClO">${aLvT(LV[x.cl][1])}</output></span><input type="range" class="aclv" min="0" max="${incomplete?10:LV.length-1}" step="1" value="${x.cl}" aria-label="キャラLv"></label>${incomplete?'<p class="anote">基礎値はLv.70突破後まで。通常攻撃・狙い撃ち・落下攻撃はLv.1〜11、スキル・爆発はLv.1〜13のみ登録済みです。</p>':''}`
-    +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output>${gi===0&&talentLevel(x,0)>x.tl[0]?`<small class="talPlus" ${lv>=mx?"hidden":""}>（＋1）</small>`:""}</span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label><details class="atlT" data-atlt="${gi}"${ATLO.has(gi)?' open':''}><summary>Lv.${atlLevel(x,gi,lv)}の攻撃倍率</summary>${atlTable(c.n,k,atlLevel(x,gi,lv))}</details>`}).join('')
+    +[['n','通常攻撃'],['s','元素スキル'],['b','元素爆発']].map(([k,gn],gi)=>{const t=DATA[c.n]&&DATA[c.n].tl&&DATA[c.n].tl[k],mx=t?t.max:15,lv=Math.min(x.tl[gi],mx);return `${t&&DATA[c.n].tal?.some(a=>TK(a.t)===k)?`<button type="button" class="atlJump" data-talent="${k}" aria-haspopup="dialog">キャラ検索で${gn}を見る</button>`:''}<label class="alv atl"><span>${gn}の天賦Lv <output class="alvo">Lv.${lv}</output>${gi===0&&talentLevel(x,0)>x.tl[0]?`<small class="talPlus" ${lv>=mx?"hidden":""}>（＋1）</small>`:""}</span><input type="range" class="atlv" data-g="${gi}" min="1" max="${mx}" step="1" value="${lv}" aria-label="${gn}の天賦Lv"></label><details class="atlT" data-atlt="${gi}"${ATLO.has(gi)?' open':''}><summary>Lv.${atlLevel(x,gi,lv)}の攻撃倍率</summary>${atlTable(c.n,k,atlLevel(x,gi,lv))}</details>`}).join('')
     // ドールの元素は天賦Lvの下で選ぶ（2026-12-15 ユーザー指定。以前は「4」の元素付与・特殊強化の中）
     +(c.n==='ドール'?`<div class="adoll"><span>ドールの元素</span><div class="aseg" role="group" aria-label="ドールの元素">${[...'炎水氷雷風岩草'].map(e=>`<button type="button" data-infsel="el" data-el="${e}" aria-pressed="${e===(x.inf?.el||'炎')}">${ic(e,14)}${e}</button>`).join('')}</div></div>`:'')
     +'</div>':'';
@@ -3872,6 +3878,13 @@ $('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenrb');if(b)a
 const aEnLv=v=>{v=Math.max(1,Math.min(120,Math.round(+v)||1));AS.e.lv=v;const r=document.querySelector('.aenlv');if(r)r.value=v;const o=$('aEnO');if(o)o.textContent=v;asv()};
 $('aPan').addEventListener('input',e=>{if(e.target.classList.contains('aenlv'))aEnLv(e.target.value)});
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('.aenb');if(b)aEnLv(AS.e.lv+(+b.dataset.d))});
+$('aPan').addEventListener('click',async e=>{
+  const b=e.target.closest('.atlJump');if(!b)return;
+  const c=cBy(AS.s[AS.i].c),k=b.dataset.talent;
+  const name=DATA[c.n].tal.find(a=>TK(a.t)===k).t;
+  if(!await window.siteAsk('キャラ検索に移動しますか？',`${c.n}の「${name}」を表示します。`,'移動する'))return;
+  $('vt-main').click();choose(c.id,k)
+});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value;atlRefresh(+t.dataset.g,+t.value);const plus=t.closest('.alv').querySelector('.talPlus');if(plus)plus.hidden=+t.value>=+t.max});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;AS.s[AS.i].tl[+t.dataset.g]=+t.value;asv()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
