@@ -802,7 +802,7 @@ body.apkon{overflow:hidden}
 .gamsg:empty{display:none}.gall{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.gall[hidden]{display:none}
 .gai{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#141418;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
 .gai:hover{border-color:var(--gold2)}.gai small,.gam small,.gas small{display:block;color:var(--mute);font-size:11.5px}.gain{color:var(--gold2);font-weight:700}.gai small.gast,.gam small.gast,.gas small.gast{color:#e6c89a}.gasetw{margin-top:6px}.gapimgs{display:flex;gap:4px;margin-top:4px}.gapimg{width:32px;height:32px;display:flex;align-items:center;justify-content:center}.gapkh{margin:10px 0 4px;font-size:12px;opacity:.7}
-.aimg{display:block;flex:none;background-repeat:no-repeat}.atimg{width:30px;height:30px}.apsimg{display:inline-block;vertical-align:middle;margin-right:6px}
+.aimg{display:block;flex:none;object-fit:cover}.atimg{width:30px;height:30px}.apsimg{display:inline-block;vertical-align:middle;margin-right:6px}
 .gai{position:relative}.gaiimg{float:left;margin:0 8px 2px 0}.gacimg{margin:0 auto 2px;width:48px;height:48px}.gasimg{width:36px;height:36px}
 .gad{position:relative}.gadimg{position:absolute;top:8px;right:8px;width:92px;height:92px;pointer-events:none}.gad:has(.gadimg) .gadh,.gad:has(.gadimg) .gadm{margin-right:96px}
 .gaTabs{margin:6px 0 10px}.gaTabs button{height:42px;font-size:15px;font-weight:700}.gaTabs button[aria-pressed=true]{color:var(--gold2);border-color:var(--gold2);background:#1f1a14}
@@ -2015,7 +2015,19 @@ const bRecipients={346:'炎雷',377:'水岩',394:'岩',395:'炎',396:'水',397:'
 const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 // 聖遺物の画像（2026-12-19 ユーザー提供）：artifacts.json の im があるセットだけ。icons/a/{im}.webp の横5部位（花・羽・砂・杯・冠）
-const aImg=(set,j,size,cls='')=>{const a=set&&aB(set);return a&&a.im&&(!a.e['1']||j===4)?`<span class="aimg ${cls}" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url(icons/a/${a.im}.webp);background-size:${size*5}px ${size}px;background-position:-${size*j}px 0"></span>`:''};
+function aImg(set,j,size,cls=''){
+  if(!set)return '';
+  if(!AA)return `<span hidden data-art-wait="${esc(set)}" data-slot="${j}" data-size="${size}" data-cls="${cls}"></span>`;
+  const a=aB(set);
+  if(!a?.im||a.e['1']&&j!==4)return '';
+  return `<img class="aimg ${cls}" alt="" src="icons/a/${a.im}.webp" width="${size}" height="${size}" style="object-position:${j*25}% 50%">`
+}
+function fillArtImages(){
+  for(const el of document.querySelectorAll('[data-art-wait]')){
+    const {artWait,slot,size,cls}=el.dataset;
+    el.outerHTML=aImg(artWait,+slot,+size,cls)
+  }
+}
 const cBy=n=>chars.find(c=>c.n===n),pid=n=>/^旅人・/.test(n)?'旅人':n,rcl=c=>c.n==='アーロイ'||c.n==='ドール'?'ra':'r'+c.rr;
 const WG={5:'linear-gradient(180deg,#996b46,#d0884c)',4:'linear-gradient(180deg,#6a6399,#9371c4)',3:'linear-gradient(180deg,#4a6f99,#5b9bd5)',2:'linear-gradient(180deg,#4d7d4a,#6fae6a)',1:'linear-gradient(180deg,#5b5b5b,#8f8f8f)'};
 const wB=n=>AW&&AW.w.find(x=>x.n===n);
@@ -4655,7 +4667,7 @@ fetch('buffs.json?v=hit-types1').then(r=>r.ok?r.json():Promise.reject()).then(d=
     }
   }
   aBf();aStat()}).catch(()=>{const el=$('aBf');if(el)el.innerHTML='<p class="abfe">バフのデータを読み込めませんでした。</p>'});
-fetch('artifacts.json?v=rank1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
+fetch('artifacts.json?v=rank1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;fillArtImages();AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
   const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r;syncParts(x)});aRender()}).catch(()=>{AA={s:[],err:1};AS.s.forEach(syncParts);aRender()});
 fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
 // ===== 聖遺物保存（2026-12-18 ユーザー指定。2026-12-15 に相談した案①ボックス＋②書き出し・読み込み） =====
@@ -5252,7 +5264,7 @@ function gaPieces(G){
 }
 function gaCards(G,pieces){
  const indices=new Map(G.p.map((q,i)=>[q,i]));
- return `${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false">${aImg(q.set,q.j,48,'gacimg')}<b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span>${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}`
+ return `${pieces.map((q,i)=>`<button data-card="${indices.get(q)}" aria-pressed="false">${aImg(q.set,q.j,48,'gacimg')}<b>${ASL[q.j][0]}　★${q.r} +${q.l}</b><span class="gaSetName">${esc(q.set||'セット未指定')}</span><span>${esc(q.m||'未選択')}</span><strong>${gaOrder==='new'||gaOrder==='level'?mainV(gaView(q)):gaSortLabel(q)}${Object.values(q.meta||{}).some(x=>x?.[1])?' 推定':''}</strong></button>`).join('')}`
 }
 function gaGrid(G){
  const pieces=gaPieces(G);
@@ -5503,7 +5515,9 @@ $('gaPan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(io==='in')gaImport($('gaTx').value)});
 $('gaPan').addEventListener('change',e=>{const t=e.target;
   if(t.id==='gaSetEdit'){const b=document.querySelector('.gaGrid [aria-pressed=true]'),q=b&&gaLoad().p[+b.dataset.card];if(!q)return;q.set=t.value;gaSave();
-    b.querySelector('span').textContent=q.set||'セット未指定';$('gaDetail').innerHTML=gaCardH(q);$('gaSetEdit')?.focus();return}
+    b.querySelector('.aimg,[data-art-wait]')?.remove();
+    b.insertAdjacentHTML('afterbegin',aImg(q.set,q.j,48,'gacimg'));
+    b.querySelector('.gaSetName').textContent=q.set||'セット未指定';$('gaDetail').innerHTML=gaCardH(q);$('gaSetEdit')?.focus();return}
 
   if(t.dataset.gaio==='file'){gaReadFile(t);return}
   const id=t.dataset.gap||t.dataset.gak;if(!id)return;const G=gaLoad(),y=(t.dataset.gap?G.p:G.k).find(z=>z.id===id);const n=t.value.trim().slice(0,40);

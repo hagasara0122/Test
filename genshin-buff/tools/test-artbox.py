@@ -100,11 +100,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     card=page.locator('[data-card]').first.get_attribute('data-card')
     select('gaSetEdit','剣闘士のフィナーレ')
     assert saved()[int(card)]['set']=='剣闘士のフィナーレ'
+    icon=page.locator('[data-card="'+card+'"] .gacimg')
+    icon.evaluate('img=>img.decode()')
+    assert icon.get_attribute('src')==page.locator('#gaDetail .gadimg').get_attribute('src')
     assert '剣闘士のフィナーレ' in page.locator('[data-card="'+card+'"]').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth')==375
     # 絞り込みの表示名（2026-12-19 ユーザー指定）
     assert page.inner_text('#gaFilter + .ddb')=='セット選択' and page.inner_text('#gaMainF + .ddb')=='メインステ選択'
     assert page.inner_text('#gaPriB')=='サブステの優先度'
+    # 保存タブの復元後にセット情報が届いても画像を補う
+    delayed=[]
+    page.route('**/artifacts.json*',lambda route:delayed.append(route),times=1)
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector('[data-card] [data-art-wait]',state='attached')
+    delayed[0].continue_()
+    icon.evaluate('img=>img.decode()')
+    assert icon.evaluate('img=>img.naturalWidth')==800
     page.reload(wait_until="networkidle")
     page.click("#vt-art")
     assert page.locator("[data-card]").count()==2
