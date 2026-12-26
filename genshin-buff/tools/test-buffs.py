@@ -635,5 +635,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       if(aCalc(x).byId(1247)!==24||aCalc(y).byId(1247)||aCalc(x).byId(1246))throw Error('勲功分配・未登録倍率');
     }''')
     assert not errors,errors
+    # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
+    page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")
+    pending=[]
+    page.route('**/data-ice.json*',lambda r:pending.append(r),times=1)
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_function("""()=>typeof AS!=='undefined' && bRows(AS.s[0]).some(r=>r[7]?.id===1246)
+        && document.querySelector('[data-p=w]') && document.querySelector('[data-p=a]')""",timeout=10000)
+    pending[0].continue_()
+    page.wait_for_selector('.atlJump[data-talent=b]',state='attached')
+    assert page.locator('#aPan [data-p=w]').count()==1 and page.locator('#aPan [data-p=a]').count()>0
+    assert '読み込めませんでした' not in page.locator('#aPan').text_content()
+    assert not errors,errors
     print('OK',result)
     browser.close()

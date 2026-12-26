@@ -1555,7 +1555,7 @@ $('wbody').addEventListener('click',e=>{const b=e.target.closest('[data-ref]');i
   $('wbody').querySelectorAll('[data-ref]').forEach(x=>x.setAttribute('aria-pressed',x===b));const w=wByN(ws.sel);if(w)$('weffT').innerHTML=wEff(w)});
 ['wp','rr','f','s'].forEach(k=>{if(ws[k].size>1){const f=[...ws[k]][0];ws[k].clear();ws[k].add(f)}});
 wFilters();wRender();
-fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel&&!wByN(ws.sel))ws.sel=null;if(ws.sel){$('wq').value=ws.sel;$('wclr').hidden=false}wRender()}).catch(()=>{$('wgrid').innerHTML='<p class="emptyl">武器データを読み込めませんでした</p>'});
+fetch('weapons.json').then(r=>r.ok?r.json():null).then(d=>{WD=d;wFam();if(ws.sel&&!wByN(ws.sel))ws.sel=null;if(ws.sel){$('wq').value=ws.sel;$('wclr').hidden=false}wRender()},()=>{$('wgrid').innerHTML='<p class="emptyl">武器データを読み込めませんでした</p>'});
 }
 
 // 手動・自動共通の月／星反応扱いダメージ。倍率は比率、補正は1を含む。
@@ -3058,7 +3058,7 @@ function aStat(){moonPanel();huAtkNote();bRefresh();aEnRes();if($('weResult'))we
    +(extra.length?`<div class="astc"><h4>攻撃別の追加補正</h4>${extra.map(k=>one(k,bName(k),k,bPct(k))).join('')}</div>`:'')
    +`<div class="astc"><h4>防御無視</h4>${one('ign','防御無視','ign')}<p class="anote">敵の防御ダウン・元素耐性ダウンは「敵」タブにまとめて表示（全員共通）。</p></div>`
    +(R.skip.length?`<div class="astc"><h4>未反映のセット効果（条件付き）</h4><ul class="astx">${R.skip.map(([n,t])=>`<li>${esc(n)}：${esc(t)}</li>`).join('')}</ul></div>`:'')}
-window.aStatR=aStat;
+window.aStatR=aRender;
 /* ===== 敵とダメージ（自動） ===== */
 // 敵：[キー, 名前, 元素・物理耐性(%)（null は未確認で仮に全10%）]
 const AEN=[['normal','普通敵',{}],['ichi','イチカウイピリの庇護',{草:50}],['scara','週ボス スカラマシュ',{炎:-140,水:-140,氷:-140,雷:-80,風:-140,岩:-140,草:-140,物理:-140}]];
@@ -3931,7 +3931,7 @@ $('aPan').addEventListener('click',async e=>{
 $('aPan').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;t.closest('.alv').querySelector('.alvo').textContent='Lv.'+t.value;atlRefresh(+t.dataset.g,+t.value);const plus=t.closest('.alv').querySelector('.talPlus');if(plus)plus.hidden=+t.value>=+t.max});
 $('aPan').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('atlv'))return;AS.s[AS.i].tl[+t.dataset.g]=+t.value;asv()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('astd')){d.open?ASO.add(d.dataset.id):ASO.delete(d.dataset.id)}},true);
-fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat();if(document.body.classList.contains('vart')&&!$('gaEntry')?.children.length)gaRender()}).catch(()=>{AM=null});
+fetch('artifact-main.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AM=d;aStat();if(document.body.classList.contains('vart')&&!$('gaEntry')?.children.length)gaRender()},()=>{AM=null});
 /* ===== キャラ固有のバフ（自動） ===== */
 // buffs.json は tools/buff-scopes.json（ChatGPT作成）のキャラ分を配信用に書き出したもの。
 // 行：[区分, 名前, 位置, 種類, 計算式区分, 文, 対象, 分類情報]。選択は x.b[id] に保存。
@@ -3952,11 +3952,13 @@ function legacyGuess(r){const [, , ,k,,t]=r,el=(t.match(/(炎|水|氷|雷|風|�
   else if(k==='defdn')g='defdn';else if(k==='ign')g='ign';
   return [g,g?bNum(t,BTK[g][2]):0]}
 // 解放条件：命ノ星座は凸数、突破1はLv20突破後（段階2）、突破4はLv60突破後（段階8）。
+// 未登録のLvは直前の倍率で補わない。天賦データ到着前も未確定として扱う。
+function anastasyaBurstBuff(x){return parseFloat(DATA[x.c]?.tl?.b?.rows?.[1]?.[1]?.[x.tl[2]-1])}
 function bLock(r,x){
  const id=r[7]?.id;
  if(id===30||id===121||id===194)return '各段階の倍率に反映済み';
  if([1249,1250].includes(id)&&x.cl<2)return 'Lv20突破後で解放';
- if(id===1246&&!Number.isFinite(parseFloat(DATA[x.c]?.tl.b.rows[1][1][x.tl[2]-1])))return 'この天賦Lvの倍率は未登録です';
+ if(id===1246&&!Number.isFinite(anastasyaBurstBuff(x)))return 'この天賦Lvの倍率は未登録です';
  if(id===242&&isFront(x))return '待機中のみ発動';
  if(r[6]==='self'&&frontOnly.has(id)&&!isFront(x))return '出場中のみ';
  if(r[6]==='self'&&backOnly.has(id)&&isFront(x))return '待機中のみ';
@@ -4408,7 +4410,7 @@ function bVal(r,g,x,v,get,limited=false){
    }
    let val=Array.isArray(value)?value[j]:value;
    if(zeroStack)val=0;
-   else if(i===1246)val=parseFloat(DATA[g.c].tl.b.rows[1][1][g.tl[2]-1])||0;
+   else if(i===1246)val=anastasyaBurstBuff(g)||0;
    else if([1247,1249,1250].includes(i)){
      const team=AS.s.filter(y=>y.c),sealed=team.filter(y=>g.direct?.['seal'+y.c]);
      const keep=i!==1247||g.direct?.keep,free=team.length-sealed.length;
@@ -4715,10 +4717,10 @@ fetch('buffs.json?v=danica1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{A
       o.manual[v[0]]=v[1];g.b[id]=fresh;
     }
   }
-  aBf();aStat()}).catch(()=>{const el=$('aBf');if(el)el.innerHTML='<p class="abfe">バフのデータを読み込めませんでした。</p>'});
+  aBf();aStat()},()=>{const el=$('aBf');if(el)el.innerHTML='<p class="abfe">バフのデータを読み込めませんでした。</p>'});
 fetch('artifacts.json?v=rank1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AA=d;fillArtImages();AS.s.forEach(x=>{const st=x.st,ok=(n,g)=>{const a=aB(n);return a&&a.e[g]};if(st.f&&!ok(st.f,'4'))st.f=null;st.t=[...new Set(st.t.filter(n=>ok(n,'2')))].slice(0,2);st.o=[...new Set(st.o.filter(n=>ok(n,'1')))];aTrim(st);
-  const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r;syncParts(x)});aRender()}).catch(()=>{AA={s:[],err:1};AS.s.forEach(syncParts);aRender()});
-fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()}).catch(()=>{AW={w:[],err:1};aRender()});
+  const sel=[st.f,...st.t,...st.o].filter(Boolean),r={};sel.forEach(n=>{const a=aB(n);if(a.rs.includes(st.r[n]))r[n]=st.r[n]});st.r=r;syncParts(x)});aRender()},()=>{AA={s:[],err:1};AS.s.forEach(syncParts);aRender()});
+fetch('weapons.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AW=d;AS.s.forEach(x=>{const w=x.w&&wB(x.w);if(x.w&&(!w||!x.c||w.w!==cBy(x.c).wp))x.w=null});aRender()},()=>{AW={w:[],err:1};aRender()});
 // ===== 聖遺物保存（2026-12-18 ユーザー指定。2026-12-15 に相談した案①ボックス＋②書き出し・読み込み） =====
 // localStorage の gart＝{v:1,p:[部位],k:[装備一式]}。部位＝{id,n:名前,j:部位番号,r:レア度,l:Lv,m:メインオプ,s:[[サブオプ,合計値]×4]}
 // 一式＝{id,n,c:保存したキャラ,st:セット選択,p:[5部位（未装備は {j,off:true}）]}。ダメージ計算の部位ポップアップ・部位欄から保存／呼び出し
