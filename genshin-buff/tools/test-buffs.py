@@ -775,6 +775,9 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       eq('ファルカ右手',/・右手（/,'水');eq('ファルカ左手',/・左手（/,'風');eq('ファルカ爆発1',/^スキル1段/,'水');eq('ファルカ爆発2',/^スキル2段/,'風');
       const rows=hits().filter(a=>a[0].startsWith(n0));if(rows.length!==2||Math.abs(rows[1][2]/rows[0][2]-110.1/59.3)>.01||rows[0][2]+rows[1][2]<plain[n0])throw Error('ファルカ合計 '+JSON.stringify([rows,plain[n0]]));
       if(!(rows.find(a=>a[4]==='水')[2]>rows.find(a=>a[4]==='風')[2]))throw Error('ファルカ左右');
+      // 攻撃順（2026-12-26 ユーザー確認）
+      const order=['1段','2段','3段','4段','5段','重撃'].map(n=>hits().filter(a=>a[0].startsWith('疾風怒涛・'+n)).map(a=>a[4]==='風'?'左':'右').join('')).concat(['出づる四風','蒼牙'].map(n=>hits().filter(a=>a[0].startsWith(n)).map(a=>a[4]==='風'?'左':'右').join(''))).join();
+      if(order!=='右,左右,左右,右左,右左,右左,右左,右左')throw Error('ファルカ攻撃順 '+order);
       AS.s[3].c='ベネット';aRender();eq('ファルカ優先順',/・右手（/,'炎');
       ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,inf:{},b:{}}));aRender();
     }""")

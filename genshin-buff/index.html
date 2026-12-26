@@ -3828,7 +3828,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       if(shadow)for(const a of A)if(a.n.startsWith('ミステリウムの影'))a.flat=shadow.flat;
     }
     // ファルカ：編成に炎・水・雷・氷（この優先順）がいると、疾風怒涛・出づる四風・蒼牙の右手側と爆発1撃目がその元素になる。
-    // 2つの倍率は大きい方が右手、小さい方が左手（風）。単発の疾風怒涛1段は右手と推定（ゲーム内で未確認）
+    // 2つの倍率は大きい方が右手、小さい方が左手（風）。順は1段 右、2・3段 左右、4・5段・重撃・強化スキル 右左（2026-12-26 ユーザー確認）
     if(x.c==='ファルカ'&&(k==='s'||k==='b')){
       const e=['炎','水','雷','氷'].find(e=>bTeam().includes(e));
       if(e){const out=[];
