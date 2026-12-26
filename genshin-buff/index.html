@@ -1857,6 +1857,7 @@ const nP=()=>ASL.map((_,j)=>({l:20,m:MAIN[j].length===1?MAIN[j][0]:null,s:[[null
 // 元素付与と同時に発動する分類表の効果は、このチェックだけで管理する。
 // [説明, 連動するbuff ID, 突破解放段階]
 const enhancements={
+ ウェンティ:['魔導秘儀｜暴風の目が存在中、通常攻撃を暴風の矢に変化',[]],
  宵宮:['熾焔の矢｜通常を炎化して倍率強化',[317]],
  放浪者:['浮遊｜通常・重撃の倍率強化',[36]],
  リオセスリ:['烈霜の懲戒｜HP50%超で通常を強化',[507]],
@@ -1916,7 +1917,7 @@ const starOK=(x,id)=>{const k=starNeed.get(id),m=starMode(x);return !k||(k==='E'
 // 反応を選ぶ欄があった効果（対応する反応・元素）は輝映の状態で自動的に決める
 const starChoice=new Set([470,542,569]);
 const starPick=(x,o)=>({...o,choice:[starMode(x)==='星拡散'?'風':'雷']});
-const boosted=x=>!!(x?.inf?.on&&(x.c!=='旅人・氷'||starMode(x)==='星電導')&&enhancements[x.c]&&(!boostNeedsFront(x)||isFront(x))&&x.cl>=(enhancements[x.c][2]||0));
+const boosted=x=>!!(x?.inf?.on&&(x.c!=='ウェンティ'||isFront(x)&&hasMagic())&&(x.c!=='旅人・氷'||starMode(x)==='星電導')&&enhancements[x.c]&&(!boostNeedsFront(x)||isFront(x))&&x.cl>=(enhancements[x.c][2]||0));
 const fieldElements=()=>new Set(AS.s.filter(g=>fields[g.c]&&boosted(g)).map(g=>fields[g.c]));
 function fieldElement(){
  const s=fieldElements();
@@ -1937,7 +1938,7 @@ function infusion(x,ty){
  if(n==='フリーナ'&&furinaC6(x))return ['水',''];
  if(ty==='ca'&&travBlades[n]?.some(id=>bOn(x,id)))return [c.el,''];
  if(!boosted(x)||fields[n]||team&&replaceable.has(n))return byTeam;
- if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return byTeam;
+ if(['宵宮','アーロイ','ウェンティ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return byTeam;
  return [n==='ドール'?x.inf.el||'炎':c.el,''];
 }
 // 基本ステータス10項目への出力で判定。参照元や攻撃別の会心補正は含めない。
@@ -2014,10 +2015,11 @@ function enhancementPanel(x){
    return;
  }
  if(!isFront(x)&&!fields[x.c]&&!(ABD&&enhancements[x.c]&&bRows(x).some(r=>enhancements[x.c][1].includes(r[7]?.id)&&buffsBasic(r)))){el.innerHTML='';return}
- const def=enhancements[x.c],v=x.inf||{},locked=def&&(!isFront(x)&&boostNeedsFront(x)?'出場中のみ':x.cl<(def[2]||0)?'Lv20突破後に解放':''),opt=extraChecks[x.c];
- const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（'+locked+'）':''}</span></label></div>`;
+ const def=enhancements[x.c],v=x.inf||{},locked=x.c==='ウェンティ'&&!hasMagic()?'魔導キャラが2名必要':def&&(!isFront(x)&&boostNeedsFront(x)?'出場中のみ':x.cl<(def[2]||0)?'Lv20突破後に解放':''),opt=extraChecks[x.c];
+ const check=(key,label)=>`<div class="abf${locked?' lk':''}"><label class="abfl"><input type="checkbox" data-inf="${key}" ${v[key]&&!(locked&&x.c==='ウェンティ')?'checked':''} ${locked?'disabled':''}><span>${label}${locked?'（'+locked+'）':''}</span></label></div>`;
  const pick=(key,title,list,val)=>`<p class="anote">${title}</p><div class="aseg">${list.map(e=>`<button type="button" data-infsel="${key}" data-el="${e}" aria-pressed="${e===val}">${e}</button>`).join('')}</div>`;
  let html=def?check('on',def[0]):'';
+ if(x.c==='ウェンティ')html+='<p class="anote">魔女の課題を完了したウェンティと他の魔導キャラが必要です。風神の詩の発動中、通常攻撃の1〜6段のみ風元素に変化します。</p>';
  if(boosted(x)){
    if(opt)html+=check('extra',opt[1]);
    // 命の契約のスライダーの左右に1%ずつ増減するボタン（2026-12-15 ユーザー指定）
@@ -3614,7 +3616,7 @@ function extraHits(x,R,direct){
  case 'アンバー':case 'ウェンティ':{
    const w=name==='ウェンティ',i=w?6:5,f=w?.33:.2;
    hit('1凸 狙い撃ち',N(i)*f,'ca',w?2:1,'物理');hit('1凸 フルチャージ',N(i+1)*f,'ca',w?2:1);
-   if(w)for(let j=0;j<6;j++)hit('1凸 暴風の矢・'+(j+1)+'段（1ヒット）',N(j)*N(10)/100*.2,'na',2);
+   if(w&&boosted(x))for(let j=0;j<6;j++)hit('1凸 暴風の矢・'+(j+1)+'段（1ヒット）',N(j)*N(10)/100*.2,'na',2);
    break}
  case 'プルーネ':for(const e of four){hit('固有 ハンマー・'+e,150,'bu',1,e);hit('4凸 再落下・'+e,80,'etc',1,e)}break;
  case 'ヤフォダ':for(const e of four)hit('1凸 跳弾・'+e,S(4),'sk',1,e);break;
@@ -3808,6 +3810,14 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       if(x.c==='ニィロウ'&&k==='s')for(const a of parsed){let m=a.n.match(/^剣舞\/旋舞のステップ.*・(\d段)ダメージ（(剣舞|旋舞)）$/);
         if(m)a.n=m[2]+'のステップ・'+m[1]+'ダメージ';
         else if((m=a.n.match(/^水月\/水輪ダメージ.*（(水月|水輪)）$/)))a.n=(m[1]==='水月'?'剣舞':'旋舞')+'のステップ・'+m[1]+'ダメージ'}
+      // 暴風の矢の行は通常攻撃各段に掛ける倍率。独立した攻撃としては出さない。
+      if(x.c==='ウェンティ'&&k==='n'){
+        if(lbl.startsWith('暴風の矢'))return;
+        if(active&&/^\d段/.test(lbl))for(const a of parsed){
+          a.mulx=parseFloat(source.rows[10][1][level-1])/100;
+          a.n='暴風の矢・'+a.n;a.ty='na'
+        }
+      }
       if(x.c==='煙緋'&&k==='n'&&lbl==='重撃ダメージ'&&parsed.length>1){parsed.splice(1);parsed[0].n='重撃ダメージ'}
       if(x.c==='アナスターシャ'&&k==='n'&&idx<5&&x.direct?.glory)for(const a of parsed)for(const v of a.t)v[1]*=1.3;
       if(k==='n'&&['放浪者','ウェンティ'].includes(x.c)&&/^\d段/.test(lbl)){

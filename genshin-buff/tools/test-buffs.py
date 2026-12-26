@@ -200,13 +200,23 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       const near=(a,b)=>Math.abs(a-b)<.001;
       const normal=()=>document.querySelector('#aDm .admr').innerText;
       const toggle=()=>document.querySelector('[data-inf=on]').click();
-      assert(Object.keys(enhancements).length===29,'対象数');
+      assert(Object.keys(enhancements).length===30,'対象数');
       for(const g of [y,z,u])set(g,null);for(const n in enhancements){
         set(x,n);aRender();
+        if(n==='ウェンティ'){
+          assert(document.querySelector('#enhance [data-inf=on]').disabled,'魔導1名');
+          set(y,'スクロース');aRender();
+        }
         const before=normal(),prev=aCalc(x);toggle();
         const r=aCalc(x);
         assert(x.inf.on&&normal()!==before&&!document.querySelector('#aDm').textContent.includes('NaN'),n+' ON '+normal());
         assert(document.documentElement.scrollWidth===375,n+' layout');
+        if(n==='ウェンティ'){
+          assert(infused(x,'na')==='風'&&!infused(x,'ca')&&!infused(x,'pl'),'暴風の矢の対象');
+          assert(hits().filter(h=>h[0].startsWith('暴風の矢・')&&h[4]==='風').length===6,'暴風の矢6段');
+          set(y,null);aRender();assert(!infused(x,'na')&&!hits().some(h=>h[0].includes('暴風の矢')),'魔導解除');
+          set(y,'スクロース');aRender()
+        }
         const check={宵宮:['mulna',61.7],放浪者:['mulca',43],リオセスリ:['mulna',70.3],胡桃:['atkF',Math.min((r.hp.base+r.hp.add)*.0626,4*r.atk.base)],荒瀧一斗:['atkF',(r.def.base+r.def.add)*1.037],ノエル:['atkF',(r.def.base+r.def.add)*.72],魈:['tna',95.2],ナヴィア:['tna',40],エミリエ:['ratena',300],アルレッキーノ:['ratena',238]}[n];
         if(check)assert(near(r.sum(check[0])-prev.sum(check[0]),check[1]),n+' '+r.sum(check[0])+' vs '+check[1]);
         if(n==='ドール'){
@@ -219,7 +229,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         }
         // ベネットは6凸オンで爆発の攻撃力（359）も連動オン。6凸だけ切っても爆発は残るので、比較前に外す（2026-12-20 ユーザー指定）
         if(n==='ベネット'){const r=bRows(x).find(r=>r[7].id===359);assert(x.b[bId(r)],'ベネット爆発連動');toggle();delete x.b[bId(r)];aRender();assert(normal()===before,n+' OFF')}
-        else toggle();assert(normal()===before,n+' OFF');
+        else toggle();assert(normal()===before,n+' OFF');if(n==='ウェンティ')set(y,null);
       }
       set(x,'フリーナ');x.inf={on:true,extra:true};aRender();
       const furBox=id=>document.querySelector('[data-bc="'+bId(bRows(x).find(r=>r[7].id===id))+'"]');
