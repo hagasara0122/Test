@@ -1901,7 +1901,21 @@ const natlan=new Set('キィニチ ヴァレサ イアンサ オロルン シト
 const fontaine=new Set('エミリエ クロリンデ エスコフィエ リオセスリ シャルロット フレミネ シグウィン フリーナ ヌヴィレット リネ シュヴルーズ リネット ナヴィア'.split(' '));
 const managedIDs=new Set([589,592,...Object.values(enhancements).flatMap(v=>v[1]),126,590,...Object.values(extraChecks).map(v=>v[0])]);
 const boostNeedsFront=x=>!fields[x.c]&&enhancements[x.c]?.[1].some(i=>frontOnly.has(i));
-const boosted=x=>!!(x?.inf?.on&&enhancements[x.c]&&(!boostNeedsFront(x)||isFront(x))&&x.cl>=(enhancements[x.c][2]||0));
+// 輝映：チームが起こす星反応（AS.star、チーム共通・複数可）から、入れるキャラだけ自動で判定する（2026-12-26 ユーザー指定）。
+// 1人が受ける輝映は1種類だけで、両方の条件を満たすときは輝映・星電導が優先（ゲーム内用語「輝映・星閃」の説明文）
+const starE=new Set('ミティヤ セノ 八重神子 バレリー アリョーシャ 北斗 ダニカ リオセスリ アナスターシャ オデット サンドローネ 旅人・氷 七七 ディオナ'.split(' '));
+const starW=new Set('ヴェスナ 夢見月瑞希 アナスターシャ オデット サンドローネ 旅人・氷 七七 ディオナ'.split(' '));
+const starMode=x=>AS.star.星電導&&starE.has(x?.c)?'星電導':AS.star.星拡散&&starW.has(x?.c)?'星拡散':'';
+// 輝映の状態が条件の効果。E＝輝映・星電導、W＝輝映・星拡散、ES＝どちらでも、NE＝輝映・星電導でない時
+const starNeed=new Map(Object.entries({
+ E:[207,227,236,265,266,510,511,512,516,517,543,570,1260,1261,1263,1267,1268,1275],
+ W:[1,2,544,571],ES:[470,479,480,542,546,569,1279,1280],NE:[228,508,514,515,1276,1284,1287]
+}).flatMap(([k,ids])=>ids.map(i=>[i,k])));
+const starOK=(x,id)=>{const k=starNeed.get(id),m=starMode(x);return !k||(k==='E'?m==='星電導':k==='W'?m==='星拡散':k==='ES'?!!m:m!=='星電導')};
+// 反応を選ぶ欄があった効果（対応する反応・元素）は輝映の状態で自動的に決める
+const starChoice=new Set([470,542,569]);
+const starPick=(x,o)=>({...o,choice:[starMode(x)==='星拡散'?'風':'雷']});
+const boosted=x=>!!(x?.inf?.on&&(x.c!=='旅人・氷'||starMode(x)==='星電導')&&enhancements[x.c]&&(!boostNeedsFront(x)||isFront(x))&&x.cl>=(enhancements[x.c][2]||0));
 const fieldElements=()=>new Set(AS.s.filter(g=>fields[g.c]&&boosted(g)).map(g=>fields[g.c]));
 function fieldElement(){
  const s=fieldElements();
@@ -1949,11 +1963,10 @@ const mavBurstIDs=[293,297,298,299,301];
 const mavBurst=x=>x.direct?.mavBurst==='on';
 const dehyaC1Label='HP上限+20%・熔鉄流獄にHP上限の3.6%、炎哮獅子咬にHP上限の6%を加算';
 function modeBuffActive(x,id){
+ if(!starOK(x,id))return false;
  if(id>=311&&id<=313)return false; // ディシア1凸は310に集約
  if(x.c==='マーヴィカ'&&mavBurstIDs.includes(id))return mavBurst(x);
  if(x.c==='ダニカ')return !(danicaSweep(x)?danicaGuardIDs:danicaSweepIDs).includes(id);
- // リオセスリ：輝映・星電導の時とそうでない時で効果が入れ替わる（2026-12-26 ユーザー確認）
- if(x.c==='リオセスリ')return !(x.direct?.mode==='星電導'?[508,1284,1287,514,515]:[510,511,512,516,517]).includes(id);
  if(x.c!=='ドゥリン')return true;
  if([282,286,291].includes(id))return !durinDark(x);
  if([283,284,287,292].includes(id))return durinDark(x);
@@ -2029,7 +2042,7 @@ const backOnly=new Set([647,648,1075,1081]);
 const ownerAlso=new Set([1281,1282,53,64,180,214,258,259,379,693]);
 const excludeOwner=new Set([21,58,59,61,84,90,91,135,162,223,242,276,286,319,320,324,327,334,438,439,440,444,445,446,471,487,497,501,503,528,547,563,597,647,648,681]);
 const bRecipients={346:'炎雷',377:'水岩',394:'岩',395:'炎',396:'水',397:'氷'};
-const AS={polar:'off',i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
+const AS={polar:'off',star:{星電導:false,星拡散:false},i:0,s:[...Array(AN)].map(()=>({c:null,w:null,cl:13,wl:99,wr:1,tl:[10,10,10],rx:'',st:nST(),p:nP(),b:{}})),e:{k:'normal',lv:90}};let AW=null,AA=null,PK=null,APJ=0,AM=null,ABD=null;
 const aB=n=>AA&&AA.s.find(x=>x.n===n);
 // 聖遺物の画像（2026-12-19 ユーザー提供）：artifacts.json の im があるセットだけ。icons/a/{im}.webp の横5部位（花・羽・砂・杯・冠）
 function aImg(set,j,size,cls=''){
@@ -2051,7 +2064,7 @@ const wB=n=>AW&&AW.w.find(x=>x.n===n);
 const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px">${cimg(c.n,s,'')}</span>`;
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(x.ae&&typeof x.ae==="object")y.ae={...x.ae};
@@ -2953,8 +2966,22 @@ $('aPan').addEventListener('click',e=>{if(!e.target.closest('[data-manclr]'))ret
 // 「キャラ」タブ上部：元素反応（オンフィールドの攻撃に適用）と極星フィールド（チーム共通）（2026-12-22 ユーザー指定。以前はダメージ欄）
 function talTop(){const el=$('talTop');if(!el)return;const x=AS.s[0],rx=x.rx||'',field=polarField(AS.polar);
  el.innerHTML=`<div class="weBox"><span>元素反応（オンフィールド${x.c?'：'+esc(x.c):''}の攻撃）</span><div class="aseg" role="group" aria-label="元素反応">${[['','なし'],...dmgReactions].map(([k,n])=>`<button type="button" data-rx="${k}" aria-pressed="${k===rx}">${n}</button>`).join('')}</div></div>`
+  +`<div class="weBox"><span>起こす星反応（チーム共通・両方可）</span><div class="aseg" role="group" aria-label="起こす星反応">${Object.keys(AS.star).map(k=>`<button type="button" data-star="${k}" aria-pressed="${AS.star[k]}">${k}</button>`).join('')}</div>${starNote()}</div>`
   +`<div class="weBox"><span>極星フィールドのカウント（チーム共通）</span><div class="aseg apol" role="group" aria-label="極星フィールドのカウント">${polarOptions.map(([key,label])=>`<button type="button" data-direct="polar" data-value="${key}" aria-pressed="${AS.polar===key}">${label}</button>`).join('')}</div><p class="anote">${polarNote(field)}</p></div>`;
 }
+function starNote(){
+ const team=AS.s.filter(y=>y.c&&(starE.has(y.c)||starW.has(y.c))),on=Object.keys(AS.star).filter(k=>AS.star[k]);
+ const list=team.map(y=>`${esc(y.c)}：${starMode(y)?'輝映・'+starMode(y):'なし'}`).join('<br>');
+ const both=on.length===2&&team.some(y=>starE.has(y.c)&&starW.has(y.c));
+ return `<p class="anote">${team.length?(on.length?'輝映の状態<br>'+list+(both?'<br>両方の条件を満たすキャラは、天賦の説明どおり輝映・星電導が優先です。':''):'選ぶと、輝映に入れるキャラの状態を自動で判定します。'):'輝映に入れるキャラがいません。'}</p>`;
+}
+$('aPan').addEventListener('click',e=>{
+ const k=e.target.closest('[data-star]')?.dataset.star;if(!k)return;
+ AS.star[k]=!AS.star[k];
+ // 旅人・氷の自己強化は輝映・星電導が条件
+ if(!AS.star.星電導)for(const g of AS.s)if(g.c==='旅人・氷'&&g.inf)g.inf.on=false;
+ aBf();asv();$('talTop').querySelector('[data-star="'+k+'"]')?.focus({preventScroll:true});
+});
 function moonPanel(){talTop();resoPanel();
  const el=$('moonPanel');if(!el)return;
  const list=moonSources(),g=list.find(y=>y.c===AS.moonSource),level=moonLevel();
@@ -3242,9 +3269,7 @@ function tParse(lbl,val){if(!/ダメージ|狙い撃ち/.test(lbl)||!/%/.test(va
 function reactionTalents(x,D,R){
  const name=x.c,o=x.direct||{},rows={n:[],s:[],b:[],x:[]},skip=new Set(),ui=[];
  const E='星電導',W='星拡散',L='月感電',B='月開花',C='月結晶';
- const both=['アナスターシャ','オデット','サンドローネ','旅人・氷'].includes(name);
- const modes=both?[E,W]:['セノ','八重神子','七七','リオセスリ','ダニカ'].includes(name)?[E]:['ヴェスナ','夢見月瑞希'].includes(name)?[W]:[];
- const mode=modes.includes(o.mode)?o.mode:'';
+ const mode=starMode(x);
  const star=mode||E;
  function buttons(key,label,options,value){
    ui.push(`<div class="aopt arx"><span>${label}</span><div class="aseg" role="group" aria-label="${label}">${options.map(v=>`<button type="button" data-direct="${key}" data-value="${v}" aria-pressed="${v===value}">${v||'なし'}</button>`).join('')}</div></div>`);
@@ -3259,7 +3284,7 @@ function reactionTalents(x,D,R){
    return v;
  }
 
- if(modes.length)buttons('mode','輝映',['',...modes],mode);
+ if(starE.has(name)||starW.has(name))ui.push(`<p class="anote">輝映：${mode||'なし'}（「キャラ」タブ上部の「起こす星反応」で変更）</p>`);
  const val=(k,i)=>{const t=D.tl[k];return t.rows[i][1][Math.min(t.max,talentLevel(x,'nsb'.indexOf(k)))-1]||''};
  const rate=(k,i,j=0)=>parseFloat(val(k,i).split('/')[j]?.match(/[\d.]+/)?.[0]);
  const omit=(k,...ids)=>ids.forEach(i=>skip.add(k+i));
@@ -3332,7 +3357,7 @@ function reactionTalents(x,D,R){
    if(x.cl>=2)follow('固有 殺生櫻3株・追加雷撃',mode,mode?50:40);
    if(mode)follow('固有 強化落雷後の追加雷撃',E,200);break;
  case '七七':
-   if(mode){const m=rate('b',5);add('b','救苦度厄・追加',E,Number.isFinite(m)?m:num('q'+x.tl[2],'追加倍率（未登録・%）',0,9999,0)||NaN)}
+   if(mode===E){const m=rate('b',5);add('b','救苦度厄・追加',E,Number.isFinite(m)?m:num('q'+x.tl[2],'追加倍率（未登録・%）',0,9999,0)||NaN)}
    break;
  case 'リオセスリ':
    if(mode){
@@ -3421,7 +3446,6 @@ function setDirect(t,value){
    const row=bRows(x).find(r=>r[7].id===293);
    if(row)x.b[bId(row)]??=bDefault(row);
  }
- if(x.c==='リオセスリ'&&t.dataset.direct==='mode')aBf(); // 輝映の有無で表示するバフが変わる
  if(['durinMode','mavBurst','danicaMode'].includes(t.dataset.direct)){
    if(value==='dark'&&x.c==='ドゥリン'){const on=bRows(x).find(r=>[290,292].includes(r[7]?.id)&&x.b[bId(r)]);if(on)durinC6Link(x,on[7].id)}
    aBf();
@@ -3992,6 +4016,7 @@ $('aPan').addEventListener('change',e=>{
  const x=AS.s[AS.i],v=x.inf??={};
  v[key]=key==='bond'?+t.value:t.checked;
  if(key==='on'&&v.on&&fields[x.c])AS.field=fields[x.c];
+ if(key==='on'&&v.on&&x.c==='旅人・氷'&&!AS.star.星電導){AS.star.星電導=true;aBf()}
  if(key==='on'&&v.on&&x.c==='ベネット'){bennettLink(x,360,true);aBf()}
  if(key==='bond'){const o=arleC6(x);if(o){o.n=v.bond;aBf()}}
  asv();enhancementPanel(x);if(key==='on')refreshGearControls(x);
@@ -4236,7 +4261,7 @@ function briefEffect(r,x,get){
    parts.get(amount).push(name);
  }
  const unit=({645:'1段階につき',482:'闘争心1につき',484:'闘争心1につき',68:'救命の理念1につき',69:'救命の理念1につき',70:'救命の理念1につき',71:'救命の理念1につき',198:'命の契約1%につき',199:'命の契約1%につき',220:'願力1層につき',239:'夜魂値1につき',293:'戦意1につき',295:'戦意1につき',303:'命の契約1%につき',505:'秘律1につき',506:'秘律1につき',585:'消費HP1につき',586:'消費HP1につき',653:'テンション1につき',655:'超過1につき',659:'HP30%を超える1%につき'})[i];
- const prefix=[buffTargets[i],bChoices[i]?'選択対象':'',levels||steps?'段階順':max?unit||'1層につき':''].filter(Boolean).join('・');
+ const prefix=[buffTargets[i],bChoices[i]&&!starChoice.has(i)?'選択対象':'',levels||steps?'段階順':max?unit||'1層につき':''].filter(Boolean).join('・');
  return (prefix?prefix+'　':'')+[...parts].map(([amount,names])=>compactBuffNames(names)+amount).join('、');
 }
 // コロンビーナの月反応ダメージ向上：ID→凸数。大きい凸をオン→それ以下もオン、小さい凸をオフ→それ以上もオフ（2026-12-20 ユーザー指定）
@@ -4259,8 +4284,10 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   // 表示だけを絞る。味方バフが参照する本人のステータスは維持する。
   const R=bRows(x).filter(r=>!(x.c==='シグウィン'&&isFront(x)&&[647,648].includes(r[7]?.id))&&modeBuffActive(x,r[7]?.id)&&![683,684,685,686,689,279,284,325,391,395,396,397,622,665,668,677].includes(r[7]?.id)&&!(x.c==='ニィロウ'&&nilouBountyIDs.has(r[7]?.id)&&!nilouBounty())&&!managedIDs.has(r[7]?.id)&&!alwaysIDs.has(r[7]?.id)&&!passiveIDs.has(r[7]?.id)&&(isFront(x)||r[7]?.id!==301&&r[7]?.id!==378&&(r[6]!=='self'||buffsBasic(r))));
   // マーヴィカ6凸（301、双駆輪に乗っている間の防御-20%）はオンフィールド（左端）のときだけ表示・計算（2026-12-15 ユーザー指定）
+  const starHid=[...new Set(bRows(x).map(r=>r[7]?.id).filter(id=>!starOK(x,id)&&starNeed.get(id)!=='NE').map(id=>({E:'星電導',W:'星拡散',ES:'星電導か星拡散'})[starNeed.get(id)]))];
+  const starTip=!starHid.length?'':`<p class="abfe">上部の「起こす星反応」で${starHid.length>1?'星電導か星拡散':starHid[0]}を選ぶと、輝映の時の効果も表示されます。</p>`;
   if(!R.length){
-    el.innerHTML=$('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>';
+    el.innerHTML=starTip||($('enhance').innerHTML?'':'<p class="abfe">選択するバフはありません。</p>');
     return
   }
   const preview=bRefs();
@@ -4271,7 +4298,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   // コロンビーナ1〜6凸の月反応ダメージ向上は凸バフの先頭に6つまとめる（2026-12-20 ユーザー指定）
   if(x.c==='コロンビーナ'){const K='命ノ星座 月反応ダメージ向上',M=new Map();for(const [k,v] of G){if(k.startsWith('命ノ星座')&&!M.has(K))M.set(K,[]);M.set(k,v)}if(!M.has(K))M.set(K,[]);G.clear();for(const [k,v] of M)G.set(k,v)}
   R.forEach(r=>{const k=COLUP[r[7]?.id]&&x.c==='コロンビーナ'?'命ノ星座 月反応ダメージ向上':r[0];if(!G.has(k))G.set(k,[]);G.get(k).push(r)});
-  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${s==='命ノ星座 月反応ダメージ向上'?'':esc(L[0][1])}</small></h4>${s==='命ノ星座 月反応ダメージ向上'?`<p class="anote">月感電・月開花・月結晶のダメージ向上（味方）。チェックした凸の合計を適用します。</p>`:''}${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[bType(r)]||'#888',sc=BSC[r[6]]||['',''];
+  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+starTip+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${s==='命ノ星座 月反応ダメージ向上'?'':esc(L[0][1])}</small></h4>${s==='命ノ星座 月反応ダメージ向上'?`<p class="anote">月感電・月開花・月結晶のダメージ向上（味方）。チェックした凸の合計を適用します。</p>`:''}${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[bType(r)]||'#888',sc=BSC[r[6]]||['',''];
     if(r[7]?.id===394){
       const effects='岩：全ダメージバフ+50%・スキルによる岩耐性ダウン<br>炎：攻撃力+45%<br>水：HP上限+45%<br>氷：会心ダメージ+60%';
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span><span class="abfn">${xilonenSkill(x)?xilonenTypes()<2?'炎・水・氷・雷が2種類未満のため岩元素のみ有効':'':'元素スキルのチェック中のみ有効'}</span></span></label></div>`;
@@ -4405,7 +4432,7 @@ function selfRate(r,k,j,talent,n){
  return [prefix+k.slice(1),typeof f==='string'?talent(f):f*100];
 }
 function bVal(r,g,x,v,get,limited=false){
- const {id:i,keys,value}=r[7],opt=v[2],party=bTeam();
+ const {id:i,keys,value}=r[7],opt=starChoice.has(r[7].id)?starPick(g,v[2]):v[2],party=bTeam();
  const stat=(key,y=g)=>{
    const R=get(y);if(!R)return 0;
    return key==='base'?R.atk.base:R[key]?R[key].base+R[key].add:R.sum(key);
@@ -4611,7 +4638,7 @@ function bName(k){
 const bPct=k=>BTK[k]?!!BTK[k][2]:k!=='baseAtk'&&!k.startsWith('f')&&!bName(k).includes('実数');
 function bOpts(r,x){
  const i=r[7].id,v=x.b[bId(r)],o=v[2],id=esc(bId(r));
- const choices=bChoices[i],max=bLevels[i]?.length||bStacks[i];
+ const choices=starChoice.has(i)?null:bChoices[i],max=bLevels[i]?.length||bStacks[i];
  const tag=choices?(i===611?'蓮光幻変':i===11?'対象元素':[603,1076,94,95].includes(i)?'元素変化':'反応を選択'):'';
  const buttons=choices?`<div class="bchoices"><span>${tag}${fixedElement[i]?(i===288?'（反応を選ぶと炎も対象）':i===637?'（反応を選ぶと水も対象）':'（'+fixedElement[i]+'は常時対象）'):''}</span>${choices.map(([name,e])=>`<button type="button" data-br="${id}" data-el="${e}" aria-pressed="${o.choice.includes(e)}">${name}</button>`).join('')}</div>`:'';
  const label=({494:'死川渡り',1277:'死川渡り',1278:'粛正',1279:'改良戦術',227:'消費した衝撃エネルギー',228:'消費した衝撃エネルギー',482:'闘争心',484:'闘争心',490:'余剰の蛇の狡智',556:'偵察',645:'大きくなった段階',376:'消費する文献調査',641:'敵の数',639:'ウェーブチャージ',316:"層数（1層ごとに会心ダメージ+15%）",30:'天梯昇り',68:'救命の理念',198:'命の契約（%）',293:'戦意',303:'命の契約（%）',585:'消費HP',586:'消費HP',653:'テンション',655:'超過ポイント',670:'経過秒数',659:'HP30%を超えた分（%）',295:'戦意',495:'氷・水の人数',76:'元素の種類',669:'元素の種類',239:'夜魂値',69:'救命の理念',70:'救命の理念',71:'救命の理念',505:'秘律カウント',506:'秘律カウント'})[i]||'層数・段階';
@@ -4698,6 +4725,13 @@ $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)re
 fetch('buffs.json?v=audit2').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   for(const r of d.c?.['ニィロウ']||[]){if(r[7]?.id===664)r[5]='敵の水元素・草元素耐性-35%';if(r[7]?.id===667)r[5]='HP上限1000ごとにニィロウの会心率+0.6%・会心ダメージ+1.2%'}
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
+  // 旧保存（輝映をキャラごとに選んでいた頃）：オンフィールド優先で引き継ぐ。未選択なら輝映が条件のチェックから判定
+  if(AS.starOld){const old=AS.starOld;delete AS.starOld;
+    if(old[0]in AS.star)AS.star[old[0]]=true;else for(const k of old)if(k in AS.star)AS.star[k]=true;
+    if(!AS.star.星電導&&!AS.star.星拡散)for(const g of AS.s){if(g.c==='旅人・氷'&&g.inf?.on)AS.star.星電導=true;
+      for(const r of bRows(g))if(g.b[bId(r)]){const c=g.b[bId(r)][2]?.choice||[],need=starChoice.has(r[7]?.id)?(c.includes('雷')?'E':c.includes('風')?'W':'ES'):starNeed.get(r[7]?.id);if(need==='E'||need==='ES')AS.star.星電導=true;if(need==='W')AS.star.星拡散=true}}
+    for(const g of AS.s)if(g.direct)delete g.direct.mode;
+  }
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
     restoreNico(g);migrateClearWaters(g);syncMona(g);neuvLink(g,658);

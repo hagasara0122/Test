@@ -21,7 +21,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,directEM,danicaSweep,aDmg,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>DATA});function bAct(x,')
+        'Object.assign(window,{AS,starMode,directEM,danicaSweep,aDmg,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>DATA});function bAct(x,')
     # 実際に生成された全キャラの全行で、元素別・攻撃種別の加算を1つずつ切り替える。
     html=html.replace('const hitSum=hitBonus(R,x.c,k,a,ty,el2);',
         "const hitSum=hitBonus(window.flatTest?{...R,sum:key=>R.sum(key)+(key===(window.flatTest==='flat'?'flat'+el2:window.flatTest)?100:0)}:R,x.c,k,a,ty,el2);")
@@ -163,8 +163,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         init(x,c);aRender();const before=find(n)[2];
         x.st.t=['黄金の劇団'];asv();
         if(find(n)[5]!==t||((find(n)[2]>before)!==(t==='sk')))throw Error(c+' スキル判定');
-        x.direct.mode='星電導';asv();const star=find(n);
-        x.st.t=[];asv();if(star[5]!=='星電導'||star[2]!==find(n)[2])throw Error(c+' 反応判定');
+        AS.star.星電導=true;asv();const star=find(n);
+        x.st.t=[];asv();if(star[5]!=='星電導'||star[2]!==find(n)[2])throw Error(c+' 反応判定');AS.star.星電導=false;
       }
       init(x,'チャスカ');aRender();ratio('流紅・風','シャドウチェイサー弾のダメージ',1.5);
       init(y,'胡桃');init(z,'夜蘭');aRender();
@@ -184,7 +184,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       init(x,'イネファ');x.direct={c2:true,c6:true};aRender();
       for(const n of ['追加放電','懲戒訓示','雷撃後の追撃'])onlyExtra(n);
       x.direct.c2=false;asv();if(hits().some(r=>r[0].includes('懲戒訓示')))throw Error('2凸OFF');
-      init(x,'セノ');x.direct.mode='星電導';aRender();onlyExtra('6凸 渡荒の雷・伴星');
+      init(x,'セノ');AS.star.星電導=true;aRender();onlyExtra('6凸 渡荒の雷・伴星');AS.star.星電導=false;
       init(x,'放浪者');x.inf.on=true;aRender();onlyExtra('空居・不生断の40%・1段');
       init(x,'チャスカ');aRender();onlyExtra('流紅・炎');
       init(x,'リンネア');init(y,'アイノ');init(z,'行秋');aRender();
@@ -284,17 +284,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         月感電:'イネファ フリンズ コロンビーナ',月開花:'ネフェル ラウマ',月結晶:'兹白 リンネア',
         星拡散:'夢見月瑞希 ヴェスナ',星電導:'ミティヤ セノ 八重神子 リオセスリ 七七 旅人・氷 オデット サンドローネ'
       }))for(const c of names.split(' ')){
-        Object.assign(AS.s[0],{c,w:null,we:{},b:{},cl:13,tl:[10,10,10],inf:{},direct:{mode,q10:200}});
+        Object.assign(AS.s[0],{c,w:null,we:{},b:{},cl:13,tl:[10,10,10],inf:{},direct:{q10:200}});AS.star={星電導:mode==='星電導',星拡散:mode==='星拡散'};
         aRender();
         const rows=hits();
         if(!rows.some(a=>a[0].startsWith(mode+'・'))||rows.some(a=>!Number.isFinite(a[2]+a[3])))throw Error(c+JSON.stringify(rows));
       }
     }""")
-    page.locator('[data-direct=mode][data-value=""]').tap()
+    page.click('[data-star=星電導]')
     assert not page.evaluate("hits().some(a=>a[0].startsWith('星電導・'))")
-    page.locator('[data-direct=mode][data-value=星拡散]').tap()
+    page.click('[data-star=星拡散]')
     assert page.evaluate("hits().filter(a=>a[0].startsWith('星拡散・')).length")==3
-    page.locator('[data-direct=mode][data-value=星電導]').tap()
+    page.click('[data-star=星電導]')
+    # 両方起こす時は輝映・星電導が優先（ゲーム内用語の説明）
+    assert page.evaluate("hits().some(a=>a[0].startsWith('星電導・'))&&!hits().some(a=>a[0].startsWith('星拡散・'))")
+    assert '輝映・星電導が優先' in page.locator('#talTop').inner_text()
+    page.click('[data-star=星拡散]')
     page.evaluate("""()=>{
       const x=AS.s[0],y=AS.s[1];
       Object.assign(y,{c:'セノ',w:null,b:{},inf:{}});
@@ -578,7 +582,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       for(const g of AS.s)Object.assign(g,{c:null,w:null,b:{},inf:{},direct:{},cl:13,tl:[10,10,10]});
       for(const c of names){
         x.c=c;y.c=c==='アイノ'?'イネファ':'アイノ';z.c=c==='胡桃'?'宵宮':'胡桃';
-        x.direct={c1:true,c2:true,c4:true,c6:true,mode:['夢見月瑞希','ヴェスナ'].includes(c)?'星拡散':'星電導'};
+        x.direct={c1:true,c2:true,c4:true,c6:true};AS.star={星電導:!['夢見月瑞希','ヴェスナ'].includes(c),星拡散:['夢見月瑞希','ヴェスナ'].includes(c)};
         if(c==='マーヴィカ')x.direct.mavBurst='on';
         x.inf={on:true};aRender();
         // ニコがオンフィールドのときの影は元素爆発の欄、1凸の合性は追撃欄（2026-12-20 ユーザー指定）
@@ -594,7 +598,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # ダニカ（2026-12-26）：侍女状態で効くバフが切り替わり、掃討の意思だけの補正は他の星電導に入らない
     page.evaluate('''()=>{
       const [x,y,z,u]=AS.s,near=(a,b,n)=>{if(!(Math.abs(a-b)<=Math.max(.01,Math.abs(b)*1e-6)))throw Error('ダニカ '+n+' '+a+' '+b)};
-      Object.assign(x,{c:'ダニカ',cl:13,tl:[10,10,10],b:{},w:null,direct:{mode:'星電導',danicaMode:'sweep'}});
+      Object.assign(x,{c:'ダニカ',cl:13,tl:[10,10,10],b:{},w:null,direct:{danicaMode:'sweep'}});AS.star={星電導:true,星拡散:false};
       Object.assign(y,{c:'胡桃',cl:13,b:{},w:null});z.c=u.c=null;AS.i=0;AS.polar='';
       const hit=n=>hits().find(a=>a[0]==='星電導・'+n)?.[2];
       aRender();
@@ -614,12 +618,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       if(aCalc(x).sum('掃討の意思ダメージバフ'))throw Error('護衛中に掃討の補正');
       on(1264);x.b={};on(1273);near(aCalc(x).sum('星電導'),A*.01,'6凸護衛');near(aCalc(y).sum('星電導'),0,'6凸護衛はオンフィールドのみ');
       if(document.documentElement.scrollWidth>375)throw Error('ダニカ 横幅');
-      x.direct={};aRender();if(hit('1段')||!hits().some(a=>a[0]==='1段・雷元素'))throw Error('輝映なしの爆発');
+      x.direct={};AS.star.星電導=false;aRender();if(hit('1段')||!hits().some(a=>a[0]==='1段・雷元素'))throw Error('輝映なしの爆発');
       if(!danicaSweep(x)||danicaSweep({c:'ダニカ'}))throw Error('侍女状態の初期値');
     }''')
     page.evaluate('''()=>{
       const [x,y,z,u]=AS.s;
-      Object.assign(x,{c:'アナスターシャ',cl:10,tl:[10,10,2],b:{},w:null,direct:{mode:'星拡散'}});
+      Object.assign(x,{c:'アナスターシャ',cl:10,tl:[10,10,2],b:{},w:null,direct:{}});AS.star={星電導:false,星拡散:true};
       Object.assign(y,{c:'胡桃',b:{}});
       z.c=u.c=null;AS.i=0;
       for(const r of bRows(x))if([1246,1247,1249,1250].includes(r[7].id))x.b[bId(r)]=bDefault(r);
@@ -638,7 +642,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     audit=page.evaluate("""()=>{
       const out=[],[x,y,z,u]=AS.s;
       const set=(c,ids,o={},party=[])=>{
-        AS.s.forEach((q,i)=>Object.assign(q,{c:i?party[i-1]||null:c,b:{},direct:{},cl:13,tl:[10,10,10],w:null}));AS.i=0;
+        AS.s.forEach((q,i)=>Object.assign(q,{c:i?party[i-1]||null:c,b:{},direct:{},cl:13,tl:[10,10,10],w:null}));AS.i=0;AS.star={星電導:ids.some(i=>[227,1275,236,480].includes(i)),星拡散:false};
         for(const i of ids){const r=bRows(x).find(r=>r[7].id===i);if(!r){out.push(c+' 行なし '+i);continue}
           const v=bDefault(r);if(o[i]!=null)v[2].n=o[i];x.b[bId(r)]=v}
         try{aRender()}catch(e){out.push(c+' '+e.message)}
@@ -675,7 +679,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       // 攻撃を限定した特殊乗算：対象の攻撃だけが倍率どおりに増える
       const dmg=()=>Object.fromEntries(hits().map(r=>[r[5]+'|'+r[0],r[2]]));
       const ratio=(l,c,id,n,re,want,direct={},party=[])=>{
-        const run=on=>{set(c,on?[id]:[],{[id]:n},party);Object.assign(x.direct,direct);aRender();return dmg()};
+        const run=on=>{set(c,on?[id]:[],{[id]:n},party);AS.star={星電導:!!direct.mode||id===1280||id===1279,星拡散:id===1278};Object.assign(x.direct,direct);aRender();return dmg()};
         const a=run(false),b=run(true);let hit=0;
         for(const k in a){const e=re.test(k)?want(k):1;if(re.test(k))hit++;if(!(Math.abs(b[k]/a[k]-e)<2e-3))out.push(l+' '+k+' '+b[k]/a[k]+' != '+e)}
         if(!hit)out.push(l+' 対象なし '+Object.keys(a).join(' / '))};
@@ -687,7 +691,7 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       ratio('サンドローネ光線','サンドローネ',1279,10,/負温度エネルギー光線/,()=>2,{mode:'星電導'});
       ratio('サンドローネ弾','サンドローネ',1280,1,/プリズム弾・2発目/,()=>4,{mode:'星電導'});
       // リオセスリ：星電導の倍率は元の60%/80%、1凸は星電導ダメージバフ、2凸（星電導以外）は別枠の乗算（2026-12-26 ユーザー確認）
-      {const run=(ids,d={},inf=true)=>{set('リオセスリ',ids);x.inf={on:inf};Object.assign(x.direct,d);aRender();return Object.fromEntries(hits().map(r=>[r[0],r]))};
+      {const run=(ids,d={},inf=true)=>{set('リオセスリ',ids);x.inf={on:inf};AS.star={星電導:!!d.mode,星拡散:false};Object.assign(x.direct,d);aRender();return Object.fromEntries(hits().map(r=>[r[0],r]))};
        const m={mode:'星電導',c6:true},a=run([],m),b=run([511],m),c=run([512],m);
        const f=(o,re)=>Object.keys(o).filter(k=>re.test(k));
        const five=/リペルブロー・5段|5段・氷柱/,ten=/天輝/;
@@ -702,11 +706,30 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       set('ミティヤ',[168,169]);eq('ミティヤ2凸',aCalc(x).byId(168)&&aCalc(x).byId(169),0);
       return out}""")
     assert not audit,'\n'.join(audit)
-    page.evaluate("()=>{const x=AS.s[0];AS.s.forEach((q,i)=>Object.assign(q,{c:i?null:'リオセスリ',b:{},direct:{},cl:13}));AS.i=0;aRender()}")
+    page.evaluate("()=>{const x=AS.s[0];AS.star={星電導:false,星拡散:false};AS.s.forEach((q,i)=>Object.assign(q,{c:i?null:'リオセスリ',b:{},direct:{},cl:13}));AS.i=0;aRender()}")
     shown=lambda:page.locator('#aBf').inner_text()
     assert '125%' in shown() and '天輝' not in shown()
-    page.locator('[data-direct="mode"][data-value="星電導"]').first.click()
+    page.click('[data-star=星電導]')
     assert '125%' not in shown() and '天輝' in shown()
+    # 輝映：チーム共通の選択からキャラごとに判定。両方に入れるキャラは星電導優先、片方だけのキャラは対応する方
+    page.evaluate("""()=>{
+      const [x,y,z,u]=AS.s;['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,b:{},direct:{},inf:{},cl:13,tl:[10,10,10],w:null}));AS.i=0;
+      const is=(e,w,want)=>{AS.star={星電導:e,星拡散:w};const got=AS.s.map(starMode).join();if(got!==want)throw Error(e+' '+w+' '+got)};
+      is(false,false,',,,');is(true,false,'星電導,,星電導,星電導');is(false,true,'星拡散,星拡散,,星拡散');is(true,true,'星電導,星拡散,星電導,星電導');
+      // 対応する反応・元素（オデット2凸470・七七542）は状態から自動で決まる
+      const put=(g,i)=>{const r=bRows(g).find(r=>r[7].id===i);g.b[bId(r)]=bDefault(r)};put(x,470);put(u,542);
+      const ids=()=>[470,542].flatMap(i=>aCalc(x).effects.filter(e=>e[0]===i).map(e=>e[1])).sort().join();
+      const want=(e,w,t)=>{AS.star={星電導:e,星拡散:w};aRender();const S=aCalc(x).S,g=['rd氷','rd雷','rd風','星電導','星拡散'].filter(k=>(S[k]||[]).some(v=>/オデット|雪鳥|七宝/.test(v[0]))).join();if(g!==t)throw Error('輝映の元素 '+g+' != '+t)};
+      want(true,false,'rd氷,rd雷,星電導');want(false,true,'rd氷,rd風,星拡散');want(false,false,'');want(true,true,'rd氷,rd雷,星電導');
+      if(document.documentElement.scrollWidth>375)throw Error('輝映 横幅');
+    }""")
+    # 旧保存（キャラごとの輝映、輝映が条件のチェック）の引き継ぎ
+    page.evaluate("()=>{const o=JSON.parse(JSON.stringify(AS));delete o.star;o.s.forEach((x,i)=>{x.b={};x.direct={mode:i?'':'星拡散'}});window.old1=JSON.stringify(o);o.s[0].direct={};o.s[2].b={};const g=AS.s[2],r=bRows(g).find(r=>r[7].id===511);o.s[2].b[bId(r)]=bDefault(r);window.old2=JSON.stringify(o)}")
+    olds=page.evaluate('[old1,old2]')
+    for old,want in zip(olds,[[False,True],[True,False]]):
+        page.evaluate('v=>{persistInput=()=>{};localStorage.gauto=v}',old)
+        page.reload(wait_until='networkidle')
+        assert page.evaluate('Object.values(AS.star)')==want and not page.evaluate("'starOld' in AS"),want
     assert not errors,errors
     # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
     page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")
