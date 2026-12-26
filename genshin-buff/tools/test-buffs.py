@@ -781,6 +781,19 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       AS.s[3].c='ベネット';aRender();eq('ファルカ優先順',/・右手（/,'炎');
       ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,inf:{},b:{}}));aRender();
     }""")
+    # 味方への元素付与は付与者の名前を示す
+    page.evaluate("""()=>{
+      const has=(s,w=true)=>{if(document.querySelector('#enhance').innerText.includes(s)!==w)throw Error('付与者 '+s+' / '+document.querySelector('#enhance').innerText)};
+      const fx=()=>{[...document.querySelectorAll('#aDm .admr')].find(r=>r.innerText.startsWith('1段')).click();const t=document.querySelector('#aFx .afxs').innerText;document.querySelector('#aFxX').click();return t};
+      AS.s.forEach((q,i)=>Object.assign(q,{c:['刻晴','ベネット','キャンディス','重雲'][i],b:{},direct:{},inf:{},cl:13,w:null}));AS.i=0;
+      for(const [i,n,e] of [[1,'ベネット','炎'],[2,'キャンディス','水'],[3,'重雲','氷']]){
+        AS.s.forEach((q,j)=>q.inf={on:j===i});aRender();has(n+'「');has('通常攻撃：'+e+'（'+n+'の元素付与）');has('優先される付与',false);
+        if(!fx().includes(e+'（'+n+'の元素付与）'))throw Error('計算式の付与者 '+fx())}
+      AS.s.forEach((q,j)=>q.inf={on:j===1||j===2});aRender();has('優先される付与：水元素（キャンディス）');
+      AS.s.forEach((q,j)=>q.inf={on:j===0});aRender();has('通常攻撃：雷');has('の元素付与',false);if(fx().includes('元素付与'))throw Error('自己付与');
+      if(document.documentElement.scrollWidth>375)throw Error('付与者 横幅');
+      ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,inf:{},b:{}}));aRender();
+    }""")
     # 旧保存（キャラごとの輝映、輝映が条件のチェック）の引き継ぎ
     page.evaluate("()=>{const o=JSON.parse(JSON.stringify(AS));delete o.star;o.s.forEach((x,i)=>{x.b={};x.direct={mode:i?'':'星拡散'}});window.old1=JSON.stringify(o);o.s[0].direct={};o.s[2].b={};const g=AS.s[2],r=bRows(g).find(r=>r[7].id===511);o.s[2].b[bId(r)]=bDefault(r);window.old2=JSON.stringify(o)}")
     olds=page.evaluate('[old1,old2]')+gear

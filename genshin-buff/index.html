@@ -1926,13 +1926,19 @@ function fieldElement(){
 }
 // 旅人の固有天賦「異邦の〜」：刃を消費した特殊な重撃は、その旅人の元素のダメージになる（氷は「重撃・凝結」の行で別に扱う）
 const travBlades={'旅人・炎':[575],'旅人・水':[587,588],'旅人・雷':[598],'旅人・風':[601],'旅人・岩':[604],'旅人・草':[609]};
-function infused(x,ty){
- const c=cBy(x.c),n=x.c,team=isFront(x)&&['片手剣','両手剣','長柄武器'].includes(c.wp)?fieldElement():'';
- if(n==='フリーナ'&&furinaC6(x))return '水';
- if(ty==='ca'&&travBlades[n]?.some(id=>bOn(x,id)))return c.el;
- if(!boosted(x)||fields[n]||team&&replaceable.has(n))return team;
- if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return team;
- return n==='ドール'?x.inf.el||'炎':c.el;
+// 味方への元素付与の付与者と効果名（2026-12-26 ユーザー指定で画面に記載）
+const fieldBy=e=>Object.keys(fields).find(n=>fields[n]===e)||'';
+const fieldSkill=n=>enhancements[n][0].split('｜')[0];
+const infused=(x,ty)=>infusion(x,ty)[0];
+const infuser=(x,ty)=>infusion(x,ty)[1];
+// [元素, 付与者（ベネット・キャンディス・重雲による時だけ）]
+function infusion(x,ty){
+ const c=cBy(x.c),n=x.c,team=isFront(x)&&['片手剣','両手剣','長柄武器'].includes(c.wp)?fieldElement():'',byTeam=[team,team&&fieldBy(team)];
+ if(n==='フリーナ'&&furinaC6(x))return ['水',''];
+ if(ty==='ca'&&travBlades[n]?.some(id=>bOn(x,id)))return [c.el,''];
+ if(!boosted(x)||fields[n]||team&&replaceable.has(n))return byTeam;
+ if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return byTeam;
+ return [n==='ドール'?x.inf.el||'炎':c.el,''];
 }
 // 基本ステータス10項目への出力で判定。参照元や攻撃別の会心補正は含めない。
 const basicBuffKeys=new Set(['hpP','hpF','atkP','atkF','baseAtk','defP','defF','em','cr','cd','er','heal','inheal','shield']);
@@ -2028,10 +2034,10 @@ function enhancementPanel(x){
  }
  const s=fieldElements();
  if(s.size===3)html+='<p class="anote">3人同時は最後にオンにした付与が優先されます。</p>';
- if(s.size)html+=`<p class="anote">出場者への付与（片手剣・両手剣・長柄武器）　${[...s].join('＋')} → ${fieldElement()}</p>`;
+ if(s.size)html+=`<p class="anote">出場者への付与（片手剣・両手剣・長柄武器）${[...s].map(e=>`<br>${fieldBy(e)}「${esc(fieldSkill(fieldBy(e)))}」：${e}元素`).join('')}${s.size>1?`<br>優先される付与：${fieldElement()}元素（${fieldBy(fieldElement())}）`:''}</p>`;
  if(isFront(x)&&x.c&&(s.size||boosted(x))){
    const base=cBy(x.c).wp==='法器'?cBy(x.c).el:'物理';
-   html+=`<p class="anote">通常攻撃：${infused(x,'na')||base}${boosted(x)&&replaceable.has(x.c)&&s.size?'（味方の付与が優先）':''}</p>`;
+   html+=`<p class="anote">通常攻撃：${infused(x,'na')||base}${infuser(x,'na')?`（${infuser(x,'na')}の元素付与）`:''}</p>`;
  }
  el.innerHTML=html?`<div class="abfg"><h4>元素付与・特殊強化</h4>${html}</div>`:'';
  if(x.c==='胡桃'&&ABD)huAtkNote();
@@ -3931,7 +3937,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       const bike=x.c==='マーヴィカ'&&(a.bike||k==='b'||k==='s'&&a.n.startsWith('双駆輪')),nc=base*bon*defFor(ty,bike)*res*(rf?rf.mul:1),critD=cd+(hitSum('cd'+ty)+hitSum('cd'+el2)-(ty==='ca'&&!a.n.includes('冷却ビーム')?R.byId(479)+R.byId(480):0))/100,cc=nc*(1+critD);
       const rate=hitSum('cr')+hitSum('cr'+ty)+hitSum('cr'+el2);
       if(probe){probe.result=optHit(a,el2,ty,nc,cc,rate,rf?.tag);return ''}
-      const fxi=fxAdd({rate,t:a.n,sub:`${el2}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 × 特殊乗算 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
+      const fxi=fxAdd({rate,t:a.n,sub:`${el2}${k==='n'&&!a.el&&infuser(x,ty)?'（'+infuser(x,ty)+'の元素付与）':''}・${TYN[ty]}${rf?'・'+rf.tag:''}${a.h>1?'・1段あたり':''}`,f:'(参照ステータス × 倍率 × 特殊乗算 ＋ 加算) × (1 ＋ ダメージバフ) × 防御補正 × 耐性補正'+(rf&&rf.mul!==1?' × 反応の倍率':''),
         s:[...a.t.map(([q,m])=>[SN[q]+' × 倍率',fxN(S[q]*m/100),`${SN[q]} ${fxN(S[q])} × ${+m.toFixed(5)}%`]),
           ...(mulP?[['特殊乗算',fxM(1+mulP/100),`上の値に × (1 ＋ ${fxP(mulP)})`]]:[]),
           ...(a.mulx?[['特殊乗算',fxM(a.mulx),`上の値に × ${a.mulx}`]]:[]),
