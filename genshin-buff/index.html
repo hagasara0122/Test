@@ -2519,6 +2519,9 @@ function weaponEffects(x,base,controls){
   case '匣中滅龍':case '鴉羽の弓': on('水・炎付着の敵','dAll',a);break;
   case '黒纓槍': on('スライム','dAll',a);break;
   case '白纓槍': add('tna',a);break;
+  // 2026-12-26 ユーザー追加（★5弓・★5両手剣）
+  case '白銀の夜明け': n=pick('ペールクラウンの遺産');add('atkP',a*n);add('星反応会心',b*n);break;
+  case '春の水': add('atkP',a);if(canDeal(x,'雷')&&pick('侍女の掟')){add('星電導',b,active);if(canReact(x,'星電導')&&pick('強化（星電導後）')){add('atkP',c);add('星電導',d,active)}};break;
   case '霜契の金枝': add('defP',a);if(pick('霜の精の恩返し')){add('d岩',b);add('月結晶',c);if(partyReaction('月結晶')&&pick('近くに月籠が存在')){add('d岩',d,others);add('月結晶',e,others)}};break;
   case '暁を告げる歴史': on('通常攻撃の強化段階','tna',b,6);on('スキルの強化段階','tsk',b,6);on('爆発の強化段階','tbu',b,6);break;
   case '星鷲の紅き羽': on('拡散反応後','atkP',a);add('tca',[0,20,48][Math.min(diff,2)]*(1+rank/4));break;
