@@ -2032,7 +2032,8 @@ function enhancementPanel(x){
      <button type="button" data-direct="huHP" data-value="low" aria-pressed="${low}">HP50%以下</button>
    </div><p class="anote">血のかまど ・ ${x.cl<8?'突破4で解放':low?'炎元素ダメージ+33%':'未発動'}</p>`;
  }
- const s=fieldElements();
+ // オンフィールドの武器種が付与の対象外（弓・法器）なら、味方の付与は書かない（2026-12-26 ユーザー指定）
+ const s=AS.s[0].c&&['片手剣','両手剣','長柄武器'].includes(cBy(AS.s[0].c).wp)?fieldElements():new Set();
  if(s.size===3)html+='<p class="anote">3人同時は最後にオンにした付与が優先されます。</p>';
  if(s.size)html+=`<p class="anote">出場者への付与（片手剣・両手剣・長柄武器）${[...s].map(e=>`<br>${fieldBy(e)}「${esc(fieldSkill(fieldBy(e)))}」：${e}元素`).join('')}${s.size>1?`<br>優先される付与：${fieldElement()}元素（${fieldBy(fieldElement())}）`:''}</p>`;
  if(isFront(x)&&x.c&&(s.size||boosted(x))){

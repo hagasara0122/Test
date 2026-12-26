@@ -792,6 +792,10 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       AS.s.forEach((q,j)=>q.inf={on:j===1||j===2});aRender();has('優先される付与：水元素（キャンディス）');
       AS.s.forEach((q,j)=>q.inf={on:j===0});aRender();has('通常攻撃：雷');has('の元素付与',false);if(fx().includes('元素付与'))throw Error('自己付与');
       if(document.documentElement.scrollWidth>375)throw Error('付与者 横幅');
+      // 弓・法器がオンフィールドなら書かない（付与者のタブでも同じ）。チェック欄は残す
+      for(const c of ['甘雨','八重神子']){AS.s[0].c=c;AS.s.forEach((q,j)=>q.inf={on:j>0});AS.i=0;aRender();
+        if(/付与|通常攻撃：/.test(document.querySelector('#enhance').innerText))throw Error(c+' 対象外の表示');
+        AS.i=1;aRender();has('出場者への付与',false);if(!document.querySelector('#enhance [data-inf=on]'))throw Error('付与者のチェック');AS.i=0}
       ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,inf:{},b:{}}));aRender();
     }""")
     # 旧保存（キャラごとの輝映、輝映が条件のチェック）の引き継ぎ
