@@ -200,7 +200,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       const near=(a,b)=>Math.abs(a-b)<.001;
       const normal=()=>document.querySelector('#aDm .admr').innerText;
       const toggle=()=>document.querySelector('[data-inf=on]').click();
-      assert(Object.keys(enhancements).length===28,'対象数');
+      assert(Object.keys(enhancements).length===29,'対象数');
       for(const g of [y,z,u])set(g,null);for(const n in enhancements){
         set(x,n);aRender();
         const before=normal(),prev=aCalc(x);toggle();
@@ -751,14 +751,45 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,w:null,we:{},ae:{},b:{},st:{f:null,t:[],o:[],r:{}}}));aRender();
     }""")
     gear=page.evaluate('[old3,old4]')
+    # 自身への元素付与：ヴェスナの臨戦、旅人の「異邦の〜」の特殊な重撃（どちらも味方の付与で上書きされない）
+    page.evaluate("""()=>{
+      const [x,y]=AS.s,el=re=>[...new Set(hits().filter(a=>re.test(a[0])).map(a=>a[4]))].join();
+      const set=c=>{AS.s.forEach((q,i)=>Object.assign(q,{c:[c,'重雲'][i]||null,b:{},direct:{},inf:{},cl:13,tl:[10,10,10],w:null,we:{},ae:{},st:{f:null,t:[],o:[],r:{}}}));aRender()};
+      const eq=(n,re,w)=>{const g=el(re);if(g!==w)throw Error(n+' '+g+' != '+w)};
+      set('ヴェスナ');eq('ヴェスナ通常',/^\\d段|重撃|落下/,'物理');
+      document.querySelector('#enhance [data-inf=on]').click();eq('ヴェスナ臨戦',/^\\d段|重撃|落下/,'風');
+      y.inf={on:true};aRender();eq('ヴェスナ臨戦・重雲',/^\\d段|重撃|落下/,'風');
+      x.inf={};aRender();eq('ヴェスナ・重雲',/^\\d段|重撃|落下/,'氷');
+      for(const [c,e,rate,...ids] of [['旅人・炎','炎',200,575],['旅人・水','水',150,587],['旅人・雷','雷',100,598],['旅人・風','風',60,601],['旅人・岩','岩',120,604],['旅人・草','草',80,609]]){
+        set(c);eq(c,/^\\d段|重撃ダメージ|落下/,'物理');
+        for(const r of bRows(x))if(ids.includes(r[7].id))x.b[bId(r)]=bDefault(r);aRender();
+        eq(c+'重撃',/^重撃ダメージ/,e);eq(c+'通常',/^\\d段|落下/,'物理');
+        const ca=()=>hits().find(a=>/^重撃ダメージ/.test(a[0]))[2],on=ca(),keep=x.b;x.b={};aRender();const off=ca();x.b=keep;aRender();if(!(on>off*1.2))throw Error(c+' 加算 '+rate+' '+off+' '+on);
+        y.inf={on:true};aRender();eq(c+'重撃・重雲',/^重撃ダメージ/,e);
+      }
+      // ファルカ：編成の元素（炎→水→雷→氷の優先順）で右手側が変わる。突破1の元素ダメージが左右に等しく乗るので比で確認
+      set('ファルカ');y.c=null;aRender();
+      const plain=Object.fromEntries(hits().map(a=>[a[0],a[2]])),n0='疾風怒涛・2段ダメージ';
+      eq('ファルカ単独',/^(疾風怒涛|出づる四風|蒼牙|スキル)/,'風');
+      y.c='重雲';AS.s[2].c='行秋';aRender();
+      eq('ファルカ右手',/・右手（/,'水');eq('ファルカ左手',/・左手（/,'風');eq('ファルカ爆発1',/^スキル1段/,'水');eq('ファルカ爆発2',/^スキル2段/,'風');
+      const rows=hits().filter(a=>a[0].startsWith(n0));if(rows.length!==2||Math.abs(rows[1][2]/rows[0][2]-110.1/59.3)>.01||rows[0][2]+rows[1][2]<plain[n0])throw Error('ファルカ合計 '+JSON.stringify([rows,plain[n0]]));
+      if(!(rows.find(a=>a[4]==='水')[2]>rows.find(a=>a[4]==='風')[2]))throw Error('ファルカ左右');
+      AS.s[3].c='ベネット';aRender();eq('ファルカ優先順',/・右手（/,'炎');
+      ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,inf:{},b:{}}));aRender();
+    }""")
     # 旧保存（キャラごとの輝映、輝映が条件のチェック）の引き継ぎ
     page.evaluate("()=>{const o=JSON.parse(JSON.stringify(AS));delete o.star;o.s.forEach((x,i)=>{x.b={};x.direct={mode:i?'':'星拡散'}});window.old1=JSON.stringify(o);o.s[0].direct={};o.s[2].b={};const g=AS.s[2],r=bRows(g).find(r=>r[7].id===511);o.s[2].b[bId(r)]=bDefault(r);window.old2=JSON.stringify(o)}")
     olds=page.evaluate('[old1,old2]')+gear
+    page.route('**/weapons.json*',lambda route:(__import__('time').sleep(.4),route.continue_()))
     for old,want in zip(olds,[[False,True],[True,False],[True,False],[False,True]]):
         page.evaluate('v=>{persistInput=()=>{};localStorage.gauto=v}',old)
         page.reload(wait_until='networkidle')
+        # 引き継ぎは buffs.json の取得後に行うので、終わるまで待つ
+        page.wait_for_function('w=>JSON.stringify(Object.values(AS.star))===JSON.stringify(w)',arg=want,timeout=8000)
         assert page.evaluate('Object.values(AS.star)')==want and not page.evaluate("'starOld' in AS"),want
         assert not page.evaluate("AS.s.some(g=>[g.we,g.ae].some(o=>Object.keys(o||{}).some(k=>/輝映|星拡散後/.test(k))))")
+    page.unroute('**/weapons.json*')
     assert not errors,errors
     # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
     page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")

@@ -1865,6 +1865,7 @@ const enhancements={
  ノエル:['元素爆発｜岩付与＋防御力から攻撃力加算',[461]],
  アルレッキーノ:['赤死の宴｜炎付与＋命の契約で通常を強化',[]],
  エミリエ:['6凸・留まる香り｜通常・重撃を草化＋攻撃力の300%加算',[]],
+ ヴェスナ:['風巡りの臨戦｜通常・重撃・落下に風付与',[]],
  魈:['元素爆発｜風付与＋通常・重撃・落下を強化',[44]],
  ディルック:['黎明｜炎付与＋突破4で炎ダメージ強化',[336]],
  アーロイ:['アイスラッシュ｜通常を氷化して強化',[526]],
@@ -1923,9 +1924,12 @@ function fieldElement(){
  if(s.size===2)return !s.has('氷')?'水':!s.has('炎')?'氷':'炎';
  return [...s][0]||'';
 }
+// 旅人の固有天賦「異邦の〜」：刃を消費した特殊な重撃は、その旅人の元素のダメージになる（氷は「重撃・凝結」の行で別に扱う）
+const travBlades={'旅人・炎':[575],'旅人・水':[587,588],'旅人・雷':[598],'旅人・風':[601],'旅人・岩':[604],'旅人・草':[609]};
 function infused(x,ty){
  const c=cBy(x.c),n=x.c,team=isFront(x)&&['片手剣','両手剣','長柄武器'].includes(c.wp)?fieldElement():'';
  if(n==='フリーナ'&&furinaC6(x))return '水';
+ if(ty==='ca'&&travBlades[n]?.some(id=>bOn(x,id)))return c.el;
  if(!boosted(x)||fields[n]||team&&replaceable.has(n))return team;
  if(['宵宮','アーロイ'].includes(n)&&ty!=='na'||['エミリエ','兹白','フリンズ'].includes(n)&&ty==='pl')return team;
  return n==='ドール'?x.inf.el||'炎':c.el;
@@ -3823,6 +3827,19 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       const shadow=NH.find(a=>a.n.startsWith('ニコ・ミステリウムの影'));
       if(shadow)for(const a of A)if(a.n.startsWith('ミステリウムの影'))a.flat=shadow.flat;
     }
+    // ファルカ：編成に炎・水・雷・氷（この優先順）がいると、疾風怒涛・出づる四風・蒼牙の右手側と爆発1撃目がその元素になる。
+    // 2つの倍率は大きい方が右手、小さい方が左手（風）。単発の疾風怒涛1段は右手と推定（ゲーム内で未確認）
+    if(x.c==='ファルカ'&&(k==='s'||k==='b')){
+      const e=['炎','水','雷','氷'].find(e=>bTeam().includes(e));
+      if(e){const out=[];
+        for(const a of A){
+          if(k==='b'&&a.n.startsWith('スキル1段'))out.push({...a,el:e});
+          else if(k==='s'&&/^(疾風怒涛|出づる四風|蒼牙)/.test(a.n)){
+            const top=Math.max(...a.t.map(t=>t[1]));
+            for(const t of a.t){const el=t[1]===top?e:'風';out.push({...a,n:a.n+'・'+(el==='風'?'左手（風）':'右手（'+el+'）'),t:[t],el})}
+          }else out.push(a)}
+        A.splice(0,A.length,...out)}
+    }
     if(k==='n'&&x.c==='セトス'){
       for(const a of A.filter(a=>/^\d段ダメージ/.test(a.n)))A.push({...a,n:'瞑弦の矢・'+a.n,el:'雷',ty:'ca'});
     }
@@ -4744,10 +4761,11 @@ fetch('buffs.json?v=audit2').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AB
   }
   // 手動だった武器・聖遺物の輝映・星反応のチェックは自動判定へ。何も選んでいない保存は、チェックに合う星反応を選んだ状態にする
   {const none=!AS.star.星電導&&!AS.star.星拡散;
-   for(const g of AS.s){if(!g.c)continue;const cs=[];weaponEffects(g,null,cs);
-    const checked=[];
-    for(const {label} of cs)if(STARGEAR[label]&&g.we?.[label])checked.push(label);
-    artifactEffects(g,null,{push:c=>{if(STARGEAR[c.label]&&g.ae?.[c.set+'|'+c.label])checked.push(c.label)}});
+   // 武器データの取得前に動くこともあるので、装備名と保存キーだけで判定する
+   const owners={'輝映・星閃':'新たなる枝 雪に沈む心','輝映・星電導':'秘星の聖典','星反応後':'導炎の源 救済の剣 遠望の歌 胸中の谺','強化（星電導後）':'春の水'};
+   for(const g of AS.s){if(!g.c)continue;
+    const checked=[...Object.keys(g.we||{}).filter(k=>g.we[k]&&g.w&&owners[k]?.split(' ').includes(g.w)),
+     ...Object.keys(g.ae||{}).filter(k=>g.ae[k]&&g.st?.f===k.split('|')[0]).map(k=>k.split('|')[1]).filter(l=>STARGEAR[l])];
     if(none)for(const l of checked){if(/^超電導|^凍結/.test(l))continue;
      const t=l.includes('星電導')?'星電導':l.includes('星拡散')?'星拡散':l==='輝映・星閃'?(starE.has(g.c)?'星電導':starW.has(g.c)?'星拡散':''):canReact(g,'星電導')?'星電導':canReact(g,'星拡散')?'星拡散':'';
      if(t)AS.star[t]=true}
