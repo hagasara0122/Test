@@ -138,7 +138,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[739,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[751,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});
@@ -634,6 +634,62 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       x.direct['seal胡桃']=true;x.tl[2]=14;
       if(aCalc(x).byId(1247)!==24||aCalc(y).byId(1247)||aCalc(x).byId(1246))throw Error('勲功分配・未登録倍率');
     }''')
+    # 2026-12-26 の総点検：置き換わる強化を足さない、層数・人数・エネルギー量、抜けていた特殊乗算
+    audit=page.evaluate("""()=>{
+      const out=[],[x,y,z,u]=AS.s;
+      const set=(c,ids,o={},party=[])=>{
+        AS.s.forEach((q,i)=>Object.assign(q,{c:i?party[i-1]||null:c,b:{},direct:{},cl:13,tl:[10,10,10],w:null}));AS.i=0;
+        for(const i of ids){const r=bRows(x).find(r=>r[7].id===i);if(!r){out.push(c+' 行なし '+i);continue}
+          const v=bDefault(r);if(o[i]!=null)v[2].n=o[i];x.b[bId(r)]=v}
+        try{aRender()}catch(e){out.push(c+' '+e.message)}
+        return aCalc(x)};
+      const eq=(l,a,b)=>{if(!(Math.abs(a-b)<1e-6))out.push(l+' '+a+' != '+b)};
+      const sum=(l,c,ids,k,n,o,party)=>{const R=set(c,ids,o,party);eq(l,R.sum(k),n)};
+      const base=(c,k,party)=>set(c,[],{},party).sum(k);
+      const add=(l,c,ids,k,n,o,party)=>{const b=base(c,k,party);eq(l,set(c,ids,o,party).sum(k)-b,n)};
+      add('ネフェル2凸','ネフェル',[97,101],'em',200);
+      add('旅人氷2凸','旅人・氷',[595,596],'em',120);
+      add('刻晴6凸','刻晴',[226],'d雷',24,{226:4});
+      add('オロルン2凸','オロルン',[245,246],'d雷',32,{246:3});
+      add('サンドローネ2凸','サンドローネ',[479,480],'cdca',100,{480:3});
+      add("プルーネ2凸","プルーネ",[62,63],"atkP",40,{63:6});
+      for(const [n,e] of [[1,0],[2,100]])add('アリョーシャ6凸熟知'+n,'アリョーシャ',[237],'em',e,{237:n});
+      {const a=set('アリョーシャ',[233,236]);const f=a.byId(233),g=a.byId(236);const b=set('アリョーシャ',[233,236,237],{237:2});
+       eq('アリョーシャ233',b.byId(233),2*f);eq('アリョーシャ236',b.byId(236),2*g)}
+      eq('シグウィン',set('シグウィン',[645],{645:2}).byId(645),10);
+      for(const [party,n] of [[[],60],[['ベネット'],80],[['ベネット','香菱'],100],[['ベネット','香菱','胡桃'],100]])eq('リネ'+party.length,set('リネ',[307],{},party).byId(307),n);
+      eq('ミカ',set('ミカ',[556],{556:5}).byId(556),50);
+      {const a=set('スカーク',[490],{490:12}).byId(490);eq('スカーク2凸',set('スカーク',[490],{490:22}).byId(490)/a,22/12)}
+      {const a=set('ローエン',[482],{482:100}).byId(482);eq('ローエン1凸',set('ローエン',[482],{482:300}).byId(482)/a,3)}
+      {const R=set('バレリー',[1275,227],{227:100});eq('バレリー突破4',R.byId(227)/R.byId(1275),.9/1.3133);
+       eq('バレリー40',set('バレリー',[1275,227]).byId(227)/R.byId(227),.4)}
+      add('フィッシュル6凸','フィッシュル',[259,1282],'em',180);
+      add('フィッシュル6凸攻撃','フィッシュル',[258,1281],'atkP',45);
+      eq('ドゥリン通常',set('ドゥリン',[282]).byId(282),20);eq('ドゥリン魔導',set('ドゥリン',[282],{},['ニコ']).byId(282),35);
+      eq('リンネア4凸',set('リンネア',[379]).byId(379),50);
+      {const R=set('リンネア',[375,1283]);eq('リンネア6凸',R.byId(1283)/R.byId(375),.5)}
+      {const R=set('リオセスリ',[508,1284]);eq('リオセスリ1凸',R.byId(508)+R.byId(1284),200)}
+      {set('イルーガ',[438,439,440,444,445,446],{},['千織']);const R=(AS.s.reverse(),AS.s.unshift(AS.s.splice(2,1)[0]),aCalc(AS.s[0]));
+       eq('イルーガ率',R.byId(438)+R.byId(444),10);eq('イルーガダメ',R.byId(439)+R.byId(445),30);eq('イルーガ熟知',R.byId(440)+R.byId(446),80);
+       AS.s.splice(0,4,x,y,z,u)}
+      // 攻撃を限定した特殊乗算：対象の攻撃だけが倍率どおりに増える
+      const dmg=()=>Object.fromEntries(hits().map(r=>[r[5]+'|'+r[0],r[2]]));
+      const ratio=(l,c,id,n,re,want,direct={},party=[])=>{
+        const run=on=>{set(c,on?[id]:[],{[id]:n},party);Object.assign(x.direct,direct);aRender();return dmg()};
+        const a=run(false),b=run(true);let hit=0;
+        for(const k in a){const e=re.test(k)?want(k):1;if(re.test(k))hit++;if(!(Math.abs(b[k]/a[k]-e)<2e-3))out.push(l+' '+k+' '+b[k]/a[k]+' != '+e)}
+        if(!hit)out.push(l+' 対象なし '+Object.keys(a).join(' / '))};
+for(const [n,na,bu] of [[1,1.1,1.05],[2,1.2,1.15],[3,1.7,1.6]])
+        ratio('スカーク'+n,'スカーク',1277,n,/^(na|bu)[|].*(斬撃|段)/,k=>k.startsWith('bu')?bu:na);
+      ratio('ヴェスナ','ヴェスナ',1278,6,/霊剣/,()=>1.6);
+for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'],30],[['ベネット','行秋','タルタリヤ'],0]])eq('ヤフォダ'+party,set('ヤフォダ',[],{},party).byId(1286),n);
+      ratio('ミティヤ','ミティヤ',1285,1,/安定状態コア/,()=>1.15);
+      ratio('サンドローネ光線','サンドローネ',1279,10,/負温度エネルギー光線/,()=>2,{mode:'星電導'});
+      ratio('サンドローネ弾','サンドローネ',1280,1,/プリズム弾・2発目/,()=>4,{mode:'星電導'});
+      // 旧保存・同時に起きない状態
+      set('ミティヤ',[168,169]);eq('ミティヤ2凸',aCalc(x).byId(168)&&aCalc(x).byId(169),0);
+      return out}""")
+    assert not audit,'\n'.join(audit)
     assert not errors,errors
     # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
     page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")

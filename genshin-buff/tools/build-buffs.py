@@ -76,6 +76,14 @@ for owner,rows in data['c'].items():
         if i==542:val=50
         if i==569:val=40
         if i==1263:val=[15,30]
+        if i in (1277,1283):val=None
+        if i in (1278,1279):val=10
+        if i==1280:val=300
+        if i==1281:val=22.5
+        if i==1282:val=90
+        if i==1284:val=200
+        if i==1285:val=15
+        if i==1286:val=30
         meta=dict(id=i,keys=keys,value=val,context=r['context'])
         if r['kind']=='flat' and len(pct)==1:
             hit=re.search(r'(攻撃力|HP上限|防御力|元素熟知)(?:の)?[0-9.]+%',text)

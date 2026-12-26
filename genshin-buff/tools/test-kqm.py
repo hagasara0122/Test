@@ -324,7 +324,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert c6()==[False,True],c6()
     # ドゥリン固有天賦1：蒸発（283）・溶解（284）は1つのチェック（2026-12-20 ユーザー指定）
     page.click('[data-direct="durinMode"][data-value="dark"]')
-    assert box(284).count()==0 and '蒸発・溶解反応によるダメージ+40%' in page.locator('#aBf').inner_text()
+    assert box(284).count()==0 and '蒸発・溶解反応によるダメージ+70%' in page.locator('#aBf').inner_text()
     def a1():
         return page.evaluate("()=>{const x=AS.s[0];return [283,284].map(i=>!!x.b[bId(bRows(x).find(r=>r[7].id===i))])}")
     box(283).check()
@@ -551,7 +551,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         return page.locator('#aDm .admn small').all_text_contents()
     for c,i,label in [('キィニチ',116,'攻撃力1557.4%'),('雷電将軍',220,'攻撃力728%'),
                       ('アルベド',417,'防御力480%'),('ムアラニ',642,'HP120.2%'),
-                      ('兹白',381,'防御力313.7%'),('リンネア',376,'防御力870%'),
+                      ('兹白',381,'防御力313.7%'),('リンネア',376,'防御力1470%'),
                       ('コロンビーナ',634,'HP20.97%')]:
         setc(c,6,[i])
         assert any(label in t for t in rates()),(c,rates())
