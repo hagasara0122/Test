@@ -4541,8 +4541,8 @@ function bAct(x,limited=false){
      const v=id===677?(bOn(g,676)?bDefault(r):null):id===325?(huLow(g)?bDefault(r):null):passiveIDs.has(id)?bDefault(r):managedIDs.has(id)?(linked&&boosted(g)?bDefault(r):null):g.b[bId(r)];
      if(alwaysIDs.has(id)||(id===336&&g.cl<8)||(id===525&&boosted(g)))continue;
      if(!v||bLock(r,g)||!bApplies(r,g,x,v[2]))continue;
-     // 敵への効果は同じ出所の名前で重複を除くため、突破1の重複できる2つ目（ダニカ1263）は名前を分ける
-     const src=(g===x?'':g.c+'・')+r[1]+(r[7].id===1263?'・輝映':'')+'（'+r[0]+'）';
+     // 敵への効果は同じ出所の名前で重複を除くため、突破1の重複できる2つ目（リンネア369・ダニカ1263）は名前を分ける
+     const src=(g===x?'':g.c+'・')+r[1]+({369:'・追加',1263:'・輝映'}[r[7].id]||'')+'（'+r[0]+'）';
      if(v[0]!=='auto'){if(BTK[v[0]]&&v[0]&&v[1])out.push([v[0],v[1],src]);continue}
      const i=r[7].id;
      for(const [key,value] of bVal(r,g,x,v,get,limited)){

@@ -586,6 +586,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(!p?.querySelector('.admr')||p.textContent.includes('NaN')||c==='ニコ'&&(!p.textContent.includes('合性')||p.textContent.includes('ニコ・ミステリウムの影'))||document.documentElement.scrollWidth>375)throw Error('追撃表示 '+c);
       }
     }""",roster)
+    # リンネア突破1の岩耐性ダウンは2つとも加算（同じ出所名で1つにまとめない）
+    page.evaluate('''()=>{
+      const [x,y,z,u]=AS.s;x.c='リンネア';x.cl=13;x.b={};x.w=null;y.c=z.c=u.c=null;AS.i=0;
+      for(const [ids,v] of [[[368],15],[[369],30]]){for(const r of bRows(x))if(ids.includes(r[7].id))x.b[bId(r)]=bDefault(r);aRender();if(aCalc(x).sum('rd岩')!==v)throw Error('リンネア '+aCalc(x).sum('rd岩'))}
+    }''')
     # ダニカ（2026-12-26）：侍女状態で効くバフが切り替わり、掃討の意思だけの補正は他の星電導に入らない
     page.evaluate('''()=>{
       const [x,y,z,u]=AS.s,near=(a,b,n)=>{if(!(Math.abs(a-b)<=Math.max(.01,Math.abs(b)*1e-6)))throw Error('ダニカ '+n+' '+a+' '+b)};
