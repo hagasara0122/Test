@@ -1284,5 +1284,6 @@
 {"file": "data-geo.json", "owner": "リンネア", "section": "命ノ星座 第6重", "name": "ゴールデンビーグルの夢", "position": 2, "kind": "flat", "formula": "l", "text": "「文献調査」のダメージアップ効果が元の150%", "scope": "ally"},
 {"file": "data-ice.json", "owner": "リオセスリ", "section": "命ノ星座 第1重", "name": "悪を為す者に恐れを", "position": 3, "kind": "dmg", "formula": "n", "text": "誅罰・ヴォールティングアッパーのダメージアップ効果が200%", "scope": "self"},
 {"file": "data-electro.json", "owner": "ミティヤ", "section": "命ノ星座 第6重", "name": "段階的元素跳躍の理の門", "position": 2, "kind": "mult", "formula": "n", "text": "検知コアは本来の115%のダメージ", "scope": "self"},
-{"file": "data-anemo.json", "owner": "ヤフォダ", "section": "固有天賦（突破1）", "name": "報酬ゲットの妙案", "position": 1, "kind": "mult", "formula": "n", "text": "家庭用肉球アシスタントマシンのダメージが元の130%", "scope": "self"}
+{"file": "data-anemo.json", "owner": "ヤフォダ", "section": "固有天賦（突破1）", "name": "報酬ゲットの妙案", "position": 1, "kind": "mult", "formula": "n", "text": "家庭用肉球アシスタントマシンのダメージが元の130%", "scope": "self"},
+{"file": "data-ice.json", "owner": "リオセスリ", "section": "命ノ星座 第2重", "name": "力に驕る者に鎖を", "position": 2, "kind": "mult", "formula": "n", "text": "通常攻撃と重撃はそれぞれ元の125%/130%のダメージ", "scope": "self"}
 ]

@@ -53,8 +53,8 @@ for owner,rows in data['c'].items():
         # 発動条件と強化対象が異なる攻撃は、強化される側の種別を使う。
         if i==28:cats=['重撃ダメージバフ']
         if i==29:cats=['重撃会心ダメージ']
-        if i==511:cats=['通常攻撃ダメージバフ']
-        if i==512:cats=['重撃ダメージバフ']
+        if i==511:cats=['リペルブロー5段・星電導ダメージバフ']
+        if i==512:cats=['天輝・星電導ダメージバフ']
         if i==513:cats=['元素爆発ダメージバフ']
         if i==1077:cats=['風元素実数ダメージ加算']
         if i in (195,197):cats=['通常攻撃実数ダメージ加算','元素爆発実数ダメージ加算']
@@ -82,6 +82,7 @@ for owner,rows in data['c'].items():
         if i==1281:val=22.5
         if i==1282:val=90
         if i==1284:val=200
+        if i==1287:val=[25,30]
         if i==1285:val=15
         if i==1286:val=30
         meta=dict(id=i,keys=keys,value=val,context=r['context'])

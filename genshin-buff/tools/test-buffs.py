@@ -138,7 +138,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[751,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[752,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});
@@ -686,10 +686,27 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       ratio('ミティヤ','ミティヤ',1285,1,/安定状態コア/,()=>1.15);
       ratio('サンドローネ光線','サンドローネ',1279,10,/負温度エネルギー光線/,()=>2,{mode:'星電導'});
       ratio('サンドローネ弾','サンドローネ',1280,1,/プリズム弾・2発目/,()=>4,{mode:'星電導'});
+      // リオセスリ：星電導の倍率は元の60%/80%、1凸は星電導ダメージバフ、2凸（星電導以外）は別枠の乗算（2026-12-26 ユーザー確認）
+      {const run=(ids,d={},inf=true)=>{set('リオセスリ',ids);x.inf={on:inf};Object.assign(x.direct,d);aRender();return Object.fromEntries(hits().map(r=>[r[0],r]))};
+       const m={mode:'星電導',c6:true},a=run([],m),b=run([511],m),c=run([512],m);
+       const f=(o,re)=>Object.keys(o).filter(k=>re.test(k));
+       const five=/リペルブロー・5段|5段・氷柱/,ten=/天輝/;
+       for(const k in a){const r1=b[k][2]/a[k][2],r2=c[k][2]/a[k][2];
+         if((r1>1.05)!==five.test(k)||(r2>1.05)!==ten.test(k))out.push('リオセスリ1凸範囲 '+k+' '+r1+' '+r2)}
+       if(f(a,five).length!==2||f(a,ten).length!==2)out.push('リオセスリ星電導の攻撃 '+Object.keys(a));
+       const txt=document.querySelector('#aDm').innerText;if(!/79\\.74%/.test(txt))out.push('リオセスリ3段倍率 '+txt.slice(0,600));
+       for(const inf of [false,true]){const p=run([],{},inf),q=run([1287],{},inf);
+         for(const k in p){const e=/^\\d段/.test(k)?1.25:/^重撃|誅罰の氷柱/.test(k)?1.3:1;eq('リオセスリ2凸'+inf+k,Math.round(q[k][2]/p[k][2]*1000)/1000,e)}}
+       const n=run([1287],m),o=run([],m);for(const k in o)eq('星電導中の2凸 '+k,n[k][2],o[k][2])}
       // 旧保存・同時に起きない状態
       set('ミティヤ',[168,169]);eq('ミティヤ2凸',aCalc(x).byId(168)&&aCalc(x).byId(169),0);
       return out}""")
     assert not audit,'\n'.join(audit)
+    page.evaluate("()=>{const x=AS.s[0];AS.s.forEach((q,i)=>Object.assign(q,{c:i?null:'リオセスリ',b:{},direct:{},cl:13}));AS.i=0;aRender()}")
+    shown=lambda:page.locator('#aBf').inner_text()
+    assert '125%' in shown() and '天輝' not in shown()
+    page.locator('[data-direct="mode"][data-value="星電導"]').first.click()
+    assert '125%' not in shown() and '天輝' in shown()
     assert not errors,errors
     # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
     page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")

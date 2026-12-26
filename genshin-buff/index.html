@@ -1952,6 +1952,8 @@ function modeBuffActive(x,id){
  if(id>=311&&id<=313)return false; // ディシア1凸は310に集約
  if(x.c==='マーヴィカ'&&mavBurstIDs.includes(id))return mavBurst(x);
  if(x.c==='ダニカ')return !(danicaSweep(x)?danicaGuardIDs:danicaSweepIDs).includes(id);
+ // リオセスリ：輝映・星電導の時とそうでない時で効果が入れ替わる（2026-12-26 ユーザー確認）
+ if(x.c==='リオセスリ')return !(x.direct?.mode==='星電導'?[508,1284,1287,514,515]:[510,511,512,516,517]).includes(id);
  if(x.c!=='ドゥリン')return true;
  if([282,286,291].includes(id))return !durinDark(x);
  if([283,284,287,292].includes(id))return durinDark(x);
@@ -3184,7 +3186,6 @@ function hitBonus(R,c,k,a,ty,el){
    scope(k==='s'&&n.startsWith('シャドウチェイサー弾'),29);break;
  case 'ヌヴィレット':scope(n.includes('衡平な裁量'),658,660);break;
  case '甘雨':scope(n.includes('霜華'),538);break;
- case 'リオセスリ':scope(k==='n'&&n.startsWith('5段'),511);scope(k==='n',512);break;
  case 'シロネン':scope(n.startsWith('ブレードハント'),392,399,400);break;
  case 'ドゥリン':scope(/白焔の龍|黒蝕の龍/.test(n),285);break;
  case '閑雲':scope(n.includes('閑雲衝撃波'),35);break;
@@ -3339,8 +3340,9 @@ function reactionTalents(x,D,R){
      const mult=1+R.sum('mulna')/100;
      if(boosted(x)){
        omit('n',2,4);
-       for(const i of [2,4])add('n','リペルブロー・'+(i+1)+'段',E,rate('n',i)*mult*(i===2?.6:.8)*(c2?1.5:1));
-       if(c6)follow('6凸 5段・氷柱',E,rate('n',4)*mult*.8*(c2?1.5:1)*.2);
+       // 天賦倍率は「元の60%/80%」（2凸90%/120%）。烈霜の懲戒の強化は特殊乗算（sp）として別に掛ける
+       for(const i of [2,4]){add('n','リペルブロー・'+(i+1)+'段',E,rate('n',i)*(i===2?.6:.8)*(c2?1.5:1));rows.n.at(-1).sp=mult}
+       if(c6){follow('6凸 5段・氷柱',E,rate('n',4)*.8*(c2?1.5:1)*.2);rows.x.at(-1).sp=mult}
      }
      add('n','天輝・ヴォールティングアッパー',E,rate('n',5)*(c2?1.5:1));
      if(c6)follow('6凸 天輝・氷柱',E,rate('n',5)*(c2?1.5:1)*.2);
@@ -3419,6 +3421,7 @@ function setDirect(t,value){
    const row=bRows(x).find(r=>r[7].id===293);
    if(row)x.b[bId(row)]??=bDefault(row);
  }
+ if(x.c==='リオセスリ'&&t.dataset.direct==='mode')aBf(); // 輝映の有無で表示するバフが変わる
  if(['durinMode','mavBurst','danicaMode'].includes(t.dataset.direct)){
    if(value==='dark'&&x.c==='ドゥリン'){const on=bRows(x).find(r=>[290,292].includes(r[7]?.id)&&x.b[bId(r)]);if(on)durinC6Link(x,on[7].id)}
    aBf();
@@ -3811,7 +3814,9 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         const r=a.r,coeff=r==='星電導'?direct.kc:directCoeff[r];
         const sum=suffix=>rxKeys(r,suffix).reduce((v,key)=>v+R.sum(key),0);
         const bb=1+sum('基礎ダメージボーナス')/100,up=1+sum('ダメージ向上')/100;
-        const bonus=1+directEM(em)+(sum('')-(x.c==='兹白'&&!a.n.startsWith('翔ける霊駒')?R.byId(386):0)+(a.n==='掃討の意思'?R.sum('掃討の意思ダメージバフ'):0))/100;
+        // リオセスリ1凸：強化5段目（511）・天輝（512）への星電導ダメージバフ。割合で決まる6凸の氷柱にも掛かる
+        const wrioC1=x.c!=='リオセスリ'?0:a.n.includes('天輝')?R.byId(512):/5段/.test(a.n)?R.byId(511):0;
+        const bonus=1+directEM(em)+(sum('')-(x.c==='兹白'&&!a.n.startsWith('翔ける霊駒')?R.byId(386):0)+(a.n==='掃討の意思'?R.sum('掃討の意思ダメージバフ'):0)+wrioC1)/100;
         let flat=sum('実数ダメージ加算'),extraCD=0;
         // 月反応の本人倍率は反応係数を掛ける前に一度だけ加算する。
         // ダニカの「掃討の意思」専用の補正（爆発・1凸・2凸・6凸）。同名の攻撃だけに加える
@@ -3826,12 +3831,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         if(x.c==='リオセスリ')extraCD+=R.byId(517);
         if(a.n.includes('冷却ビーム'))extraCD+=R.byId(479)+R.byId(480);
         if(r==='星拡散')flat-=R.byId(20,'星拡散実数ダメージ加算');
-        const sp=x.c==='ネフェル'?1+R.byId(1078)/100:1+(own('特殊乗算')+namedMul(R,a.n))/100;
+        const sp=(x.c==='ネフェル'?1+R.byId(1078)/100:1+(own('特殊乗算')+namedMul(R,a.n))/100)*(a.sp||1);
         const res=resM((ER[el2]-R.sum('rd'+el2))/100);
         const base=a.t.reduce((v,[q,m])=>v+S[q]*m/100,0);
         const odette=odetteBonus(x,R,r),nc=directDamage(coeff,base,sp,bb,bonus,flat,up,1,res)*(1+odette/100);
         const cc=nc*(1+cd+(sum('会心ダメージ')+extraCD+R.sum('cd'+el2))/100);
-        const rate=R.sum('cr')+R.sum('cr'+el2)+sum('会心率')+(el2==='氷'&&r.startsWith('星')?R.sum('cr氷星'):0)+own('会心率');
+        const rate=R.sum('cr')+R.sum('cr'+el2)+sum('会心率')+(el2==='氷'&&r.startsWith('星')?R.sum('cr氷星'):0)+own('会心率')+(x.c==='リオセスリ'?R.byId(516,'crca'):0);
       if(probe){probe.result=optHit(a,el2,ty,nc,cc,rate,r);return ''}
         const cdv=cd*100+sum('会心ダメージ')+extraCD+R.sum('cd'+el2);
         const fxi=fxAdd({rate,t:a.n,sub:`${r}扱い・${el2}${a.h>1?'・1段あたり':''}`,f:'(反応係数 × 参照値 × 特殊乗算 × 基礎ダメージボーナス × 反応ボーナス ＋ 実数加算) × ダメージ向上 × 耐性補正'+(odette?' × 突破4の補正':''),
@@ -3858,7 +3863,9 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // ムアラニのサメサメバイトの加算（639 ウェーブチャージ・643 1凸）は天賦のHP倍率への加算として扱い、敵の数の特殊乗算も掛ける（2026-12-21 ユーザー指定）
       const muaF=x.c==='ムアラニ'&&k==='s'&&ty==='na'&&S.hp?R.byId(639)+R.byId(643):0;
       if(muaF)a={...a,t:a.t.map(([q,m])=>q==='hp'?[q,m+muaF/S.hp*100]:[q,m])};
-      const mulP=hitSum('mul'+ty)+namedMul(R,a.n);
+      let mulP=hitSum('mul'+ty)+namedMul(R,a.n);
+      // リオセスリ2凸（星電導でない時）は烈霜の懲戒の強化と別枠で掛ける
+      const wrioC2=x.c==='リオセスリ'?R.byId(1287,'mul'+ty):0;if(wrioC2)mulP=((1+(mulP-wrioC2)/100)*(1+wrioC2/100)-1)*100;
       let rateP=hitSum('rate'+ty)-(ty==='bu'?R.byId(613):0);
       if(x.c==='旅人・氷'&&a.n.startsWith('重撃・凝結')&&active)rateP-=80;
       const defP=hitSum('defRate'+ty),hpP=hitSum('hpRate'+ty);
@@ -4092,8 +4099,9 @@ const buffBriefs={
  280:'通常・重撃・落下・スキル・爆発にニコの攻撃力の70%を実数加算',
  286:'通常・重撃・落下・スキル・爆発にドゥリンの攻撃力の60%を実数加算',
  287:'元素爆発にドゥリンの攻撃力の150%を実数加算',
- 511:'強化リペルブローの通常攻撃5段目にダメージバフ+50%',
- 512:'天輝・ヴォールティングアッパーへのダメージバフ+50%',
+ 511:'強化リペルブロー5段目の星電導ダメージバフ+50%',
+ 512:'天輝・ヴォールティングアッパーの星電導ダメージバフ+50%',
+ 1287:'抵罪の赦免5層の時　通常攻撃125%・重撃130%（特殊乗算）',
  513:'抵罪の赦免1層につき、ガンメタル・ウルフバイトへのダメージバフ+40%',
  641:'サメサメバイト・ロケットの特殊乗算（敵1体100%・2体86%・3体以上72%）',
  643:'サメサメバイト・ロケットのHP上限倍率に66%を加算',
@@ -4687,7 +4695,7 @@ $('aPan').addEventListener('change',e=>{const t=e.target,x=AS.s[AS.i];
     if(r?.[7]?.id===303&&t.checked){const o=arleC6(x);if(o)o.n=arleBond(x)}aBf();asv();const f=$('aBf').querySelector(`[data-bc="${CSS.escape(id)}"]`);if(f)f.focus();return}
   if(t.dataset.bt!=null){const v=x.b[t.dataset.bt];if(!v)return;v[0]=t.value;if(!v[0])v[1]=0;else if(!v[1]){const r=bRows(x).find(r=>bId(r)===t.dataset.bt);if(r)v[1]=bNum(r[5],BTK[v[0]][2])}aBf();asv();const f=$('aBf').querySelector(`[data-bt="${CSS.escape(t.dataset.bt)}"]`);if(f)f.focus()}});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.dataset.bv==null)return;const v=AS.s[AS.i].b[t.dataset.bv];if(!v)return;const n=parseFloat(t.value);v[1]=isFinite(n)?n:0;asv()});
-fetch('buffs.json?v=audit1').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
+fetch('buffs.json?v=audit2').then(r=>r.ok?r.json():Promise.reject()).then(d=>{ABD=d;
   for(const r of d.c?.['ニィロウ']||[]){if(r[7]?.id===664)r[5]='敵の水元素・草元素耐性-35%';if(r[7]?.id===667)r[5]='HP上限1000ごとにニィロウの会心率+0.6%・会心ダメージ+1.2%'}
   {const r=d.c?.['シュヴルーズ']?.find(z=>z[7]?.id===347);if(r){r[4]='炎元素・雷元素ダメージ+20%';r[7].keys=['d炎','d雷']}}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
