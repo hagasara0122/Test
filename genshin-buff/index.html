@@ -2405,6 +2405,15 @@ const partyGeo=()=>AS.s.some(g=>g.c&&cBy(g.c)?.el==='岩');
 const reactionTypes={星電導:'雷氷',星拡散:'風氷',月感電:'水雷',月結晶:'水岩',月開花:'水草'};
 const canReact=(x,type)=>partyReaction(type)&&canDeal(x,reactionTypes[type]);
 const canStar=x=>canReact(x,'星電導')||canReact(x,'星拡散');
+// 装備者がいま起こしている星反応（「起こす星反応」の選択と、装備者の元素・チームの変換役から判定）
+const doesStar=(x,type)=>type?AS.star[type]&&canReact(x,type):doesStar(x,'星電導')||doesStar(x,'星拡散');
+// 武器・聖遺物の輝映・星反応の条件は自動判定（2026-12-26 ユーザー指定）。true/false＝自動、null＝手動のチェック
+const STARGEAR={'輝映・星閃':x=>!!starMode(x),'輝映・星電導':x=>starMode(x)==='星電導',
+ '星反応後':x=>doesStar(x),'星拡散後':x=>doesStar(x,'星拡散'),'強化（星電導後）':x=>doesStar(x,'星電導'),
+ // 星反応以外でも満たせる条件は、星反応で満たした時だけ自動でオン
+ '超電導・星電導の影響を受けた敵':()=>AS.star.星電導||null,'凍結・星拡散後':()=>AS.star.星拡散||null};
+const starGear=(x,label)=>{const v=STARGEAR[label]?.(x);return typeof v==='boolean'?v:null};
+const starGearRow=(label,n)=>`<p class="anote">${esc(label)}：${n?'適用中':'なし'}（「キャラ」タブの「起こす星反応」から自動判定）</p>`;
 const canLunar=x=>canReact(x,'月感電')||canReact(x,'月結晶')||canReact(x,'月開花');
 function weaponEffects(x,base,controls){
  const w=x.w&&wB(x.w),out=[];
@@ -2427,7 +2436,7 @@ function weaponEffects(x,base,controls){
  };
  function pick(label,max=1,choices=null){
    if(label===magic&&!hasMagic()||label===full&&moonLevel()<2)return 0;
-   if((label==='星反応後'||label===star)&&!canStar(x))return 0;
+   const auto=starGear(x,label);if(auto!==null){if(controls)controls.push({label,max:1,n:+auto,auto:true});return +auto}
    if(label==='拡散反応後'&&!canDeal(x,'風'))return 0;
    const fixed={'導きの光の対象':'導きの光','夜を照らす鏡の対象':'夜を照らす鏡','次に登場するキャラ':'交代後の攻撃力アップ','唯識の葉を拾ったキャラ':'唯識の葉を取得','蘇生の葉を拾ったキャラ':'蘇生の葉を取得'}[label];
    const v=x.c==='胡桃'&&label==='HP50%未満'?+huLow(x):fixed?Number(!!x.we?.[label]):x.we?.[label],n=Number.isInteger(v)&&v>=0&&v<=max?v:0;
@@ -2668,7 +2677,8 @@ function weaponPanel(x,w){
  const controls=[];
  weaponEffects(x,null,controls);
  const txt=weaponDescription(w,x.wr,controls);
- const rows=controls.map(({label,max,n,choices,fixed})=>{
+ const rows=controls.map(({label,max,n,choices,fixed,auto})=>{
+   if(auto)return starGearRow(label,n);
    const key='data-we="'+esc(label)+'"';
    if(max===1)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(x.c==='胡桃'&&label==='HP50%未満'?'HP50%以下（胡桃と連動）':fixed?fixed+'（出場者）':label)}</span></label>`;
    if(WESEL.has(label))return `<label class="weCheck weSel"><span>${esc(label)}</span><select ${key}>${Array.from({length:max+1},(_,i)=>`<option value="${i}"${i===n?' selected':''}>${i}</option>`).join('')}</select></label>`;
@@ -2725,7 +2735,7 @@ function artifactEffects(x,base,controls){
  const front=isFront(x),c=cBy(x.c),own=c.el,st=x.st,four=st.f,two=[st.f,...st.t].filter(Boolean),all='全員';
  let cached;const stat=k=>{if(!base)return 0;if(cached===undefined){cached=base();if(cached==='load')cached=null}if(!cached)return 0;return cached[k]?cached[k].base+cached[k].add:cached.sum(k)};
  const add=(set,keys,v,target=x)=>{if(!v||!Number.isFinite(v))return;for(const k of keys.split(' '))out.push([k,v,target,set])};
- const pick=(set,label,max=1,choices=null,initial=0)=>{const v=x.ae?.[set+'|'+label]??initial,n=Number.isInteger(v)&&v>=0&&v<=max?v:0;if(controls)controls.push({set,label,max,choices,n});return n};
+ const pick=(set,label,max=1,choices=null,initial=0)=>{const auto=starGear(x,label);if(auto!==null){if(controls)controls.push({set,label,max:1,choices:null,n:+auto,auto:true});return +auto}const v=x.ae?.[set+'|'+label]??initial,n=Number.isInteger(v)&&v>=0&&v<=max?v:0;if(controls)controls.push({set,label,max,choices,n});return n};
  const choose=(set,label,...o)=>pick(set,label,o.length,['なし',...o]);
  const on=(set,label,k,v,t=x)=>{const n=pick(set,label);add(set,k,v*n,t);return n};
  // 条件付きの2セット効果
@@ -2828,7 +2838,7 @@ function artifactPanel(x){
  if(!controls.length&&!passive)return '';
  const sets=passive?[x.st.f]:[...new Set(controls.map(c=>c.set))];
  return sets.map(set=>{const a=aB(set),g=set===x.st.f?'4':'2',t=!a?'':set==='黒曜の秘典'&&g==='4'?'2セット：'+setText(a,'2')+'　4セット：'+setText(a,'4'):setText(a,g);
-  const rows=controls.filter(c=>c.set===set).map(({label,max,choices,n})=>{const key=`data-ae="${esc(set+'|'+label)}"`;
+  const rows=controls.filter(c=>c.set===set).map(({label,max,choices,n,auto})=>{if(auto)return starGearRow(label,n);const key=`data-ae="${esc(set+'|'+label)}"`;
    if(max===1&&!choices)return `<label class="weCheck"><input type="checkbox" ${key} ${n?'checked':''}><span>${esc(label)}</span></label>`;
    if(choices)return `<div class="weChoice"><span>${esc(label)}</span><div class="aseg">${choices.map((s,i)=>`<button type="button" ${key} data-choice="${i}" aria-pressed="${i===n}">${esc(s)}</button>`).join('')}</div></div>`;
    return `<label class="alv"><span>${esc(label)} <output class="alvo">${n} / ${max}</output></span><input type="range" min="0" max="${max}" value="${n}" ${key}></label>`}).join('');
@@ -2980,7 +2990,7 @@ $('aPan').addEventListener('click',e=>{
  AS.star[k]=!AS.star[k];
  // 旅人・氷の自己強化は輝映・星電導が条件
  if(!AS.star.星電導)for(const g of AS.s)if(g.c==='旅人・氷'&&g.inf)g.inf.on=false;
- aBf();asv();$('talTop').querySelector('[data-star="'+k+'"]')?.focus({preventScroll:true});
+ aBf();asv();refreshGearControls(AS.s[AS.i]);$('talTop').querySelector('[data-star="'+k+'"]')?.focus({preventScroll:true});
 });
 function moonPanel(){talTop();resoPanel();
  const el=$('moonPanel');if(!el)return;
@@ -4732,6 +4742,17 @@ fetch('buffs.json?v=audit2').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AB
       for(const r of bRows(g))if(g.b[bId(r)]){const c=g.b[bId(r)][2]?.choice||[],need=starChoice.has(r[7]?.id)?(c.includes('雷')?'E':c.includes('風')?'W':'ES'):starNeed.get(r[7]?.id);if(need==='E'||need==='ES')AS.star.星電導=true;if(need==='W')AS.star.星拡散=true}}
     for(const g of AS.s)if(g.direct)delete g.direct.mode;
   }
+  // 手動だった武器・聖遺物の輝映・星反応のチェックは自動判定へ。何も選んでいない保存は、チェックに合う星反応を選んだ状態にする
+  {const none=!AS.star.星電導&&!AS.star.星拡散;
+   for(const g of AS.s){if(!g.c)continue;const cs=[];weaponEffects(g,null,cs);
+    const checked=[];
+    for(const {label} of cs)if(STARGEAR[label]&&g.we?.[label])checked.push(label);
+    artifactEffects(g,null,{push:c=>{if(STARGEAR[c.label]&&g.ae?.[c.set+'|'+c.label])checked.push(c.label)}});
+    if(none)for(const l of checked){if(/^超電導|^凍結/.test(l))continue;
+     const t=l.includes('星電導')?'星電導':l.includes('星拡散')?'星拡散':l==='輝映・星閃'?(starE.has(g.c)?'星電導':starW.has(g.c)?'星拡散':''):canReact(g,'星電導')?'星電導':canReact(g,'星拡散')?'星拡散':'';
+     if(t)AS.star[t]=true}
+    for(const o of [g.we,g.ae])for(const k in o||{}){const l=k.split('|').pop();if(STARGEAR[l]&&!/^超電導|^凍結/.test(l))delete o[k]}
+   }}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
     restoreNico(g);migrateClearWaters(g);syncMona(g);neuvLink(g,658);
@@ -5063,7 +5084,8 @@ function optMax(x,hit){
  for(let pass=0;pass<3;pass++){
    const list=[];artifactEffects(x,null,list);
    let changed=false;
-   for(const {set,label,max,choices,n} of list){
+   for(const {set,label,max,choices,n,auto} of list){
+     if(auto)continue; // 星反応の条件は「起こす星反応」の選択どおり
      let v=max;
      if(choices?.some(e=>AEL.includes(e)))v=Math.max(0,choices.indexOf(hit.element));
      if(set==='創始の遺物')v=hit.element!=='氷'?0:hit.reaction?.startsWith('星')?max:1;

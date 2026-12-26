@@ -389,7 +389,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         set('翠緑の影');eq(val('rd炎'),0,'拡散不可');
         x.c='ウェンティ';max();eq(val('rd炎'),40,'拡散可能');
         set('紅血の証');eq(val('cr'),0,'星拡散未解放');
-        y.c='ヴェスナ';max();eq(val('cr'),16,'星拡散解放');
+        y.c='ヴェスナ';max();eq(val('cr'),0,'星拡散を選んでいない');AS.star.星拡散=true;max();eq(val('cr'),16,'星拡散解放');AS.star.星拡散=false;
       }finally{AS.s=old}
     }""")
     # 固定の出場枠、待機者、元素・装備条件と閲覧タブの独立性
@@ -723,13 +723,42 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
       want(true,false,'rd氷,rd雷,星電導');want(false,true,'rd氷,rd風,星拡散');want(false,false,'');want(true,true,'rd氷,rd雷,星電導');
       if(document.documentElement.scrollWidth>375)throw Error('輝映 横幅');
     }""")
+    # 武器・聖遺物の輝映・星反応の条件も「起こす星反応」から自動判定
+    page.evaluate("""()=>{
+      const x=AS.s[0],v=(k)=>aCalc(x).sum(k),set=(c,w,we={},f=null)=>{AS.s.forEach((q,i)=>Object.assign(q,{c:[c,'オデット','ミティヤ',null][i],b:{},direct:{},inf:{},w:null,we:{},ae:{},wr:1,st:{f:null,t:[],o:[],r:{}}}));x.w=w;x.we=we;x.st.f=f};
+      const run=(e,w)=>{AS.star={星電導:e,星拡散:w};aRender()};
+      const eq=(n,got,want)=>{if(JSON.stringify(got)!==JSON.stringify(want))throw Error(n+' '+JSON.stringify(got)+' '+JSON.stringify(want))};
+      const all=f=>[[0,0],[1,0],[0,1],[1,1]].map(([e,w])=>{run(!!e,!!w);return f()});
+      const src=(k,n)=>+(aCalc(x).S[k]||[]).filter(a=>a[0]===n).reduce((s,a)=>s+a[1],0).toFixed(2);
+      set('七七','新たなる枝',{繁茂:3});eq('新たなる枝',all(()=>[src('atkP','新たなる枝'),src('em','新たなる枝'),src('星反応','新たなる枝')]),[[12,60,0],[18,0,24],[18,0,24],[18,0,24]]);
+      if(document.querySelector('#wePanel [data-we="輝映・星閃"]'))throw Error('手動の輝映が残存');
+      if(!document.querySelector('#wePanel').textContent.includes('輝映・星閃：適用中'))throw Error('自動表示');
+      // 輝映に入れないキャラは変わらない
+      set('刻晴','新たなる枝',{繁茂:3});eq('新たなる枝・輝映なし',all(()=>src('em','新たなる枝')),[60,60,60,60]);
+      set('八重神子','秘星の聖典',{晶質調合:1,'炉中の法則':3});eq('秘星の聖典',all(()=>src('星電導会心','秘星の聖典')),[0,36,0,36]);
+      set('八重神子','雪に沈む心');eq('雪に沈む心',all(()=>src('星反応','雪に沈む心')>0),[false,true,false,true]);
+      // 星反応後：装備者がその反応を起こせる時だけ（雷は星拡散を起こせない）
+      set('八重神子','胸中の谺');eq('胸中の谺',all(()=>src('星反応','胸中の谺')),[0,16,0,16]);
+      set('七七',null,{},'紅血の証');eq('紅血の証',all(()=>src('星拡散','紅血の証')),[0,0,40,40]);
+      set('七七',null,{},'炉炎溶錬の心');eq('炉炎溶錬の心',all(()=>src('星反応','炉炎溶錬の心')),[0,50,50,50]);
+      // 超電導でも満たせる条件は、星電導を選んでいない間だけ手動のチェック
+      set('七七',null,{},'影に沈む幻');eq('影に沈む幻',all(()=>[src('cr','影に沈む幻'),!!document.querySelector('#aePanel input[type=checkbox]')]),[[0,true],[16,false],[0,true],[16,false]]);
+      run(false,false);x.ae={'影に沈む幻|超電導・星電導の影響を受けた敵':1};aRender();eq('影・手動',src('cr','影に沈む幻'),16);
+      // 旧保存：手動の輝映・星反応のチェックは星反応の選択へ
+      set('七七','新たなる枝',{繁茂:3,'輝映・星閃':1});run(false,false);window.old3=JSON.stringify(AS);
+      set('七七',null,{},'紅血の証');x.ae={'紅血の証|星拡散後':1};window.old4=JSON.stringify(AS);
+      if(document.documentElement.scrollWidth>375)throw Error('装備 横幅');
+      ['オデット','ヴェスナ','リオセスリ','七七'].forEach((c,i)=>Object.assign(AS.s[i],{c,w:null,we:{},ae:{},b:{},st:{f:null,t:[],o:[],r:{}}}));aRender();
+    }""")
+    gear=page.evaluate('[old3,old4]')
     # 旧保存（キャラごとの輝映、輝映が条件のチェック）の引き継ぎ
     page.evaluate("()=>{const o=JSON.parse(JSON.stringify(AS));delete o.star;o.s.forEach((x,i)=>{x.b={};x.direct={mode:i?'':'星拡散'}});window.old1=JSON.stringify(o);o.s[0].direct={};o.s[2].b={};const g=AS.s[2],r=bRows(g).find(r=>r[7].id===511);o.s[2].b[bId(r)]=bDefault(r);window.old2=JSON.stringify(o)}")
-    olds=page.evaluate('[old1,old2]')
-    for old,want in zip(olds,[[False,True],[True,False]]):
+    olds=page.evaluate('[old1,old2]')+gear
+    for old,want in zip(olds,[[False,True],[True,False],[True,False],[False,True]]):
         page.evaluate('v=>{persistInput=()=>{};localStorage.gauto=v}',old)
         page.reload(wait_until='networkidle')
         assert page.evaluate('Object.values(AS.star)')==want and not page.evaluate("'starOld' in AS"),want
+        assert not page.evaluate("AS.s.some(g=>[g.we,g.ae].some(o=>Object.keys(o||{}).some(k=>/輝映|星拡散後/.test(k))))")
     assert not errors,errors
     # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
     page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")
