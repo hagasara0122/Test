@@ -21,7 +21,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     # Expose helpers only in this test page.
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,aDmg,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>DATA});function bAct(x,')
+        'Object.assign(window,{AS,directEM,danicaSweep,aDmg,bMin,bLevels,bStacks,artifactPanel,artifactEffects,weaponEffects,optMax,bEligible,hits:()=>ADP.flatMap(p=>p.r),weaponPanel,weapons:()=>AW.w,rankSeries,enhancements,asv,replaceable,infused,aCalc,bRows,bId,bVal,bDefault,bRefs,bChoices,aRender,catalog:()=>DATA});function bAct(x,')
     # 実際に生成された全キャラの全行で、元素別・攻撃種別の加算を1つずつ切り替える。
     html=html.replace('const hitSum=hitBonus(R,x.c,k,a,ty,el2);',
         "const hitSum=hitBonus(window.flatTest?{...R,sum:key=>R.sum(key)+(key===(window.flatTest==='flat'?'flat'+el2:window.flatTest)?100:0)}:R,x.c,k,a,ty,el2);")
@@ -138,7 +138,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[724,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[739,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});
@@ -586,6 +586,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(!p?.querySelector('.admr')||p.textContent.includes('NaN')||c==='ニコ'&&(!p.textContent.includes('合性')||p.textContent.includes('ニコ・ミステリウムの影'))||document.documentElement.scrollWidth>375)throw Error('追撃表示 '+c);
       }
     }""",roster)
+    # ダニカ（2026-12-26）：侍女状態で効くバフが切り替わり、掃討の意思だけの補正は他の星電導に入らない
+    page.evaluate('''()=>{
+      const [x,y,z,u]=AS.s,near=(a,b,n)=>{if(!(Math.abs(a-b)<=Math.max(.01,Math.abs(b)*1e-6)))throw Error('ダニカ '+n+' '+a+' '+b)};
+      Object.assign(x,{c:'ダニカ',cl:13,tl:[10,10,10],b:{},w:null,direct:{mode:'星電導',danicaMode:'sweep'}});
+      Object.assign(y,{c:'胡桃',cl:13,b:{},w:null});z.c=u.c=null;AS.i=0;AS.polar='';
+      const hit=n=>hits().find(a=>a[0]==='星電導・'+n)?.[2];
+      aRender();
+      for(const n of ['1段','2段','3段','4段'])if(!hits().some(a=>a[0].includes('「雷の錨」通常攻撃・'+n)&&a[4]==='雷'&&a[5]==='na'))throw Error('雷の錨の通常攻撃 '+n);
+      const s0=hit('掃討の意思'),g0=hit('護衛の意思'),atk=aCalc(x),A=atk.atk.base+atk.atk.add;
+      near(aCalc(y).sum('星電導基礎ダメージボーナス'),Math.min(14,A*.007),'基礎');
+      near(s0/g0,143.7/122.1,'倍率');
+      const on=(...ids)=>{for(const r of bRows(x))if(ids.includes(r[7].id))x.b[bId(r)]=bDefault(r);aRender()};
+      const em=directEM(aCalc(x).sum('em')||0);
+      on(1261);near(hit('掃討の意思')/s0,(1+em+.703)/(1+em),'爆発');near(hit('護衛の意思'),g0,'護衛に混入');
+      on(1267);near(hit('掃討の意思')/s0,(1+em+.703*2.2)/(1+em),'1凸');
+      on(1269);near(hit('掃討の意思')/s0,(1+em+.703*2.2)/(1+em)*1.5,'2凸の150%');near(hit('護衛の意思'),g0,'2凸の混入');
+      on(1274);near(aCalc(x).sum('掃討の意思会心率'),Math.min(10,A*.005),'6凸会心率');near(aCalc(x).sum('掃討の意思会心ダメージ'),Math.min(100,A*.05),'6凸会心ダメージ');
+      on(1270);near(aCalc(x).sum('星電導実数ダメージ加算'),A*.8,'祝歌');on(1271);near(aCalc(x).sum('星電導実数ダメージ加算'),A*5,'祝歌2層');near(aCalc(y).sum('星電導実数ダメージ加算'),A*.8,'味方の祝歌');
+      on(1262,1263);near(aCalc(y).sum('rd雷'),30,'雷耐性');near(aCalc(y).sum('rd氷'),30,'氷耐性');
+      x.b={};x.direct.danicaMode='guard';on(1260);near(aCalc(y).byId(1260),A*.1,'護衛');on(1268);near(aCalc(y).byId(1260)+aCalc(y).byId(1268),A*.2,'護衛1凸');
+      if(aCalc(x).sum('掃討の意思ダメージバフ'))throw Error('護衛中に掃討の補正');
+      on(1264);x.b={};on(1273);near(aCalc(x).sum('星電導'),A*.01,'6凸護衛');near(aCalc(y).sum('星電導'),0,'6凸護衛はオンフィールドのみ');
+      if(document.documentElement.scrollWidth>375)throw Error('ダニカ 横幅');
+      x.direct={};aRender();if(hit('1段')||!hits().some(a=>a[0]==='1段・雷元素'))throw Error('輝映なしの爆発');
+      if(!danicaSweep(x)||danicaSweep({c:'ダニカ'}))throw Error('侍女状態の初期値');
+    }''')
     page.evaluate('''()=>{
       const [x,y,z,u]=AS.s;
       Object.assign(x,{c:'アナスターシャ',cl:10,tl:[10,10,2],b:{},w:null,direct:{mode:'星拡散'}});

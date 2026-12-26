@@ -1257,5 +1257,20 @@
 {"file": "artifacts.json", "owner": "創始の遺物", "section": "4セット", "name": "セット効果", "position": 1, "kind": "crit", "formula": "n", "text": "装備者の与える氷元素ダメージの会心率+20%", "scope": "self"},
 {"file": "artifacts.json", "owner": "創始の遺物", "section": "4セット", "name": "セット効果", "position": 2, "kind": "crit", "formula": "n", "text": "会心率がさらに+20%", "scope": "self"},
 {"file": "artifacts.json", "owner": "遥天奉翠華引", "section": "2セット", "name": "セット効果", "position": 1, "kind": "er", "formula": "n", "text": "元素チャージ効率+20%", "scope": "self"},
-{"file": "artifacts.json", "owner": "遥天奉翠華引", "section": "4セット", "name": "セット効果", "position": 1, "kind": "dmg", "formula": "n", "text": "装備者の元素スキルと元素爆発のダメージ+25%", "scope": "self"}
+{"file": "artifacts.json", "owner": "遥天奉翠華引", "section": "4セット", "name": "セット効果", "position": 1, "kind": "dmg", "formula": "n", "text": "装備者の元素スキルと元素爆発のダメージ+25%", "scope": "self"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "元素爆発", "name": "世祓いの威儀", "position": 1, "kind": "atk", "formula": "n", "text": "チーム全員の攻撃力がアップする", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "元素爆発", "name": "世祓いの威儀", "position": 2, "kind": "react", "formula": "l", "text": "特殊元素スキル掃討の意思の与えるダメージをアップ", "scope": "self"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "固有天賦（突破1）", "name": "古波の賛歌", "position": 1, "kind": "res", "formula": "n", "text": "敵の雷元素耐性-15%", "scope": "debuff"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "固有天賦（突破1）", "name": "古波の賛歌", "position": 2, "kind": "res", "formula": "n", "text": "敵の雷元素耐性がさらに-15%、氷元素耐性-30%", "scope": "debuff"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "固有天賦（突破4）", "name": "掃除の時間", "position": 1, "kind": "atk", "formula": "n", "text": "ダニカの攻撃力+20%", "scope": "self"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "固有天賦", "name": "星光の祝福・抜かりなし", "position": 1, "kind": "mult", "formula": "l", "text": "チームのキャラクターが与える星電導反応の基礎ダメージがアップ", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "固有天賦", "name": "星光の祝福・抜かりなし", "position": 2, "kind": "mult", "formula": "l", "text": "星電導反応の基礎ダメージ+0.7%", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第1重", "name": "氷の宮殿の侍女", "position": 1, "kind": "react", "formula": "l", "text": "「掃討の侍女」状態による強化効果は元の120%分アップ", "scope": "self"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第1重", "name": "氷の宮殿の侍女", "position": 2, "kind": "atk", "formula": "n", "text": "「護衛の侍女」状態による強化効果は元の100%分アップ", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第2重", "name": "熱砂に佇む静寂", "position": 1, "kind": "mult", "formula": "l", "text": "本来の150%分のダメージ", "scope": "self"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第2重", "name": "熱砂に佇む静寂", "position": 2, "kind": "flat", "formula": "l", "text": "ダメージアップ量はダニカの攻撃力の80%分に相当", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第2重", "name": "熱砂に佇む静寂", "position": 3, "kind": "flat", "formula": "l", "text": "ダメージアップ量はダニカの攻撃力の500%分に相当", "scope": "self"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第6重", "name": "暁に目覚める星", "position": 1, "kind": "up", "formula": "l", "text": "チーム内キャラクターが与える星電導反応ダメージは15%向上", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第6重", "name": "暁に目覚める星", "position": 2, "kind": "react", "formula": "l", "text": "フィールド上にいるチーム内キャラクターが与える星電導反応ダメージ+10%", "scope": "ally"},
+{"file": "data-electro.json", "owner": "ダニカ", "section": "命ノ星座 第6重", "name": "暁に目覚める星", "position": 3, "kind": "crit", "formula": "l", "text": "掃討の意思の会心率+2.5%、会心ダメージ+25%", "scope": "self"}
 ]
