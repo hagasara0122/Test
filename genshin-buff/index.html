@@ -649,6 +649,8 @@ foot{display:block}
 .bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:12px}.bkt small{font-size:11px;color:var(--mute)}
 .bko{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}.bkw{display:flex;align-items:center;gap:8px}.bkw .bkl{flex:none;font-size:11px}.bko .alv{display:flex;align-items:center;gap:10px}.bko .alv span{flex:none;gap:6px}.bko .aseg{flex:1 1 auto}.bko .aseg button{height:30px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:2px}.bko input[type=range]{flex:1;min-width:0;margin:3px 0;accent-color:var(--gold)}.bkto .aic{flex:none}.bkto button:disabled{opacity:.35}
+.bktot{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#16161a}.bktot h5{margin:0 0 4px;font-size:12px;color:var(--gold2)}
+.bkz{display:flex;gap:8px;padding:3px 0;font-size:12px}.bkz i{flex:none;width:52px;display:flex;align-items:center;gap:3px;font-style:normal;color:var(--mute)}.bkz>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px 10px}.bkz span{white-space:nowrap}.bkz b{margin-left:2px;color:var(--gold2)}
 .bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.bkh input{width:100px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .amanh{margin:14px 0 6px;font-size:13px;color:var(--gold2)}
 .aman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -3107,8 +3109,19 @@ function backList(){
   return `<div class="bkr${lk?' lk':''}${on||lk?' on':''}"><label class="weCheck"><input type="checkbox" data-back="${r[0]}" ${on?'checked':''} ${lk?'disabled':''}>${c?cIc(c,28):w?wIc(w,28):g==='a'?aImg(r[1],0,28):''}<span class="bkt"><b>${esc(r[1])}<small>${esc(r[2])}</small></b><span class="bkd"><em>${bkText(r)}</em><small>${lk?(g?'チームの誰かが装備中のため無効（装備タブの効果を使用）':'チームにいるため無効（キャラタブのバフを使用）'):esc(r[4])}</small></span></span></label>`
    +(on&&!lk?bkCtl(r):'')+'</div>'}).join('')||`<p class="abfe">${BKC==='sel'&&!q?'選択中の裏バフはありません。':'該当する裏バフはまだ登録されていません。'}</p>`;
 }
+// 選択中の裏バフの合計（2026-12-27 ユーザー指定）：実際の計算（aCalc）に入った分だけを足す。全員同じものは「共通」、適用先で変わるものは枠ごと
+function backTotal(){
+ const P=AS.s.map((x,i)=>({x,i,R:x.c?aCalc(x):null})).filter(p=>p.R&&p.R!=='load').map(p=>{const m={};
+  for(const [k,L] of Object.entries(p.R.S)){let v=0,on=false;for(const [l,n] of L)if(String(l).startsWith('裏バフ：')){v+=n;on=true}if(on)m[k]=Math.round(v*100)/100}
+  return {...p,m}});
+ if(!P.length)return '<p class="anote">チームにキャラを入れると合計値が出ます。</p>';
+ const ks=[...new Set(P.flatMap(p=>Object.keys(p.m)))].sort((a,b)=>bkAE(b)-bkAE(a)),cm=ks.filter(k=>!bkAE(k)&&P.every(p=>p.m[k]===P[0].m[k]));
+ const tx=(m,K)=>K.filter(k=>m[k]!=null).map(k=>`<span>${esc(bkName(k))}<b>${ENK(k)?'-':'+'}${m[k].toLocaleString()}${k==='atkF'||k==='em'?'':'%'}</b></span>`).join('');
+ const row=(h,t)=>t&&`<div class="bkz"><i>${h}</i><div>${t}</div></div>`;
+ return ks.length?`<div class="bktot" id="bkT"><h5>裏バフの合計</h5>${row('共通',tx(P[0].m,cm))}${P.map(p=>row(cIc(cBy(p.x.c),20)+(p.i?'オフ'+p.i:'オン'),tx(p.m,ks.filter(k=>!cm.includes(k))))).join('')}</div>`:'';
+}
 function backSum(){const o=bkGet(),L=BACK.filter(r=>o[r[0]]);
- return L.length?`<p class="anote">選択中：${L.map(r=>esc(r[1]+' '+r[2])+(bkIn(r)?'（無効）':'')).join('／')}</p><button type="button" class="amanc" data-backclr>裏バフをすべて外す</button>`:''}
+ return L.length?`<p class="anote">選択中：${L.map(r=>esc(r[1]+' '+r[2])+(bkIn(r)?'（無効）':'')).join('／')}</p><div id="bkTW">${backTotal()}</div><button type="button" class="amanc" data-backclr>裏バフをすべて外す</button>`:''}
 function backPanel(){
  return `<p class="anote">チームに入れていないキャラや装備のバフです。選ぶと計算に掛かります。攻撃力と元素熟知は適用先を選べ、それ以外はチーム全員に掛かります。検索するか絞り込みを選ぶと一覧が出ます。</p>
  <input type="search" class="apkq" id="bkQ" value="${esc(BKQ)}" placeholder="キャラ名・装備名で検索" autocomplete="off" aria-label="裏バフをキャラ名・装備名で検索">
@@ -3118,7 +3131,7 @@ function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();$('bkS').innerHTM
 function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;backDraw();asv()}
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.id==='bkQ'){BKQ=t.value;backDraw()}
  if(t.dataset.bki){const id=t.dataset.bki,v=t.value===''?0:+t.value;AS.back={...bkGet(),[id]:{...(bkGet()[id]||{}),[t.dataset.k]:v}};
-  const o=t.closest('label').querySelector('output');if(o)o.textContent=(t.dataset.k==='lv'?'Lv.':'')+v;t.closest('.bkr').querySelector('.bkt em').textContent=bkText(BACK.find(r=>r[0]===+id));asv()}});
+  const o=t.closest('label').querySelector('output');if(o)o.textContent=(t.dataset.k==='lv'?'Lv.':'')+v;t.closest('.bkr').querySelector('.bkt em').textContent=bkText(BACK.find(r=>r[0]===+id));if($('bkTW'))$('bkTW').innerHTML=backTotal();asv()}});
 $('aPan').addEventListener('change',e=>{const t=e.target;
  if(t.id==='bkF'){BKC=t.value;backDraw();return}
  if(t.dataset.back){const id=t.dataset.back;backSet(id,t.checked?{}:null);$('bkL').querySelector(`[data-back="${id}"]`)?.focus({preventScroll:true})}

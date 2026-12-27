@@ -246,6 +246,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     ck(61);assert page.locator('[data-bkto="61"][data-v="0"]').is_disabled() and df('atkP',a0)==[20,0,0]
     assert page.locator('[data-back="661"]').is_disabled()
     ck(135);page.click('[data-bkn="135"][data-v="3"]');assert df('em',e0)==[290,50,50]
+    ck(332);ck(144);tt=[t.replace('\n','') for t in page.locator('#bkT .bkz').all_inner_texts()]
+    assert tt[0]=='共通敵の防御力-53%' and '攻撃力+20%' in tt[1] and '攻撃力+1,390' in tt[1] and '元素熟知+290' in tt[1] and tt[2:]==['オフ1元素熟知+50','オフ2元素熟知+50'],tt
+    sl(91,'hp',2000);assert '元素熟知+490' in page.inner_text('#bkT');sl(91,'hp',1000)
+    page.locator('#bkS').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/tot.png')
     assert page.evaluate('document.documentElement.scrollWidth')==375
     page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"319\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back3.png')
