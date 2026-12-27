@@ -2077,9 +2077,15 @@ const wB=n=>AW&&AW.w.find(x=>x.n===n);
 const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px">${cimg(c.n,s,'')}</span>`;
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
+const dawnStage='通常攻撃・元素スキル・元素爆発の強化段階';
 try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
+    if(y.w==='暁を告げる歴史'&&y.we&&y.we[dawnStage]==null){
+      const old=['通常攻撃の強化段階','スキルの強化段階','爆発の強化段階'];
+      y.we[dawnStage]=Math.max(0,...old.map(k=>y.we[k]).filter(v=>Number.isInteger(v)&&v<=6));
+      for(const k of old)delete y.we[k]
+    }
     if(x.ae&&typeof x.ae==="object")y.ae={...x.ae};
     const iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(x.direct&&typeof x.direct==="object")y.direct={...x.direct};if(iv(x.cl,0,LV.length-1))y.cl=x.cl;if(['amp1','amp2','agg'].includes(x.rx))y.rx=x.rx;if(Array.isArray(x.tl))x.tl.slice(0,3).forEach((v,i)=>{if(iv(v,1,15))y.tl[i]=v});if(iv(x.wl,0,99))y.wl=x.wl;if(iv(x.wr,1,5))y.wr=x.wr;if(x.b&&typeof x.b==='object')Object.entries(x.b).forEach(([id,v])=>{if(Array.isArray(v)&&typeof v[0]==='string'&&isFinite(+v[1]))y.b[id]=[v[0],+v[1],v[2]]});
     if(x.st&&typeof x.st==='object'){y.st.f=typeof x.st.f==='string'?x.st.f:null;if(x.st.r&&typeof x.st.r==='object')Object.entries(x.st.r).forEach(([n,v])=>{if(typeof n==='string'&&v>=1&&v<=5)y.st.r[n]=v|0});['t','o'].forEach(g=>{if(Array.isArray(x.st[g]))y.st[g]=x.st[g].filter(n=>typeof n==='string')})}
@@ -2575,7 +2581,7 @@ function weaponEffects(x,base,controls){
   case '白銀の夜明け': n=pick('ペールクラウンの遺産');add('atkP',a*n);add('星反応会心',b*n);break;
   case '春の水': add('atkP',a);if(canDeal(x,'雷')&&pick('侍女の掟')){add('星電導',b,active);if(canReact(x,'星電導')&&pick('強化（星電導後）')){add('atkP',c);add('星電導',d,active)}};break;
   case '霜契の金枝': add('defP',a);if(pick('霜の精の恩返し')){add('d岩',b);add('月結晶',c);if(partyReaction('月結晶')&&pick('近くに月籠が存在')){add('d岩',d,others);add('月結晶',e,others)}};break;
-  case '暁を告げる歴史': on('通常攻撃の強化段階','tna',b,6);on('スキルの強化段階','tsk',b,6);on('爆発の強化段階','tbu',b,6);break;
+  case '暁を告げる歴史': on(dawnStage,'tna tsk tbu',b,6);break;
   case '星鷲の紅き羽': on('拡散反応後','atkP',a);add('tca',[0,20,48][Math.min(diff,2)]*(1+rank/4));break;
   case '白雨心弦': n=pick('療護',3);add('hpP',[0,12,24,40][n]*(1+rank/4));if(n===3||pick('3層解除後4秒以内'))add('crbu',a);break;
   case '始まりの大魔術': add('tca',a);add('atkP',16*Math.min(3,same)*(1+rank/4));break;
