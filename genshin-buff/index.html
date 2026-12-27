@@ -5169,6 +5169,14 @@ function optPlan(target,mode){
  }
  return {team,target,mode,hit,blank,mains,pools}
 }
+// 探索は表示中のタブと独立（2026-12-27 ユーザー指定）。キャラ枠を切り替えると欄が作り直されるため、欄そのもの（OPTB）を保持して戻った時に差し戻す。
+// 計算設定が変わった時だけ中止する（途中から別の条件が混ざるのを防ぐ）
+let OPTB=null;
+const optSig=()=>JSON.stringify({...AS,i:0})+Object.keys(DATA).length;
+// 裏のブラウザタブでは setTimeout が1秒以上に間引かれるので、制限を受けない MessageChannel で続ける
+const optCh=new MessageChannel(),optQ=[];
+optCh.port1.onmessage=()=>optQ.shift()?.();
+const optNext=f=>{if(document.hidden){optQ.push(f);optCh.port2.postMessage(0)}else setTimeout(f,4)};
 function optSearch(plan,fast,host){
  const {team,target,mode,hit,blank,pools}=plan;
  const score=parts=>optRead(team,target,parts,hit)[mode];
@@ -5213,7 +5221,7 @@ function optSearch(plan,fast,host){
  }
  const work=run(),msg=host.querySelector('.optStatus'),bar=host.querySelector('progress');
  function step(){
-   if(host.optJob!==job||!host.isConnected)return;
+   if(host.optJob!==job)return;
    try{
      const end=performance.now()+12;
      let complete=false;
@@ -5222,11 +5230,11 @@ function optSearch(plan,fast,host){
      }
      bar.max=job.total||1;bar.value=job.done;
      msg.textContent=job.total?`${job.stop?'中断':complete?'完了':'探索中'}　${fI(job.done)} / ${fI(job.total)} 通り`:'候補を評価中…';
-     if(!job.stop&&!complete){setTimeout(step,4);return}
+     if(!job.stop&&!complete){optNext(step);return}
      if(job.stop&&!job.total)msg.textContent='候補の評価を中断しました。';
      optResults(host,job.top,hit[mode])
    }catch(e){msg.textContent='探索を停止しました。'+e.message;console.error(e)}
-   host.optJob=null;host.querySelector('fieldset').disabled=false;host.querySelector('.optStop').hidden=true
+   host.optJob=null;host.optGart=JSON.stringify(gaLoad().p);host.querySelector('fieldset').disabled=false;host.querySelector('.optStop').hidden=true
  }
  host.optJob=job;host.querySelector('fieldset').disabled=true;host.querySelector('.optStop').hidden=false;
  bar.hidden=false;bar.removeAttribute('value');msg.textContent='候補を評価中…';
@@ -5252,6 +5260,17 @@ function optResults(host,top,current){
  })
 }
 function optRefresh(){
+ const kept=OPTB?.querySelector('#optBody');
+ let stopped=false;
+ if(kept){
+   if(kept.optSig===optSig()&&(kept.optJob||kept.optGart===JSON.stringify(gaLoad().p))){
+     const now=$('optBox');if(now&&now!==OPTB)now.replaceWith(OPTB);
+     return
+   }
+   stopped=!!kept.optJob;kept.optJob=null;
+   const now=$('optBox');if(now&&now!==OPTB)now.open=OPTB.open;
+   OPTB=null
+ }
  const box=$('optBox'),host=$('optBody');if(!host)return;
  host.optJob=null;
  if(!box.open)return;
@@ -5290,7 +5309,9 @@ function optRefresh(){
  host.onchange=prepare;
  start.onclick=()=>{prepare();if(!start.disabled)optSearch(plan,$('optSpeed').value==='fast',host)};
  host.querySelector('.optStop').onclick=()=>{if(host.optJob)host.optJob.stop=true};
- prepare()
+ prepare();
+ OPTB=box;host.optSig=optSig();host.optGart=JSON.stringify(gaLoad().p);
+ if(stopped)host.querySelector('.optStatus').textContent='計算の設定が変わったため、探索を中止しました。'
 }
 $('aPan').addEventListener('toggle',e=>{if(e.target.id==='optBox')optRefresh()},true);
 

@@ -22,7 +22,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,optPlan,optRead,optSet,optMax,aCalc,aDmg,hits:()=>ADP,aRender});function bAct(x,')
+        'Object.assign(window,{AS,optPlan,optRead,optSet,optMax,aCalc,aDmg,hits:()=>ADP,aRender,OPT:()=>OPTB,gaLoad});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     pieces=[]
     for i in range(2):
@@ -81,6 +81,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert all('元素チャージ効率' in checks[c][0][1] for c in ['モナ','雷電将軍'])
     assert checks['ドゥリン'][0][1]==['物理ダメージ','攻撃力%']
     assert '元素熟知' in checks['vape'] and '炎元素ダメージ' in checks['vape']
+    # 探索中に別タブへ移っても続く（キャラ枠・項目・サイト上部のタブ、裏のブラウザタブ）
+    many=[dict(id='m'+str(i),n='m',j=i%5,r=5,l=20,m=['HP','攻撃力','攻撃力%','攻撃力%','会心ダメージ'][i%5],set='剣闘士のフィナーレ',s=[['会心率',2.72+.39*(i//5%4)]]+[[None,0]]*3) for i in range(45)]
+    keep=page.evaluate('v=>{const k=gaLoad().p;gaLoad().p=v;return k}',many)
+    page.click('#optBox summary');page.wait_for_selector('#optMode + .ddb')
+    page.click('#optSpeed + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('対象内の全組み合わせ').click()
+    done=lambda:page.evaluate('OPT().querySelector("progress").value')
+    page.click('.optStart');page.wait_for_timeout(150)
+    page.click('#at1');page.wait_for_timeout(100);assert page.locator('#optBox').count()==0
+    a=done();page.wait_for_timeout(500);b=done();assert b>a,(a,b)
+    # 裏のブラウザタブ：間引かれる setTimeout を使わずに進む
+    page.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true})}");page.wait_for_timeout(50)
+    page.evaluate("()=>{window.st0=setTimeout;window.setTimeout=(f,t,...r)=>st0(f,Math.max(1000,t||0),...r)}")
+    a=done();page.wait_for_timeout(500);c=done();assert c-a>20,(a,c)
+    page.evaluate("()=>{window.setTimeout=st0;delete document.hidden}")
+    page.click('#vt-char') if page.locator('#vt-char').count() else None
+    page.wait_for_timeout(200);page.click('#vt-auto')
+    page.click('.atab#at0');page.wait_for_selector('.optRank',timeout=90000)
+    assert '完了' in page.inner_text('.optStatus') and '59,049 / 59,049' in page.inner_text('.optStatus'),page.inner_text('.optStatus')
+    # 結果も別タブから戻って残る
+    top=page.locator('.optRank summary b').all_inner_texts();page.click('#at1');page.click('#at0')
+    assert page.locator('.optRank summary b').all_inner_texts()==top
+    # 計算の設定が変わったら中止し、理由を示す
+    page.click('.optStart');page.wait_for_timeout(100);page.evaluate('AS.e.lv=80;aRender()')
+    assert '中止しました' in page.inner_text('.optStatus') and not page.locator('.optStart').is_disabled()
+    page.evaluate('v=>{AS.e.lv=90;gaLoad().p=v}',keep);page.evaluate('aRender()')
+    page.evaluate("document.querySelector('#optBox').open=false");page.wait_for_timeout(100)
     saved=page.evaluate('localStorage.gart')
     page.click('#optBox summary')
     page.wait_for_selector('#optMode + .ddb')
