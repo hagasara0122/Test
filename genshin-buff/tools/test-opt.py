@@ -167,7 +167,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     r0=rd('rd炎');s0=rd('rd水')
     fl=lambda n:(page.click('#bkF + .ddb'),page.locator('.ddl:not([hidden]) button').get_by_text(n,exact=True).click())
     assert page.locator('.bkr').count()==0;fl('選択中');assert '選択中の裏バフはありません' in page.inner_text('#bkL')
-    fl('すべて');assert page.locator('.bkr').count()==72;print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
+    fl('すべて');assert page.locator('.bkr').count()==72;assert page.evaluate("()=>{const l=document.querySelector('#bkL');return l.scrollHeight<=l.clientHeight+1&&getComputedStyle(l).overflowY==='visible'}");print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
     page.locator('#backPanel').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back0.png');fl('絞り込みを選択');assert page.locator('.bkr').count()==0
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
@@ -229,7 +229,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     ck(1124);page.click('[data-backel="1124"][data-el="水"]');assert df('rd水',w0)==[75.4,75.4] and rd('rd炎')[0]==r0[0]+40
     ck(1207);page.click('[data-bkn="1207"][data-v="2"]');page.click('[data-bkto="1207"][data-v="1"]');assert df('em',e0)==[380,320]
     assert page.evaluate('document.documentElement.scrollWidth')==375
-    page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"733\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
+    page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"733\"]').closest('.bkr');scrollTo(0,t.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back2.png')
     sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[380,320]
     fl('すべて')
@@ -247,7 +247,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     ck(61);assert page.locator('[data-bkto="61"][data-v="0"]').is_disabled() and df('atkP',a0)==[20,0,0]
     assert page.locator('[data-back="661"]').is_disabled()
     ck(135);page.click('[data-bkn="135"][data-v="3"]');assert df('em',e0)==[290,50,50]
-    ck(332);ck(144);tt=[t.replace('\n','') for t in page.locator('#bkT .bkz').all_inner_texts()]
+    top=lambda:page.evaluate("document.querySelector('[data-back=\"332\"]').getBoundingClientRect().top")
+    page.locator('[data-back="332"]').scroll_into_view_if_needed();y=top();ck(332);assert abs(top()-y)<2,(y,top())
+    ck(144);tt=[t.replace('\n','') for t in page.locator('#bkT .bkz').all_inner_texts()]
     assert tt[0]=='共通敵の防御力-53%' and '攻撃力+20%' in tt[1] and '攻撃力+1,390' in tt[1] and '元素熟知+290' in tt[1] and tt[2:]==['オフ1元素熟知+50','オフ2元素熟知+50'],tt
     sl(91,'hp',2000);assert '元素熟知+490' in page.inner_text('#bkT');sl(91,'hp',1000)
     page.locator('#bkS').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/tot.png')
@@ -256,7 +258,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     t0=page.locator('#bkT .bkz').first.inner_text().replace('\n','');assert '与えるダメージ+60%' in t0 and '炎元素ダメージ+40%' in t0 and '水元素ダメージ+40%' in t0 and '物理' not in t0,t0
     page.locator('#bkS').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/tot.png')
     assert page.evaluate('document.documentElement.scrollWidth')==375
-    page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"319\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
+    page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"319\"]').closest('.bkr');scrollTo(0,t.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back3.png')
     sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[290,50,50]
     page.evaluate("AS.back={};aRender()")

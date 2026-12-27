@@ -644,7 +644,7 @@ foot{display:block}
 .afcb.aempty{border-style:dashed}.afcb.aempty b{color:var(--mute)}
 #fPkG{overflow:auto;overscroll-behavior:contain}
 /* 裏バフ（2026-12-27 ユーザー指定） */
-#bkL:empty{display:none}#bkL{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-height:420px;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+#bkL:empty{display:none}#bkL{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 #bkL .weCheck{margin-top:0;min-height:0;padding:4px 8px;border-width:1px;border-radius:8px}#bkL .weCheck input[type=checkbox]{width:18px;height:18px;border-width:1.5px}#bkL .weCheck input[type=checkbox]:checked::after{width:5px;height:9px;border-width:0 2px 2px 0}.bkr.lk{opacity:.45}.bkt{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:400;line-height:1.35}.bkt b{font-size:13px}.bkd,.bkt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkr.on .bkd,.bkr.on .bkt b{white-space:normal}.bkd small{margin-left:6px}
 .bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:12px}.bkt small{font-size:11px;color:var(--mute)}
 .bko{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}.bkw{display:flex;align-items:center;gap:8px}.bkw .bkl{flex:none;font-size:11px}.bko .alv{display:flex;align-items:center;gap:10px}.bko .alv span{flex:none;gap:6px}.bko .aseg{flex:1 1 auto}.bko .aseg button{height:30px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px}
@@ -3134,7 +3134,9 @@ function backPanel(){
  ${gaSelect('bkF','裏バフの絞り込み',BKF,BKC)}<div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
 }
 function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();$('bkS').innerHTML=backSum()}}
-function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;backDraw();asv()}
+function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;
+ // 上の合計欄の高さが変わっても、押した行が画面の同じ位置に残るようにする
+ const at=()=>$('bkL')?.querySelector(`[data-back="${id}"]`)?.getBoundingClientRect().top,y=at();backDraw();const z=at();if(y!=null&&z!=null&&Math.abs(z-y)>1)scrollBy({top:z-y,behavior:'instant'});asv()}
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.id==='bkQ'){BKQ=t.value;backDraw()}
  if(t.dataset.bki){const id=t.dataset.bki,v=t.value===''?0:+t.value;AS.back={...bkGet(),[id]:{...(bkGet()[id]||{}),[t.dataset.k]:v}};
   const o=t.closest('label').querySelector('output');if(o)o.textContent=(t.dataset.k==='lv'?'Lv.':'')+v;t.closest('.bkr').querySelector('.bkt em').textContent=bkText(BACK.find(r=>r[0]===+id));if($('bkTW'))$('bkTW').innerHTML=backTotal();asv()}});
