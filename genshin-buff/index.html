@@ -2914,7 +2914,7 @@ const songKey=o=>[...o.keys()].sort().join('/');
 function songAsk(){const o=songConf();if(!o.size||document.querySelector('dialog[open]'))return;
  const back=document.activeElement,key=songKey(o),cur=o.has(AS.song)?AS.song:'',d=document.createElement('dialog');let v=cur;
  d.className='siteCfm songDlg';d.setAttribute('aria-label','千年の大楽章の優先');
- d.innerHTML=`<b>どちらが後に発動しますか？</b><p class="anote">「千年の大楽章」が重なっています。同じ種類の効果は、後に発動した方で上書きされます。</p>
+ d.innerHTML=`<b>どちらを優先しますか？</b><p class="anote">「千年の大楽章」が重なっています。同じ種類の効果は、後に発動した方で上書きされます。</p>
  <div class="songL">${[...o].map(([k,q])=>`<button type="button" data-song="${esc(k)}" aria-pressed="${k===cur}">${esc(q.n)}<small>${Object.entries(q.e).map(([e,n])=>esc(bkName(e))+'+'+n+(e==='em'?'':'%')).join('・')}</small></button>`).join('')}<button type="button" data-song="" aria-pressed="${!cur}">自動<small>数値の高い方で計算</small></button></div>`;
  document.body.append(d);
  d.onclick=e=>{const b=e.target.closest('[data-song]');if(b){v=b.dataset.song;d.close()}else if(e.target===d)d.close()};
