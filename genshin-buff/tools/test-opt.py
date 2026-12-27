@@ -154,6 +154,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.wait_for_timeout(150)
     assert page.evaluate('AS.s[0].p.every(p=>p.off)')
     assert page.evaluate('localStorage.gart')==saved
+    # 草叢のオイル：草元素ダメージ+25%。選択して再読み込みしても残る
+    page.evaluate("AS.i=0;AS.oil='';aRender()");base=page.evaluate("aCalc(AS.s[1].c?AS.s[1]:AS.s[0]).sum('d草')")
+    page.evaluate("document.querySelector('.afcb[data-fdg=oil]').click()")
+    page.locator('#fPkG button',has_text='草叢のオイル').click()
+    assert page.evaluate("aCalc(AS.s[1].c?AS.s[1]:AS.s[0]).sum('d草')")==base+25
+    page.reload(wait_until='networkidle');assert page.evaluate('AS.oil')=='草'
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
     browser.close()
