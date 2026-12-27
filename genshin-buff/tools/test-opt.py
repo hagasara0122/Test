@@ -165,7 +165,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     rd=lambda k:page.evaluate("k=>AS.s.filter(g=>g.c).map(g=>aCalc(g).sum(k))",k)
     page.evaluate("AS.s[0].c='胡桃';AS.s[1].c='フリーナ';AS.back={};aRender()");page.wait_for_timeout(400)
     r0=rd('rd炎');s0=rd('rd水')
-    assert page.locator('.bkr').count()==70
+    fl=lambda n:(page.click('#bkF + .ddb'),page.locator('.ddl:not([hidden]) button').get_by_text(n,exact=True).click())
+    assert page.locator('.bkr').count()==0;fl('選択中');assert '選択中の裏バフはありません' in page.inner_text('#bkL')
+    fl('すべて');assert page.locator('.bkr').count()==70;print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
+    page.locator('#backPanel').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200)
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back0.png');fl('絞り込みを選択');assert page.locator('.bkr').count()==0
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
     page.locator('[data-back="345"]').check();assert [b-a for a,b in zip(r0,rd('rd炎'))]==[40]*len(r0),(r0,rd('rd炎'))
     page.fill('#bkQ','')
@@ -190,6 +194,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back.png')
     page.reload(wait_until='networkidle')
     assert page.evaluate('AS.back')=={'282':{'up':True},'345':{},'1076':{'el':'水'}}
+    assert page.locator('.bkr').count()==0;fl('選択中');assert page.locator('.bkr').count()==3
+    fl('すべて')
     page.evaluate("AS.s[2].c='シュヴルーズ';aRender()");page.wait_for_timeout(300)
     assert page.locator('[data-back="345"]').is_disabled() and rd('rd炎')[0]-r0[0]==35
     page.evaluate("document.querySelector('[data-backclr]').click()");assert page.evaluate('AS.back')=={} and rd('rd炎')[0]==r0[0]
@@ -225,6 +231,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"733\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back2.png')
     sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[380,320]
+    fl('すべて')
     page.evaluate("AS.s[1].st.f='翠緑の影';aRender()");assert page.locator('[data-back="1124"]').is_disabled()
     page.evaluate("AS.s[1].st.f=null;AS.back={};aRender()")
     # キャラの攻撃力・熟知：重ね数・Lv×入力値・1凸・元素/魔導の限定

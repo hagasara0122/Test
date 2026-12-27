@@ -644,12 +644,12 @@ foot{display:block}
 .afcb.aempty{border-style:dashed}.afcb.aempty b{color:var(--mute)}
 #fPkG{overflow:auto;overscroll-behavior:contain}
 /* 裏バフ（2026-12-27 ユーザー指定） */
-#bkL{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:420px;overflow:auto;overscroll-behavior:contain;padding-right:2px}
-#bkL .weCheck{margin-top:0}.bkr.lk{opacity:.45}.bkt{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:400;line-height:1.4}
-.bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:13px}.bkt small{font-size:11px;color:var(--mute)}
-.bko{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px}.bko .aseg button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
-.bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:4px}.bko input[type=range]{width:100%;margin:6px 0;accent-color:var(--gold)}.bkto .aic{flex:none}.bkto button:disabled{opacity:.35}
-.bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}.bkh input{width:130px;height:38px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+#bkL:empty{display:none}#bkL{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-height:420px;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+#bkL .weCheck{margin-top:0;min-height:0;padding:4px 8px;border-width:1px;border-radius:8px}#bkL .weCheck input[type=checkbox]{width:18px;height:18px;border-width:1.5px}#bkL .weCheck input[type=checkbox]:checked::after{width:5px;height:9px;border-width:0 2px 2px 0}.bkr.lk{opacity:.45}.bkt{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:400;line-height:1.35}.bkt b{font-size:13px}.bkd,.bkt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkr.on .bkd,.bkr.on .bkt b{white-space:normal}.bkd small{margin-left:6px}
+.bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:12px}.bkt small{font-size:11px;color:var(--mute)}
+.bko{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}.bkw{display:flex;align-items:center;gap:8px}.bkw .bkl{flex:none;font-size:11px}.bko .alv{display:flex;align-items:center;gap:10px}.bko .alv span{flex:none;gap:6px}.bko .aseg{flex:1 1 auto}.bko .aseg button{height:30px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:2px}.bko input[type=range]{flex:1;min-width:0;margin:3px 0;accent-color:var(--gold)}.bkto .aic{flex:none}.bkto button:disabled{opacity:.35}
+.bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.bkh input{width:100px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .amanh{margin:14px 0 6px;font-size:13px;color:var(--gold2)}
 .aman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .aman label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--mute)}.aman label.wide{grid-column:1/-1}
@@ -3066,7 +3066,7 @@ const BACK=[
  [1207,'月を紡ぐ夜の歌','4セット',[['em',[60,120]],['月反応',10]],'元素ダメージを与えた後8秒',{gear:'a',ch:['月兆・初照','月兆・満照']}],
  [1228,'炉炎溶錬の心','4セット',[['星反応',50]],'星反応後12秒',{gear:'a'}]
 ];
-const BKE=['炎','水','氷','雷','風','岩','草','物理'],BKF=[['','すべて'],...BKE.map(e=>['rd'+e,(e==='物理'?e:e+'元素')+'耐性ダウン']),...BKE.map(e=>['d'+e,(e==='物理'?e:e+'元素')+'ダメージバフ']),['defdn','防御デバフ'],['atk','攻撃力バフ'],['em','熟知バフ'],['etc','攻撃種・反応ダメージバフ']];
+const BKE=['炎','水','氷','雷','風','岩','草','物理'],BKF=[['','絞り込みを選択'],['sel','選択中'],['all','すべて'],...BKE.map(e=>['rd'+e,(e==='物理'?e:e+'元素')+'耐性ダウン']),...BKE.map(e=>['d'+e,(e==='物理'?e:e+'元素')+'ダメージバフ']),['defdn','防御デバフ'],['atk','攻撃力バフ'],['em','熟知バフ'],['etc','攻撃種・反応ダメージバフ']];
 const bkGet=()=>AS.back&&typeof AS.back==='object'?AS.back:{},bkIn=r=>AS.s.some(g=>g.c&&(r[5]?.gear==='w'?g.w===r[1]:r[5]?.gear==='a'?g.st?.f===r[1]:g.c===r[1]));
 const bkInt=(v,n,d)=>Number.isInteger(v)&&v>=1&&v<=n?v:d;
 // 攻撃力・熟知の適用先（2026-12-27 ユーザー指定）：枠番号の並び（'02'＝1人目と3人目）。初期はオンフィールドだけ
@@ -3078,7 +3078,7 @@ const bkOpt=r=>{const o=bkGet()[r[0]]||{},p=r[5]||{},es=p.el?p.el.filter(e=>(o.e
 const bkNum=(p,o,v)=>{if(Array.isArray(v))v=v[(p.ref?o.r:p.lv?o.lv:o.m)-1];if(p.upAdd&&o.up)v+=p.up[1];v+=o.n||0;if(p.hp!=null)v=v*o.hp/100;return Math.round(v*100)/100};
 const bkVals=r=>{const o=bkOpt(r),p=r[5]||{};return r[3].flatMap(([k,v])=>(k.endsWith('*')?[...o.el].map(e=>k.replace('*',e)):[k]).map(q=>[q,o.up&&!p.upAdd?p.up[1]:bkNum(p,o,v)]))};
 const BKT={tna:'通常攻撃ダメージ',tca:'重撃ダメージ',tpl:'落下攻撃ダメージ','星反応':'星反応ダメージ','月反応':'月反応ダメージ',shield:'シールド強化',atkP:'攻撃力',atkF:'攻撃力',em:'元素熟知',defdn:'敵の防御力'};
-const bkHas=(r,f)=>!f||r[3].some(([k])=>(k.endsWith('*')?r[5].el.map(e=>k.replace('*',e)):[k]).some(q=>f==='atk'?q==='atkP'||q==='atkF':f==='etc'?/^(tna|tca|tpl|tsk|tbu|星反応|月反応)$/.test(q):q===f));
+const bkHas=(r,f)=>!f||f==='all'||(f==='sel'?!!bkGet()[r[0]]:r[3].some(([k])=>(k.endsWith('*')?r[5].el.map(e=>k.replace('*',e)):[k]).some(q=>f==='atk'?q==='atkP'||q==='atkF':f==='etc'?/^(tna|tca|tpl|tsk|tbu|星反応|月反応)$/.test(q):q===f)));
 const bkOn=x=>{const o=bkGet();return BACK.filter(r=>o[r[0]]&&!bkIn(r))};
 const bkElig=(r,x)=>{const p=r[5]||{};return !x?.c||(!p.elc||resoEl(x)===bkOpt(r).el)&&(!p.mag||witches.has(x.c))};
 const bkFor=(r,k,x)=>!bkAE(k)||bkElig(r,x)&&bkOpt(r).to.includes(String(AS.s.indexOf(x)));
@@ -3097,19 +3097,20 @@ function bkCtl(r){const p=r[5]||{},o=bkOpt(r),id=r[0],n=esc(r[1]);
   +(p.lv?`<label class="alv"><span>天賦Lv <output class="alvo">Lv.${o.lv}</output></span><input type="range" min="1" max="13" step="1" value="${o.lv}" data-bki="${id}" data-k="lv" aria-label="${n}の天賦Lv"></label>`:'')
   +(p.n?`<label class="alv"><span>${p.n[0]} <output class="alvo">${o.n}</output></span><input type="range" min="${p.n[1]}" max="${p.n[2]}" step="1" value="${o.n}" data-bki="${id}" data-k="n" aria-label="${n}の${p.n[0]}"></label>`:'')
   +(p.hp!=null?`<label class="bkh"><span>${p.hpl||'装備者のHP上限'}</span><input type="number" inputmode="numeric" min="0" max="200000" step="1" value="${o.hp}" data-bki="${id}" data-k="hp"></label>`:'')
-  +(bkHasTo(r)?`<span class="bkl">${r[3].every(([k])=>bkAE(k))?'':'攻撃力・熟知の'}適用先${p.one?'（1人）':'（複数可）'}</span><div class="aseg bkto" role="group" aria-label="${n}の適用先">${AS.s.map((g,i)=>{const c=g.c&&cBy(g.c),t=i?'オフ'+i:'オン';return `<button type="button" data-bkto="${id}" data-v="${i}" ${bkElig(r,g)?'':'disabled '}aria-pressed="${bkElig(r,g)&&o.to.includes(i)}" aria-label="${i?'オフフィールド'+i:'オンフィールド'}：${c?esc(c.n):'未選択'}">${c?cIc(c,26):''}<span>${t}</span></button>`}).join('')}</div>`:'');
+  +(bkHasTo(r)?`<div class="bkw"><span class="bkl">${r[3].every(([k])=>bkAE(k))?'':'攻撃力・熟知の'}適用先${p.one?'（1人）':''}</span><div class="aseg bkto" role="group" aria-label="${n}の適用先">${AS.s.map((g,i)=>{const c=g.c&&cBy(g.c),t=i?'オフ'+i:'オン';return `<button type="button" data-bkto="${id}" data-v="${i}" ${bkElig(r,g)?'':'disabled '}aria-pressed="${bkElig(r,g)&&o.to.includes(i)}" aria-label="${i?'オフフィールド'+i:'オンフィールド'}：${c?esc(c.n):'未選択'}">${c?cIc(c,20):''}<span>${t}</span></button>`}).join('')}</div></div>`:'');
  return h&&`<div class="bko">${h}</div>`}
 let BKQ='',BKC='';
 function backList(){
- const q=kata(BKQ.trim()),o=bkGet(),L=BACK.filter(r=>bkHas(r,BKC)&&(!q||kata(r[1]).includes(q)));
+ const q=kata(BKQ.trim()),o=bkGet();if(!q&&!BKC)return '';
+ const L=BACK.filter(r=>bkHas(r,BKC)&&(!q||kata(r[1]).includes(q)));
  return L.map(r=>{const on=!!o[r[0]],lk=bkIn(r),g=r[5]?.gear,c=!g&&cBy(r[1]),w=g==='w'&&wB(r[1]);
-  return `<div class="bkr${lk?' lk':''}"><label class="weCheck"><input type="checkbox" data-back="${r[0]}" ${on?'checked':''} ${lk?'disabled':''}>${c?cIc(c,38):w?wIc(w,38):g==='a'?aImg(r[1],0,38):''}<span class="bkt"><b>${esc(r[1])}<small>${esc(r[2])}</small></b><em>${bkText(r)}</em><small>${lk?(g?'チームの誰かが装備中のため無効（装備タブの効果を使用）':'チームにいるため無効（キャラタブのバフを使用）'):esc(r[4])}</small></span></label>`
-   +(on&&!lk?bkCtl(r):'')+'</div>'}).join('')||'<p class="abfe">該当する裏バフはまだ登録されていません。</p>';
+  return `<div class="bkr${lk?' lk':''}${on||lk?' on':''}"><label class="weCheck"><input type="checkbox" data-back="${r[0]}" ${on?'checked':''} ${lk?'disabled':''}>${c?cIc(c,28):w?wIc(w,28):g==='a'?aImg(r[1],0,28):''}<span class="bkt"><b>${esc(r[1])}<small>${esc(r[2])}</small></b><span class="bkd"><em>${bkText(r)}</em><small>${lk?(g?'チームの誰かが装備中のため無効（装備タブの効果を使用）':'チームにいるため無効（キャラタブのバフを使用）'):esc(r[4])}</small></span></span></label>`
+   +(on&&!lk?bkCtl(r):'')+'</div>'}).join('')||`<p class="abfe">${BKC==='sel'&&!q?'選択中の裏バフはありません。':'該当する裏バフはまだ登録されていません。'}</p>`;
 }
 function backSum(){const o=bkGet(),L=BACK.filter(r=>o[r[0]]);
  return L.length?`<p class="anote">選択中：${L.map(r=>esc(r[1]+' '+r[2])+(bkIn(r)?'（無効）':'')).join('／')}</p><button type="button" class="amanc" data-backclr>裏バフをすべて外す</button>`:''}
 function backPanel(){
- return `<p class="anote">チームに入れていないキャラや装備のバフです。選ぶと計算に掛かります。攻撃力と元素熟知は適用先を選べ、それ以外はチーム全員に掛かります。</p>
+ return `<p class="anote">チームに入れていないキャラや装備のバフです。選ぶと計算に掛かります。攻撃力と元素熟知は適用先を選べ、それ以外はチーム全員に掛かります。検索するか絞り込みを選ぶと一覧が出ます。</p>
  <input type="search" class="apkq" id="bkQ" value="${esc(BKQ)}" placeholder="キャラ名・装備名で検索" autocomplete="off" aria-label="裏バフをキャラ名・装備名で検索">
  ${gaSelect('bkF','裏バフの絞り込み',BKF,BKC)}<div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
 }
