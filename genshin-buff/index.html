@@ -649,6 +649,7 @@ foot{display:block}
 .bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:12px}.bkt small{font-size:11px;color:var(--mute)}
 .bko{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}.bkw{display:flex;align-items:center;gap:8px}.bkw .bkl{flex:none;font-size:11px}.bko .alv{display:flex;align-items:center;gap:10px}.bko .alv span{flex:none;gap:6px}.bko .aseg{flex:1 1 auto}.bko .aseg button{height:30px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:2px}.bko input[type=range]{flex:1;min-width:0;margin:3px 0;accent-color:var(--gold)}.bkto .aic{flex:none}.bkto button:disabled{opacity:.35}
+.songP{margin:10px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:#1f1a12;font-size:13px}.songP b{color:var(--gold2)}.songP .anote{margin:4px 0 8px}.songB{display:flex;flex-direction:column;gap:4px}.songB button{appearance:none;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:#101013;color:var(--mute);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}.songB button[aria-pressed=true]{border-color:var(--gold2);color:var(--ink);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
 .bktot{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#16161a}.bktot h5{margin:0 0 4px;font-size:12px;color:var(--gold2)}
 .bkz{display:flex;gap:8px;padding:3px 0;font-size:12px}.bkz i{flex:none;width:52px;display:flex;align-items:center;gap:3px;font-style:normal;color:var(--mute)}.bkz>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px 10px}.bkz span{white-space:nowrap}.bkz b{margin-left:2px;color:var(--gold2)}
 .bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.bkh input{width:100px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
@@ -2089,7 +2090,7 @@ const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px"
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 const dawnStage='通常攻撃・元素スキル・元素爆発の強化段階';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{}),...(typeof v.to==='string'?{to:v.to}:{}),...Object.fromEntries(['r','lv','m','n','hp'].filter(q=>Number.isFinite(v[q])).map(q=>[q,v[q]]))}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(typeof o.song==='string')AS.song=o.song;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{}),...(typeof v.to==='string'?{to:v.to}:{}),...Object.fromEntries(['r','lv','m','n','hp'].filter(q=>Number.isFinite(v[q])).map(q=>[q,v[q]]))}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(y.w==='暁を告げる歴史'&&y.we&&y.we[dawnStage]==null){
@@ -2172,7 +2173,7 @@ function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrate
   const sec=(k,h)=>`<div class="asec" data-sec="${k}">${h}</div>`;
   $('aPan').innerHTML=sec('stat',`<div class="dstep"><h3>キャラ</h3>${cH}${cX}</div><div class="dstep"><h3>ステータス一覧</h3><div class="ast" id="aSt"></div></div>`)
     +sec('stat',`<div class="dstep"><h3>天賦・凸のバフ</h3><div id="talTop"></div><div id="resoPanel"></div><div id="moonPanel"></div><div class="abfw" id="enhance"></div><div class="abfw" id="aBf"></div></div>`)
-    +sec('wpn',`<div class="dstep"><h3>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`)
+    +sec('wpn',`<div class="dstep"><h3>武器</h3>${wH}${wX}<div id="songW"></div><div id="wePanel">${weaponPanel(x,w)}</div></div>`)
     +sec('wpn',`<div class="dstep"><h3>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`)
     +sec('enemy',`<div class="dstep"><h3>敵</h3><div id="aEn"></div></div>`)
     +sec('add',`<div class="dstep"><h3>料理・薬剤</h3><div id="foodPanel">${foodPanel()}</div></div><div class="dstep"><h3>裏バフ</h3><div id="backPanel">${backPanel()}</div></div><div class="dstep"><h3>手入力の追加バフ</h3><div id="manPanel">${manPanel(x)}</div></div>`)
@@ -2888,15 +2889,33 @@ function updateArtifact(t){
 $('aPan').addEventListener('click',e=>{const t=e.target.closest('button[data-ae]');if(t)updateArtifact(t)});
 $('aPan').addEventListener('change',e=>{if(e.target.matches('input[type=checkbox][data-ae],input[type=range][data-ae]'))updateArtifact(e.target)});
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.matches('input[type=range][data-ae]')){t.closest('label').querySelector('output').textContent=t.value+' / '+t.max;(AS.s[AS.i].ae??={})[t.dataset.ae]=+t.value;asv();const r=$('aeResult');if(r)r.textContent=aeSummary(AS.s[AS.i])}});
+// 重ね掛けできない武器効果。千年の大楽章は同じ種類の効果が後に発動した方で上書きされるので、被ったら AS.song（'c:キャラ'＝装備者／'b:ID'＝裏バフ）を優先し、未選択は高い方。
+// 唯識の葉（原木刀・森林のレガリア）は高い方だけ（どちらも 2026-12-27 ユーザー指定）
+const SONGW=['蒼古なる自由への誓い','松韻の響く頃','終焉を嘆く詩'],LEAFW=['原木刀','森林のレガリア'];
+function songCands(x){const m={};
+ for(const y of AS.s){if(!y.c||!SONGW.includes(y.w)||!wB(y.w))continue;
+  for(const [k,v,t] of weaponEffects(y,null))if(t==='全員')(m[k]??=[]).push([v,(x===y?'':y.c+'・')+y.w,'c:'+y.c,y.c+'・'+y.w])}
+ for(const r of bkOn(x))if(r[5]?.song)for(const [k,v] of bkVals(r))if(bkFor(r,k,x))(m[k]??=[]).push([v,'裏バフ：'+r[1],'b:'+r[0],'裏バフ・'+r[1]]);
+ return m}
+const songPick=L=>L.find(a=>a[2]===AS.song)||L.reduce((a,b)=>b[0]>a[0]?b:a);
+function songPanel(){const o=new Map();
+ for(const x of AS.s)if(x.c)for(const L of Object.values(songCands(x)))if(L.length>1)for(const a of L)o.set(a[2],a[3]);
+ if(!o.size)return '';const cur=o.has(AS.song)?AS.song:'';
+ return `<div class="songP"><b>千年の大楽章が重なっています</b><p class="anote">同じ種類の効果は、後に発動した方で上書きされます。どれが後に発動しますか？</p><div class="songB" role="group" aria-label="後に発動した千年の大楽章">${[['','自動（数値の高い方）'],...o].map(([k,n])=>`<button type="button" data-song="${esc(k)}" aria-pressed="${k===cur}">${esc(n)}</button>`).join('')}</div></div>`}
+function songDraw(){const h=songPanel();for(const id of ['songW','songB']){const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h}}
+$('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(!b)return;const p=b.closest('[id]').id,k=b.dataset.song;AS.song=k;asv();songDraw();if($('bkTW'))$('bkTW').innerHTML=backTotal();
+ [...$(p).querySelectorAll('[data-song]')].find(y=>y.dataset.song===k)?.focus({preventScroll:true})});
 function applyWeapons(x,add,preliminary){
- const exclusive={};
+ const exclusive={};let leaf=null;
  for(const y of AS.s){
    if(!y.c||!y.w||!wB(y.w))continue;
    const ref=preliminary?null:()=>weaponBase(y);
    for(const [k,v,target] of weaponEffects(y,ref)){
      if(target!==x&&target!=='全員'&&!(target==='他の味方'&&x!==y))continue;
      const src=(x===y?'':y.c+'・')+y.w;
-     if(target==='全員'&&['蒼古なる自由への誓い','松韻の響く頃','終焉を嘆く詩','夜を紡ぐ天鏡'].includes(y.w)||y.w==='白辰の輪'){
+     if(target==='全員'&&SONGW.includes(y.w))continue;
+     if(LEAFW.includes(y.w)&&target!=='全員'&&k==='em'){if(!leaf||v>leaf[0])leaf=[v,src];continue}
+     if(target==='全員'&&y.w==='夜を紡ぐ天鏡'||y.w==='白辰の輪'){
        if(!exclusive[k]||v>exclusive[k][0])exclusive[k]=[v,src];
        continue;
      }
@@ -2904,7 +2923,9 @@ function applyWeapons(x,add,preliminary){
      else add(k,v,src);
    }
  }
- backSong(x,exclusive);
+ for(const r of bkOn(x))if(r[5]?.leaf)for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!leaf||v>leaf[0]))leaf=[v,'裏バフ：'+r[1]];
+ if(leaf)add('em',...leaf);
+ for(const [k,L] of Object.entries(songCands(x))){const a=songPick(L);add(k,a[0],a[1])}
  for(const [k,[v,src]] of Object.entries(exclusive))add(k,v,src);
 }
 
@@ -3052,13 +3073,13 @@ const BACK=[
  // ダメージバフ（同日、表から選ばれた2件）
  [40,'楓原万葉','固有天賦・風物の詩吟',[['d*',4]],'拡散・星拡散反応後8秒。熟知1につき0.04%（複数の元素を選択可）',{el:['炎','水','氷','雷'],multi:1,hp:800,hpl:'楓原万葉の元素熟知'}],
  [1100,'モナ','元素爆発・星異',[['dAll',BKM]],'元素爆発の泡影の解除後4〜5秒（敵に付く）',{lv:1}],
- // 武器・聖遺物の4セット（2026-12-27 ユーザー指定の表で選ばれたもの）。gear＝w/a、ref＝精錬1〜5の値、hp＝装備者のHP上限×%、lv＝天賦Lv別の値、ch＝選択肢別の値、one＝1人だけ、song＝千年の大楽章（同じ種類は最大値だけ）
+ // 武器・聖遺物の4セット（2026-12-27 ユーザー指定の表で選ばれたもの）。gear＝w/a、ref＝精錬1〜5の値、hp＝装備者のHP上限×%、lv＝天賦Lv別の値、ch＝選択肢別の値、one＝1人だけ、song＝千年の大楽章（songCands）、leaf＝唯識の葉（重ね掛け不可）
  [733,'聖顕の鍵','片手剣',[['em',[.2,.25,.3,.35,.4]]],'壮大な詩篇が3層になった後20秒',{gear:'w',ref:1,hp:40000}],
  [739,'蒼古なる自由への誓い','片手剣',[['atkP',[20,25,30,35,40]],['tna',[16,20,24,28,32]],['tca',[16,20,24,28,32]],['tpl',[16,20,24,28,32]]],'元素反応で欠片を2枚集めた後12秒',{gear:'w',ref:1,song:1}],
- [771,'原木刀','片手剣',[['em',[60,75,90,105,120]]],'葉を拾った後12秒（拾った1人）',{gear:'w',ref:1,one:1}],
+ [771,'原木刀','片手剣',[['em',[60,75,90,105,120]]],'葉を拾った後12秒（拾った1人）',{gear:'w',ref:1,one:1,leaf:1}],
  [803,'松韻の響く頃','両手剣',[['atkP',[20,25,30,35,40]]],'通常・重撃で欠片を4枚集めた後12秒',{gear:'w',ref:1,song:1,note:['通常攻撃速度',[12,15,18,21,24]]}],
  [807,'狼の末路','両手剣',[['atkP',[40,50,60,70,80]]],'HP30%以下の敵に命中後12秒',{gear:'w',ref:1}],
- [829,'森林のレガリア','両手剣',[['em',[60,75,90,105,120]]],'葉を拾った後12秒（拾った1人）',{gear:'w',ref:1,one:1}],
+ [829,'森林のレガリア','両手剣',[['em',[60,75,90,105,120]]],'葉を拾った後12秒（拾った1人）',{gear:'w',ref:1,one:1,leaf:1}],
  [890,'ムーンピアサー','長柄武器',[['atkP',[16,20,24,28,32]]],'葉を拾った後12秒（拾った1人）',{gear:'w',ref:1,one:1}],
  [932,'終焉を嘆く詩','弓',[['em',[100,125,150,175,200]],['atkP',[20,25,30,35,40]]],'スキル・爆発で欠片を4枚集めた後12秒',{gear:'w',ref:1,song:1}],
  [936,'風に遊ぶ弦','弓',[['星反応',[24,30,36,42,48]]],'スキル・爆発の命中で3層になった後12秒',{gear:'w',ref:1}],
@@ -3089,10 +3110,8 @@ const bkOn=x=>{const o=bkGet();return BACK.filter(r=>o[r[0]]&&!bkIn(r))};
 const bkElig=(r,x)=>{const p=r[5]||{};return !x?.c||(!p.elc||resoEl(x)===bkOpt(r).el)&&(!p.mag||witches.has(x.c))};
 const bkFor=(r,k,x)=>!bkAE(k)||bkElig(r,x)&&bkOpt(r).to.includes(String(AS.s.indexOf(x)));
 // 装備者のステータスを参照する変換系は、変換元の計算（preliminary）には入れない
-function backAdd(x,add,preliminary){for(const r of bkOn(x)){const p=r[5]||{};if(p.song||(preliminary&&p.hp!=null))continue;
+function backAdd(x,add,preliminary){for(const r of bkOn(x)){const p=r[5]||{};if(p.song||p.leaf||(preliminary&&p.hp!=null))continue;
  for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!p.own||k==='d'+resoEl(x)))for(const q of k==='dAll'?AEP.map(e=>'d'+e):[k])add(q,v,'裏バフ：'+r[1]+(p.gear?'':'・'+r[2]))}}
-// 千年の大楽章はチームの装備と裏バフを合わせて種類ごとに最大値だけ
-function backSong(x,ex){for(const r of bkOn(x))if(r[5]?.song)for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!ex[k]||v>ex[k][0]))ex[k]=[v,'裏バフ：'+r[1]]}
 const bkName=k=>BKT[k]||(k.startsWith('rd')?(k==='rd物理'?'物理':k.slice(2)+'元素')+'耐性':(k==='d物理'?'物理':k.slice(1)+'元素')+'ダメージ');
 const bkText=r=>{const p=r[5]||{};return bkVals(r).map(([k,v])=>bkName(k)+(ENK(k)?'-':'+')+v+(k==='atkF'||k==='em'?'':'%')).join('・')+(p.note?`・${p.note[0]}+${bkNum(p,bkOpt(r),p.note[1])}%（計算対象外）`:'')};
 function bkCtl(r){const p=r[5]||{},o=bkOpt(r),id=r[0],n=esc(r[1]);
@@ -3131,7 +3150,7 @@ function backSum(){const o=bkGet(),L=BACK.filter(r=>o[r[0]]);
 function backPanel(){
  return `<p class="anote">チームに入れていないキャラや装備のバフです。選ぶと計算に掛かります。攻撃力と元素熟知は適用先を選べ、それ以外はチーム全員に掛かります。検索するか絞り込みを選ぶと一覧が出ます。</p>
  <input type="search" class="apkq" id="bkQ" value="${esc(BKQ)}" placeholder="キャラ名・装備名で検索" autocomplete="off" aria-label="裏バフをキャラ名・装備名で検索">
- ${gaSelect('bkF','裏バフの絞り込み',BKF,BKC)}<div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
+ ${gaSelect('bkF','裏バフの絞り込み',BKF,BKC)}<div id="songB"></div><div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
 }
 function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();$('bkS').innerHTML=backSum()}}
 function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;
@@ -3309,7 +3328,7 @@ function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]==
    +`<div id="aEnR"></div>`
    +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>';aEnRes()}
 // 敵の防御ダウン・耐性（デバフ後）。チーム共通（teamEnemy）。aStat のたびに更新（スライダーは作り直さない）
-function aEnRes(){const el=$('aEnR');if(!el)return;const R=enR(AS.e),T=AS.s.some(g=>g.c)?teamEnemy():{};
+function aEnRes(){songDraw();const el=$('aEnR');if(!el)return;const R=enR(AS.e),T=AS.s.some(g=>g.c)?teamEnemy():{};
   const raw=k=>(T[k]||[]).reduce((a,b)=>a+b[1],0),sm=k=>Math.min(raw(k),k==='defdn'?CAPD.defdn:CAPD.rd),over=[...(raw('defdn')>CAPD.defdn?['防御ダウンの合計'+Math.round(raw('defdn')*10)/10+'%は上限90%']:[]),...AEP.filter(k=>raw('rd'+k)>CAPD.rd).map(k=>(k==='物理'?k:k+'元素')+'耐性ダウンの合計'+Math.round(raw('rd'+k)*10)/10+'%は上限200%')],fp=v=>(Math.round(v*10)/10)+'%';
   const dd=sm('defdn'),src=[...(T.defdn||[]).map(([l,v])=>[l,'防御 −'+fp(v)]),...AEP.flatMap(k=>(T['rd'+k]||[]).map(([l,v])=>[l,(k==='物理'?'物理':k+'元素')+'耐性 −'+fp(v)]))];
   el.innerHTML=`<div class="astg aeng"><div><span>敵の防御ダウン</span><b>${fp(dd)}</b></div></div>`

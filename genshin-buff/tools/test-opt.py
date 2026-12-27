@@ -262,6 +262,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back3.png')
     sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[290,50,50]
     page.evaluate("AS.back={};aRender()")
+    # 唯識の葉は重ね掛け不可、千年の大楽章は後に発動した方を選べる
+    page.evaluate("()=>{['胡桃','フリーナ','ナヒーダ','ディシア'].forEach((c,i)=>{const x=AS.s[i];x.c=c;x.w=null;x.we={};x.wr=1;x.b={};x.st.f=null});AS.back={};aRender()}");page.wait_for_timeout(300)
+    e0,a0=rd('em'),rd('atkP');W=lambda i,w,r,k:page.evaluate("([i,w,r,k])=>{const x=AS.s[i];x.w=w;x.wr=r;x.we={[k]:1};aRender()}",[i,w,r,k])
+    LF='唯識の葉を拾ったキャラ';W(1,'原木刀',1,LF);W(3,'森林のレガリア',5,LF);assert df('em',e0)==[120,0,0,0],df('em',e0)
+    W(3,None,1,'x');page.evaluate("AS.back={829:{r:1}};aRender()");assert df('em',e0)[0]==60
+    page.evaluate("AS.s[1].w=null;AS.back={771:{r:1},829:{r:3}};aRender()");assert df('em',e0)[0]==90
+    page.evaluate("AS.back={};aRender()");W(1,'蒼古なる自由への誓い',5,'奮起の欠片を2枚消費');assert df('atkP',a0)[0]==40 and page.locator('.songP').count()==0
+    W(3,'松韻の響く頃',1,'囁きの欠片を4枚消費');assert df('atkP',a0)[0]==40 and page.locator('#songB [data-song]').count()==3
+    page.click('#songB [data-song="c:ディシア"]');assert df('atkP',a0)[0]==20 and page.evaluate("aCalc(AS.s[0]).sum('tna')")==32
+    page.evaluate("AS.back={932:{r:3}};aRender()");assert page.locator('#songB [data-song]').count()==4
+    page.click('#songB [data-song="b:932"]');assert df('atkP',a0)[0]==30 and df('atkP',a0)[2]==40,df('atkP',a0)
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.locator('#songB').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/song.png')
+    page.reload(wait_until='networkidle');assert page.evaluate('AS.song')=='b:932' and df('atkP',a0)[0]==30
+    page.click('#aSubs [data-sec=wpn]');page.click('#songW [data-song=""]');assert df('atkP',a0)[0]==40
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
     browser.close()
