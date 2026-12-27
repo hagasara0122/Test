@@ -165,15 +165,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     rd=lambda k:page.evaluate("k=>AS.s.filter(g=>g.c).map(g=>aCalc(g).sum(k))",k)
     page.evaluate("AS.s[0].c='胡桃';AS.s[1].c='フリーナ';AS.back={};aRender()");page.wait_for_timeout(400)
     r0=rd('rd炎');s0=rd('rd水')
-    assert page.locator('.bkr').count()==22
+    assert page.locator('.bkr').count()==40
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
     page.locator('[data-back="345"]').check();assert [b-a for a,b in zip(r0,rd('rd炎'))]==[40]*len(r0),(r0,rd('rd炎'))
     page.fill('#bkQ','')
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('水元素耐性ダウン',exact=True).click()
-    assert page.locator('.bkr').count()==6,page.locator('.bkr').count()
+    assert page.locator('.bkr').count()==7,page.locator('.bkr').count()
     page.locator('[data-back="1076"]').check();page.click('[data-backel="1076"][data-el="水"]')
     assert [b-a for a,b in zip(s0,rd('rd水'))]==[20]*len(s0)
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('攻撃力バフ',exact=True).click()
+    assert page.locator('.bkr').count()==8
+    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('防御デバフ',exact=True).click()
     assert 'まだ登録されていません' in page.inner_text('#bkL')
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('すべて',exact=True).click()
     page.locator('[data-back="282"]').check();page.click('[data-backup="282"]')
@@ -186,6 +188,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("AS.s[2].c='シュヴルーズ';aRender()");page.wait_for_timeout(300)
     assert page.locator('[data-back="345"]').is_disabled() and rd('rd炎')[0]-r0[0]==35
     page.evaluate("document.querySelector('[data-backclr]').click()");assert page.evaluate('AS.back')=={} and rd('rd炎')[0]==r0[0]
+    # 装備の裏バフ：精錬・HP・天賦Lv・状態の選択、重ね掛け、対象
+    page.evaluate("AS.s[2].c=null;AS.s.forEach(g=>{g.w=null;g.st.f=null;g.st.t=[]});aRender()");page.wait_for_timeout(200)
+    e0,a0,w0=rd('em'),rd('atkP'),rd('rd水');df=lambda k,b:[round(y-x,2) for x,y in zip(b,rd(k))]
+    ck=lambda i:page.locator(f'[data-back="{i}"]').check()
+    ck(733);page.click('[data-bkn="733"][data-v="5"]');page.fill('[data-bki="733"]','50000');assert df('em',e0)==[200,200],df('em',e0)
+    assert '元素熟知+200' in page.locator('.bkr',has_text='聖顕の鍵').inner_text()
+    ck(739);ck(803);page.click('[data-bkn="803"][data-v="3"]');assert df('atkP',a0)==[30,30]
+    ck(771);assert df('em',e0)==[260,200]
+    ck(1057);assert page.evaluate("aCalc(AS.s[0]).S['d炎'].some(a=>a[0]==='裏バフ：白辰の輪')&&!(aCalc(AS.s[1]).S['d炎']||[]).some(a=>a[0]==='裏バフ：白辰の輪')")
+    ck(612);assert df('rd水',w0)==[30,30]
+    page.evaluate("()=>{const t=document.querySelector('[data-bki=\"612\"]');t.value=13;t.dispatchEvent(new Event('input',{bubbles:true}))}");assert df('rd水',w0)==[35.4,35.4]
+    ck(1124);page.click('[data-backel="1124"][data-el="水"]');assert df('rd水',w0)==[75.4,75.4] and rd('rd炎')[0]==r0[0]+40
+    ck(1207);page.click('[data-bkn="1207"][data-v="2"]');assert df('em',e0)==[380,320]
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"733\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back2.png')
+    sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[380,320]
+    page.evaluate("AS.s[1].st.f='翠緑の影';aRender()");assert page.locator('[data-back="1124"]').is_disabled()
+    page.evaluate("AS.s[1].st.f=null;AS.back={};aRender()")
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
     browser.close()
