@@ -662,6 +662,7 @@ foot{display:block}
 .bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.bkh input{width:100px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .amanh{margin:14px 0 6px;font-size:13px;color:var(--gold2)}
 .aman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#rateChoices{grid-column:1/-1}#rateChoices:empty{display:none}
 .aman label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--mute)}.aman label.wide{grid-column:1/-1}
 .aman input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .amanc{appearance:none;margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}.amanc:disabled{opacity:.4;cursor:default}
@@ -3232,13 +3233,54 @@ const MAN=[['基本ステータス',[['hpP','HP','%',['hpP']],['hpF','HP実数�
 function manAdd(x,add){const m=x.man;if(!m)return;for(const [,L] of MAN)for(const [id,n,,keys] of L){const v=+m[id];if(v&&Number.isFinite(v))keys.forEach(k=>add(k,v,'手入力：'+n))}}
 // 下げる効果の符号の説明（2026-12-27 ユーザー指定）
 const MANN='<p class="anote" id="manSign">防御無視・防御ダウン・耐性ダウンは、下げる量を<b>プラスの数値</b>で入力します（マイナスは付けません）。<br>例：敵の耐性を20%下げる効果なら「20」<br>他の効果との合計で、耐性ダウンは200%、防御ダウンは90%、防御無視は100%まで有効です。</p>';
+const rateNames={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};
+const rateGroups=new Map();
+function rateControls(){
+ const box=$('rateChoices'),x=AS.s[0];
+ $('ratePending')?.remove();
+ const pending=[...rateGroups.keys()].find(k=>!x.man?.[k]);
+ if(pending&&AS.i===0)$('aDm')?.insertAdjacentHTML('afterbegin',`<button type="button" class="amanc" id="ratePending" data-rate-group="${pending}">複合参照の加算先を選択（未適用）</button>`);
+ if(!box)return;
+ box.innerHTML=AS.i!==0||!x.man?.rate?'':[...rateGroups].map(([key,refs])=>{
+   const q=refs[x.man[key]-1];
+   return `<button type="button" class="amanc" data-rate-group="${key}">${refs.map(r=>rateNames[r]).join('＋')} の加算先：${q?rateNames[q]+'（変更）':'選択してください'}</button>`;
+ }).join('');
+}
+function askRate(key){
+ const refs=rateGroups.get(key),x=AS.s[0];
+ if(!refs||!x.man?.rate||AS.i!==0||$('rateDialog'))return;
+ const d=document.createElement('dialog');
+ d.id='rateDialog';d.className='siteCfm';d.setAttribute('aria-label','天賦倍率の加算先');
+ d.innerHTML=`<b>どの倍率に加算しますか？</b><p class="anote">${refs.map(q=>rateNames[q]).join('＋')} の攻撃では、選んだ倍率にだけ ${+x.man.rate}% を加算します。</p>
+ <div class="songL">${refs.map((q,i)=>`<button type="button" data-rate-ref="${i+1}" aria-pressed="${x.man[key]===i+1}">${rateNames[q]}</button>`).join('')}<button type="button">閉じる</button></div>`;
+ document.body.append(d);
+ d.onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;
+   const v=+b.dataset.rateRef;
+   d.close();d.remove();
+   if(!v||x!==AS.s[0])return;
+   x.man[key]=v;asv();
+   const next=[...rateGroups.keys()].find(k=>!x.man[k]);
+   if(next)askRate(next);
+ };
+ d.oncancel=()=>d.remove();
+ d.showModal();
+}
+$('aPan').addEventListener('change',e=>{
+ if(e.target.dataset.man==='rate')askRate([...rateGroups.keys()].find(k=>!AS.s[0].man?.[k])||rateGroups.keys().next().value);
+});
+$('aPan').addEventListener('click',e=>{
+ const b=e.target.closest('[data-rate-group]');if(b)askRate(b.dataset.rateGroup);
+});
 function manPanel(x){
  if(!x.c)return '<p class="abfe">キャラを選ぶと入力できます。</p>';
  const m=x.man||{};
- return `<p class="anote">このキャラだけに加算します。空欄・0は加算しません。</p>`+MAN.map(([h,L])=>`<h4 class="amanh">${h}</h4>${h==='ダメージ'?MANN:''}<div class="aman">${L.map(([id,n,u])=>`<label class="${n.length>=12?'wide':''}"><span>${n}${u?`（${u}）`:''}</span><input type="number" inputmode="decimal" step="any" data-man="${id}" value="${m[id]??''}" placeholder="0"></label>`).join('')}</div>`).join('')
+ return `<p class="anote">このキャラだけに加算します。空欄・0は加算しません。</p>`+MAN.map(([h,L])=>`<h4 class="amanh">${h}</h4>${h==='ダメージ'?MANN:''}<div class="aman">${L.map(([id,n,u])=>`<label class="${n.length>=12?'wide':''}"><span>${n}${u?`（${u}）`:''}</span><input type="number" inputmode="decimal" step="any" data-man="${id}" value="${m[id]??''}" placeholder="0"></label>${id==='rate'?'<div class="wide" id="rateChoices"></div>':''}`).join('')}</div>`).join('')
   +`<button type="button" class="amanc" data-manclr ${Object.keys(m).length?'':'disabled'}>手入力をすべて消す</button>`;
 }
-$('aPan').addEventListener('input',e=>{const t=e.target.closest('[data-man]');if(!t)return;const x=AS.s[AS.i];x.man={...(x.man||{})};const v=t.value.trim();if(v===''||!Number.isFinite(+v))delete x.man[t.dataset.man];else x.man[t.dataset.man]=+v;const c=$('aPan').querySelector('[data-manclr]');if(c)c.disabled=!Object.keys(x.man).length;asv()});
+$('aPan').addEventListener('input',e=>{const t=e.target.closest('[data-man]');if(!t)return;const x=AS.s[AS.i];x.man={...(x.man||{})};const v=t.value.trim();if(v===''||!Number.isFinite(+v))delete x.man[t.dataset.man];else x.man[t.dataset.man]=+v;
+ if(t.dataset.man==='rate'&&!x.man.rate)for(const k of Object.keys(x.man))if(k.startsWith('rateTo_'))delete x.man[k];
+ const c=$('aPan').querySelector('[data-manclr]');if(c)c.disabled=!Object.keys(x.man).length;asv()});
 $('aPan').addEventListener('click',e=>{if(!e.target.closest('[data-manclr]'))return;const x=AS.s[AS.i];x.man={};$('manPanel').innerHTML=manPanel(x);asv()});
 // 「キャラ」タブ上部：元素反応（オンフィールドの攻撃に適用）と極星フィールド（チーム共通）（2026-12-22 ユーザー指定。以前はダメージ欄）
 function talTop(){const el=$('talTop');if(!el)return;const x=AS.s[0],rx=x.rx||'',field=polarField(AS.polar);
@@ -4003,7 +4045,7 @@ $('aPan').addEventListener('click',e=>{const r=e.target.closest('[data-fx]');if(
 $('aPan').addEventListener('keydown',e=>{const r=e.target.closest?.('[data-fx]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fxOpen(+r.dataset.fx)}});
 const dmgReactions=[['amp1','蒸発',{炎:1.5,水:2}],['amp2','溶解',{炎:2,氷:1.5}],['agg','激化',{雷:1.15,草:1.25}]];
 const reactionRates=Object.fromEntries(dmgReactions.map(([key,,rates])=>[key,rates]));
-function aDmg(){ADP=null;try{aDmg0()}finally{dockDmg()}optRefresh();talTop();
+function aDmg(){ADP=null;rateGroups.clear();try{aDmg0()}finally{dockDmg()}rateControls();optRefresh();talTop();
  // オフフィールドの枠を表示中でも、ダメージタブにはオンフィールド（1人目）のキャラのダメージを表示（2026-12-22 ユーザー指定）
  const f=AS.s[0].c,el=$('aDm');if(AS.i!==0&&f&&el)el.insertAdjacentHTML('afterbegin',`<p class="anote admOn">オンフィールド：<b>${esc(f)}</b>のダメージ（設定の変更は1人目に反映）</p>`)}
 // 探索時は指定した1ヒットだけを同じ式で計算。表示用の内訳・ページは更新しない。
@@ -4181,9 +4223,20 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // 雷電将軍の願力（220）は夢想の一太刀に1つ目、夢想の一心の攻撃に2つ目の係数（2026-12-21 ChatGPT点検の指摘）
       if(x.c==='雷電将軍'&&k==='b'){const p=String(D.tl.b.rows[1]?.[1]?.[lv-1]||'').split('/').map(parseFloat);if(p[0]>0&&p[1]>=0)a={...a,raiden:p[1]/p[0]}}
       const hitSum=hitBonus(R,x.c,k,a,ty,el2);
-      // 手入力は複合倍率でも特殊乗算前に先頭の倍率へ1回だけ加算する。
+      // 複合参照は組み合わせごとに加算先を保存。未選択時は加算しない。
       const manualRate=R.sum('manualRate'+ty);
-      if(manualRate)a={...a,t:a.t.map(([q,m],i)=>[q,i===0?m+manualRate:m])};
+      if(manualRate){
+        let target=0;
+        if(a.t.length>1){
+          const refs=[...new Set(a.t.map(([q])=>q))].sort();
+          if(refs.length>1){
+            const key='rateTo_'+refs.join('_');
+            if(!probe)rateGroups.set(key,refs);
+            target=a.t.findIndex(([q])=>q===refs[x.man?.[key]-1]);
+          }
+        }
+        if(target>=0)a={...a,t:a.t.map(([q,m],i)=>[q,i===target?m+manualRate:m])};
+      }
       const skillBonus=a.bonus||0;
       // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
       const vojB=x.c==='ヴォジャニーツァ'&&k==='b'?R.byId(613):0;

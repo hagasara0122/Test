@@ -39,7 +39,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("""()=>{
       const x=AS.s[0],old=x.man,tl=DATA[x.c].tl,n=tl.n.rows,s=tl.s.rows;
       function run(p,rate){
-        x.man={rate,mul:20};
+        x.man={rate,mul:20,rateTo_atk_hp:1};
         tl.n.rows=[['1段ダメージ',Array(15).fill((50+p)+'%')]];
         tl.s.rows=['HP','防御力','元素熟知','攻撃力'].map((stat,i)=>['スキルダメージ'+i,Array(15).fill((20+p)+'%'+stat+(i===3?'+10%HP':''))]);
         aDmg();
@@ -50,6 +50,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         if(actual.length!==5||JSON.stringify(actual)!==JSON.stringify(expected))throw Error(JSON.stringify({actual,expected}));
       } finally {x.man=old;tl.n.rows=n;tl.s.rows=s;aDmg()}
     }""")
+    page.evaluate("""()=>{
+      const t=DATA[AS.s[0].c].tl.s;
+      window.oldRows=t.rows;
+      t.rows=[['スキルダメージ',Array(15).fill('50%攻撃力+20%HP')]];
+      aDmg()
+    }""")
+    field=page.locator('[data-man="rate"]')
+    field.fill('30');field.blur()
+    page.locator('#rateDialog button',has_text='HP').click()
+    assert '攻撃力50%＋HP50%' in page.inner_text('#aDm')
+    page.click('[data-rate-group]')
+    page.locator('#rateDialog button',has_text='攻撃力').click()
+    assert '攻撃力80%＋HP20%' in page.inner_text('#aDm')
+    field.fill('');field.blur()
+    page.evaluate("()=>{DATA[AS.s[0].c].tl.s.rows=oldRows;AS.s[0].man={};aRender()}")
     # Compare the optimizer against the unmodified display path for every supported row.
     checks=page.evaluate("""()=>{
       const original=AS.s,result={};
