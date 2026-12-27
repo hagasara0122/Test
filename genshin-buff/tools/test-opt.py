@@ -165,21 +165,31 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     rd=lambda k:page.evaluate("k=>AS.s.filter(g=>g.c).map(g=>aCalc(g).sum(k))",k)
     page.evaluate("AS.s[0].c='胡桃';AS.s[1].c='フリーナ';AS.back={};aRender()");page.wait_for_timeout(400)
     r0=rd('rd炎');s0=rd('rd水')
-    fl=lambda n:(page.click('#bkF + .ddb'),page.locator('.ddl:not([hidden]) button').get_by_text(n,exact=True).click())
+    fl=lambda n:page.locator('#bkF input[aria-label="'+n+'"]').click()
     assert page.locator('.bkr').count()==0;fl('選択中');assert '選択中の裏バフはありません' in page.inner_text('#bkL')
     fl('すべて');assert page.locator('.bkr').count()==72;assert page.evaluate("()=>{const l=document.querySelector('#bkL');return l.scrollHeight<=l.clientHeight+1&&getComputedStyle(l).overflowY==='visible'}");print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
     page.locator('#backPanel').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200)
-    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back0.png');fl('絞り込みを選択');assert page.locator('.bkr').count()==0
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back0.png');page.click('#bkReset');assert page.locator('.bkr').count()==0
+    for kind in ['キャラ','武器','聖遺物']:
+        fl(kind)
+        assert page.locator('.bkr').count()>0
+        assert page.locator('#bkCount').inner_text()==str(page.locator('.bkr').count())+'件'
+    fl('武器');fl('熟知バフ')
+    assert '原木刀' in page.inner_text('#bkL') and 'スクロース' not in page.inner_text('#bkL')
+    fl('キャラ')
+    assert 'スクロース' in page.inner_text('#bkL') and '原木刀' not in page.inner_text('#bkL')
+    fl('熟知バフ');fl('キャラ')
+    assert page.locator('.bkr').count()==0
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
     page.locator('[data-back="345"]').check();assert [b-a for a,b in zip(r0,rd('rd炎'))]==[40]*len(r0),(r0,rd('rd炎'))
     page.fill('#bkQ','')
-    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('水元素耐性ダウン',exact=True).click()
+    fl('水元素耐性ダウン')
     assert page.locator('.bkr').count()==7,page.locator('.bkr').count()
     page.locator('[data-back="1076"]').check();page.click('[data-backel="1076"][data-el="水"]')
     assert [b-a for a,b in zip(s0,rd('rd水'))]==[20]*len(s0)
-    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('攻撃力バフ',exact=True).click()
+    fl('攻撃力バフ')
     assert page.locator('.bkr').count()==18
-    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('防御デバフ',exact=True).click()
+    fl('防御デバフ')
     assert page.locator('.bkr').count()==6 and 'マーヴィカ' not in page.inner_text('#bkL')
     dd=rd('defdn');page.locator('[data-back="332"]').check();page.locator('[data-back="144"]').check();assert [b-a for a,b in zip(dd,rd('defdn'))]==[53]*len(dd)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/def.png')
@@ -187,7 +197,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     fl('物理ダメージバフ');assert page.locator('.bkr').count()==1 and 'モナ' in page.inner_text('#bkL')
     fl('草元素ダメージバフ');assert page.locator('[data-back="1100"]').count()==1
     page.fill('#bkQ','存在しない');assert 'まだ登録されていません' in page.inner_text('#bkL');page.fill('#bkQ','')
-    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('すべて',exact=True).click()
+    page.click("#bkReset");fl('すべて')
     page.locator('[data-back="282"]').check();page.click('[data-backup="282"]')
     assert [b-a for a,b in zip(r0,rd('rd炎'))]==[75]*len(r0)
     assert page.evaluate('document.documentElement.scrollWidth')==375

@@ -183,6 +183,12 @@ body.vauto #s-auto{padding-top:0;min-height:calc(100svh - var(--vth,44px))}
 </style>
 
 <style>
+#bkF{margin:10px 0;padding:12px;gap:10px}
+#bkF .grp{grid-template-columns:1fr;gap:5px}
+#bkF .opts{gap:6px}
+#bkF .chk span{font-size:13px;padding:0 10px;gap:4px;min-height:38px}
+#bkF .bkElement{width:calc((100% - 18px)/4)}
+#bkF .bkElement span{width:100%;padding:0;justify-content:center}
 .filters{display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .grp{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;align-items:center}
 .grp>span{color:var(--mute);font-size:14px;font-weight:700}
@@ -3108,7 +3114,22 @@ const BACK=[
  [1207,'月を紡ぐ夜の歌','4セット',[['em',[60,120]],['月反応',10]],'元素ダメージを与えた後8秒',{gear:'a',ch:['月兆・初照','月兆・満照']}],
  [1228,'炉炎溶錬の心','4セット',[['星反応',50]],'星反応後12秒',{gear:'a'}]
 ];
-const BKE=['炎','水','氷','雷','風','岩','草','物理'],BKF=[['','絞り込みを選択'],['sel','選択中'],['all','すべて'],...BKE.map(e=>['rd'+e,(e==='物理'?e:e+'元素')+'耐性ダウン']),...BKE.map(e=>['d'+e,(e==='物理'?e:e+'元素')+'ダメージバフ']),['defdn','防御デバフ'],['atk','攻撃力バフ'],['em','熟知バフ'],['etc','攻撃種・反応ダメージバフ']];
+const BKE=['炎','水','氷','雷','風','岩','草','物理'];
+const bkFilter={show:'',kind:'',effect:''};
+function backFilters(){
+ const group=(key,title,items)=>`<div class="grp" role="group" aria-label="${title}"><span>${title}</span><div class="opts">${items.map(([v,n,e])=>{
+   const label=e?(e==='物理'?e:e+'元素')+title:n;
+   return `<label class="chk${e?' bkElement':''}" style="--c:${EC[e]||'var(--gold2)'}"><input type="checkbox" data-bkfilter="${key}" value="${v}" aria-label="${label}" ${bkFilter[key]===v?'checked':''}><span>${e&&e!=='物理'?ic(e,20):''}${n}</span></label>`
+ }).join('')}</div></div>`;
+ return `<div class="filters" id="bkF">
+   ${group('show','表示',[['all','すべて'],['sel','選択中']])}
+   ${group('kind','種類',[['c','キャラ'],['w','武器'],['a','聖遺物']])}
+   ${group('effect','耐性ダウン',BKE.map(e=>['rd'+e,e,e]))}
+   ${group('effect','ダメージバフ',BKE.map(e=>['d'+e,e,e]))}
+   ${group('effect','その他',[['defdn','防御デバフ'],['atk','攻撃力バフ'],['em','熟知バフ'],['etc','攻撃種・反応ダメージバフ']])}
+   <div class="frow"><span id="bkCount" aria-live="polite"></span><button type="button" class="reset" id="bkReset">絞り込みを解除</button></div>
+ </div>`
+}
 const bkGet=()=>AS.back&&typeof AS.back==='object'?AS.back:{},bkIn=r=>AS.s.some(g=>g.c&&(r[5]?.gear==='w'?g.w===r[1]:r[5]?.gear==='a'?g.st?.f===r[1]:g.c===r[1]));
 const bkInt=(v,n,d)=>Number.isInteger(v)&&v>=1&&v<=n?v:d;
 // 攻撃力・熟知の適用先（2026-12-27 ユーザー指定）：枠番号の並び（'02'＝1人目と3人目）。初期はオンフィールドだけ
@@ -3139,13 +3160,13 @@ function bkCtl(r){const p=r[5]||{},o=bkOpt(r),id=r[0],n=esc(r[1]);
   +(p.hp!=null?`<label class="bkh"><span>${p.hpl||'装備者のHP上限'}</span><input type="number" inputmode="numeric" min="0" max="200000" step="1" value="${o.hp}" data-bki="${id}" data-k="hp"></label>`:'')
   +(bkHasTo(r)?`<div class="bkw"><span class="bkl">${r[3].every(([k])=>bkAE(k))?'':'攻撃力・熟知の'}適用先${p.one?'（1人）':''}</span><div class="aseg bkto" role="group" aria-label="${n}の適用先">${AS.s.map((g,i)=>{const c=g.c&&cBy(g.c),t=i?'オフ'+i:'オン';return `<button type="button" data-bkto="${id}" data-v="${i}" ${bkElig(r,g)?'':'disabled '}aria-pressed="${bkElig(r,g)&&o.to.includes(i)}" aria-label="${i?'オフフィールド'+i:'オンフィールド'}：${c?esc(c.n):'未選択'}">${c?cIc(c,20):''}<span>${t}</span></button>`}).join('')}</div></div>`:'');
  return h&&`<div class="bko">${h}</div>`}
-let BKQ='',BKC='';
+let BKQ='';
 function backList(){
- const q=kata(BKQ.trim()),o=bkGet();if(!q&&!BKC)return '';
- const L=BACK.filter(r=>bkHas(r,BKC)&&(!q||kata(r[1]).includes(q)));
+ const q=kata(BKQ.trim()),o=bkGet(),{show,kind,effect}=bkFilter;if(!q&&!show&&!kind&&!effect)return '';
+ const L=BACK.filter(r=>(!kind||(r[5]?.gear||'c')===kind)&&bkHas(r,show)&&bkHas(r,effect)&&(!q||kata(r[1]).includes(q)));
  return L.map(r=>{const on=!!o[r[0]],lk=bkIn(r),g=r[5]?.gear,c=!g&&cBy(r[1]),w=g==='w'&&wB(r[1]);
   return `<div class="bkr${lk?' lk':''}${on||lk?' on':''}"><label class="weCheck"><input type="checkbox" data-back="${r[0]}" ${on?'checked':''} ${lk?'disabled':''}>${c?cIc(c,28):w?wIc(w,28):g==='a'?aImg(r[1],0,28):''}<span class="bkt"><b>${esc(r[1])}<small>${esc(r[2])}</small></b><span class="bkd"><em>${bkText(r)}</em><small>${lk?(g?'チームの誰かが装備中のため無効（装備タブの効果を使用）':'チームにいるため無効（キャラタブのバフを使用）'):esc(r[4])}</small></span></span></label>`
-   +(on&&!lk?bkCtl(r):'')+'</div>'}).join('')||`<p class="abfe">${BKC==='sel'&&!q?'選択中の裏バフはありません。':'該当する裏バフはまだ登録されていません。'}</p>`;
+   +(on&&!lk?bkCtl(r):'')+'</div>'}).join('')||`<p class="abfe">${show==='sel'&&!q&&!kind&&!effect?'選択中の裏バフはありません。':'該当する裏バフはまだ登録されていません。'}</p>`;
 }
 // 選択中の裏バフの合計（2026-12-27 ユーザー指定）：実際の計算（aCalc）に入った分だけを足す。全員同じものは「共通」、適用先で変わるものは枠ごと
 function backTotal(){
@@ -3162,12 +3183,23 @@ function backTotal(){
 }
 function backSum(){const o=bkGet(),L=BACK.filter(r=>o[r[0]]);
  return L.length?`<p class="anote">選択中：${L.map(r=>esc(r[1]+' '+r[2])+(bkIn(r)?'（無効）':'')).join('／')}</p><div id="bkTW">${backTotal()}</div><button type="button" class="amanc" data-backclr>裏バフをすべて外す</button>`:''}
+function backCount(){
+ const list=$('bkL');
+ if(list)$('bkCount').textContent=list.children.length?list.querySelectorAll('[data-back]').length+'件':''
+}
 function backPanel(){
+ queueMicrotask(backCount);
  return `<p class="anote">チームに入れていないキャラや装備のバフです。選ぶと計算に掛かります。攻撃力と元素熟知は適用先を選べ、それ以外はチーム全員に掛かります。検索するか絞り込みを選ぶと一覧が出ます。</p>
  <input type="search" class="apkq" id="bkQ" value="${esc(BKQ)}" placeholder="キャラ名・装備名で検索" autocomplete="off" aria-label="裏バフをキャラ名・装備名で検索">
- ${gaSelect('bkF','裏バフの絞り込み',BKF,BKC)}<div id="songB"></div><div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
+ ${backFilters()}<div id="songB"></div><div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
 }
-function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();$('bkS').innerHTML=backSum()}}
+function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();backCount();$('bkS').innerHTML=backSum()}}
+$('aPan').addEventListener('click',e=>{
+ if(e.target.id!=='bkReset')return;
+ for(const k in bkFilter)bkFilter[k]='';
+ $('bkF').querySelectorAll('input').forEach(el=>el.checked=false);
+ backDraw()
+});
 function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;
  // 上の合計欄の高さが変わっても、押した行が画面の同じ位置に残るようにする
  const at=()=>$('bkL')?.querySelector(`[data-back="${id}"]`)?.getBoundingClientRect().top,y=at();backDraw();const z=at();if(y!=null&&z!=null&&Math.abs(z-y)>1)scrollBy({top:z-y,behavior:'instant'});asv()}
@@ -3175,7 +3207,12 @@ $('aPan').addEventListener('input',e=>{const t=e.target;if(t.id==='bkQ'){BKQ=t.v
  if(t.dataset.bki){const id=t.dataset.bki,v=t.value===''?0:+t.value;AS.back={...bkGet(),[id]:{...(bkGet()[id]||{}),[t.dataset.k]:v}};
   const o=t.closest('label').querySelector('output');if(o)o.textContent=(t.dataset.k==='lv'?'Lv.':'')+v;t.closest('.bkr').querySelector('.bkt em').textContent=bkText(BACK.find(r=>r[0]===+id));if($('bkTW'))$('bkTW').innerHTML=backTotal();asv()}});
 $('aPan').addEventListener('change',e=>{const t=e.target;
- if(t.id==='bkF'){BKC=t.value;backDraw();return}
+ if(t.dataset.bkfilter){
+   const key=t.dataset.bkfilter;
+   bkFilter[key]=t.checked?t.value:'';
+   $('bkF').querySelectorAll(`[data-bkfilter="${key}"]`).forEach(el=>el.checked=el.value===bkFilter[key]);
+   backDraw();return
+ }
  if(t.dataset.back){const id=t.dataset.back;backSet(id,t.checked?{}:null);$('bkL').querySelector(`[data-back="${id}"]`)?.focus({preventScroll:true})}
 });
 $('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-backel],[data-backup],[data-bkn],[data-bkto],[data-backclr]');if(!b)return;
