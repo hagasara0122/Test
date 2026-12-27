@@ -192,15 +192,16 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("AS.s[2].c=null;AS.s.forEach(g=>{g.w=null;g.st.f=null;g.st.t=[]});aRender()");page.wait_for_timeout(200)
     e0,a0,w0=rd('em'),rd('atkP'),rd('rd水');df=lambda k,b:[round(y-x,2) for x,y in zip(b,rd(k))]
     ck=lambda i:page.locator(f'[data-back="{i}"]').check()
-    ck(733);page.click('[data-bkn="733"][data-v="5"]');page.fill('[data-bki="733"]','50000');assert df('em',e0)==[200,200],df('em',e0)
+    ck(733);page.click('[data-bkn="733"][data-v="5"]');page.fill('[data-bki="733"]','50000');assert df('em',e0)==[200,0],df('em',e0)
+    page.click('[data-bkto="733"][data-v="1"]');assert df('em',e0)==[200,200];page.click('[data-bkto="733"][data-v="0"]');assert df('em',e0)==[0,200];page.click('[data-bkto="733"][data-v="0"]')
     assert '元素熟知+200' in page.locator('.bkr',has_text='聖顕の鍵').inner_text()
-    ck(739);ck(803);page.click('[data-bkn="803"][data-v="3"]');assert df('atkP',a0)==[30,30]
-    ck(771);assert df('em',e0)==[260,200]
+    ck(739);ck(803);page.click('[data-bkn="803"][data-v="3"]');assert df('atkP',a0)==[30,0];page.click('[data-bkto="739"][data-v="1"]');assert df('atkP',a0)==[30,20]
+    ck(771);assert df('em',e0)==[260,200];page.click('[data-bkto="771"][data-v="1"]');assert df('em',e0)==[200,260];page.click('[data-bkto="771"][data-v="0"]')
     ck(1057);assert page.evaluate("aCalc(AS.s[0]).S['d炎'].some(a=>a[0]==='裏バフ：白辰の輪')&&!(aCalc(AS.s[1]).S['d炎']||[]).some(a=>a[0]==='裏バフ：白辰の輪')")
     ck(612);assert df('rd水',w0)==[30,30]
     page.evaluate("()=>{const t=document.querySelector('[data-bki=\"612\"]');t.value=13;t.dispatchEvent(new Event('input',{bubbles:true}))}");assert df('rd水',w0)==[35.4,35.4]
     ck(1124);page.click('[data-backel="1124"][data-el="水"]');assert df('rd水',w0)==[75.4,75.4] and rd('rd炎')[0]==r0[0]+40
-    ck(1207);page.click('[data-bkn="1207"][data-v="2"]');assert df('em',e0)==[380,320]
+    ck(1207);page.click('[data-bkn="1207"][data-v="2"]');page.click('[data-bkto="1207"][data-v="1"]');assert df('em',e0)==[380,320]
     assert page.evaluate('document.documentElement.scrollWidth')==375
     page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"733\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back2.png')
