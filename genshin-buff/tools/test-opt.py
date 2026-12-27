@@ -165,7 +165,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     rd=lambda k:page.evaluate("k=>AS.s.filter(g=>g.c).map(g=>aCalc(g).sum(k))",k)
     page.evaluate("AS.s[0].c='胡桃';AS.s[1].c='フリーナ';AS.back={};aRender()");page.wait_for_timeout(400)
     r0=rd('rd炎');s0=rd('rd水')
-    assert page.locator('.bkr').count()==40
+    assert page.locator('.bkr').count()==46
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
     page.locator('[data-back="345"]').check();assert [b-a for a,b in zip(r0,rd('rd炎'))]==[40]*len(r0),(r0,rd('rd炎'))
     page.fill('#bkQ','')
@@ -176,6 +176,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('攻撃力バフ',exact=True).click()
     assert page.locator('.bkr').count()==8
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('防御デバフ',exact=True).click()
+    assert page.locator('.bkr').count()==6 and 'マーヴィカ' not in page.inner_text('#bkL')
+    dd=rd('defdn');page.locator('[data-back="332"]').check();page.locator('[data-back="144"]').check();assert [b-a for a,b in zip(dd,rd('defdn'))]==[53]*len(dd)
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/def.png')
+    page.locator('[data-back="332"]').uncheck();page.locator('[data-back="144"]').uncheck()
+    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('物理ダメージバフ',exact=True).click()
     assert 'まだ登録されていません' in page.inner_text('#bkL')
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('すべて',exact=True).click()
     page.locator('[data-back="282"]').check();page.click('[data-backup="282"]')
