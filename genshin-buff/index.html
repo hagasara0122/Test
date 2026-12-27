@@ -3227,7 +3227,7 @@ $('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-backel],[
 // 手入力の追加バフ（2026-12-22 ユーザー指定）：枠ごと（x.man＝{項目:値}）。ダメージバフは全ダメージの1つだけ、反応ダメージバフは式が同じもの同士でまとめる
 const RXFIX=['燃焼','過負荷','超電導','感電','拡散','氷砕き','開花','超開花','烈開花'],RXLS=['月感電','月結晶','月開花','星電導','星拡散'],TY5=['na','ca','pl','sk','bu'];
 const MAN=[['基本ステータス',[['hpP','HP','%',['hpP']],['hpF','HP実数値','',['hpF']],['atkP','攻撃力','%',['atkP']],['atkF','攻撃力実数値','',['atkF']],['defP','防御力','%',['defP']],['defF','防御力実数値','',['defF']],['em','元素熟知','',['em']],['er','元素チャージ効率','%',['er']],['cr','会心率','%',['cr']],['cd','会心ダメージ','%',['cd']],['heal','与える治療効果','%',['heal']]]],
- ['ダメージ',[['dmg','ダメージバフ','%',AEP.map(e=>'d'+e)],['rate','天賦倍率アップ（攻撃力参照）','%',TY5.map(t=>'rate'+t)],['mul','特殊乗算','%',TY5.map(t=>'mul'+t)],['flat','実数ダメージ加算','',TY5.map(t=>'f'+t)],['ign','防御無視','%',['ign']],['defdn','敵の防御ダウン','%',['defdn']],['res','敵の元素・物理耐性ダウン','%',AEP.map(e=>'rd'+e)]]],
+ ['ダメージ',[['dmg','ダメージバフ','%',AEP.map(e=>'d'+e)],['rate','天賦倍率アップ','%',TY5.map(t=>'manualRate'+t)],['mul','特殊乗算','%',TY5.map(t=>'mul'+t)],['flat','実数ダメージ加算','',TY5.map(t=>'f'+t)],['ign','防御無視','%',['ign']],['defdn','敵の防御ダウン','%',['defdn']],['res','敵の元素・物理耐性ダウン','%',AEP.map(e=>'rd'+e)]]],
  ['元素反応',[['amp','蒸発・溶解のダメージバフ','%',['rxAmp']],['agg','超激化・草激化のダメージバフ','%',['rxAgg','rxSpr']],['fix','燃焼・過負荷・超電導・感電・拡散・氷砕き・開花・超開花・烈開花のダメージバフ','%',RXFIX],['lun','月・星反応のダメージバフ','%',['月反応','星反応']],['lunb','月・星反応の基礎ダメージボーナス','%',RXLS.map(n=>n+'基礎ダメージボーナス')],['lunu','月・星反応のダメージ向上','%',RXLS.map(n=>n+'ダメージ向上')]]]];
 function manAdd(x,add){const m=x.man;if(!m)return;for(const [,L] of MAN)for(const [id,n,,keys] of L){const v=+m[id];if(v&&Number.isFinite(v))keys.forEach(k=>add(k,v,'手入力：'+n))}}
 // 下げる効果の符号の説明（2026-12-27 ユーザー指定）
@@ -4181,6 +4181,13 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // 雷電将軍の願力（220）は夢想の一太刀に1つ目、夢想の一心の攻撃に2つ目の係数（2026-12-21 ChatGPT点検の指摘）
       if(x.c==='雷電将軍'&&k==='b'){const p=String(D.tl.b.rows[1]?.[1]?.[lv-1]||'').split('/').map(parseFloat);if(p[0]>0&&p[1]>=0)a={...a,raiden:p[1]/p[0]}}
       const hitSum=hitBonus(R,x.c,k,a,ty,el2);
+      // 手入力は特殊乗算の前に、元の参照ステータスごとに一度だけ加算する。
+      const manualRate=R.sum('manualRate'+ty);
+      if(manualRate){
+        const rates=new Map();
+        for(const [q,m] of a.t)rates.set(q,(rates.get(q)??manualRate)+m);
+        a={...a,t:[...rates]};
+      }
       const skillBonus=a.bonus||0;
       // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
       const vojB=x.c==='ヴォジャニーツァ'&&k==='b'?R.byId(613):0;

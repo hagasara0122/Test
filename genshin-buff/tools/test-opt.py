@@ -22,7 +22,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.set_default_timeout(5000)
     html=Path('index.html').read_text().replace('function bAct(x,',
-        'Object.assign(window,{AS,optPlan,optRead,optSet,optMax,aCalc,aDmg,hits:()=>ADP,aRender,OPT:()=>OPTB,gaLoad});function bAct(x,')
+        'Object.assign(window,{AS,DATA,optPlan,optRead,optSet,optMax,aCalc,aDmg,hits:()=>ADP,aRender,OPT:()=>OPTB,gaLoad});function bAct(x,')
     page.route('**/',lambda route:route.fulfill(content_type='text/html',body=html))
     pieces=[]
     for i in range(2):
@@ -35,6 +35,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.click('#vt-auto')
     page.click('.apick[data-p="c"]')
     page.locator('#aPkG .apki[data-n="ドゥリン"]').click()
+    # Manual rate must match editing the underlying talent percentages.
+    page.evaluate("""()=>{
+      const x=AS.s[0],old=x.man,tl=DATA[x.c].tl,n=tl.n.rows,s=tl.s.rows;
+      function run(p,rate){
+        x.man={rate,mul:20};
+        tl.n.rows=[['1段ダメージ',Array(15).fill((50+p)+'%')]];
+        tl.s.rows=['HP','防御力','元素熟知','攻撃力'].map((stat,i)=>['スキルダメージ'+i,Array(15).fill((20+p)+'%'+stat+(i===3?'+'+(10+p)+'%HP':''))]);
+        aDmg();
+        return hits().filter(g=>g.g<2).flatMap(g=>g.r.map(r=>r[2]));
+      }
+      try {
+        const actual=run(0,30),expected=run(30,0);
+        if(actual.length!==5||JSON.stringify(actual)!==JSON.stringify(expected))throw Error(JSON.stringify({actual,expected}));
+      } finally {x.man=old;tl.n.rows=n;tl.s.rows=s;aDmg()}
+    }""")
     # Compare the optimizer against the unmodified display path for every supported row.
     checks=page.evaluate("""()=>{
       const original=AS.s,result={};
