@@ -649,7 +649,8 @@ foot{display:block}
 .bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:12px}.bkt small{font-size:11px;color:var(--mute)}
 .bko{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}.bkw{display:flex;align-items:center;gap:8px}.bkw .bkl{flex:none;font-size:11px}.bko .alv{display:flex;align-items:center;gap:10px}.bko .alv span{flex:none;gap:6px}.bko .aseg{flex:1 1 auto}.bko .aseg button{height:30px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:2px}.bko input[type=range]{flex:1;min-width:0;margin:3px 0;accent-color:var(--gold)}.bkto .aic{flex:none}.bkto button:disabled{opacity:.35}
-.songP{margin:10px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:#1f1a12;font-size:13px}.songP b{color:var(--gold2)}.songP .anote{margin:4px 0 8px}.songB{display:flex;flex-direction:column;gap:4px}.songB button{appearance:none;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:#101013;color:var(--mute);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}.songB button[aria-pressed=true]{border-color:var(--gold2);color:var(--ink);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
+.songP{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}.songP small{display:block;font-size:11px;color:var(--mute)}.songP button{appearance:none;flex:none;height:32px;padding:0 14px;border:1px solid var(--gold2);border-radius:8px;background:#101013;color:var(--gold2);font:inherit;font-size:12.5px;cursor:pointer}
+.songL{display:flex;flex-direction:column;gap:6px;margin-top:10px}.songL button{appearance:none;min-height:46px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#101013;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.songL small{display:block;font-size:12px;color:var(--mute)}.songL button[aria-pressed=true]{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 18%,#101013)}
 .bktot{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#16161a}.bktot h5{margin:0 0 4px;font-size:12px;color:var(--gold2)}
 .bkz{display:flex;gap:8px;padding:3px 0;font-size:12px}.bkz i{flex:none;width:52px;display:flex;align-items:center;gap:3px;font-style:normal;color:var(--mute)}.bkz>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px 10px}.bkz span{white-space:nowrap}.bkz b{margin-left:2px;color:var(--gold2)}
 .bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.bkh input{width:100px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
@@ -2090,7 +2091,7 @@ const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px"
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 const dawnStage='通常攻撃・元素スキル・元素爆発の強化段階';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(typeof o.song==='string')AS.song=o.song;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{}),...(typeof v.to==='string'?{to:v.to}:{}),...Object.fromEntries(['r','lv','m','n','hp'].filter(q=>Number.isFinite(v[q])).map(q=>[q,v[q]]))}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(typeof o.song==='string')AS.song=o.song;if(typeof o.songK==='string')AS.songK=o.songK;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{}),...(typeof v.to==='string'?{to:v.to}:{}),...Object.fromEntries(['r','lv','m','n','hp'].filter(q=>Number.isFinite(v[q])).map(q=>[q,v[q]]))}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(y.w==='暁を告げる歴史'&&y.we&&y.we[dawnStage]==null){
@@ -2898,13 +2899,27 @@ function songCands(x){const m={};
  for(const r of bkOn(x))if(r[5]?.song)for(const [k,v] of bkVals(r))if(bkFor(r,k,x))(m[k]??=[]).push([v,'裏バフ：'+r[1],'b:'+r[0],'裏バフ・'+r[1]]);
  return m}
 const songPick=L=>L.find(a=>a[2]===AS.song)||L.reduce((a,b)=>b[0]>a[0]?b:a);
-function songPanel(){const o=new Map();
- for(const x of AS.s)if(x.c)for(const L of Object.values(songCands(x)))if(L.length>1)for(const a of L)o.set(a[2],a[3]);
- if(!o.size)return '';const cur=o.has(AS.song)?AS.song:'';
- return `<div class="songP"><b>千年の大楽章が重なっています</b><p class="anote">同じ種類の効果は、後に発動した方で上書きされます。どれが後に発動しますか？</p><div class="songB" role="group" aria-label="後に発動した千年の大楽章">${[['','自動（数値の高い方）'],...o].map(([k,n])=>`<button type="button" data-song="${esc(k)}" aria-pressed="${k===cur}">${esc(n)}</button>`).join('')}</div></div>`}
-function songDraw(){const h=songPanel();for(const id of ['songW','songB']){const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h}}
-$('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(!b)return;const p=b.closest('[id]').id,k=b.dataset.song;AS.song=k;asv();songDraw();if($('bkTW'))$('bkTW').innerHTML=backTotal();
- [...$(p).querySelectorAll('[data-song]')].find(y=>y.dataset.song===k)?.focus({preventScroll:true})});
+// 被っている効果の一覧 Map(発動元 → {n:名前, e:被った効果})
+function songConf(){const o=new Map();
+ for(const x of AS.s)if(x.c)for(const [k,L] of Object.entries(songCands(x)))if(L.length>1)for(const a of L){const q=o.get(a[2])||{n:a[3],e:{}};q.e[k]=a[0];o.set(a[2],q)}
+ return o}
+const songKey=o=>[...o.keys()].sort().join('/');
+// 被りが新しくできた時はポップアップで聞く（2026-12-27 ユーザー指定）。答えた組み合わせ（AS.songK）は聞き直さず、各タブの「変更」から選び直す
+function songAsk(){const o=songConf();if(!o.size||document.querySelector('dialog[open]'))return;
+ const back=document.activeElement,key=songKey(o),cur=o.has(AS.song)?AS.song:'',d=document.createElement('dialog');let v=cur;
+ d.className='siteCfm songDlg';d.setAttribute('aria-label','千年の大楽章の優先');
+ d.innerHTML=`<b>どちらが後に発動しますか？</b><p class="anote">「千年の大楽章」が重なっています。同じ種類の効果は、後に発動した方で上書きされます。</p>
+ <div class="songL">${[...o].map(([k,q])=>`<button type="button" data-song="${esc(k)}" aria-pressed="${k===cur}">${esc(q.n)}<small>${Object.entries(q.e).map(([e,n])=>esc(bkName(e))+'+'+n+(e==='em'?'':'%')).join('・')}</small></button>`).join('')}<button type="button" data-song="" aria-pressed="${!cur}">自動<small>数値の高い方で計算</small></button></div>`;
+ document.body.append(d);
+ d.onclick=e=>{const b=e.target.closest('[data-song]');if(b){v=b.dataset.song;d.close()}else if(e.target===d)d.close()};
+ d.onclose=()=>{d.remove();AS.song=v;AS.songK=key;asv();if($('bkTW'))$('bkTW').innerHTML=backTotal();if(back?.isConnected)back.focus?.({preventScroll:true})};
+ d.showModal();(d.querySelector('[aria-pressed=true]')||d.querySelector('button')).focus()}
+let songT=0;
+function songDraw(){const o=songConf(),h=o.size?`<div class="songP"><span><small>千年の大楽章の優先</small>${esc(o.get(AS.song)?.n||'自動（数値の高い方）')}</span><button type="button" data-songask>変更</button></div>`:'';
+ for(const id of ['songW','songB']){const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h}
+ clearTimeout(songT);if(o.size&&songKey(o)!==AS.songK&&document.body.classList.contains('vauto'))songT=setTimeout(songAsk,60)}
+$('aPan').addEventListener('click',e=>{if(e.target.closest('[data-songask]'))songAsk()});
+$('vt-auto').addEventListener('click',()=>setTimeout(songDraw,100));
 function applyWeapons(x,add,preliminary){
  const exclusive={};let leaf=null;
  for(const y of AS.s){

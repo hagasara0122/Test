@@ -221,7 +221,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     ck(733);page.click('[data-bkn="733"][data-v="5"]');page.fill('[data-bki="733"]','50000');assert df('em',e0)==[200,0],df('em',e0)
     page.click('[data-bkto="733"][data-v="1"]');assert df('em',e0)==[200,200];page.click('[data-bkto="733"][data-v="0"]');assert df('em',e0)==[0,200];page.click('[data-bkto="733"][data-v="0"]')
     assert '元素熟知+200' in page.locator('.bkr',has_text='聖顕の鍵').inner_text()
-    ck(739);ck(803);page.click('[data-bkn="803"][data-v="3"]');assert df('atkP',a0)==[30,0];page.click('[data-bkto="739"][data-v="1"]');assert df('atkP',a0)==[30,20]
+    ck(739);ck(803);page.click('.songDlg [data-song=""]');page.click('[data-bkn="803"][data-v="3"]');assert df('atkP',a0)==[30,0];page.click('[data-bkto="739"][data-v="1"]');assert df('atkP',a0)==[30,20]
     ck(771);assert df('em',e0)==[260,200];page.click('[data-bkto="771"][data-v="1"]');assert df('em',e0)==[200,260];page.click('[data-bkto="771"][data-v="0"]')
     ck(1057);assert page.evaluate("aCalc(AS.s[0]).S['d炎'].some(a=>a[0]==='裏バフ：白辰の輪')&&!(aCalc(AS.s[1]).S['d炎']||[]).some(a=>a[0]==='裏バフ：白辰の輪')")
     ck(612);assert df('rd水',w0)==[30,30]
@@ -269,14 +269,17 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     W(3,None,1,'x');page.evaluate("AS.back={829:{r:1}};aRender()");assert df('em',e0)[0]==60
     page.evaluate("AS.s[1].w=null;AS.back={771:{r:1},829:{r:3}};aRender()");assert df('em',e0)[0]==90
     page.evaluate("AS.back={};aRender()");W(1,'蒼古なる自由への誓い',5,'奮起の欠片を2枚消費');assert df('atkP',a0)[0]==40 and page.locator('.songP').count()==0
-    W(3,'松韻の響く頃',1,'囁きの欠片を4枚消費');assert df('atkP',a0)[0]==40 and page.locator('#songB [data-song]').count()==3
-    page.click('#songB [data-song="c:ディシア"]');assert df('atkP',a0)[0]==20 and page.evaluate("aCalc(AS.s[0]).sum('tna')")==32
-    page.evaluate("AS.back={932:{r:3}};aRender()");assert page.locator('#songB [data-song]').count()==4
-    page.click('#songB [data-song="b:932"]');assert df('atkP',a0)[0]==30 and df('atkP',a0)[2]==40,df('atkP',a0)
+    W(3,'松韻の響く頃',1,'囁きの欠片を4枚消費');dl=page.locator('.songDlg');dl.wait_for();assert df('atkP',a0)[0]==40 and dl.locator('[data-song]').count()==3
+    page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/song.png')
+    dl.locator('[data-song="c:ディシア"]').click();dl.wait_for(state='detached');page.wait_for_timeout(50);assert df('atkP',a0)[0]==20 and page.evaluate("aCalc(AS.s[0]).sum('tna')")==32
+    page.evaluate('aRender()');page.wait_for_timeout(200);assert dl.count()==0
+    page.evaluate("AS.back={932:{r:3}};aRender()");dl.wait_for();assert dl.locator('[data-song]').count()==4
+    dl.locator('[data-song="b:932"]').click();dl.wait_for(state='detached');page.wait_for_timeout(50);assert df('atkP',a0)[0]==30 and df('atkP',a0)[2]==40,df('atkP',a0)
     assert page.evaluate('document.documentElement.scrollWidth')==375
-    page.locator('#songB').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/song.png')
-    page.reload(wait_until='networkidle');assert page.evaluate('AS.song')=='b:932' and df('atkP',a0)[0]==30
-    page.click('#aSubs [data-sec=wpn]');page.click('#songW [data-song=""]');assert df('atkP',a0)[0]==40
+    page.reload(wait_until='networkidle');page.wait_for_timeout(300);assert dl.count()==0 and page.evaluate('AS.song')=='b:932' and df('atkP',a0)[0]==30
+    page.click('#aSubs [data-sec=wpn]');page.locator('#songW').scroll_into_view_if_needed();page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/song2.png')
+    page.click('#songW [data-songask]');page.keyboard.press('Escape');page.wait_for_timeout(100);assert df('atkP',a0)[0]==30
+    page.click('#songW [data-songask]');dl.locator('[data-song=""]').click();dl.wait_for(state='detached');page.wait_for_timeout(50);assert df('atkP',a0)[0]==40
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
     browser.close()
