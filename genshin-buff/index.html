@@ -643,6 +643,11 @@ foot{display:block}
 .afcb small{color:var(--mute);font-size:11px}.afcb b{font-size:13px;color:var(--gold2);line-height:1.3;word-break:break-all}.afcb span{font-size:10.5px;color:var(--mute);line-height:1.35}
 .afcb.aempty{border-style:dashed}.afcb.aempty b{color:var(--mute)}
 #fPkG{overflow:auto;overscroll-behavior:contain}
+/* 裏バフ（2026-12-27 ユーザー指定） */
+#bkL{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:420px;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+#bkL .weCheck{margin-top:0}.bkr.lk{opacity:.45}.bkt{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:400;line-height:1.4}
+.bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:13px}.bkt small{font-size:11px;color:var(--mute)}
+.bko{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px}.bko .aseg button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .amanh{margin:14px 0 6px;font-size:13px;color:var(--gold2)}
 .aman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .aman label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--mute)}.aman label.wide{grid-column:1/-1}
@@ -2078,7 +2083,7 @@ const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px"
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 const dawnStage='通常攻撃・元素スキル・元素爆発の強化段階';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{})}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(y.w==='暁を告げる歴史'&&y.we&&y.we[dawnStage]==null){
@@ -2164,7 +2169,7 @@ function aRender(){AS.s.forEach(g=>{restoreNico(g);migrateClearWaters(g);migrate
     +sec('wpn',`<div class="dstep"><h3>武器</h3>${wH}${wX}<div id="wePanel">${weaponPanel(x,w)}</div></div>`)
     +sec('wpn',`<div class="dstep"><h3>聖遺物</h3>${aArt(c,x)}${c&&AS.i===0?'<details class="agrp" id="optBox"><summary>聖遺物を最適化 <small>試作版</small></summary><div id="optBody"></div></details>':''}</div>`)
     +sec('enemy',`<div class="dstep"><h3>敵</h3><div id="aEn"></div></div>`)
-    +sec('add',`<div class="dstep"><h3>料理・薬剤</h3><div id="foodPanel">${foodPanel()}</div></div><div class="dstep"><h3>手入力の追加バフ</h3><div id="manPanel">${manPanel(x)}</div></div>`)
+    +sec('add',`<div class="dstep"><h3>料理・薬剤</h3><div id="foodPanel">${foodPanel()}</div></div><div class="dstep"><h3>裏バフ</h3><div id="backPanel">${backPanel()}</div></div><div class="dstep"><h3>手入力の追加バフ</h3><div id="manPanel">${manPanel(x)}</div></div>`)
     +sec('dmg',`<div class="dstep"><h3>ダメージ</h3><div class="ast" id="aDm"></div></div>`)
     +`<div class="resultDock scoreDock"><div class="dkDm"></div></div>`;aSubs();aBf();queueMicrotask(()=>aEn());aStat()}
 // eq：装備中の部位数（未装備を除く。2026-12-15）
@@ -2904,7 +2909,7 @@ function teamEnemy(){const key=JSON.stringify(AS)+'|'+Object.keys(DATA).length;i
   const M=new Map();
   for(const g of AS.s){if(!g.c)continue;const R=aCalc(g,false,false,true);if(!R||R==='load')continue;
     for(const [k,L] of Object.entries(R.S))if(ENK(k))for(const [src,v] of L){
-      const own=String(src).startsWith('元素共鳴')||AS.s.some(h=>h.c&&String(src).startsWith(h.c+'・'));const lb=own?src:g.c+'・'+src,id=k+'|'+lb;
+      const own=/^(元素共鳴|裏バフ：)/.test(src)||AS.s.some(h=>h.c&&String(src).startsWith(h.c+'・'));const lb=own?src:g.c+'・'+src,id=k+'|'+lb;
       if(!M.has(id)||M.get(id)[2]<v)M.set(id,[k,lb,v])}}
   const v={};for(const [k,lb,val] of M.values())(v[k]=v[k]||[]).push([lb,val]);
   // マーヴィカ2凸（焚曜の輪＝追撃モード）と6凸（双駆輪＝バイクモード）の防御ダウンは同時に掛からない（2026-12-15 ユーザー指定）。
@@ -2978,6 +2983,67 @@ $('fPk').addEventListener('click',e=>{
  fdClose();if($('foodPanel'))$('foodPanel').innerHTML=foodPanel();asv();
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fPk').hidden)fdClose()});
+// 裏バフ（2026-12-27 ユーザー指定）：チームに入れていないキャラのバフをチーム全員に掛ける。AS.back＝{カタログID:{el:選んだ元素, up:強化}}
+// 行＝[ID, キャラ, 天賦・凸, [[キー,値],…], 条件, {el:選べる元素（値は元素の代わりに *）, up:[表示,強化後の値]}]。増やす時はここに足す（敵はrd元素・defdn、味方はatkP・atkF・em・d元素）
+const BACK=[
+ [282,'ドゥリン','固有天賦・顕現せし光霊',[['rd炎',20],['rd*',20]],'白焔の龍の時、炎元素の反応後6秒（炎と反応した元素）',{el:['雷','草','風','岩'],up:['魔導秘儀が発動中（35%）',35]}],
+ [309,'リネ','4凸',[['rd炎',20]],'炎元素の重撃が命中後6秒'],
+ [345,'シュヴルーズ','固有天賦・尖兵協同戦術',[['rd炎',40],['rd雷',40]],'過負荷反応後6秒（炎・雷のみのチーム）'],
+ [362,'香菱','1凸',[['rd炎',15]],'グゥオパァーの攻撃後6秒'],
+ [612,'ヴォジャニーツァ','元素スキル',[['rd水',30],['rd氷',30]],'スキルの攻撃が命中後6秒。天賦Lv.10の数値'],
+ [614,'ヴォジャニーツァ','固有天賦・最後の詩詠者',[['rd風',35]],'流星の嵐の生成・起爆後6秒'],
+ [649,'シグウィン','2凸',[['rd水',35]],'スキル・爆発が命中後8秒'],
+ [664,'ニィロウ','2凸',[['rd水',35]],'金盃の豊穣のキャラが水元素ダメージを与えた後10秒'],
+ [665,'ニィロウ','2凸',[['rd草',35]],'開花・月開花反応のダメージ後10秒'],
+ [700,'行秋','2凸',[['rd水',15]],'剣雨の攻撃後4秒'],
+ [540,'甘雨','1凸',[['rd氷',15]],'霜華の矢・霜華満開が命中後6秒'],
+ [565,'ロサリア','6凸',[['rd物理',20]],'元素爆発が命中後10秒'],
+ [572,'重雲','固有天賦・追氷剣訣',[['rd氷',10]],'霊刃が命中後8秒'],
+ [599,'旅人・雷','2凸',[['rd雷',15]],'爆発の落雷が命中後8秒'],
+ [1262,'ダニカ','固有天賦・古波の賛歌',[['rd雷',15]],'雷の錨の周囲'],
+ [1263,'ダニカ','固有天賦・古波の賛歌（輝映・星電導）',[['rd雷',15],['rd氷',30]],'雷の錨の周囲。上の雷15%に追加'],
+ [51,'ウェンティ','2凸',[['rd風',24],['rd物理',24]],'元素爆発の発動後10秒'],
+ [54,'ウェンティ','6凸',[['rd風',20]],'元素爆発のダメージ後'],
+ [1076,'ウェンティ','6凸（元素変化）',[['rd*',20]],'元素爆発が元素変化した時',{el:['炎','水','雷','氷']}],
+ [602,'旅人・風','6凸',[['rd風',20]],'元素爆発のダメージ後'],
+ [603,'旅人・風','6凸（元素変化）',[['rd*',20]],'元素爆発が元素変化した時',{el:['炎','水','雷','氷']}],
+ [409,'ナヴィア','4凸',[['rd岩',20]],'元素爆発が命中後8秒']
+];
+const BKE=['炎','水','氷','雷','風','岩','草','物理'],BKF=[['','すべて'],...BKE.map(e=>['rd'+e,(e==='物理'?e:e+'元素')+'耐性ダウン']),...BKE.map(e=>['d'+e,(e==='物理'?e:e+'元素')+'ダメージバフ']),['defdn','防御デバフ'],['atk','攻撃力バフ'],['em','熟知バフ']];
+const bkGet=()=>AS.back&&typeof AS.back==='object'?AS.back:{},bkIn=r=>AS.s.some(g=>g.c===r[1]);
+const bkOpt=r=>{const o=bkGet()[r[0]]||{};return {el:r[5]?.el?(r[5].el.includes(o.el)?o.el:r[5].el[0]):'',up:!!r[5]?.up&&o.up===true}};
+// 選んだ元素・強化を反映した [キー,値]
+const bkVals=r=>{const o=bkOpt(r);return r[3].map(([k,v])=>[k.replace('*',o.el),o.up?r[5].up[1]:v])};
+const bkHas=(r,f)=>!f||r[3].some(([k])=>(k.endsWith('*')?r[5].el.map(e=>k.replace('*',e)):[k]).some(q=>f==='atk'?q==='atkP'||q==='atkF':q===f));
+function backAdd(add){const o=bkGet();for(const r of BACK)if(o[r[0]]&&!bkIn(r))for(const [k,v] of bkVals(r))add(k,v,'裏バフ：'+r[1]+'・'+r[2])}
+const bkName=k=>k==='defdn'?'敵の防御力':k==='atkP'||k==='atkF'?'攻撃力':k==='em'?'元素熟知':k.startsWith('rd')?(k==='rd物理'?'物理':k.slice(2)+'元素')+'耐性':(k==='d物理'?'物理':k.slice(1)+'元素')+'ダメージ';
+const bkText=r=>bkVals(r).map(([k,v])=>bkName(k)+(ENK(k)?'-':'+')+v+(k==='atkF'||k==='em'?'':'%')).join('・');
+let BKQ='',BKC='';
+function backList(){
+ const q=kata(BKQ.trim()),o=bkGet(),L=BACK.filter(r=>bkHas(r,BKC)&&(!q||kata(r[1]).includes(q)));
+ return L.map(r=>{const on=!!o[r[0]],lk=bkIn(r),p=bkOpt(r),c=cBy(r[1]);
+  return `<div class="bkr${lk?' lk':''}"><label class="weCheck"><input type="checkbox" data-back="${r[0]}" ${on?'checked':''} ${lk?'disabled':''}>${c?cIc(c,38):''}<span class="bkt"><b>${esc(r[1])}<small>${esc(r[2])}</small></b><em>${bkText(r)}</em><small>${lk?'チームにいるため無効（キャラタブのバフを使用）':esc(r[4])}</small></span></label>`
+   +(on&&!lk&&r[5]?`<div class="bko">${r[5].el?`<div class="aseg" role="group" aria-label="${esc(r[1])}の対象の元素">${r[5].el.map(e=>`<button type="button" data-backel="${r[0]}" data-el="${e}" aria-pressed="${e===p.el}">${ic(e,15)}${e}</button>`).join('')}</div>`:''}${r[5].up?`<div class="aseg"><button type="button" data-backup="${r[0]}" aria-pressed="${p.up}">${r[5].up[0]}</button></div>`:''}</div>`:'')+'</div>'}).join('')||'<p class="abfe">該当する裏バフはまだ登録されていません。</p>';
+}
+function backSum(){const o=bkGet(),L=BACK.filter(r=>o[r[0]]);
+ return L.length?`<p class="anote">選択中：${L.map(r=>esc(r[1]+' '+r[2])+(bkIn(r)?'（無効）':'')).join('／')}</p><button type="button" class="amanc" data-backclr>裏バフをすべて外す</button>`:''}
+function backPanel(){
+ return `<p class="anote">チームに入れていないキャラのバフです。選ぶとチーム全員の計算に掛かります。</p>
+ <input type="search" class="apkq" id="bkQ" value="${esc(BKQ)}" placeholder="キャラ名で検索" autocomplete="off" aria-label="裏バフをキャラ名で検索">
+ ${gaSelect('bkF','裏バフの絞り込み',BKF,BKC)}<div id="bkS">${backSum()}</div><div id="bkL">${backList()}</div>`;
+}
+function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();$('bkS').innerHTML=backSum()}}
+function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;backDraw();asv()}
+$('aPan').addEventListener('input',e=>{if(e.target.id==='bkQ'){BKQ=e.target.value;backDraw()}});
+$('aPan').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='bkF'){BKC=t.value;backDraw();return}
+ if(t.dataset.back){const id=t.dataset.back;backSet(id,t.checked?{}:null);$('bkL').querySelector(`[data-back="${id}"]`)?.focus({preventScroll:true})}
+});
+$('aPan').addEventListener('click',e=>{const b=e.target.closest('[data-backel],[data-backup],[data-backclr]');if(!b)return;
+ if(b.dataset.backel)backSet(b.dataset.backel,{el:b.dataset.el});
+ else if(b.dataset.backup)backSet(b.dataset.backup,{up:b.getAttribute('aria-pressed')!=='true'});
+ else{AS.back={};backDraw();asv()}
+});
 // 手入力の追加バフ（2026-12-22 ユーザー指定）：枠ごと（x.man＝{項目:値}）。ダメージバフは全ダメージの1つだけ、反応ダメージバフは式が同じもの同士でまとめる
 const RXFIX=['燃焼','過負荷','超電導','感電','拡散','氷砕き','開花','超開花','烈開花'],RXLS=['月感電','月結晶','月開花','星電導','星拡散'],TY5=['na','ca','pl','sk','bu'];
 const MAN=[['基本ステータス',[['hpP','HP','%',['hpP']],['hpF','HP実数値','',['hpF']],['atkP','攻撃力','%',['atkP']],['atkF','攻撃力実数値','',['atkF']],['defP','防御力','%',['defP']],['defF','防御力実数値','',['defF']],['em','元素熟知','',['em']],['er','元素チャージ効率','%',['er']],['cr','会心率','%',['cr']],['cd','会心ダメージ','%',['cd']],['heal','与える治療効果','%',['heal']]]],
@@ -3047,6 +3113,7 @@ function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.
   }
   resoAdd(add);
   foodAdd(x,add);
+  backAdd(add);
   manAdd(x,add);
   const fieldBuff=polarField(AS.polar).buff;
   if(fieldBuff)for(const e of ['氷','雷'])add('d'+e,fieldBuff,'極星フィールド（'+AS.polar+'）');

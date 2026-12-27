@@ -160,6 +160,32 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('#fPkG button',has_text='草叢のオイル').click()
     assert page.evaluate("aCalc(AS.s[1].c?AS.s[1]:AS.s[0]).sum('d草')")==base+25
     page.reload(wait_until='networkidle');assert page.evaluate('AS.oil')=='草'
+    # 裏バフ：検索・絞り込み・敵の耐性に1回だけ・チームにいると無効・保存
+    page.evaluate("document.querySelector('#aSubs [data-sec=add]').click()")
+    rd=lambda k:page.evaluate("k=>AS.s.filter(g=>g.c).map(g=>aCalc(g).sum(k))",k)
+    page.evaluate("AS.s[0].c='胡桃';AS.s[1].c='フリーナ';AS.back={};aRender()");page.wait_for_timeout(400)
+    r0=rd('rd炎');s0=rd('rd水')
+    assert page.locator('.bkr').count()==22
+    page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
+    page.locator('[data-back="345"]').check();assert [b-a for a,b in zip(r0,rd('rd炎'))]==[40]*len(r0),(r0,rd('rd炎'))
+    page.fill('#bkQ','')
+    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('水元素耐性ダウン',exact=True).click()
+    assert page.locator('.bkr').count()==6,page.locator('.bkr').count()
+    page.locator('[data-back="1076"]').check();page.click('[data-backel="1076"][data-el="水"]')
+    assert [b-a for a,b in zip(s0,rd('rd水'))]==[20]*len(s0)
+    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('攻撃力バフ',exact=True).click()
+    assert 'まだ登録されていません' in page.inner_text('#bkL')
+    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('すべて',exact=True).click()
+    page.locator('[data-back="282"]').check();page.click('[data-backup="282"]')
+    assert [b-a for a,b in zip(r0,rd('rd炎'))]==[75]*len(r0)
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.locator('#backPanel').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200)
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back.png')
+    page.reload(wait_until='networkidle')
+    assert page.evaluate('AS.back')=={'282':{'up':True},'345':{},'1076':{'el':'水'}}
+    page.evaluate("AS.s[2].c='シュヴルーズ';aRender()");page.wait_for_timeout(300)
+    assert page.locator('[data-back="345"]').is_disabled() and rd('rd炎')[0]-r0[0]==35
+    page.evaluate("document.querySelector('[data-backclr]').click()");assert page.evaluate('AS.back')=={} and rd('rd炎')[0]==r0[0]
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
     browser.close()
