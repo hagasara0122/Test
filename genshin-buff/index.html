@@ -1129,6 +1129,8 @@ try{const s=JSON.parse(localStorage.getItem('gbuff')||'{}');(s.fl||[]).forEach(k
 // 天賦データ：TAL['キャラ名']=[{t:'種類',n:'名前',full:'原文',simple:'簡略文'}]
 // キャラデータは data-*.json から読み込む（ユーザー提供のスプレッドシートより）
 const LV=[['1','1'],['20','20 突破前'],['20+','20 突破後'],['40','40 突破前'],['40+','40 突破後'],['50','50 突破前'],['50+','50 突破後'],['60','60 突破前'],['60+','60 突破後'],['70','70 突破前'],['70+','70 突破後'],['80','80 突破前'],['80+','80 突破後'],['90','90'],['95','95'],['100','100']];
+// 合計の上限（2026-12-27 ユーザー指定）：耐性ダウンは元素ごとに200%、防御ダウンは90%、防御無視は100%。敵自身の基準耐性には下限なし（基準-300%なら-500%まで下がる）
+const CAPD={rd:200,defdn:90,ign:100};
 let DATA={},loaded=false;
 // 表示確認用の架空サンプル（実在の天賦文ではありません）
 const SAMPLE=[
@@ -1610,7 +1612,7 @@ const directEM=e=>6*e/(e+2000);
  const emT=e=>16*e/(e+2000),emL=directEM,emA=e=>2.78*e/(e+1400),emC=e=>5*e/(e+1200);
  const resF=r=>{r/=100;return r<0?1-r/2:r<.75?1-r:1/(4*r+1)};
  const crF=v=>v.cm==='c'?1+N(v.cd)/100:v.cm==='n'?1:1+Math.min(Math.max(N(v.cr),0),100)/100*N(v.cd)/100;
- const defF=v=>{const l=RLL[v.lv];return (l+100)/((1-N(v.di)/100)*(1-N(v.dd)/100)*(N(v.elv)+100)+l+100)};
+ const defF=v=>{const l=RLL[v.lv];return (l+100)/((1-Math.min(N(v.di),CAPD.ign)/100)*(1-Math.min(N(v.dd),CAPD.defdn)/100)*(N(v.elv)+100)+l+100)};
  const STN={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};
  const AMP={'':['なし',0],v15:['蒸発×1.5',1.5],v2:['蒸発×2.0',2],m15:['溶解×1.5',1.5],m2:['溶解×2.0',2],ag:['超激化',1.15],sp:['草激化',1.25]};
  const F_=(k,l,u)=>['n',k,l+(u?'（'+u+'）':'')];
@@ -3108,7 +3110,7 @@ const MAN=[['基本ステータス',[['hpP','HP','%',['hpP']],['hpF','HP実数�
  ['元素反応',[['amp','蒸発・溶解のダメージバフ','%',['rxAmp']],['agg','超激化・草激化のダメージバフ','%',['rxAgg','rxSpr']],['fix','燃焼・過負荷・超電導・感電・拡散・氷砕き・開花・超開花・烈開花のダメージバフ','%',RXFIX],['lun','月・星反応のダメージバフ','%',['月反応','星反応']],['lunb','月・星反応の基礎ダメージボーナス','%',RXLS.map(n=>n+'基礎ダメージボーナス')],['lunu','月・星反応のダメージ向上','%',RXLS.map(n=>n+'ダメージ向上')]]]];
 function manAdd(x,add){const m=x.man;if(!m)return;for(const [,L] of MAN)for(const [id,n,,keys] of L){const v=+m[id];if(v&&Number.isFinite(v))keys.forEach(k=>add(k,v,'手入力：'+n))}}
 // 下げる効果の符号の説明（2026-12-27 ユーザー指定）
-const MANN='<p class="anote" id="manSign">防御無視・防御ダウン・耐性ダウンは、下げる量を<b>プラスの数値</b>で入力します（マイナスは付けません）。<br>例：敵の耐性を20%下げる効果なら「20」</p>';
+const MANN='<p class="anote" id="manSign">防御無視・防御ダウン・耐性ダウンは、下げる量を<b>プラスの数値</b>で入力します（マイナスは付けません）。<br>例：敵の耐性を20%下げる効果なら「20」<br>他の効果との合計で、耐性ダウンは200%、防御ダウンは90%、防御無視は100%まで有効です。</p>';
 function manPanel(x){
  if(!x.c)return '<p class="abfe">キャラを選ぶと入力できます。</p>';
  const m=x.man||{};
@@ -3177,7 +3179,7 @@ function aCalc(x,preliminary=false,limited=false,solo=false){const c=x.c&&cBy(x.
   applyWeapons(x,add,preliminary);
   applyArtifacts(x,add,preliminary);
   if(AS.e&&AS.e.k==='ichi')AEP.forEach(e=>add('d'+e,900,'敵：イチカウイピリの庇護'));
-  const sum=k=>(S[k]||[]).reduce((a,b)=>a+b[1],0);
+  const sum=k=>{const v=(S[k]||[]).reduce((a,b)=>a+b[1],0);return /^rd/.test(k)?Math.min(v,CAPD.rd):v};
   const tot=(b,P,F)=>({base:base[b],add:base[b]*sum(P)/100+sum(F),src:[...bsrc[b].map(([s,v])=>[s+'（基礎）',v]),...(S[P]||[]).map(([s,v])=>[s,v+'%']),...(S[F]||[]).map(([s,v])=>[s,v])]});
   if(boosted(x)){
     const rateUp=(types,value)=>types.forEach(t=>add('rate'+t,value,x.c+'・特殊強化'));
@@ -3258,10 +3260,11 @@ function aEn(){const el=$('aEn');if(!el)return;const e=AS.e,d=AEN.find(y=>y[0]==
    +(d[0]==='ichi'?'<p class="anote">この敵を選ぶと、与えるダメージバフ（全元素・物理）+900%を加算します。</p>':'')+'</div>';aEnRes()}
 // 敵の防御ダウン・耐性（デバフ後）。チーム共通（teamEnemy）。aStat のたびに更新（スライダーは作り直さない）
 function aEnRes(){const el=$('aEnR');if(!el)return;const R=enR(AS.e),T=AS.s.some(g=>g.c)?teamEnemy():{};
-  const sm=k=>(T[k]||[]).reduce((a,b)=>a+b[1],0),fp=v=>(Math.round(v*10)/10)+'%';
+  const raw=k=>(T[k]||[]).reduce((a,b)=>a+b[1],0),sm=k=>Math.min(raw(k),k==='defdn'?CAPD.defdn:CAPD.rd),over=[...(raw('defdn')>CAPD.defdn?['防御ダウンの合計'+Math.round(raw('defdn')*10)/10+'%は上限90%']:[]),...AEP.filter(k=>raw('rd'+k)>CAPD.rd).map(k=>(k==='物理'?k:k+'元素')+'耐性ダウンの合計'+Math.round(raw('rd'+k)*10)/10+'%は上限200%')],fp=v=>(Math.round(v*10)/10)+'%';
   const dd=sm('defdn'),src=[...(T.defdn||[]).map(([l,v])=>[l,'防御 −'+fp(v)]),...AEP.flatMap(k=>(T['rd'+k]||[]).map(([l,v])=>[l,(k==='物理'?'物理':k+'元素')+'耐性 −'+fp(v)]))];
   el.innerHTML=`<div class="astg aeng"><div><span>敵の防御ダウン</span><b>${fp(dd)}</b></div></div>`
    +`<h5 class="aenh">元素・物理耐性（デバフ後。下がっている値は青）</h5><div class="astg">${AEP.map(k=>{const r=sm('rd'+k),f=R[k]-r;return `<div><span>${ic(k,15)}${k}</span><b${r?' class="aendn" title="基準'+R[k]+'%−'+fp(r)+'"':''}>${fp(f)}</b></div>`}).join('')}</div>`
+   +(over.length?`<p class="anote" id="enCap">${over.join('、')}で計算しています。</p>`:'')
    +(src.length?`<details class="astd" data-id="enemy"${ASO.has('enemy')?' open':''}><summary class="astr"><span>内訳</span></summary><ul class="astu">${src.map(([l,v])=>`<li><span>${esc(l)}</span><b>${v}</b></li>`).join('')}</ul></details>`:'<p class="anote">敵へのデバフはありません。</p>')}
 const lvN=i=>parseInt(LV[Math.min(i,LV.length-1)][0])||1;
 const resM=r=>r<0?1-r/2:r<0.75?1-r:1/(1+4*r);
@@ -3894,7 +3897,7 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
   // マーヴィカの双駆輪（バイク）の攻撃と元素爆発：2凸の防御ダウン（焚曜の輪のとき）は掛からない。6凸ならバイクでも防御ダウン（301）が掛かる（2026-12-15 ユーザー指定）
   // 2凸と6凸は同時に掛からない（上限20%）：双駆輪の攻撃・元素爆発は6凸分だけ、それ以外は2凸分だけを入れる（MAV は teamEnemy が設定）
   const mav=x.c==='マーヴィカ',mavAll=mav&&MAV.c2&&MAV.c6?Math.max(MAV.c2,MAV.c6):mav?MAV.c2+MAV.c6:0;
-  const defDn=bike=>Math.min(R.sum('defdn')-mavAll+(mav?(bike?MAV.c6:MAV.c2):0),100),defIg=ty=>Math.min(R.sum('ign')+R.sum('ign'+ty),100);
+  const defDn=bike=>Math.min(R.sum('defdn')-mavAll+(mav?(bike?MAV.c6:MAV.c2):0),CAPD.defdn),defIg=ty=>Math.min(R.sum('ign')+R.sum('ign'+ty),CAPD.ign);
   const defFor=(ty,bike)=>(cl+100)/((cl+100)+(elv+100)*(1-defDn(bike)/100)*(1-defIg(ty)/100));
   const defLine=(ty,bike)=>['防御補正',fxM(defFor(ty,bike)),`(キャラLv${cl}＋100) ÷ ((キャラLv${cl}＋100) ＋ (敵Lv${elv}＋100) × (1 − 防御ダウン ${fxP(defDn(bike))}) × (1 − 防御無視 ${fxP(defIg(ty))}))`];
   const SN={atk:'攻撃力',hp:'HP',def:'防御力',em:'元素熟知'};

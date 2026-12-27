@@ -193,6 +193,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.evaluate("AS.s[2].c='シュヴルーズ';aRender()");page.wait_for_timeout(300)
     assert page.locator('[data-back="345"]').is_disabled() and rd('rd炎')[0]-r0[0]==35
     page.evaluate("document.querySelector('[data-backclr]').click()");assert page.evaluate('AS.back')=={} and rd('rd炎')[0]==r0[0]
+    # 上限：耐性ダウン200%・防御ダウン90%・防御無視100%。敵の基準耐性には下限なし
+    cap=page.evaluate('''()=>{const x=AS.s[0],m=x.man,r=AS.e.r,k=AS.e.k,out={};AS.e.k='normal';
+      const row=()=>{aDmg();return hits()[0].r[0]};x.man={};AS.e.r=0;const base=row()[2];
+      const f=man=>{x.man=man;return row()[2]};
+      out.rd=[f({res:200}),f({res:350})];out.dd=[f({defdn:90}),f({defdn:150})];out.ig=[f({ign:100}),f({ign:150})];out.lt=[f({defdn:80}),f({ign:95}),f({res:190})];
+      AS.e.r=-300;out.low=[f({}),f({res:200}),f({res:400})];out.base=base;
+      x.man={res:400,defdn:150};aRender();x.man=m||{};AS.e.r=r;AS.e.k=k;return out}''')
+    b=cap['base'];near=lambda a,c:abs(a/b-c)<.02
+    assert cap['rd'][0]==cap['rd'][1] and near(cap['rd'][0],2),cap
+    assert cap['dd'][0]==cap['dd'][1]>cap['lt'][0] and cap['ig'][0]==cap['ig'][1]>cap['lt'][1],cap
+    assert near(cap['low'][0],2.5) and near(cap['low'][1],3.5) and cap['low'][1]==cap['low'][2],cap
+    page.wait_for_timeout(200);page.evaluate('AS.s[0].man={res:400,defdn:150};aRender()');page.wait_for_timeout(200)
+    t=page.locator('#enCap').text_content();assert '上限90%' in t and '炎元素耐性ダウンの合計400%は上限200%' in t,t
+    page.evaluate('AS.s[0].man={};aRender()')
     # 装備の裏バフ：精錬・HP・天賦Lv・状態の選択、重ね掛け、対象
     page.evaluate("AS.s[2].c=null;AS.s.forEach(g=>{g.w=null;g.st.f=null;g.st.t=[]});aRender()");page.wait_for_timeout(200)
     e0,a0,w0=rd('em'),rd('atkP'),rd('rd水');df=lambda k,b:[round(y-x,2) for x,y in zip(b,rd(k))]
