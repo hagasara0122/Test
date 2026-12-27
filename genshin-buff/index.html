@@ -2978,10 +2978,12 @@ const MAN=[['基本ステータス',[['hpP','HP','%',['hpP']],['hpF','HP実数�
  ['ダメージ',[['dmg','ダメージバフ','%',AEP.map(e=>'d'+e)],['rate','天賦倍率アップ（攻撃力参照）','%',TY5.map(t=>'rate'+t)],['mul','特殊乗算','%',TY5.map(t=>'mul'+t)],['flat','実数ダメージ加算','',TY5.map(t=>'f'+t)],['ign','防御無視','%',['ign']],['defdn','敵の防御ダウン','%',['defdn']],['res','敵の元素・物理耐性ダウン','%',AEP.map(e=>'rd'+e)]]],
  ['元素反応',[['amp','蒸発・溶解のダメージバフ','%',['rxAmp']],['agg','超激化・草激化のダメージバフ','%',['rxAgg','rxSpr']],['fix','燃焼・過負荷・超電導・感電・拡散・氷砕き・開花・超開花・烈開花のダメージバフ','%',RXFIX],['lun','月・星反応のダメージバフ','%',['月反応','星反応']],['lunb','月・星反応の基礎ダメージボーナス','%',RXLS.map(n=>n+'基礎ダメージボーナス')],['lunu','月・星反応のダメージ向上','%',RXLS.map(n=>n+'ダメージ向上')]]]];
 function manAdd(x,add){const m=x.man;if(!m)return;for(const [,L] of MAN)for(const [id,n,,keys] of L){const v=+m[id];if(v&&Number.isFinite(v))keys.forEach(k=>add(k,v,'手入力：'+n))}}
+// 下げる効果の符号の説明（2026-12-27 ユーザー指定）
+const MANN='<p class="anote" id="manSign">防御無視・防御ダウン・耐性ダウンは、下げる量を<b>プラスの数値</b>で入力します（マイナスは付けません）。<br>例：敵の耐性を20%下げる効果なら「20」</p>';
 function manPanel(x){
  if(!x.c)return '<p class="abfe">キャラを選ぶと入力できます。</p>';
  const m=x.man||{};
- return `<p class="anote">このキャラだけに加算します。空欄・0は加算しません。</p>`+MAN.map(([h,L])=>`<h4 class="amanh">${h}</h4><div class="aman">${L.map(([id,n,u])=>`<label class="${n.length>=12?'wide':''}"><span>${n}${u?`（${u}）`:''}</span><input type="number" inputmode="decimal" step="any" data-man="${id}" value="${m[id]??''}" placeholder="0"></label>`).join('')}</div>`).join('')
+ return `<p class="anote">このキャラだけに加算します。空欄・0は加算しません。</p>`+MAN.map(([h,L])=>`<h4 class="amanh">${h}</h4>${h==='ダメージ'?MANN:''}<div class="aman">${L.map(([id,n,u])=>`<label class="${n.length>=12?'wide':''}"><span>${n}${u?`（${u}）`:''}</span><input type="number" inputmode="decimal" step="any" data-man="${id}" value="${m[id]??''}" placeholder="0"></label>`).join('')}</div>`).join('')
   +`<button type="button" class="amanc" data-manclr ${Object.keys(m).length?'':'disabled'}>手入力をすべて消す</button>`;
 }
 $('aPan').addEventListener('input',e=>{const t=e.target.closest('[data-man]');if(!t)return;const x=AS.s[AS.i];x.man={...(x.man||{})};const v=t.value.trim();if(v===''||!Number.isFinite(+v))delete x.man[t.dataset.man];else x.man[t.dataset.man]=+v;const c=$('aPan').querySelector('[data-manclr]');if(c)c.disabled=!Object.keys(x.man).length;asv()});

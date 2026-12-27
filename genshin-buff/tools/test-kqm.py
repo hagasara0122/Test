@@ -850,6 +850,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('.afcb[data-fdg=atk]').click();page.locator('#fPkG [data-fdv="モンドの過去"]').click()
     page.locator('.afcb[data-fdg=oil]').click();page.locator('#fPkG [data-fdv="雷"]').click()
     assert page.locator('#fPk').is_hidden() and page.locator('.afcb').count()==3
+    # 防御・耐性を下げる欄はプラスの数値で入力（説明を表示し、プラスでダメージが増える）
+    assert 'プラスの数値' in page.locator('#manSign').inner_text() and page.evaluate('document.documentElement.scrollWidth')==375
+    page.locator('#manSign').scroll_into_view_if_needed();page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/man.png')
+    dm=lambda:page.evaluate("+document.querySelector('.dkDm').innerText.replace(/,/g,'').match(/\\d{3,}/)[0]")
+    d0=dm()
+    for k in ('ign','defdn','res'):
+        page.fill(f'[data-man={k}]','20');page.wait_for_timeout(100);assert dm()>d0,(k,d0,dm());page.fill(f'[data-man={k}]','')
+    page.wait_for_timeout(100)
     page.fill('[data-man=agg]','15');page.fill('[data-man=res]','10');page.wait_for_timeout(200)
     f1=page.evaluate(q)
     d=[round(b-a,6) for a,b in zip(f0,f1)]
