@@ -394,7 +394,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     assert page.evaluate("()=>bAct(AS.s[0]).filter(r=>r[3]===308).reduce((s,r)=>s+r[1],0)")==60
     assert not errors,errors
     # クレーのドッカン勲章は0枚で追加倍率なし。
-    page.evaluate("()=>{const x=AS.s[0];x.c='クレー';x.b={};aRender()}")
+    page.evaluate("()=>{const x=AS.s[0];x.c='クレー';x.b={};AS.s[1].c='スクロース';aRender()}")
     box(330).check()
     medals=page.locator('#aBf [data-bn]')
     assert medals.get_attribute('min')=='0'
@@ -402,7 +402,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
         medals.fill(str(n%4))
         assert page.evaluate("()=>aCalc(AS.s[0]).byId(330)")==bonus
     # ディシア6凸は会心率を維持し、爆発2種の会心ダメージだけを変更。
-    page.evaluate("()=>{const x=AS.s[0];x.c='ディシア';x.b={};aRender()}")
+    page.evaluate("()=>{const x=AS.s[0];x.c='ディシア';x.b={};AS.s[1].c=null;aRender()}")
     box(315).check()
     box(316).check()
     layers=page.locator('#aBf input[data-bn*="黄金を裂く焔爪"]')
@@ -662,7 +662,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # 固有天賦の追撃は突破前は出さない（魔導秘儀・異邦の共鳴は突破不要）
     lo,hi=setc('フィッシュル',0,[],'x.cl=0'),setc('フィッシュル',0,[],'x.cl=13')
     assert not any('固有' in k for k in lo) and {'3|固有 聖裁の雷','3|固有 断罪の雷影'}<=set(hi)
-    assert '3|固有 魔導秘儀・落雷' in setc('レザー',0,[],'x.cl=0')
+    assert '3|固有 魔導秘儀・落雷' not in setc('レザー',0,[],'x.cl=0')
+    assert '3|固有 魔導秘儀・落雷' in setc('レザー',0,[],"x.cl=0;AS.s[1].c='モナ'")
     page.evaluate("()=>{const x=AS.s[0];x.cl=13;x.b={};for(const g of AS.s.slice(1)){g.c=null;g.b={};g.inf={}}aRender()}")
     # ヌヴィレット：突破1（658）と2凸（660）の層数は共有（2026-12-21 ユーザー指定）
     setc('ヌヴィレット',2)

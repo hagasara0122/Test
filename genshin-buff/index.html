@@ -3415,6 +3415,7 @@ function hitBonus(R,c,k,a,ty,el){
  scope(el!=='物理',696,697);
 
  switch(c){
+ case 'ウェンティ':scope(k==='s'&&n==='1回押しダメージ',52);break;
  case '夢見月瑞希':scope(k==='s'&&n.startsWith('継続攻撃'),18);break;
  case '早柚':
    scope(n.includes('旋舞蹴')&&n.includes('一回押し'),87);
@@ -3856,7 +3857,7 @@ function extraHits(x,R,direct){
    hit('固有 聖裁の雷',N(6)*1.527,'ca');hit('固有 断罪の雷影',80,'etc');
    hit('1凸 鴉の目',22,'etc',1,'物理');hit('4凸 夜の幻現',222,'etc');hit('6凸 オズ連携',30,'etc');break;
  case '北斗':hit('2凸 雷斫り・追加対象',B(1),'bu',2);hit('4凸 雷の追撃',20,'etc');break;
- case 'レザー':hit('固有 魔導秘儀・落雷',150);hit('6凸 落雷',100);break;
+ case 'レザー':if(hasMagic())hit('固有 魔導秘儀・落雷',150);hit('6凸 落雷',100);break;
  case 'リサ':hit('4凸 薔薇の雷光・1本（全1〜3本）',B(0),'bu');break;
  case 'マーヴィカ':
    if(mavBurst(x)){
@@ -3869,9 +3870,9 @@ function extraHits(x,R,direct){
  case 'リネ':hit('1凸 追加のクラッカーバレット',N(12),'ca');hit('6凸 クラッカーバレット・重奏',N(12)*.8,'ca');break;
  case '宵宮':if(boosted(x))normals('6凸 熾焔の矢の60%（確率50%）',5,.6,'炎');break;
  case 'クレー':
-   hit('固有 魔導秘儀・通常3段目の追加ポンポン轟撃',N(3),'ca',1,own,50-R.byId(329));
+   if(hasMagic())hit('固有 魔導秘儀・通常3段目の追加ポンポン轟撃',N(3),'ca',1,own,50-R.byId(329));
    hit('1凸 火花',B(0)*1.2,'bu');hit('4凸 爆発終了時',555,'etc',1,own,R.byId(333));
-   hit('6凸 魔導秘儀・ポンポン轟撃',N(3),'ca',1,own,50-R.byId(329));break;
+   if(hasMagic())hit('6凸 魔導秘儀・ポンポン轟撃',N(3),'ca',1,own,50-R.byId(329));break;
  case 'シュヴルーズ':hit('2凸 連鎖殉爆',120,'sk',2);break;
  case '煙緋':hit('固有 重撃会心時',80,'ca');break;
  case 'ベネット':hit('4凸 追加攻撃・2段目の135%',S(1,1)*1.35,'sk');break;
@@ -4237,8 +4238,10 @@ function legacyGuess(r){const [, , ,k,,t]=r,el=(t.match(/(炎|水|氷|雷|風|�
 // 解放条件：命ノ星座は凸数、突破1はLv20突破後（段階2）、突破4はLv60突破後（段階8）。
 // 未登録のLvは直前の倍率で補わない。天賦データ到着前も未確定として扱う。
 function anastasyaBurstBuff(x){return parseFloat(DATA[x.c]?.tl?.b?.rows?.[1]?.[1]?.[x.tl[2]-1])}
+const magicRequired=new Set([49,50,92,93,258,259,1281,1282,330,419,421,277,486,681]);
 function bLock(r,x){
  const id=r[7]?.id;
+ if(magicRequired.has(id)&&!hasMagic())return '魔導キャラが2名必要';
  if(id===30||id===121||id===194)return '各段階の倍率に反映済み';
  if([1249,1250].includes(id)&&x.cl<2)return 'Lv20突破後で解放';
  if(id===1246&&!Number.isFinite(anastasyaBurstBuff(x)))return 'この天賦Lvの倍率は未登録です';
@@ -4253,7 +4256,7 @@ function bLock(r,x){
 // ヴォジャニーツァ突破4の616・617は615と同じ効果の分割行なので出さない（615が星拡散・水・氷をまとめて計算。2026-12-20 ユーザー指定）
 // ムアラニのビッグウェーブ（640）は639で3層を選んだときに自動加算するので出さない（2026-12-21 ユーザー指定）
 // 8・9（ファルカ疾風怒涛）・185（ヴァレサ猛烈パッション突進）・210（八重神子の階位）は強化後の倍率が天賦の表に別行であるので計算では使わない（2026-12-21 ChatGPT点検の指摘）
-const calcHiddenIDs=new Set([586,576,579,580,582,583,348,616,617,640,8,9,185,210,1101]);
+const calcHiddenIDs=new Set([420,422,586,576,579,580,582,583,348,616,617,640,8,9,185,210,1101]);
 const bRows=x=>((ABD&&x.c&&ABD.c[x.c])||[]).filter(r=>!calcHiddenIDs.has(r[7]?.id));
 // アルレッキーノ：特殊強化の命の契約（inf.bond）と6凸（303）の命の契約を一致させる（2026-12-20 ユーザー指定）
 const arleC6=x=>{if(x.c!=='アルレッキーノ')return null;const r=bRows(x).find(r=>r[7]?.id===303),v=r&&x.b[bId(r)];return v?v[2]:null};
@@ -4464,6 +4467,9 @@ function additionBrief(r,x){
 }
 function briefEffect(r,x,get){
  const {id:i,keys}=r[7];
+ if(i===52)return '元素スキル一回押しのダメージを3倍にする';
+ if(i===419)return '陽華を創造後20秒間、味方全員の通常・重撃・落下・スキル・爆発ダメージがアルベドの防御力1000ごとに+4%（最大12%）';
+ if(i===421)return '銀華を創造後20秒間、魔導キャラの通常・重撃・落下・スキル・爆発ダメージがアルベドの防御力1000ごとに+10%（最大30%）';
  if(COLUP[i]&&x?.c==='コロンビーナ')return '+'+r[7].value+'%';
  if(i===278)return '攻撃力+300（スキルの上限外）・聖祝の導きを持つキャラの元素に対応する敵の元素耐性-25%';
  if(i===682)return '感電・月感電・蒸発・水元素の拡散・月結晶のダメージ+15%（待機中の発動は+24%）・凍結時間+15%';
@@ -4546,7 +4552,7 @@ function aBf(){enhancementPanel(AS.s[AS.i]);const el=$('aBf');if(!el)return;cons
   // コロンビーナ1〜6凸の月反応ダメージ向上は凸バフの先頭に6つまとめる（2026-12-20 ユーザー指定）
   if(x.c==='コロンビーナ'){const K='命ノ星座 月反応ダメージ向上',M=new Map();for(const [k,v] of G){if(k.startsWith('命ノ星座')&&!M.has(K))M.set(K,[]);M.set(k,v)}if(!M.has(K))M.set(K,[]);G.clear();for(const [k,v] of M)G.set(k,v)}
   R.forEach(r=>{const k=COLUP[r[7]?.id]&&x.c==='コロンビーナ'?'命ノ星座 月反応ダメージ向上':r[0];if(!G.has(k))G.set(k,[]);G.get(k).push(r)});
-  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+starTip+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${s==='命ノ星座 月反応ダメージ向上'?'':esc(L[0][1])}</small></h4>${s==='命ノ星座 月反応ダメージ向上'?`<p class="anote">月感電・月開花・月結晶のダメージ向上（味方）。チェックした凸の合計を適用します。</p>`:''}${L.map(r=>{const id=bId(r),v=x.b[id],lk=bLock(r,x),c=KC[bType(r)]||'#888',sc=BSC[r[6]]||['',''];
+  el.innerHTML=`<p class="abfe">出場中は左端の1人、待機中は残りの3人です。常時効果は自動で加算します。発動中の条件付き効果を選んでください。固有技の補正は対応する攻撃種で計算します。</p>`+starTip+merit+[...G].filter(([,L])=>L.length).map(([s,L])=>`<div class="abfg"><h4>${esc(s)}<small>${s==='命ノ星座 月反応ダメージ向上'?'':esc(L[0][1])}</small></h4>${s==='命ノ星座 月反応ダメージ向上'?`<p class="anote">月感電・月開花・月結晶のダメージ向上（味方）。チェックした凸の合計を適用します。</p>`:''}${L.map(r=>{const id=bId(r),lk=bLock(r,x),v=lk&&magicRequired.has(r[7]?.id)?null:x.b[id],c=KC[bType(r)]||'#888',sc=BSC[r[6]]||['',''];
     if(r[7]?.id===394){
       const effects='岩：全ダメージバフ+50%・スキルによる岩耐性ダウン<br>炎：攻撃力+45%<br>水：HP上限+45%<br>氷：会心ダメージ+60%';
       return `<div class="abf" data-bid="${esc(id)}"><label class="abfl"><input type="checkbox" data-bc="${esc(id)}"${v?' checked':''} aria-label="燎原リミックス"><span class="abfm"><span class="abft">各キャラの元素に応じて適用</span><span class="abfx" style="--c:${c}">${effects}</span><span class="abfn">${xilonenSkill(x)?xilonenTypes()<2?'炎・水・氷・雷が2種類未満のため岩元素のみ有効':'':'元素スキルのチェック中のみ有効'}</span></span></label></div>`;
@@ -4598,8 +4604,8 @@ const bScale={
  211:['em',.15],221:['er',.4,Infinity,100],234:['er',.35,70],235:['er',.35,70],
  255:['base','s1'],256:['base','s1'],285:['atk',.03,75],323:['hp','s1'],346:['hp',.001,40],
  358:['def',.5],359:['base','b2'],370:['def',.05],373:['def',.007,14],374:['def',.007,14],
- 384:['def',.007,14],385:['def',.007,14],411:['def','b0'],419:['def',.004,12],420:['def',.004,12],
- 421:['def',.01,30],422:['def',.01,30],450:['def','b1'],461:['def','b2'],463:['def',.5],
+ 384:['def',.007,14],385:['def',.007,14],411:['def','b0'],419:['def',.004,12],
+ 421:['def',.01,30],450:['def','b1'],461:['def','b2'],463:['def',.5],
  1248:['atk',.007,14],467:['atk',.007,14],468:['atk',.007,14],474:['atk',.08,160],475:['atk',.08,160],
  476:['atk',.007,14],477:['atk',.007,14],518:['atk','s2'],563:['cr',.15,15],
  591:['atk',.08,160],593:['atk',.0035,7],594:['atk',.0035,7],607:['em',.15],608:['em',.1],
@@ -4657,7 +4663,7 @@ function bApplies(r,g,x,opt={}){
  return AS.s[opt.recipient-1]===x;
 }
 // 同じ効果の説明と数値が別々に強調されている場合や上位効果が置き換える場合の共通ID。
-const bGroup={101:97,444:438,445:439,446:440,596:595,1284:508,1266:1265,1271:1270,9:8,42:41,197:195,69:68,70:68,71:68,204:203,261:260,263:260,312:311,313:311,371:370,372:370,400:399,404:403,425:424,433:432,434:432,435:432,458:457,459:457,483:482,488:484,543:542,544:542,570:569,571:569,586:585,616:615,617:615,648:647,4:3,34:32,59:58,99:98,111:110,123:122,174:173,177:172,182:181,184:183,199:198,235:234,239:238,240:238,256:255,374:373,385:384,391:390,420:419,422:421,468:467,475:474,477:476,594:593,626:625,1101:1100};
+const bGroup={101:97,444:438,445:439,446:440,596:595,1284:508,1266:1265,1271:1270,9:8,42:41,197:195,69:68,70:68,71:68,204:203,261:260,263:260,312:311,313:311,371:370,372:370,400:399,404:403,425:424,433:432,434:432,435:432,458:457,459:457,483:482,488:484,543:542,544:542,570:569,571:569,586:585,616:615,617:615,648:647,4:3,34:32,59:58,99:98,111:110,123:122,174:173,177:172,182:181,184:183,199:198,235:234,239:238,240:238,256:255,374:373,385:384,391:390,468:467,475:474,477:476,594:593,626:625,1101:1100};
 function bTeam(){return AS.s.filter(y=>y.c).map(y=>cBy(y.c).el)}
 // チャスカ突破1（ID 28）：チーム内の炎・水・雷・氷の元素タイプの種類数（最大3）で自動判定（2026-12-15 ユーザー指定）
 const chascaTypes=()=>Math.min(3,new Set(bTeam().filter(e=>'炎水雷氷'.includes(e))).size);
@@ -4994,6 +5000,15 @@ fetch('buffs.json?v=audit2').then(r=>r.ok?r.json():Promise.reject()).then(d=>{AB
    }}
   // 旧保存の個別チェックを統合。以後は連動項目を個別に保持しない。
   for(const g of AS.s){
+    if(g.c==='アルベド'){
+      for(const [id,old] of [[419,420],[421,422]]){
+        const prev=d.c[g.c].find(r=>r[7]?.id===old),now=bRow(g,id);
+        if(prev&&now&&g.b[bId(prev)]){
+          g.b[bId(now)]??=g.b[bId(prev)];
+          delete g.b[bId(prev)]
+        }
+      }
+    }
     restoreNico(g);migrateClearWaters(g);syncMona(g);neuvLink(g,658);
     // ミティヤ：同時に起きない2状態が両方オンの旧保存は安定状態を残す。バレリー：突破4だけの旧保存に進撃指令を補う
     if(g.c==='ミティヤ'&&bOn(g,168)&&bOn(g,169))delete g.b[bId(bRow(g,169))];

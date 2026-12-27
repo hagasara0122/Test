@@ -138,7 +138,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       set(z,'シロネン',390,391);const h=aCalc(y);aRender();
       return [total,v,r.sum('inheal'),r.sum('d物理'),h.sum('rd炎'),h.sum('rd岩'),h.sum('rd水'),document.documentElement.scrollWidth]
     }""")
-    assert result==[752,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
+    assert result==[750,[50,50,50,0,40,40,40,20],30,75,56,0,36,375],result
     page.evaluate("""()=>{
       const [x,y,z,u]=AS.s;
       const init=(g,c)=>Object.assign(g,{c,b:{},inf:{},direct:{},tl:[10,10,10],cl:13,w:null,rx:'',st:{f:null,t:[],o:[],r:{}}});
@@ -677,8 +677,20 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       {const a=set('ローエン',[482],{482:100}).byId(482);eq('ローエン1凸',set('ローエン',[482],{482:300}).byId(482)/a,3)}
       {const R=set('バレリー',[1275,227],{227:100});eq('バレリー突破4',R.byId(227)/R.byId(1275),.9/1.3133);
        eq('バレリー40',set('バレリー',[1275,227]).byId(227)/R.byId(227),.4)}
-      add('フィッシュル6凸','フィッシュル',[259,1282],'em',180);
-      add('フィッシュル6凸攻撃','フィッシュル',[258,1281],'atkP',45);
+      for(const [name,ids] of [['ウェンティ',[49,50]],['スクロース',[92,93]],['アルベド',[419,421]],['フィッシュル',[258,259,1281,1282]],['クレー',[330]]]){
+        const r=set(name,ids);
+        for(const id of ids)eq(name+' 魔導1名 '+id,r.byId(id),0);
+        if(name==='アルベド'){
+          eq('白芒の書の項目数',bRows(x).filter(row=>row[1].includes('白芒の書')).length,2);
+          const a=set(name,ids,{},['モナ']);
+          eq('陽華と銀華',a.sum('tna'),(a.def.base+a.def.add)*.014)
+        }
+      }
+      const venti=ids=>{set('ウェンティ',ids);return hits().filter(h=>h[5]==='sk').map(h=>h[2])};
+      const beforeV=venti([]),afterV=venti([52]);
+      eq('風吹く時・一回押し',afterV[0],beforeV[0]*3);eq('風吹く時・長押し',afterV[1],beforeV[1]);
+      add('フィッシュル6凸','フィッシュル',[259,1282],'em',180,{},['モナ']);
+      add('フィッシュル6凸攻撃','フィッシュル',[258,1281],'atkP',45,{},['モナ']);
       eq('ドゥリン通常',set('ドゥリン',[282]).byId(282),20);eq('ドゥリン魔導',set('ドゥリン',[282],{},['ニコ']).byId(282),35);
       eq('リンネア4凸',set('リンネア',[379]).byId(379),50);
       {const R=set('リンネア',[375,1283]);eq('リンネア6凸',R.byId(1283)/R.byId(375),.5)}
@@ -821,6 +833,15 @@ for(const [party,n] of [[['ベネット','香菱'],30],[['ベネット','行秋'
         assert not page.evaluate("AS.s.some(g=>[g.we,g.ae].some(o=>Object.keys(o||{}).some(k=>/輝映|星拡散後/.test(k))))")
     page.unroute('**/weapons.json*')
     assert not errors,errors
+    # アルベドの旧重複欄だけがオンだった場合も統合先に復元する。
+    page.evaluate("""localStorage.gauto=JSON.stringify({s:[{c:'アルベド',b:{
+      '固有天賦|魔女からの贈り物・白芒の書|2':['auto',0,{}],
+      '固有天賦|魔女からの贈り物・白芒の書|4':['auto',0,{}]}},{c:'モナ'},{c:'胡桃'}]})""")
+    page.reload(wait_until='networkidle')
+    assert page.locator('[data-bc*="白芒の書"]:checked').count()==2
+    page.evaluate("AS.s[1].c=null;aRender()")
+    assert page.locator('[data-bc*="白芒の書"]:disabled:not(:checked)').count()==2
+    assert page.evaluate("aCalc(AS.s[0]).sum('tna')")==0
     # 天賦の到着前に装備・バフを描画しても取得済みデータを破棄しない
     page.evaluate("""localStorage.gauto=JSON.stringify({s:['アナスターシャ','ベネット','スクロース','シトラリ'].map(c=>({c,rx:'amp1',tl:[10,10,10]}))})""")
     pending=[]
