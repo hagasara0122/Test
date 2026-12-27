@@ -2992,6 +2992,7 @@ $('fPk').addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fPk').hidden)fdClose()});
 // 裏バフ（2026-12-27 ユーザー指定）：チームに入れていないキャラのバフをチーム全員に掛ける。AS.back＝{カタログID:{el:選んだ元素, up:強化}}
 // 行＝[ID, キャラ, 天賦・凸, [[キー,値],…], 条件, {el:選べる元素（値は元素の代わりに *）, up:[表示,強化後の値]}]。増やす時はここに足す（敵はrd元素・defdn、味方はatkP・atkF・em・d元素）
+const BKM=[42,44,46,48,50,52,54,56,58,60,60,60,60];
 const BKB=[56,60,64,70,74,78,84,90,95,101,106,112,119];
 const BKV=[16.5,18,19.5,21,22.5,24,25.5,27,28.5,30,31.8,33.6,35.4];
 const BACK=[
@@ -3048,6 +3049,9 @@ const BACK=[
  [135,'アルハイゼン','4凸',[['em',[30,60,90]]],'元素爆発で琢光鏡を消費した後15秒',{ch:['1枚','2枚','3枚']}],
  [152,'ティナリ','4凸',[['em',[60,120]]],'重撃を放った後8秒',{ch:['重撃後','元素反応後']}],
  [162,'コレイ','4凸',[['em',60]],'元素爆発の発動後12秒'],
+ // ダメージバフ（同日、表から選ばれた2件）
+ [40,'楓原万葉','固有天賦・風物の詩吟',[['d*',4]],'拡散・星拡散反応後8秒。熟知1につき0.04%（複数の元素を選択可）',{el:['炎','水','氷','雷'],multi:1,hp:800,hpl:'楓原万葉の元素熟知'}],
+ [1100,'モナ','元素爆発・星異',[['dAll',BKM]],'元素爆発の泡影の解除後4〜5秒（敵に付く）',{lv:1}],
  // 武器・聖遺物の4セット（2026-12-27 ユーザー指定の表で選ばれたもの）。gear＝w/a、ref＝精錬1〜5の値、hp＝装備者のHP上限×%、lv＝天賦Lv別の値、ch＝選択肢別の値、one＝1人だけ、song＝千年の大楽章（同じ種類は最大値だけ）
  [733,'聖顕の鍵','片手剣',[['em',[.2,.25,.3,.35,.4]]],'壮大な詩篇が3層になった後20秒',{gear:'w',ref:1,hp:40000}],
  [739,'蒼古なる自由への誓い','片手剣',[['atkP',[20,25,30,35,40]],['tna',[16,20,24,28,32]],['tca',[16,20,24,28,32]],['tpl',[16,20,24,28,32]]],'元素反応で欠片を2枚集めた後12秒',{gear:'w',ref:1,song:1}],
@@ -3079,14 +3083,14 @@ const bkOpt=r=>{const o=bkGet()[r[0]]||{},p=r[5]||{},es=p.el?p.el.filter(e=>(o.e
 // 選んだ元素・精錬・Lvなどを反映した [キー,値]
 const bkNum=(p,o,v)=>{if(Array.isArray(v))v=v[(p.ref?o.r:p.lv?o.lv:o.m)-1];if(p.upAdd&&o.up)v+=p.up[1];v+=o.n||0;if(p.hp!=null)v=v*o.hp/100;return Math.round(v*100)/100};
 const bkVals=r=>{const o=bkOpt(r),p=r[5]||{};return r[3].flatMap(([k,v])=>(k.endsWith('*')?[...o.el].map(e=>k.replace('*',e)):[k]).map(q=>[q,o.up&&!p.upAdd?p.up[1]:bkNum(p,o,v)]))};
-const BKT={tna:'通常攻撃ダメージ',tca:'重撃ダメージ',tpl:'落下攻撃ダメージ','星反応':'星反応ダメージ','月反応':'月反応ダメージ',shield:'シールド強化',atkP:'攻撃力',atkF:'攻撃力',em:'元素熟知',defdn:'敵の防御力'};
-const bkHas=(r,f)=>!f||f==='all'||(f==='sel'?!!bkGet()[r[0]]:r[3].some(([k])=>(k.endsWith('*')?r[5].el.map(e=>k.replace('*',e)):[k]).some(q=>f==='atk'?q==='atkP'||q==='atkF':f==='etc'?/^(tna|tca|tpl|tsk|tbu|星反応|月反応)$/.test(q):q===f)));
+const BKT={dAll:'与えるダメージ',tna:'通常攻撃ダメージ',tca:'重撃ダメージ',tpl:'落下攻撃ダメージ','星反応':'星反応ダメージ','月反応':'月反応ダメージ',shield:'シールド強化',atkP:'攻撃力',atkF:'攻撃力',em:'元素熟知',defdn:'敵の防御力'};
+const bkHas=(r,f)=>!f||f==='all'||(f==='sel'?!!bkGet()[r[0]]:r[3].some(([k])=>(k.endsWith('*')?r[5].el.map(e=>k.replace('*',e)):[k]).some(q=>f==='atk'?q==='atkP'||q==='atkF':q==='dAll'?BKE.includes(f.slice(1))&&f[0]==='d':f==='etc'?/^(tna|tca|tpl|tsk|tbu|星反応|月反応)$/.test(q):q===f)));
 const bkOn=x=>{const o=bkGet();return BACK.filter(r=>o[r[0]]&&!bkIn(r))};
 const bkElig=(r,x)=>{const p=r[5]||{};return !x?.c||(!p.elc||resoEl(x)===bkOpt(r).el)&&(!p.mag||witches.has(x.c))};
 const bkFor=(r,k,x)=>!bkAE(k)||bkElig(r,x)&&bkOpt(r).to.includes(String(AS.s.indexOf(x)));
 // 装備者のステータスを参照する変換系は、変換元の計算（preliminary）には入れない
 function backAdd(x,add,preliminary){for(const r of bkOn(x)){const p=r[5]||{};if(p.song||(preliminary&&p.hp!=null))continue;
- for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!p.own||k==='d'+resoEl(x)))add(k,v,'裏バフ：'+r[1]+(p.gear?'':'・'+r[2]))}}
+ for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!p.own||k==='d'+resoEl(x)))for(const q of k==='dAll'?AEP.map(e=>'d'+e):[k])add(q,v,'裏バフ：'+r[1]+(p.gear?'':'・'+r[2]))}}
 // 千年の大楽章はチームの装備と裏バフを合わせて種類ごとに最大値だけ
 function backSong(x,ex){for(const r of bkOn(x))if(r[5]?.song)for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!ex[k]||v>ex[k][0]))ex[k]=[v,'裏バフ：'+r[1]]}
 const bkName=k=>BKT[k]||(k.startsWith('rd')?(k==='rd物理'?'物理':k.slice(2)+'元素')+'耐性':(k==='d物理'?'物理':k.slice(1)+'元素')+'ダメージ');
@@ -3113,6 +3117,8 @@ function backList(){
 function backTotal(){
  const P=AS.s.map((x,i)=>({x,i,R:x.c?aCalc(x):null})).filter(p=>p.R&&p.R!=='load').map(p=>{const m={};
   for(const [k,L] of Object.entries(p.R.S)){let v=0,on=false;for(const [l,n] of L)if(String(l).startsWith('裏バフ：')){v+=n;on=true}if(on)m[k]=Math.round(v*100)/100}
+  // 全元素・物理に同じだけ掛かる分は「与えるダメージ」1つにまとめる
+  const a=Math.min(...AEP.map(e=>m['d'+e]||0));if(a>0){m.dAll=a;for(const e of AEP){const v=Math.round((m['d'+e]-a)*100)/100;if(v)m['d'+e]=v;else delete m['d'+e]}}
   return {...p,m}});
  if(!P.length)return '<p class="anote">チームにキャラを入れると合計値が出ます。</p>';
  const ks=[...new Set(P.flatMap(p=>Object.keys(p.m)))].sort((a,b)=>bkAE(b)-bkAE(a)),cm=ks.filter(k=>!bkAE(k)&&P.every(p=>p.m[k]===P[0].m[k]));

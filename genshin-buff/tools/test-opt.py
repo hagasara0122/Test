@@ -167,7 +167,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     r0=rd('rd炎');s0=rd('rd水')
     fl=lambda n:(page.click('#bkF + .ddb'),page.locator('.ddl:not([hidden]) button').get_by_text(n,exact=True).click())
     assert page.locator('.bkr').count()==0;fl('選択中');assert '選択中の裏バフはありません' in page.inner_text('#bkL')
-    fl('すべて');assert page.locator('.bkr').count()==70;print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
+    fl('すべて');assert page.locator('.bkr').count()==72;print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
     page.locator('#backPanel').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back0.png');fl('絞り込みを選択');assert page.locator('.bkr').count()==0
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
@@ -184,8 +184,9 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     dd=rd('defdn');page.locator('[data-back="332"]').check();page.locator('[data-back="144"]').check();assert [b-a for a,b in zip(dd,rd('defdn'))]==[53]*len(dd)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/def.png')
     page.locator('[data-back="332"]').uncheck();page.locator('[data-back="144"]').uncheck()
-    page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('物理ダメージバフ',exact=True).click()
-    assert 'まだ登録されていません' in page.inner_text('#bkL')
+    fl('物理ダメージバフ');assert page.locator('.bkr').count()==1 and 'モナ' in page.inner_text('#bkL')
+    fl('草元素ダメージバフ');assert page.locator('[data-back="1100"]').count()==1
+    page.fill('#bkQ','存在しない');assert 'まだ登録されていません' in page.inner_text('#bkL');page.fill('#bkQ','')
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('すべて',exact=True).click()
     page.locator('[data-back="282"]').check();page.click('[data-backup="282"]')
     assert [b-a for a,b in zip(r0,rd('rd炎'))]==[75]*len(r0)
@@ -249,6 +250,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     ck(332);ck(144);tt=[t.replace('\n','') for t in page.locator('#bkT .bkz').all_inner_texts()]
     assert tt[0]=='共通敵の防御力-53%' and '攻撃力+20%' in tt[1] and '攻撃力+1,390' in tt[1] and '元素熟知+290' in tt[1] and tt[2:]==['オフ1元素熟知+50','オフ2元素熟知+50'],tt
     sl(91,'hp',2000);assert '元素熟知+490' in page.inner_text('#bkT');sl(91,'hp',1000)
+    page.locator('#bkS').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/tot.png')
+    d0,p0,g0=rd('d炎'),rd('d物理'),rd('d水');ck(1100);ck(40);sl(40,'hp',1000);assert df('d炎',d0)==[100]*3 and df('d物理',p0)==[60]*3 and df('d水',g0)==[60]*3
+    page.click('[data-backel="40"][data-el="水"]');assert df('d水',g0)==[100]*3
+    t0=page.locator('#bkT .bkz').first.inner_text().replace('\n','');assert '与えるダメージ+60%' in t0 and '炎元素ダメージ+40%' in t0 and '水元素ダメージ+40%' in t0 and '物理' not in t0,t0
     page.locator('#bkS').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200);page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/tot.png')
     assert page.evaluate('document.documentElement.scrollWidth')==375
     page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"319\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
