@@ -41,7 +41,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
       function run(p,rate){
         x.man={rate,mul:20};
         tl.n.rows=[['1段ダメージ',Array(15).fill((50+p)+'%')]];
-        tl.s.rows=['HP','防御力','元素熟知','攻撃力'].map((stat,i)=>['スキルダメージ'+i,Array(15).fill((20+p)+'%'+stat+(i===3?'+'+(10+p)+'%HP':''))]);
+        tl.s.rows=['HP','防御力','元素熟知','攻撃力'].map((stat,i)=>['スキルダメージ'+i,Array(15).fill((20+p)+'%'+stat+(i===3?'+10%HP':''))]);
         aDmg();
         return hits().filter(g=>g.g<2).flatMap(g=>g.r.map(r=>r[2]));
       }

@@ -4181,13 +4181,9 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       // 雷電将軍の願力（220）は夢想の一太刀に1つ目、夢想の一心の攻撃に2つ目の係数（2026-12-21 ChatGPT点検の指摘）
       if(x.c==='雷電将軍'&&k==='b'){const p=String(D.tl.b.rows[1]?.[1]?.[lv-1]||'').split('/').map(parseFloat);if(p[0]>0&&p[1]>=0)a={...a,raiden:p[1]/p[0]}}
       const hitSum=hitBonus(R,x.c,k,a,ty,el2);
-      // 手入力は特殊乗算の前に、元の参照ステータスごとに一度だけ加算する。
+      // 手入力は複合倍率でも特殊乗算前に先頭の倍率へ1回だけ加算する。
       const manualRate=R.sum('manualRate'+ty);
-      if(manualRate){
-        const rates=new Map();
-        for(const [q,m] of a.t)rates.set(q,(rates.get(q)??manualRate)+m);
-        a={...a,t:[...rates]};
-      }
+      if(manualRate)a={...a,t:a.t.map(([q,m],i)=>[q,i===0?m+manualRate:m])};
       const skillBonus=a.bonus||0;
       // ヴォジャニーツァの悠久の歌（613）は爆発のHP倍率に直接加算（2026-12-20 ユーザー指定。攻撃力参照の倍率アップにしない）
       const vojB=x.c==='ヴォジャニーツァ'&&k==='b'?R.byId(613):0;
