@@ -165,7 +165,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     rd=lambda k:page.evaluate("k=>AS.s.filter(g=>g.c).map(g=>aCalc(g).sum(k))",k)
     page.evaluate("AS.s[0].c='胡桃';AS.s[1].c='フリーナ';AS.back={};aRender()");page.wait_for_timeout(400)
     r0=rd('rd炎');s0=rd('rd水')
-    assert page.locator('.bkr').count()==46
+    assert page.locator('.bkr').count()==70
     page.fill('#bkQ','しゅゔ');assert page.locator('.bkr').count()==1
     page.locator('[data-back="345"]').check();assert [b-a for a,b in zip(r0,rd('rd炎'))]==[40]*len(r0),(r0,rd('rd炎'))
     page.fill('#bkQ','')
@@ -174,7 +174,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     page.locator('[data-back="1076"]').check();page.click('[data-backel="1076"][data-el="水"]')
     assert [b-a for a,b in zip(s0,rd('rd水'))]==[20]*len(s0)
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('攻撃力バフ',exact=True).click()
-    assert page.locator('.bkr').count()==8
+    assert page.locator('.bkr').count()==18
     page.click('#bkF + .ddb');page.locator('.ddl:not([hidden]) button').get_by_text('防御デバフ',exact=True).click()
     assert page.locator('.bkr').count()==6 and 'マーヴィカ' not in page.inner_text('#bkL')
     dd=rd('defdn');page.locator('[data-back="332"]').check();page.locator('[data-back="144"]').check();assert [b-a for a,b in zip(dd,rd('defdn'))]==[53]*len(dd)
@@ -227,6 +227,23 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[380,320]
     page.evaluate("AS.s[1].st.f='翠緑の影';aRender()");assert page.locator('[data-back="1124"]').is_disabled()
     page.evaluate("AS.s[1].st.f=null;AS.back={};aRender()")
+    # キャラの攻撃力・熟知：重ね数・Lv×入力値・1凸・元素/魔導の限定
+    page.evaluate("AS.s[2].c='ニィロウ';AS.back={};aRender()");page.wait_for_timeout(300)
+    e0,a0,f0=rd('em'),rd('atkP'),rd('atkF')
+    sl=lambda i,k,v:page.evaluate("([i,k,v])=>{const t=document.querySelector(`[data-bki=\"${i}\"][data-k=${k}]`);t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}",[i,k,v])
+    ck(319);assert df('atkP',a0)[0]==10;sl(319,'n',10);assert df('atkP',a0)==[20,0,0]
+    ck(359);sl(359,'hp',1000);assert df('atkF',f0)==[1010,0,0],df('atkF',f0);page.click('[data-backup="359"]');sl(359,'lv',13);assert df('atkF',f0)==[1390,0,0]
+    ck(91);sl(91,'hp',1000);assert df('em',e0)==[200,0,0]
+    ck(90);assert df('em',e0)==[250,0,0] and page.locator('[data-bkto="90"][data-v="1"]').is_disabled()
+    page.click('[data-backel="90"][data-el="水"]');page.click('[data-bkto="90"][data-v="1"]');page.click('[data-bkto="90"][data-v="2"]');assert df('em',e0)==[200,50,50]
+    ck(61);assert page.locator('[data-bkto="61"][data-v="0"]').is_disabled() and df('atkP',a0)==[20,0,0]
+    assert page.locator('[data-back="661"]').is_disabled()
+    ck(135);page.click('[data-bkn="135"][data-v="3"]');assert df('em',e0)==[290,50,50]
+    assert page.evaluate('document.documentElement.scrollWidth')==375
+    page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"319\"]').closest('.bkr');e.scrollTop=t.offsetTop-e.offsetTop;scrollTo(0,e.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
+    page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back3.png')
+    sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[290,50,50]
+    page.evaluate("AS.back={};aRender()")
     assert not errors,errors
     print('OK 8 characters, reactions, all 32 combinations, top 3, apply, 375px')
     browser.close()

@@ -648,7 +648,7 @@ foot{display:block}
 #bkL .weCheck{margin-top:0}.bkr.lk{opacity:.45}.bkt{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:400;line-height:1.4}
 .bkt b small{margin-left:6px;font-weight:400}.bkt em{font-style:normal;color:var(--gold2);font-size:13px}.bkt small{font-size:11px;color:var(--mute)}
 .bko{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px}.bko .aseg button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
-.bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:4px}.bkto .aic{flex:none}
+.bkl{font-size:12px;color:var(--mute)}.bkto button{flex:1;min-width:0;padding:4px}.bko input[type=range]{width:100%;margin:6px 0;accent-color:var(--gold)}.bkto .aic{flex:none}.bkto button:disabled{opacity:.35}
 .bkh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}.bkh input{width:130px;height:38px;border:1px solid var(--line);border-radius:8px;background:#1f1f25;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .amanh{margin:14px 0 6px;font-size:13px;color:var(--gold2)}
 .aman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -2087,7 +2087,7 @@ const cIc=(c,s)=>`<span class="aic ${rcl(c)}" style="width:${s}px;height:${s}px"
 const wIc=(w,s)=>`<span class="aic" style="width:${s}px;height:${s}px;background:${WG[w.r]||WG[1]}">${wim(w,s,'')}</span>`;
 const eln=c=>c.el==='全'?'全元素':c.el+'元素';
 const dawnStage='通常攻撃・元素スキル・元素爆発の強化段階';
-try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{}),...(typeof v.to==='string'?{to:v.to}:{}),...Object.fromEntries(['r','lv','m','hp'].filter(q=>Number.isFinite(v[q])).map(q=>[q,v[q]]))}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
+try{const o=JSON.parse(localStorage.getItem('gauto')||'{}');if(typeof o.moonSource==='string')AS.moonSource=o.moonSource;if(['炎','水','氷','風','雷','岩','草'].includes(o.oil))AS.oil=o.oil;{const f=o.food&&typeof o.food==='object'?o.food:(o.s||[]).map(y=>y&&y.food).find(f=>f&&typeof f==='object');if(f){AS.food={};for(const g of ['atk','def'])if(typeof f[g]==='string')AS.food[g]=f[g]}}if(o.reso&&typeof o.reso==='object')AS.reso={geo:!!o.reso.geo,d30:!!o.reso.d30,d20:!!o.reso.d20};if(o.back&&typeof o.back==='object'&&!Array.isArray(o.back)){AS.back={};for(const [k,v] of Object.entries(o.back))if(/^\d+$/.test(k)&&v&&typeof v==='object')AS.back[k]={...(typeof v.el==='string'?{el:v.el}:{}),...(v.up===true?{up:true}:{}),...(typeof v.to==='string'?{to:v.to}:{}),...Object.fromEntries(['r','lv','m','n','hp'].filter(q=>Number.isFinite(v[q])).map(q=>[q,v[q]]))}}if(polarField(o.polar).buff)AS.polar=o.polar;if(o.star&&typeof o.star==='object'&&!o.starOld)for(const k in AS.star)AS.star[k]=o.star[k]===true;else AS.starOld=Array.isArray(o.starOld)?o.starOld:(o.s||[]).map(y=>y&&y.direct&&y.direct.mode||'');if(['炎','水','氷'].includes(o.field))AS.field=o.field;if(o.i>=0&&o.i<AN)AS.i=o.i|0;if(o.e&&typeof o.e==='object'){if(['normal','ichi','scara'].includes(o.e.k))AS.e.k=o.e.k;const l=+o.e.lv;if(Number.isInteger(l)&&l>=1)AS.e.lv=Math.min(l,120);const r=+o.e.r;if(o.e.r!=null&&Number.isFinite(r))AS.e.r=Math.max(-200,Math.min(400,Math.round(r)))}
   (o.s||[]).slice(0,AN).forEach((x,k)=>{if(x&&typeof x.c==='string'&&cBy(x.c)){AS.s[k].c=x.c;AS.s[k].w=typeof x.w==='string'?x.w:null;const y=AS.s[k];if(x.man&&typeof x.man==='object'){y.man={};for(const [k,v] of Object.entries(x.man))if(Number.isFinite(+v)&&+v)y.man[k]=+v}if(x.inf)y.inf={on:x.inf.on===true,extra:x.inf.extra===true,bond:Math.max(30,Math.min(200,+x.inf.bond||100)),el:['炎','水','氷','雷','草','風','岩'].includes(x.inf.el)?x.inf.el:'炎'};
     if(x.we&&typeof x.we==="object")y.we={...x.we};
     if(y.w==='暁を告げる歴史'&&y.we&&y.we[dawnStage]==null){
@@ -2990,6 +2990,7 @@ $('fPk').addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fPk').hidden)fdClose()});
 // 裏バフ（2026-12-27 ユーザー指定）：チームに入れていないキャラのバフをチーム全員に掛ける。AS.back＝{カタログID:{el:選んだ元素, up:強化}}
 // 行＝[ID, キャラ, 天賦・凸, [[キー,値],…], 条件, {el:選べる元素（値は元素の代わりに *）, up:[表示,強化後の値]}]。増やす時はここに足す（敵はrd元素・defdn、味方はatkP・atkF・em・d元素）
+const BKB=[56,60,64,70,74,78,84,90,95,101,106,112,119];
 const BKV=[16.5,18,19.5,21,22.5,24,25.5,27,28.5,30,31.8,33.6,35.4];
 const BACK=[
  [282,'ドゥリン','固有天賦・顕現せし光霊',[['rd炎',20],['rd*',20]],'白焔の龍の時、炎元素の反応後6秒（炎と反応した元素）',{el:['雷','草','風','岩'],up:['魔導秘儀が発動中（35%）',35]}],
@@ -3020,6 +3021,31 @@ const BACK=[
  [270,'レザー','4凸',[['defdn',15]],'スキル一回押しが命中後7秒'],
  [273,'リサ','固有天賦・静電気フィールド',[['defdn',15]],'元素爆発の攻撃後10秒'],
  [144,'ナヒーダ','2凸',[['defdn',30]],'蘊種印の敵が激化系の反応を受けた後8秒'],
+ // 攻撃力・熟知（2026-12-27 ユーザーの表で選ばれたもの）。n＝[表示,最小,最大,初期]（値に足す段数）、hp＋hpl＝入力するステータス×%、up＋upAdd＝選ぶと%を足す、elc＝選んだ元素のキャラだけ、mag＝魔導キャラだけ
+ [319,'宵宮','固有天賦・炎昼の風物詩',[['atkP',10]],'元素爆発の発動後15秒',{n:['袖火百景図の重ねた数',0,10,0]}],
+ [359,'ベネット','元素爆発',[['atkF',BKB]],'元素爆発の鼓舞エリア内（12秒）',{lv:1,hp:800,hpl:'ベネットの基礎攻撃力（武器込み）',up:['1凸（基礎攻撃力の+20%）',20],upAdd:1}],
+ [361,'香菱','固有天賦・激辛唐辛子',[['atkP',10]],'唐辛子を拾った後10秒（拾った1人）',{one:1}],
+ [367,'アンバー','6凸',[['atkP',15]],'元素爆発の発動後10秒'],
+ [528,'アーロイ','固有天賦・戦闘オーバーライド',[['atkP',8]],'コイル効果の獲得後10秒'],
+ [223,'雷電将軍','4凸',[['atkP',30]],'夢想の一心状態の終了後10秒'],
+ [247,'オロルン','6凸',[['atkP',[10,20,30]]],'顕象超感覚の発動後9秒',{ch:['1層','2層','3層']}],
+ [61,'プルーネ','固有天賦・魔女狩りの誓い',[['atkP',30]],'拡散・星拡散反応後5秒（反応を起こした魔導キャラだけ）',{mag:1}],
+ [64,'プルーネ','6凸',[['atkF',350]],'鈴の鼓舞のキャラが元素反応を起こした後5秒'],
+ [414,'荒瀧一斗','4凸',[['atkP',20]],'憤怒の鬼王状態の終了後10秒'],
+ [661,'ニィロウ','固有天賦・落花廻旋の庭',[['em',100]],'金盃の豊穣のキャラが草元素攻撃を受けた後10秒'],
+ [687,'モナ','2凸',[['em',80]],'重撃が命中後12秒'],
+ [567,'ディオナ','6凸',[['em',200]],'元素爆発のエリア内でHP50%超'],
+ [252,'セトス','4凸',[['em',80]],'重撃の矢が2体以上に命中後10秒'],
+ [65,'ヤフォダ','固有天賦・ベリーの褒賞',[['em',100]],'元素爆発の治療でHP70%超の時6秒（治療を受けたキャラ）'],
+ [75,'藍硯','4凸',[['em',60]],'元素爆発の発動後12秒'],
+ [90,'スクロース','固有天賦・触媒置換術',[['em',50]],'拡散・星拡散反応後8秒（拡散した元素のキャラだけ）',{el:['炎','水','氷','雷'],elc:1}],
+ [91,'スクロース','固有天賦・小さな恵風',[['em',20]],'スキル・爆発が命中後8秒。スクロースの元素熟知の20%',{hp:800,hpl:'スクロースの元素熟知'}],
+ [418,'アルベド','固有天賦・ホムンクルスの天智',[['em',125]],'元素爆発の発動後10秒'],
+ [426,'アルベド','2凸',[['em',125]],'生滅カウントを4消費した後10秒'],
+ [131,'白朮','4凸',[['em',80]],'元素爆発の発動後15秒'],
+ [135,'アルハイゼン','4凸',[['em',[30,60,90]]],'元素爆発で琢光鏡を消費した後15秒',{ch:['1枚','2枚','3枚']}],
+ [152,'ティナリ','4凸',[['em',[60,120]]],'重撃を放った後8秒',{ch:['重撃後','元素反応後']}],
+ [162,'コレイ','4凸',[['em',60]],'元素爆発の発動後12秒'],
  // 武器・聖遺物の4セット（2026-12-27 ユーザー指定の表で選ばれたもの）。gear＝w/a、ref＝精錬1〜5の値、hp＝装備者のHP上限×%、lv＝天賦Lv別の値、ch＝選択肢別の値、one＝1人だけ、song＝千年の大楽章（同じ種類は最大値だけ）
  [733,'聖顕の鍵','片手剣',[['em',[.2,.25,.3,.35,.4]]],'壮大な詩篇が3層になった後20秒',{gear:'w',ref:1,hp:40000}],
  [739,'蒼古なる自由への誓い','片手剣',[['atkP',[20,25,30,35,40]],['tna',[16,20,24,28,32]],['tca',[16,20,24,28,32]],['tpl',[16,20,24,28,32]]],'元素反応で欠片を2枚集めた後12秒',{gear:'w',ref:1,song:1}],
@@ -3047,14 +3073,15 @@ const bkInt=(v,n,d)=>Number.isInteger(v)&&v>=1&&v<=n?v:d;
 const bkAE=k=>['atkP','atkF','em'].includes(k),bkHasTo=r=>r[3].some(([k])=>bkAE(k));
 const bkTo=(r,v)=>{const t=[...new Set(String(v??''))].filter(k=>/^\d$/.test(k)&&+k<AN).sort();return !t.length?'0':r[5]?.one?t[0]:t.join('')};
 const bkOpt=r=>{const o=bkGet()[r[0]]||{},p=r[5]||{},es=p.el?p.el.filter(e=>(o.el||'').includes(e)):[];
- return {el:p.el?(es.length?(p.multi?es.join(''):es[0]):p.el[0]):'',up:!!p.up&&o.up===true,r:bkInt(o.r,5,1),lv:bkInt(o.lv,13,10),to:bkTo(r,o.to),m:bkInt(o.m,p.ch?.length||0,1),hp:Number.isFinite(o.hp)&&o.hp>=0?Math.min(o.hp,200000):p.hp}};
+ return {el:p.el?(es.length?(p.multi?es.join(''):es[0]):p.elc&&AS.s[0]?.c&&p.el.includes(resoEl(AS.s[0]))?resoEl(AS.s[0]):p.el[0]):'',up:!!p.up&&o.up===true,r:bkInt(o.r,5,1),lv:bkInt(o.lv,13,10),to:bkTo(r,o.to),m:bkInt(o.m,p.ch?.length||0,1),n:p.n?(Number.isInteger(o.n)?Math.max(p.n[1],Math.min(p.n[2],o.n)):p.n[3]):0,hp:Number.isFinite(o.hp)&&o.hp>=0?Math.min(o.hp,200000):p.hp}};
 // 選んだ元素・精錬・Lvなどを反映した [キー,値]
-const bkNum=(p,o,v)=>{if(Array.isArray(v))v=v[(p.ref?o.r:p.lv?o.lv:o.m)-1];if(p.hp!=null)v=v*o.hp/100;return Math.round(v*100)/100};
-const bkVals=r=>{const o=bkOpt(r),p=r[5]||{};return r[3].flatMap(([k,v])=>(k.endsWith('*')?[...o.el].map(e=>k.replace('*',e)):[k]).map(q=>[q,o.up?p.up[1]:bkNum(p,o,v)]))};
+const bkNum=(p,o,v)=>{if(Array.isArray(v))v=v[(p.ref?o.r:p.lv?o.lv:o.m)-1];if(p.upAdd&&o.up)v+=p.up[1];v+=o.n||0;if(p.hp!=null)v=v*o.hp/100;return Math.round(v*100)/100};
+const bkVals=r=>{const o=bkOpt(r),p=r[5]||{};return r[3].flatMap(([k,v])=>(k.endsWith('*')?[...o.el].map(e=>k.replace('*',e)):[k]).map(q=>[q,o.up&&!p.upAdd?p.up[1]:bkNum(p,o,v)]))};
 const BKT={tna:'通常攻撃ダメージ',tca:'重撃ダメージ',tpl:'落下攻撃ダメージ','星反応':'星反応ダメージ','月反応':'月反応ダメージ',shield:'シールド強化',atkP:'攻撃力',atkF:'攻撃力',em:'元素熟知',defdn:'敵の防御力'};
 const bkHas=(r,f)=>!f||r[3].some(([k])=>(k.endsWith('*')?r[5].el.map(e=>k.replace('*',e)):[k]).some(q=>f==='atk'?q==='atkP'||q==='atkF':f==='etc'?/^(tna|tca|tpl|tsk|tbu|星反応|月反応)$/.test(q):q===f));
 const bkOn=x=>{const o=bkGet();return BACK.filter(r=>o[r[0]]&&!bkIn(r))};
-const bkFor=(r,k,x)=>!bkAE(k)||bkOpt(r).to.includes(String(AS.s.indexOf(x)));
+const bkElig=(r,x)=>{const p=r[5]||{};return !x?.c||(!p.elc||resoEl(x)===bkOpt(r).el)&&(!p.mag||witches.has(x.c))};
+const bkFor=(r,k,x)=>!bkAE(k)||bkElig(r,x)&&bkOpt(r).to.includes(String(AS.s.indexOf(x)));
 // 装備者のステータスを参照する変換系は、変換元の計算（preliminary）には入れない
 function backAdd(x,add,preliminary){for(const r of bkOn(x)){const p=r[5]||{};if(p.song||(preliminary&&p.hp!=null))continue;
  for(const [k,v] of bkVals(r))if(bkFor(r,k,x)&&(!p.own||k==='d'+resoEl(x)))add(k,v,'裏バフ：'+r[1]+(p.gear?'':'・'+r[2]))}}
@@ -3068,8 +3095,9 @@ function bkCtl(r){const p=r[5]||{},o=bkOpt(r),id=r[0],n=esc(r[1]);
   +(p.up?`<div class="aseg"><button type="button" data-backup="${id}" aria-pressed="${o.up}">${p.up[0]}</button></div>`:'')
   +(p.ref?seg('r',['R1','R2','R3','R4','R5'],o.r,'精錬ランク'):'')+(p.ch?seg('m',p.ch,o.m,'状態'):'')
   +(p.lv?`<label class="alv"><span>天賦Lv <output class="alvo">Lv.${o.lv}</output></span><input type="range" min="1" max="13" step="1" value="${o.lv}" data-bki="${id}" data-k="lv" aria-label="${n}の天賦Lv"></label>`:'')
-  +(p.hp!=null?`<label class="bkh"><span>装備者のHP上限</span><input type="number" inputmode="numeric" min="0" max="200000" step="1" value="${o.hp}" data-bki="${id}" data-k="hp"></label>`:'')
-  +(bkHasTo(r)?`<span class="bkl">${r[3].every(([k])=>bkAE(k))?'':'攻撃力・熟知の'}適用先${p.one?'（1人）':'（複数可）'}</span><div class="aseg bkto" role="group" aria-label="${n}の適用先">${AS.s.map((g,i)=>{const c=g.c&&cBy(g.c),t=i?'オフ'+i:'オン';return `<button type="button" data-bkto="${id}" data-v="${i}" aria-pressed="${o.to.includes(i)}" aria-label="${i?'オフフィールド'+i:'オンフィールド'}：${c?esc(c.n):'未選択'}">${c?cIc(c,26):''}<span>${t}</span></button>`}).join('')}</div>`:'');
+  +(p.n?`<label class="alv"><span>${p.n[0]} <output class="alvo">${o.n}</output></span><input type="range" min="${p.n[1]}" max="${p.n[2]}" step="1" value="${o.n}" data-bki="${id}" data-k="n" aria-label="${n}の${p.n[0]}"></label>`:'')
+  +(p.hp!=null?`<label class="bkh"><span>${p.hpl||'装備者のHP上限'}</span><input type="number" inputmode="numeric" min="0" max="200000" step="1" value="${o.hp}" data-bki="${id}" data-k="hp"></label>`:'')
+  +(bkHasTo(r)?`<span class="bkl">${r[3].every(([k])=>bkAE(k))?'':'攻撃力・熟知の'}適用先${p.one?'（1人）':'（複数可）'}</span><div class="aseg bkto" role="group" aria-label="${n}の適用先">${AS.s.map((g,i)=>{const c=g.c&&cBy(g.c),t=i?'オフ'+i:'オン';return `<button type="button" data-bkto="${id}" data-v="${i}" ${bkElig(r,g)?'':'disabled '}aria-pressed="${bkElig(r,g)&&o.to.includes(i)}" aria-label="${i?'オフフィールド'+i:'オンフィールド'}：${c?esc(c.n):'未選択'}">${c?cIc(c,26):''}<span>${t}</span></button>`}).join('')}</div>`:'');
  return h&&`<div class="bko">${h}</div>`}
 let BKQ='',BKC='';
 function backList(){
@@ -3089,7 +3117,7 @@ function backDraw(){if($('bkL')){$('bkL').innerHTML=backList();$('bkS').innerHTM
 function backSet(id,v){const o={...bkGet()};if(v)o[id]={...(o[id]||{}),...v};else delete o[id];AS.back=o;backDraw();asv()}
 $('aPan').addEventListener('input',e=>{const t=e.target;if(t.id==='bkQ'){BKQ=t.value;backDraw()}
  if(t.dataset.bki){const id=t.dataset.bki,v=t.value===''?0:+t.value;AS.back={...bkGet(),[id]:{...(bkGet()[id]||{}),[t.dataset.k]:v}};
-  const o=t.closest('label').querySelector('output');if(o)o.textContent='Lv.'+v;t.closest('.bkr').querySelector('.bkt em').textContent=bkText(BACK.find(r=>r[0]===+id));asv()}});
+  const o=t.closest('label').querySelector('output');if(o)o.textContent=(t.dataset.k==='lv'?'Lv.':'')+v;t.closest('.bkr').querySelector('.bkt em').textContent=bkText(BACK.find(r=>r[0]===+id));asv()}});
 $('aPan').addEventListener('change',e=>{const t=e.target;
  if(t.id==='bkF'){BKC=t.value;backDraw();return}
  if(t.dataset.back){const id=t.dataset.back;backSet(id,t.checked?{}:null);$('bkL').querySelector(`[data-back="${id}"]`)?.focus({preventScroll:true})}
