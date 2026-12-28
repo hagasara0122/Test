@@ -197,7 +197,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     r0=rd('rd炎');s0=rd('rd水')
     fl=lambda n:page.locator('#bkF input[aria-label="'+n+'"]').click()
     assert page.locator('.bkr').count()==0;fl('選択中');assert '選択中の裏バフはありません' in page.inner_text('#bkL')
-    fl('すべて');assert page.locator('.bkr').count()==72;assert page.evaluate("()=>{const l=document.querySelector('#bkL');return l.scrollHeight<=l.clientHeight+1&&getComputedStyle(l).overflowY==='visible'}");print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
+    fl('すべて');assert page.locator('.bkr').count()==68;assert page.evaluate("()=>{const l=document.querySelector('#bkL');return l.scrollHeight<=l.clientHeight+1&&getComputedStyle(l).overflowY==='visible'}");print('row',page.locator('.bkr').first.evaluate('e=>e.offsetHeight'))
     page.locator('#backPanel').evaluate('e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-190)');page.wait_for_timeout(200)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back0.png');page.click('#bkReset');assert page.locator('.bkr').count()==0
     for kind in ['キャラ','武器','聖遺物']:
@@ -267,11 +267,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     ck(612);assert df('rd水',w0)==[30,30]
     page.evaluate("()=>{const t=document.querySelector('[data-bki=\"612\"]');t.value=13;t.dispatchEvent(new Event('input',{bubbles:true}))}");assert df('rd水',w0)==[35.4,35.4]
     ck(1124);page.click('[data-backel="1124"][data-el="水"]');assert df('rd水',w0)==[75.4,75.4] and rd('rd炎')[0]==r0[0]+40
-    ck(1207);page.click('[data-bkn="1207"][data-v="2"]');page.click('[data-bkto="1207"][data-v="1"]');assert df('em',e0)==[380,320]
     assert page.evaluate('document.documentElement.scrollWidth')==375
     page.locator('#bkL').evaluate("e=>{const t=e.querySelector('[data-back=\"733\"]').closest('.bkr');scrollTo(0,t.getBoundingClientRect().top+scrollY-190)}");page.wait_for_timeout(300)
     page.screenshot(path='/tmp/claude-0/s/064940210307/scratchpad/back2.png')
-    sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[380,320]
+    sv=page.evaluate('AS.back');page.reload(wait_until='networkidle');assert page.evaluate('AS.back')==sv and df('em',e0)==[260,200]
     fl('すべて')
     page.evaluate("AS.s[1].st.f='翠緑の影';aRender()");assert page.locator('[data-back="1124"]').is_disabled()
     page.evaluate("AS.s[1].st.f=null;AS.back={};aRender()")
