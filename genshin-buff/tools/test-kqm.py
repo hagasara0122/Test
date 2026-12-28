@@ -797,6 +797,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Site) as server, sync_playw
     # Playwright の click は固定タブを見える位置へスクロールしてしまうので、JS でクリックする
     page.evaluate("document.getElementById('vt-wpn').click()");page.wait_for_timeout(100);assert page.evaluate('scrollY')==0
     page.evaluate("document.getElementById('vt-main').click()");page.wait_for_timeout(100);assert abs(page.evaluate('scrollY')-y0)<2,(y0,page.evaluate('scrollY'))
+    # 風キャラの元素変化（2026-12-28 ユーザー指定）：風ではなく炎水雷氷の4行で、対応元素の耐性・バフを使う
+    bk=page.evaluate("JSON.stringify(AS.s)")
+    for c,k,w,n in [('ウェンティ',2,'付加元素',1),('楓原万葉',2,'付加元素',1),('スクロース',2,'付加元素',1),('旅人・風',2,'付加元素',1),('リネット',2,'リボンバレット',1),('鹿野院平蔵',2,'廻風真眼',1),('イファ',2,'鎮静マーク',1),('早柚',1,'追加元素',2),('プルーネ',1,'カンカン',1),('ヤフォダ',1,'ニャンコボール',1),('ヤフォダ',2,'家庭用肉球',1)]:
+        page.evaluate("c=>{AS.s.forEach(g=>g.c=null);Object.assign(AS.s[0],{c,cl:13,tl:[10,10,10],b:{},we:{},w:null});AS.i=0;aRender()}",c);page.wait_for_function("()=>aCalc(AS.s[0])!=='load'")
+        page.evaluate('aDmg0()')
+        r=page.evaluate("([k,w])=>ADP.find(p=>p.g===k).r.filter(r=>r[0].includes(w)).map(r=>[r[4],r[0].slice(-1)])",[k,w])
+        assert r==[[e,e] for e in '炎水雷氷']*n,(c,r)
+    page.evaluate("s=>{AS.s=JSON.parse(s);AS.i=0;aRender()}",bk)
     # シトラリ1凸（501）は味方・変換系を含む最終的な元素熟知の200%（2026-12-22 ユーザー指定）
     page.evaluate("""()=>{const set=(i,c,w)=>{const x=AS.s[i];x.c=c;x.cl=13;x.tl=[10,10,10];x.b={};x.we={};x.w=w||null;x.wl=13;x.wr=1};
       set(0,'フィッシュル');set(1,'シトラリ','聖顕の鍵');set(2,'スクロース');AS.s[3].c=null;AS.s[3].b={};AS.i=0;aRender()}""")

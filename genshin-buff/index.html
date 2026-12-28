@@ -3783,6 +3783,9 @@ const autoReactions={
  風:'炎拡散 水拡散 氷拡散 雷拡散 星拡散',岩:'炎結晶 水結晶 氷結晶 雷結晶 月結晶',草:'燃焼 開花'
 };
 // キャラが与えられる元素ダメージ（本人の元素・元素付与・チャスカ等の編成元素・拡散）。元素反応ダメージの候補と月・星反応の参加判定で共通
+// 風キャラの元素変化で、風ではなく変化した元素（炎・水・雷・氷）のダメージになる倍率行 [天賦, 行名]（2026-12-28 ユーザー指定）。固有天賦・凸の分は extraHits
+const ABSORB={ウェンティ:['b',/^付加元素/],楓原万葉:['b',/^付加元素/],スクロース:['b',/^付加元素/],'旅人・風':['b',/^付加元素/],
+ リネット:['b',/^リボンバレット/],鹿野院平蔵:['b',/^廻風真眼/],イファ:['b',/^鎮静マーク/],早柚:['s',/追加元素/],プルーネ:['s',/^カンカン/],ヤフォダ:['s',/^ニャンコボール/]};
 function reactionEls(x){
  const els=new Set([x.c==='ドール'?x.inf?.el||'炎':cBy(x.c).el,infused(x,'na')]);
  const four=['炎','水','雷','氷'];
@@ -3790,7 +3793,7 @@ function reactionEls(x){
    const party=bTeam(),available=four.filter(e=>party.includes(e));
    for(const e of x.c==='ファルカ'?available.slice(0,1):available)els.add(e);
  }
- if(['ウェンティ','楓原万葉','スクロース','早柚','旅人・風','リネット','藍硯','鹿野院平蔵','ヤフォダ','プルーネ'].includes(x.c))four.forEach(e=>els.add(e));
+ if(ABSORB[x.c]||x.c==='藍硯')four.forEach(e=>els.add(e));
  els.delete('');return els;
 }
 function reactionList(x){return [...new Set([...reactionEls(x)].flatMap(e=>autoReactions[e]?.split(' ')||[]))]}
@@ -4133,6 +4136,9 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
       }else if(x.c==='チャスカ'&&k==='s'&&(idx===2||idx===3)){
         const elements=idx===2?['風']:['炎','水','雷','氷'].filter(e=>bTeam().includes(e));
         for(const e of elements)for(const a of parsed)A.push({...a,n:a.n+'・'+e,ty:'ca',el:e});
+      }else if(ABSORB[x.c]?.[0]===k&&ABSORB[x.c][1].test(lbl)||x.c==='ヤフォダ'&&k==='b'&&lbl.startsWith('家庭用肉球')){
+        // 元素変化した攻撃は、変化しうる4元素を1行ずつ表示
+        for(const el of ['炎','水','雷','氷'])for(const a of parsed)A.push({...a,n:a.n+'・'+el,el});
       }else A.push(...parsed)
     });
     if(k==='b'&&x.c==='ニコ'){
