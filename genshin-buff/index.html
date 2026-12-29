@@ -3786,6 +3786,10 @@ const autoReactions={
 // 風キャラの元素変化で、風ではなく変化した元素（炎・水・雷・氷）のダメージになる倍率行 [天賦, 行名]（2026-12-28 ユーザー指定）。固有天賦・凸の分は extraHits
 const ABSORB={ウェンティ:['b',/^付加元素/],楓原万葉:['b',/^付加元素/],スクロース:['b',/^付加元素/],'旅人・風':['b',/^付加元素/],
  リネット:['b',/^リボンバレット/],鹿野院平蔵:['b',/^廻風真眼/],イファ:['b',/^鎮静マーク/],早柚:['s',/追加元素/],プルーネ:['s',/^カンカン/],ヤフォダ:['s',/^ニャンコボール/]};
+// 旅人・風の旋風の剣：ゲーム内の倍率表にない付加元素ダメージ。KQM v2.2 の実測に基づき対応倍率の1/4（2026-12-30 ユーザー了承）。
+// 風の表示用丸め値は変更せず、元の精度のLv1倍率とLv補正から算出する。
+const AMC_SKILL_BASE={'初期切裂ダメージ':12,'最大切裂ダメージ':16.8,'初期爆風ダメージ':176,'最大爆風ダメージ':192};
+const AMC_SKILL_LEVEL=[1,1.075,1.15,1.25,1.325,1.4,1.5,1.6,1.7,1.8,1.9,2,2.125];
 function reactionEls(x){
  const els=new Set([x.c==='ドール'?x.inf?.el||'炎':cBy(x.c).el,infused(x,'na')]);
  const four=['炎','水','雷','氷'];
@@ -4141,6 +4145,12 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
         for(const el of ['炎','水','雷','氷'])for(const a of parsed)A.push({...a,n:a.n+'・'+el,el});
       }else A.push(...parsed)
     });
+    // 既存の風スキル4行と爆発を変更せず、追加の各元素について1ヒットの倍率を独立計算。
+    if(k==='s'&&x.c==='旅人・風'){
+      const scale=AMC_SKILL_LEVEL[level-1];
+      if(scale)for(const [lbl,base] of Object.entries(AMC_SKILL_BASE))for(const el of ['炎','水','雷','氷'])
+        A.push({n:'付加元素・'+lbl+'・'+el,t:[['atk',+(base*scale/4).toFixed(5)]],el,ty:'sk',h:1});
+    }
     if(k==='b'&&x.c==='ニコ'){
       const shadow=NH.find(a=>a.n.startsWith('ニコ・ミステリウムの影'));
       if(shadow)for(const a of A)if(a.n.startsWith('ミステリウムの影'))a.flat=shadow.flat;
@@ -4279,7 +4289,8 @@ function aDmg0(probe=null){const real=$('aDm');if(!real)return;
     return `<div class="astc adm"${k==='x'?' id="extraDamage"':''}><div class="admh"><h4>${esc(title)}<small>${k==='x'?'所持する凸のみ・1ヒット分':(alt?'スキル ':'')+'Lv.'+level}</small></h4><span>非会心</span><span>会心</span></div>${critWarning(pg.r.map(r=>AFX[r[6]]?.rate))}${rows||'<p class="anote">ダメージ倍率の行がありません</p>'}</div>`}).join('');
   if(probe)return probe.result;
   const followHint=['放浪者','宵宮'].includes(x.c)&&!active?'<p class="anote">「キャラ」タブで元素スキルの強化をオンにすると、6凸の追撃を各段ごとに表示します。</p>':'';
-  el.innerHTML=direct.html+followHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「キャラ」タブで選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
+  const absorbHint=x.c==='旅人・風'?'<p class="anote">風旅人の元素スキルの付加元素ダメージは過去の実測からの推定値です。1ヒット分を表示します。</p>':'';
+  el.innerHTML=direct.html+followHint+absorbHint+`<p class="anote">ステータス一覧と敵（Lv${elv}、防御補正${defFor('').toFixed(3)}）で計算。「×N」は1段あたり。蒸発：炎×1.5・水×2／溶解：炎×2・氷×1.5／激化：雷は超激化・草は草激化。元素付与・特殊強化は「キャラ」タブで選択。月・星の表記がある攻撃は反応扱いで計算し、防御補正と通常のダメージバフを使いません。</p>`+grp+reactionHTML}
 
 // 下部固定のダメージ表示：ADP（aDmg0が作るページ）を横スライドの4ページ（通常・スキル・爆発・凸/固有天賦の追撃。追撃は2026-12-15 ユーザー指定）に。表示中のページは DKP で保持
 function dockDmg(){const d=$('aPan').querySelector('.dkDm');if(!d)return;const fc=AS.s[0].c&&cBy(AS.s[0].c);
